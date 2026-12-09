@@ -111,6 +111,20 @@ import Achievements
 #print axioms ArithmeticJets.dvd_X_sub_one_pow_of_dvd_mul_and_period
 #print axioms ArithmeticJets.int_poly_natDegree_eq_zero_of_mod_p_period
 
+-- Explicit Skolem and Szpiro constants
+#print axioms ArithmeticJets.ExplicitBounds.primrec_pow
+#print axioms ArithmeticJets.ExplicitBounds.primrec_tower
+#print axioms ArithmeticJets.ExplicitBounds.primrec_factorial
+#print axioms ArithmeticJets.ExplicitBounds.primrec_skolemExplicit
+#print axioms ArithmeticJets.ExplicitBounds.computable_skolemExplicit
+#print axioms ArithmeticJets.ExplicitBounds.primrec_szpiroFieldSharpConst
+#print axioms ArithmeticJets.ExplicitBounds.computable_szpiroFieldSharpConst
+
+-- First zeros of eventually periodic zero sets
+#print axioms ArithmeticJets.ExplicitBounds.orbit_zero_backstep
+#print axioms ArithmeticJets.ExplicitBounds.skolemBound_of_periodic
+#print axioms ArithmeticJets.ExplicitBounds.skolemBound_explicit_of_periodic
+
 -- Section 8: Flag-Truncated Cartan–Wronskian Supermodular Rearrangement Inequality
 #print axioms ArithmeticJets.min_supermodular
 #print axioms ArithmeticJets.flag_truncated_rearrangement_le
@@ -282,3 +296,22 @@ import Achievements
 #print axioms SkolemPositivity.Arithmetic.Roth.Positivity.simpleDominant_of_stable
 #print axioms SkolemPositivity.Arithmetic.Roth.Positivity.simple_of_simpleDominant
 #print axioms SkolemPositivity.statement_iff
+
+-- Inertia and rank loss at discriminant primes
+#print axioms ClassGroupsAndFields.CountingFields.pow_corank_dvd_det
+#print axioms ClassGroupsAndFields.CountingFields.exists_inertia_of_dvd_discr
+#print axioms ClassGroupsAndFields.CountingFields.lift_moves_embedding
+#print axioms ClassGroupsAndFields.CountingFields.exists_inertia_on_embeddings
+#print axioms ClassGroupsAndFields.CountingFields.perm_index_pos
+#print axioms ClassGroupsAndFields.CountingFields.card_image_add_perm_index_le
+#print axioms ArithmeticJets.TraceRank.rank_le_map
+#print axioms ArithmeticJets.TraceRank.gram_rank_le
+#print axioms ArithmeticJets.TraceRank.integral_trace_eq
+#print axioms ArithmeticJets.TraceRank.trace_gram
+#print axioms ArithmeticJets.TraceRank.trace_rank_le
+#print axioms ArithmeticJets.TraceRank.trace_rank_le_mod_prime
+#print axioms ClassGroupsAndFields.CountingFields.exists_index_le_discr
+
+-- Combined field-counting equivalence
+#print axioms ClassGroupsAndFields.local_index_bound
+#print axioms ClassGroupsAndFields.statement_iff_two_bounds

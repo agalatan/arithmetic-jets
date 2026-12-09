@@ -53,6 +53,31 @@ ROOT = Path(__file__).resolve().parent.parent
 ACHIEVEMENTS_DOC = ROOT / "docs" / "ACHIEVEMENTS.md"
 
 
+def verify_discriminant_rank_loss() -> None:
+    """Check tame and wild examples by computing the image of the trace matrix modulo p."""
+    from itertools import product
+
+    # Integral bases (1, (1+√5)/2), (1, √2), and (1, ∛2, ∛4).
+    for gram, p, expected_corank in (
+        (((2, 1), (1, 3)), 5, 1),
+        (((2, 0), (0, 4)), 2, 2),
+        (((3, 0, 0), (0, 0, 6), (0, 6, 0)), 2, 2),
+        (((3, 0, 0), (0, 0, 6), (0, 6, 0)), 3, 3),
+    ):
+        n = len(gram)
+        image = {
+            tuple(sum(a * b for a, b in zip(row, x)) % p for row in gram)
+            for x in product(range(p), repeat=n)
+        }
+        assert len(image) * p**expected_corank == p**n
+        # The examples split as a 2-by-2 block with an optional leading scalar.
+        a, b = gram[-2][-2:]
+        c, d = gram[-1][-2:]
+        det = (a * d - b * c) * (gram[0][0] if n == 3 else 1)
+        assert det != 0 and det % p**expected_corank == 0
+    print("Trace rank and discriminant divisibility verified at 2, 3 and 5")
+
+
 def verify_achievement_1_arakelov() -> None:
     primes = sieve_primes(500)
 
@@ -707,6 +732,7 @@ def verify_docs_lean_declarations() -> None:
 
 
 def main() -> int:
+    verify_discriminant_rank_loss()
     verify_achievement_1_arakelov()
     verify_achievement_2_q101_and_gassmann()
     verify_achievement_3_finite_rigidity_and_dead_zone()
