@@ -154,6 +154,36 @@ def verify_above_tower() -> None:
     print("Checked the degree and tower endpoints and reduction to squarefree moduli.")
 
 
+def verify_cubic_class_fibers() -> None:
+    """Check cubing fibers, unit exponents and the product bound in finite models."""
+    from itertools import product
+    from math import gcd, prod
+
+    for moduli in ((1,), (2,), (3,), (6,), (9,), (3, 3), (3, 12), (6, 9)):
+        group = list(product(*(range(n) for n in moduli)))
+        torsion = prod(gcd(3, n) for n in moduli)
+        for d in group:
+            roots = [x for x in group if all((3*a+b) % n == 0
+                     for a, b, n in zip(x, d, moduli))]
+            if not roots:
+                continue
+            differences = {tuple((a-b) % n for a, b, n in zip(x, roots[0], moduli))
+                           for x in roots}
+            assert len(roots) == len(differences) == torsion
+            assert all(all(3*a % n == 0 for a, n in zip(x, moduli)) for x in differences)
+            for degree in range(1, 5):
+                for pairs in range(degree // 2 + 1):
+                    rank = degree - pairs - 1
+                    for order in (2, 4, 6, 12):
+                        cubes = {3*j % order for j in range(order)}
+                        cosets = {min((j+c) % order for c in cubes) for j in range(order)}
+                        exponents = {i % 3 for i in range(-4, 5)}
+                        units = list(product(cosets, *([exponents] * rank)))
+                        assert len(units) == gcd(3, order) * 3**rank
+                        assert len(roots) * len(units) <= torsion * 3**degree
+    print("Verified cubic class fibers and unit exponents through degree four.")
+
+
 def verify_quadratic_counts() -> None:
     primes = sieve_primes(512)
     # A signed squarefree radicand r gives discriminant r or 4r.
@@ -1704,6 +1734,7 @@ def main() -> int:
     verify_fueter_lines()
     verify_fueter_collisions()
     verify_above_tower()
+    verify_cubic_class_fibers()
     verify_quadratic_counts()
     verify_inertia_generation()
     verify_discriminant_rank_loss()

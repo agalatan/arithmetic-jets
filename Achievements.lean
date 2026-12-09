@@ -38,6 +38,7 @@ public import ArithmeticJets.AbcAndRidoutBridges
 public import ArithmeticJets.LogFormsDivisorial
 public import ArithmeticJets.KummerCounting
 public import ArithmeticJets.AboveTower
+public import ArithmeticJets.CubicClassFibers
 public import ArithmeticJets.QuadraticCounting
 public import ArithmeticJets.TameInertia
 public import ArithmeticJets.FieldCountReduction
