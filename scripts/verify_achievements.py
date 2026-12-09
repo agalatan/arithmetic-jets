@@ -989,6 +989,9 @@ def verify_difference_height() -> None:
             for base in ys:
                 centered = height(y - base for y in ys)
                 assert centered <= h <= 2 * centered
+                for second in set(ys) - {base}:
+                    triples = (height(differences((base, second, y))) for y in ys)
+                    assert h <= 2 * math.prod(triples)
             if len(set(ys)) <= 2:
                 assert h == 1
             if n == 3 and ys[1] != ys[0]:
@@ -996,6 +999,12 @@ def verify_difference_height() -> None:
                 assert h == height([1, z, 1 - z])
                 assert height([1, z]) <= h
     assert height(differences([0, 1, -1])) == 2 * height([0, 1, -1]) == 2
+
+    for p in range(2, 102):
+        q = 2 * p - 1
+        quad = (0, p, q, p * q)
+        assert height(differences(quad)) == p * q
+        assert max(height(differences(t)) for t in product(quad, repeat=3)) == 2 * p
 
 
 def verify_dedekind_sieve() -> None:

@@ -184,6 +184,32 @@ with base point zero attains the upper bound over the rationals.
 - **Lean 4 Kernel Declarations:** `DifferenceHeight.affine`, `restrict_le`, `ratio_le`, `signed_le`, `two_values`, `small`, `three`, `three_normalized`, `centered_bounds`, `normalized_bounds`, `sharp_example`
 - The rational checks clear denominators and divide by the common gcd before comparing heights.
 
+### Comparing a tuple with its triples
+
+Write $H$ for the logarithmic height of all ordered differences. Choose two
+indices $o,j$ with $y_o\ne y_j$. The [anchored sum](../ArithmeticJets/DifferenceHeight/Anchored.lean)
+satisfies
+
+$$
+H(y) \le \sum_{i\ne o,j} H(y_o,y_j,y_i) + [K:\mathbb{Q}]\log 2.
+$$
+
+After sending the anchors to zero and one, the normalized coordinates occur in
+the Segre product of the individual projective pairs. Its height is the sum of
+their heights. Passing to all differences costs the archimedean error only once.
+
+Even the largest height among **all** triples can fall arbitrarily far short.
+For integers $p\ge 2$, the [quadruple](../ArithmeticJets/DifferenceHeight/Quadruple.lean)
+$(0,p,2p-1,p(2p-1))$ has height $\log(p(2p-1))$ because the differences are
+primitive. Deleting any one entry and dividing the remaining differences by
+$p-1$, $2p-1$, $p$ or $1$, respectively, gives integers of absolute value at
+most $2p$. Thus every triple has height at most $\log(2p)$, even with repeated
+indices. The [unbounded gap](../ArithmeticJets/DifferenceHeight/Gap.lean)
+rules out a maximum plus a fixed constant. The sharp conductor bound remains open.
+
+- **Lean 4 Kernel Declarations:** `anchored_sum_erase`, `quad_height`, `quad_omit_le`, `quad_triple_le`, `unbounded_triple_gap`
+- The rational tests check all distinct anchor values on a finite grid and all 64 ordered triples for each of 100 quadruples.
+
 ---
 
 ## Small gaps at prime exponents
