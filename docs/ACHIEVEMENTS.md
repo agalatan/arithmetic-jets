@@ -1,6 +1,6 @@
 # Major Mathematical Achievements Proven in `arithmetic-jets`
 
-This document records the **8 major mathematical achievements** proved across our unified synthesis ([`ArithmeticJetTheory.pdf`](../ArithmeticJetTheory.pdf) · [`ArithmeticJetTheory.tex`](../ArithmeticJetTheory.tex)), formally verified in Lean 4 (`v4.36.0` / Mathlib `v4.36.0`) in [`Achievements.lean`](../Achievements.lean) and [`ArithmeticJets.lean`](../ArithmeticJets.lean) without `sorry`, custom axioms, `decide`, or `native_decide`, and executed in CI by [`scripts/verify_achievements.py`](../scripts/verify_achievements.py).
+This document records the main mathematical results in the manuscript and topic modules ([`ArithmeticJetTheory.pdf`](../ArithmeticJetTheory.pdf) · [`ArithmeticJetTheory.tex`](../ArithmeticJetTheory.tex)), formally verified in Lean 4 (`v4.36.0` / Mathlib `v4.36.0`) in [`Achievements.lean`](../Achievements.lean) and [`ArithmeticJets.lean`](../ArithmeticJets.lean) without `sorry`, custom axioms, `decide`, or `native_decide`, and executed in CI by [`scripts/verify_achievements.py`](../scripts/verify_achievements.py).
 
 ## Overview Table
 
@@ -14,6 +14,7 @@ This document records the **8 major mathematical achievements** proved across ou
 | **6** | All $a \ge 1$ ideal-LCM equivalences of RH & $`\mathrm{ERH}(\zeta_K)`$, $+0.042385$ oscillation at $t = 7$, $0.71\%$ critical-line phase alignment at $x = 0$, & 3-sample divided-slope decoder | §6, Thms. 6.1(b), 6.3 | `critical_line_pair_neg_at_zero`, `lcm_rh_cubic_cases_five_to_eight`, `lcm_rh_cubic_cases_one_to_eight`, `lcm_rh_base_cases`, `weighted_log_lcm`, `weighted_log_lcm_seven`, `squareJump_affine`, `three_layer_stable_recovery` | `verify_achievement_6_lcm_erh_and_decoder` |
 | **7** | Carlson–Griffiths / Poincaré pluricanonical capacity: eliminating the $-\frac{1}{2}\log\log c$ puncture loss with uniform $O(1)$ archimedean evaluation | §7, Thm. 7.2 | `cgRadialPrimitive`, `unweightedRadialPrimitive`, `cgRadialPrimitive_hasDerivAt`, `unweightedRadialPrimitive_hasDerivAt`, `carlson_griffiths_uniform_bound`, `unweighted_puncture_diverges` | `verify_achievement_7_carlson_griffiths` |
 | **8** | Smith-form & flag-truncated Cartan–Wronskian hierarchy, two-parameter Cauchy–Mirimanoff exact equality ($`\gamma_{d,N}`$), & unconditional $\mathbb{Q}$-rational points on $Y^3 = 27XZ(X+Y+Z)$ | §8, Thm. 8.1 | `exceptional_cubic_parametrization`, `exceptional_cubic_outside_boundary`, `cauchy_mirimanoff_poly_roots`, `cauchy_mirimanoff_flag_exact_and_slack`, `min_supermodular`, `flag_truncated_rearrangement_le`, `flag_truncated_le_cartan_untruncated` | `verify_achievement_8_cauchy_mirimanoff_and_cubic` |
+| **9** | Skolem positivity and exact multiplicity after sampling | [Lean module](../ArithmeticJets/SkolemPositivity.lean) | `statement_iff`, `classFormHankel`, `sign_of_dets` | `verify_skolem` |
 
 ---
 
@@ -264,6 +265,132 @@ The conditional theorem `malle_of_local_index` assumes that for each prime $p \m
 The function `verify_field_count_reductions` in [the verification suite](../scripts/verify_achievements.py) checks finite examples of the tower comparison and radical bound.
 
 - **Lean 4 Kernel Declarations:** `statement_iff`, `five_le_six`, `multiplicity_of_unramified`, `nearlyLinear_of_discriminantMultiplicity`, `support_pow_le`, `malle_of_local_index`, `statement_iff_of_local_index`, `local_index_bound`, `statement_iff_two_bounds`
+
+---
+
+## 9. Skolem positivity
+
+The [archived statement](https://alpo.ge/statements_only.tar.gz) in
+`statements_only/SkolemPositivity.lean` has ten conjuncts. [The Lean proof](../ArithmeticJets/SkolemPositivity.lean)
+establishes the following equivalence using the archive's definitions.
+
+$$
+\text{Statement}\quad⇔\quad
+\text{SignThresholdEffective}\ \land\ \text{PositivityTame}.
+$$
+
+Both right-hand statements remain open in this formalization. The first asks for a computable
+uniform threshold beyond which every nonempty class has the strict sign of its dominant part.
+The second bundles an effective dichotomy with decision procedures for positivity and ultimate
+positivity on tame inputs. The equivalence alone supplies none of those algorithms.
+
+| Conjuncts | Reason |
+|---|---|
+| 1, 2 and 8 | Unconditional. Every class has an exponential-polynomial expansion with total multiplicity at most the recurrence order. For a separable recurrence all its coefficient polynomials are constant. |
+| 4 and 6 | Stable and oscillating classes are tame. At dominant degree zero, the dominant part equals its leading term for all real arguments. Either some leading value is negative or the class is stable from zero. |
+| 7 | At order at most five, the dominant multiplicity is at most five, hence every class is tame. |
+| 9 and 10 | Apply the simple-dominant procedures from conjunct 6 to the list recurrences covered by conjunct 8. |
+| 3 and 5 | These are precisely the two remaining obligations. |
+
+### Computing the multiplicity without finding roots
+
+Let $u$ be an integer recurrence of order $k$ whose characteristic polynomial has nonzero
+constant term. Fix **any** natural stride $L$ and offset $r$ and put $x_m=u_{Lm+r}$.
+In any expansion $x_m=\sum_i Q_i(m)\beta_i^m$ with distinct nonzero complex bases and
+nonzero polynomials, set $H_d=(x_{i+j})_{0\le i,j<d}$. Then
+
+$$
+\sum_i(\deg Q_i+1)
+=\dim_{\mathbb C}\mathrm{span}\{E^j x:j\ge0\}
+=\max\{d\le k:\det H_d\ne0\}.
+$$
+
+Here $E$ is the forward shift and $\det H_0=1$. The last test uses integer arithmetic on
+the first $2k-1$ samples when $k>0$. At $k=0$ the empty expansion suffices.
+One must check the **largest** nonsingular size. For $x_m=m(m-1)2^m$, both $H_1$ and
+$H_2$ are singular while $\det H_3=-512$. Sampling can also lower the rank.
+For $u_n=n2^n+(1-n)(-2)^n$, the order is four, but $u_{2m}=4^m$ has order one.
+
+The [shift argument](../ArithmeticJets/SkolemDimension.lean) splits the sampled solution
+space into generalized eigenspaces. On $Q(m)\beta^m$, applying $E-\beta$ takes one forward
+difference of $Q$ and contributes a factor $\beta$. The exact annihilation order is therefore
+$\deg Q+1$. Passing to the quotient by the shift span separates distinct frequencies even
+if the starting expansion was arbitrary. Conversely the iterated differences span an invariant
+space of at most the claimed dimension.
+
+For the [determinant step](../ArithmeticJets/SkolemHankel.lean), let $D$ be the shift rank.
+Restriction to the first $D$ terms is an isomorphism on the shift span. Indeed a first nonzero
+term at index $m$ forces $m+1$ strict drops in the filtration by initial zeros.
+A vector in the kernel of $H_D$ thus gives a combination of shifts that vanishes everywhere.
+Its coefficients annihilate every window of length $D$, hence the whole coordinate space.
+Larger blocks are singular by dimension.
+
+Two finite consequences apply even when $k$ is large. If the determinants for $6\le d\le k$
+vanish, the class is tame. If they vanish for $2\le d\le k$ and the class is nonempty,
+it is a single nonzero geometric term. The strict sign inequality then holds for every $m\ge0$.
+This last result gives threshold zero only in that case.
+
+- **Lean 4 Kernel Declarations:** `classFormExists`, `classFormCount`, `simpleListDominant_proof`, `statement_iff`, `shiftSpan_rank`, `classFormHankel`, `tame_of_dets`, `sign_of_dets`
+- **Executable verification.** [The exact replay](../scripts/verify_skolem.py) independently collects polynomial coefficients after sampling and checks 100 cases against integer determinants.
+- **Source fidelity.** The 38 definitions, including `Statement`, match the archive file with SHA-256 `f161819761171e2896a388ac30e9165dc46c8e72fcbc70c5ffc856c143c32fe7`. The proofs here are independent of the archive's placeholder theorem.
+
+### A four-sample sign threshold and an executable zero test
+
+Let $x_m=u_{Lm+r}$ and $M=\max(1,|x_0|,|x_1|,|x_2|,|x_3|)$. Suppose the sampled
+rank is at most two. The integer test above checks this by requiring $\det H_d=0$
+for $3\le d\le k$. The original order $k$ can be arbitrarily large.
+
+For the archived Skolem period $L$ and every nonempty class, Lean proves
+
+$$
+m\ge 2M+2 \quad⇒\quad
+x_m\,\mathrm{dominantPart}(\beta,Q,m,m)>0.
+$$
+
+With coefficient and initial heights bounded by $H$ and $0\le r<L$, a uniform computable
+threshold is $2\max(1,H)(1+kH)^{4L}+2$. This gives the sign-threshold conjunct for every
+order at most two. The general effective sign threshold remains open in this project.
+
+**Why four values suffice.** At exact rank two, $D=x_0x_2-x_1^2$ is a nonzero integer.
+For the two roots $a,b$ counted with multiplicity, the projected sequence
+$y_n=x_{n+1}-bx_n$ satisfies $y_{n+1}=ay_n$. Its nonzero integer span lies in
+$\mathbb Z+\mathbb Z b$, so multiplication by $a$ preserves a finitely generated
+nonzero module. Thus $a$ is integral, and likewise $b$. Cramer's rule makes
+$s=a+b$ and $p=ab$ rational, hence integers.
+
+* For a repeated root the sequence is $(A+Bn)a^n$. At any zero,
+  $n=1-x_1/(x_1-ax_0)$, so $n\le M+1$.
+* For distinct roots write $x_n=Aa^n+Bb^n$. If $|a|>|b|$, then
+  $|a|-|b|\ge1$ by the integral trace and discriminant. Put $q=|a/b|$.
+  Using $D=AB(a-b)^2$ and $ax_j-x_{j+1}=B(a-b)b^j$ for $j=0,2$ gives
+  $\sqrt{|B/A|}\le M(|a|+1)/\max(1,|b|^2)\le M(q^2-1)$.
+  The geometric-series estimate $q^{M+1}>M(q^2-1)$ gives strict dominance.
+* For equal moduli put $z=a/b$. Its trace $z+z^{-1}=s^2/p-2$ is rational.
+  If its reduced denominator is $d\ge2$, the monic trace recurrence gives
+  denominator $d^m$ for $z^m+z^{-m}$. At a zero this trace equals
+  $2-x_0^2(s^2-4p)/D$, forcing $2^m\le |D|\le2M^2$.
+  An integral trace instead lies in $\{-2,-1,0,1,2\}$ and gives $z^{12}=1$.
+  This last possibility would make two distinct sampled bases coincide on the
+  archived period, by the splitting-field degree and the totient bound.
+
+**Testing zeros on any progression.** The torsion case simply repeats its zero pattern
+every 12 steps, starting at index zero. Consequently any zero has a witness at an index
+strictly below $\max(12,2M+2)$, even when $L$ is not the archived period.
+The [Lean implementation](../ArithmeticJets/RankTwoTest.lean) works directly on
+$x_{n+2}=a x_n+b x_{n+1}$, including $a=0$. It carries two consecutive integers
+through a bounded loop. The arithmetic cost can be large because the iteration
+bound depends on the values of the samples.
+
+```lean
+-- Example.lean
+import ArithmeticJets.RankTwoTest
+#eval ArithmeticJets.RankTwo.hasZero (-1) 2 97 96  -- true, the sequence is 97 - n
+#eval ArithmeticJets.RankTwo.hasZero (-1) 2 1 2    -- false, the sequence is 1 + n
+```
+
+- **Lean 4 Kernel Declarations:** `integral_of_geometric`, `trace_denominator`, `sampled_nontorsion`, `sign_or_period`, `sign_of_count`, `sign_of_rank_two`, `threshold_computable`, `signThreshold_order_two`, `finite_zero_test`, `hasZero_correct`
+- **Executable verification.** [The integer replay](../scripts/verify_rank_two.py) checks 1,284 rank-two examples at eight consecutive indices and tests the two excluded cases.
+
 
 ---
 

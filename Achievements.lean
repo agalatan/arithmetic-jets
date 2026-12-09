@@ -7,6 +7,8 @@ module
 public import ArithmeticJets.KummerFibers
 public import ArithmeticJets.FueterExponents
 public import ArithmeticJets.CMConjugation
+public import ArithmeticJets.SkolemPositivity
+public import ArithmeticJets.RankTwoTest
 public import ArithmeticJets
 public import ArithmeticJets.SkolemProblem
 public import ArithmeticJets.FueterThree
