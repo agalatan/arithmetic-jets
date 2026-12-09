@@ -26,8 +26,8 @@ theorem weight_scaled (n : ℕ) (u : ℕ → ℕ) (hu : ∀ i, u i ≤ i)
     (e : ℕ) (he : 1 < e) :
     weight n (fun i => e*u i) = weight n u ↔
     ∀ i ≤ n, u i = 0 ∨ u i = i := by
-  have le (i : ℕ) : min i (u i) ≤ min i (e*u i) := by
-    exact min_le_min le_rfl (by nlinarith [Nat.zero_le (u i)])
+  have le (i : ℕ) : min i (u i) ≤ min i (e*u i) :=
+    min_le_min le_rfl (by nlinarith [Nat.zero_le (u i)])
   constructor
   · intro h i hi
     by_contra ht

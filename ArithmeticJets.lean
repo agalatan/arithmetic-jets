@@ -444,9 +444,8 @@ theorem buiumDeriv_jet_ne {p q : ℕ} [hp : Fact p.Prime] [hq : Fact q.Prime] (h
     have hrewrite : (x - x ^ p) - (y - y ^ p) = (x - y) - (x ^ p - y ^ p) := by ring
     rw [hrewrite]
     exact dvd_sub hxy (dvd_trans hxy hpow)
-  have hcop : IsCoprime ((q : ℤ) ^ e) (p : ℤ) := by
-    apply IsCoprime.pow_left
-    exact (Nat.coprime_primes hq.out hp.out).mpr hne.symm |>.isCoprime
+  have hcop : IsCoprime ((q : ℤ) ^ e) (p : ℤ) :=
+    ((Nat.coprime_primes hq.out hp.out).mpr hne.symm).isCoprime.pow_left
   exact hcop.dvd_of_dvd_mul_left hmul
 
 /-- Teichmüller lift congruence: if `p^e ∣ (x - y)` with `e ≥ 1`, then `p^(e + 1) ∣ (x^p - y^p)`. -/

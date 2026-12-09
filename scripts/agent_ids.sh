@@ -8,6 +8,18 @@ is_agent_id() {
   [[ "${1:-}" =~ ^${agent_id_re}$ ]]
 }
 
+# GitHub may send CRLF in a multiline comment. Strip only the line terminator,
+# never a carriage return embedded in the command or its agent ID.
+land_comment_agent() {
+  local body="$1" line
+  local -a words
+  line="${body%%$'\n'*}"
+  read -r -a words <<< "${line%$'\r'}"
+  [[ "${words[0]:-}" == /land ]] || return 1
+  is_agent_id "${words[1]:-}" || return 1
+  printf '%s\n' "${words[1]}"
+}
+
 is_agent_kind() {
   [[ "${1:-}" =~ ^${agent_kind_re}$ ]]
 }

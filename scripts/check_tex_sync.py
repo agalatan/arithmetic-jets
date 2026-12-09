@@ -36,7 +36,6 @@ EXTERNAL_ALLOWLIST: dict[str, str] = {
     "DedekindConjecture": "Alpöge `DedekindConjecture.lean` statement",
     "DedekindConjecture.Quotient": "Alpöge `DedekindConjecture.lean` quotient form",
     "Exceptional": "Alpöge `BombieriLangHeights.lean` exceptional locus predicate",
-    "IsDivisorialForm": "Alpöge `BombieriLangHeights.lean` (line 156)",
     "LevelWith": "Alpöge `BombieriLangHeights.lean` (line 311)",
     "Site.volume": "Alpöge `BombieriLangHeights.lean` (line 195)",
     "count": "Alpöge `BombieriLangHeights.lean` truncated counting function",
