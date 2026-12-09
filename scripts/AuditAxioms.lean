@@ -691,6 +691,21 @@ import Achievements
 #print axioms SharpMordellConjecture.canonical_of_divisor_forms
 #print axioms SharpMordellConjecture.canonical_of_divisor
 #print axioms SharpMordellConjecture.statement_iff_four_estimates
+#print axioms SharpMordellConjecture.disc_of_divisor_disc
+#print axioms SharpMordellConjecture.divisor_disc_of_empty
+#print axioms SharpMordellConjecture.height_of_divisor
+#print axioms SharpMordellConjecture.divisor_height_top_iff
+#print axioms SharpMordellConjecture.polar_of_pluriform
+#print axioms SharpMordellConjecture.polar_empty_iff
+#print axioms SharpMordellConjecture.polar_forms_empty_iff
+#print axioms SharpMordellConjecture.section_reduction
+#print axioms SharpMordellConjecture.curve_good_of_pair
+#print axioms SharpMordellConjecture.empty_good_iff
+#print axioms SharpMordellConjecture.pole_zero_iff
+#print axioms SharpMordellConjecture.ideal_of_degree_zero
+#print axioms SharpMordellConjecture.pair_zero_iff
+#print axioms SharpMordellConjecture.height_bounds_iff_paired
+#print axioms SharpMordellConjecture.statement_iff_paired
 
 -- Inertia and rank loss at discriminant primes
 #print axioms ClassGroupsAndFields.CountingFields.pow_corank_dvd_det
