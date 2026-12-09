@@ -10,6 +10,7 @@ public import ArithmeticJets.KummerFibers
 public import ArithmeticJets.FueterGaps
 public import ArithmeticJets.FueterValues
 public import ArithmeticJets.FueterDyadic
+public import ArithmeticJets.FueterInfinity
 public import ArithmeticJets.FueterExponents
 public import ArithmeticJets.DedekindMaximal
 public import ArithmeticJets.DedekindBoundary
@@ -32,6 +33,7 @@ public import ArithmeticJets.IntegerRootCutoff
 public import ArithmeticJets.SpectrumList
 public import ArithmeticJets.Flags
 public import ArithmeticJets.InertiaGeneration
+public import ArithmeticJets.SmallPrimeCost
 public import ArithmeticJets.ExplicitHermite
 public import ArithmeticJets.CommonClosure
 public import ArithmeticJets.AbcAndRidoutBridges
@@ -41,6 +43,7 @@ public import ArithmeticJets.AboveTower
 public import ArithmeticJets.QuadraticCounting
 public import ArithmeticJets.TameInertia
 public import ArithmeticJets.FieldCountReduction
+public import ArithmeticJets.FueterWeightedDegrees
 public import ArithmeticJets.FueterSearch
 public import ArithmeticJets.FueterThreshold
 public import ArithmeticJets.FueterCenters
@@ -48,10 +51,13 @@ public import ArithmeticJets.RationalERH
 public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.SmoothedLcm
+public import ArithmeticJets.KernelRigidity
 public import ArithmeticJets.ArtinHolomorphic
+public import ArithmeticJets.ArtinUnique
 public import ArithmeticJets.CarlsonGriffiths.Radial
 public import ArithmeticJets.CarlsonGriffiths.Submean
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import ArithmeticJets.TwoFieldCount
 public import ArithmeticJets.DiscriminantTransfer
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import ArithmeticJets.SharpMordell
