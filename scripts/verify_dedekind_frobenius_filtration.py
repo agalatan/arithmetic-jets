@@ -14,7 +14,7 @@ Exercises and verifies:
 2. Dedekind ideal multiplicity filtration `idealFrobeniusFiltration`, Scholze step jumps,
    unit collapse `G_{N I}(I) = ⊤`, and exact Dedekind ideal von Mangoldt terminal jump
    `log(N G_{N I - 1}(I) / N G_{N I}(I)) == Lambda_K(I)` across all nonzero ideals of
-   norm `<= 100` in `ℚ`, `ℚ(i)`, `ℚ(√-5)` (including split `(3) = P_{3,+} P_{3,-}` vs
+   norm `<= 90` in `ℚ`, `ℚ(i)`, `ℚ(√-5)` (including split `(3) = P_{3,+} P_{3,-}` vs
    inert `(3)` in `ℚ(i)`), and `ℚ(√2)`, plus rational compatibility with
    `n // gcd(n, lcm(1..d))` and `Lambda(n)`.
 3. Local Euler-factor `HasSum` and `HasDerivAt`, finite-cutoff Euler logarithmic derivative,
@@ -571,7 +571,7 @@ def verify_euler_derivatives_and_zeta_log_deriv() -> None:
 
     print(
         "[Dedekind 3/4] Local HasSum/HasDerivAt, finite-cutoff Euler derivative, & global "
-        "Dirichlet-series identity (-zeta_K'/zeta_K) verified across all 4 number fields."
+        "ideal-to-prime Dirichlet-series identity verified across all 4 number fields."
     )
 
 
