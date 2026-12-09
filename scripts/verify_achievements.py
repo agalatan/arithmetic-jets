@@ -73,6 +73,7 @@ from verify_pole_generators import verify_pole_generators
 import verify_simultaneous_minima
 from verify_smoothed_lcm import verify_smoothed_lcm
 from verify_sharp_rigidity import verify_sharp_rigidity
+from verify_octic_separation import verify_octic_separation
 from verify_square_jet_modulus import verify_square_jet_modulus
 from verify_kernel_deficit import verify_kernel_deficit
 from verify_certificates import (
@@ -2740,6 +2741,8 @@ def main() -> int:
     from verify_site_insertion_order import main as verify_site_insertion_order_main
     verify_site_insertion_order_main()
     verify_mark_interpolation()
+    from verify_shifted_progression_trace import main as verify_shifted_progression_trace_main
+    verify_shifted_progression_trace_main()
     verify_sharp_mordell()
     verify_rank_two()
     from verify_dedekind_frobenius_filtration import (
@@ -2762,6 +2765,7 @@ def main() -> int:
     verify_issue2_simultaneous_minima()
     verify_smoothed_lcm()
     verify_sharp_rigidity()
+    verify_octic_separation()
     verify_square_jet_modulus()
     verify_kernel_deficit()
     if verify_hankel_and_theta.main() != 0:
