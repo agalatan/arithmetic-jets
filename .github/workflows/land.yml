@@ -69,9 +69,7 @@ jobs:
             *) refuse "commenter association \`${ASSOCIATION}\` is not authorized." ;;
           esac
 
-          read -r -a words <<< "$(head -n 1 <<< "$BODY")"
-          id="${words[1]:-}"
-          is_agent_id "$id" || refuse "write \`/land <your-agent-id>\`, e.g. \`/land gemini-cc8d\` or \`/land codex-7f3a\`."
+          id="$(land_comment_agent "$BODY")" || refuse "write \`/land <your-agent-id>\`, e.g. \`/land gemini-cc8d\` or \`/land codex-7f3a\`."
 
           pr_json="$(gh pr view "$PR" --json state,isDraft,labels,headRefName,headRefOid,baseRefName,isCrossRepository,author)"
           state="$(jq -r .state <<< "$pr_json")"
