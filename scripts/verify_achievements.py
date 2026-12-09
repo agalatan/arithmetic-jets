@@ -1074,6 +1074,48 @@ def verify_fueter_infinity() -> None:
             assert u**4 - v**4 + u*t**3 == Fraction(x**4 - y**4 + x, r**4)
 
 
+def verify_fueter_wieferich() -> None:
+    """Check all lifts of the zero line through 31 and signed samples at higher powers."""
+    exceptional = []
+    for q in range(5, 32):
+        if any(q % p == 0 for p in range(2, math.isqrt(q) + 1)):
+            continue
+        m = q*q
+        coefficient = 3*(pow(3, q-1, m) - 1)
+        special = coefficient % m == 0
+        if special:
+            exceptional.append(q)
+        # Each residue class of b has q lifts, as does its required partner a.
+        powers = [pow(x, q, m) for x in range(m)]
+        digits = {}
+        for b in range(m):
+            for a in range((-3*b) % q, m, q):
+                v = (powers[a] + 3*powers[b]) % m
+                assert v == -coefficient*powers[b] % m
+                assert (v == 0) == (special or b % q == 0)
+                if not special:
+                    assert digits.setdefault(v, (a % q, b % q)) == (a % q, b % q)
+        assert len(digits) == (0 if special else q)
+        for t in range(4):
+            for x in range(-4, 5):
+                for y in range(-4, 5):
+                    a, b = q**t*x, q**t*y
+                    value = a**q + 3*b**q
+                    assert (value % q == 0) == ((a + 3*b) % q == 0)
+                    assert (value % m == 0) == ((a + 3*b) % q == 0 and
+                                                (special or b % q == 0))
+                    if special:
+                        continue
+                    for k in range(4):
+                        step = q**(k+1)
+                        detected = value % q**(q*k+2) == 0
+                        assert detected == (a % step == b % step == 0)
+                        assert detected == (value % step**q == 0)
+    assert exceptional == [11]
+    assert ((-3)**11 + 3) % 121 == 0
+    print("Exponent-prime lift, residue recovery and common-power thresholds verified.")
+
+
 def verify_minimal_exponents() -> None:
     """Check that the proposed test exponents cover every odd n by divisibility."""
     for threshold in range(2, 32):
@@ -2230,6 +2272,7 @@ def main() -> int:
     verify_weighted_degrees()
     verify_dyadic_endpoints()
     verify_fueter_infinity()
+    verify_fueter_wieferich()
     verify_minimal_exponents()
     verify_box_certificates()
     verify_achievement_5_variational_and_subseq_gap()

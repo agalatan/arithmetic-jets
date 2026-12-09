@@ -411,6 +411,40 @@ Write $x=(a-c)/3$ and $y=d-b$. For each prime $p<2q+1$, raising to $q$ is inject
 
 ---
 
+## Recovering residues at the exponent prime
+
+Let $q\ge 5$ be prime and put $F(a,b)=a^q+3b^q$ for integers $a,b$.
+Fermat reduction gives $q\mid F(a,b)$ exactly on the line $q\mid a+3b$.
+On that line the [lift modulo the square](../ArithmeticJets/FueterWieferich.lean) is
+
+$$
+q^2\mid F(a,b)+3(3^{q-1}-1)b^q.
+$$
+
+Indeed, the difference of two $q$-th powers of congruent integers gains a second
+factor of $q$ from the geometric sum. Apply this to $a$ and $-3b$.
+For a base-three Wieferich prime, meaning $q^2\mid 3^{q-1}-1$, the whole line lifts
+to zero. For instance, $121\mid F(-3,1)$ at $q=11$.
+
+Otherwise, when $q\mid F(a,b)$, agreement with $F(c,d)$ modulo $q^2$ is equivalent
+to agreement of both coordinates modulo $q$. In particular, divisibility by $q^2$
+forces both inputs to be multiples of $q$. Removing that common factor divides the
+value by $q^q$, so for every $k\ge 0$ we have
+
+$$
+q^{qk+2}\mid F(a,b)\quad\text{if and only if}\quad
+q^{k+1}\mid a\ \text{ and }\ q^{k+1}\mid b.
+$$
+
+Thus any nonzero value has valuation congruent to zero or one modulo $q$, and equal
+values have identical common powers of $q$ in their two representations. This local
+condition leaves rational injectivity open.
+
+- **Lean 4 Kernel Declarations:** `pow_shift_sq`, `prime_pow_reduction`, `wieferich_cancel`, `value_dvd_iff_line`, `value_next_digit`, `value_square_iff`, `value_residues_iff`, `value_power_descent`, `value_power_iff`, `collision_common_powers`, `value_power_jump`, `eleven_zero_lift`
+- The function `verify_fueter_wieferich` checks every lift of the line modulo $q^2$ for primes from 5 through 31 and tests signed inputs at four scales.
+
+---
+
 ## Which odd endpoints can survive a collision?
 
 Suppose distinct integer pairs satisfy $a^q+3b^q=c^q+3d^q$ at a prime $q\ge 5$, with all coordinates of absolute value at most $q$. The [dyadic reduction](../ArithmeticJets/FueterDyadic.lean) orders the signed pairs $(a,-c)$ and $(d,-b)$ as $(r,u)$ and $(s,v)$ with $r,s$ odd and $u,v$ even. Indeed, the gaps are proportional, and an even gap would force the two consecutive maxima to have the same parity by the local unit test at two. The reordered endpoints satisfy
