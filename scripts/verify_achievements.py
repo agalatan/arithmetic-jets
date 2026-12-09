@@ -1352,6 +1352,76 @@ def verify_dedekind_sieve() -> None:
     print("Dedekind sieve verified at ramified, split and inert Gaussian primes.")
 
 
+def verify_compositum_splits() -> None:
+    """Check all ordered compositum cuts in the reversed subgroup lattice of S₄."""
+    from collections import Counter
+    from functools import lru_cache
+    from itertools import permutations
+
+    identity = tuple(range(4))
+    group = list(permutations(identity))
+
+    @lru_cache(maxsize=None)
+    def generated(generators):
+        # In a finite group, repeated right multiplication also reaches inverses.
+        seen = {identity}
+        todo = [identity]
+        while todo:
+            p = todo.pop()
+            for q in generators:
+                pq = tuple(p[i] for i in q)
+                if pq not in seen:
+                    seen.add(pq)
+                    todo.append(pq)
+        return frozenset(seen)
+
+    trivial = frozenset({identity})
+    subgroups = {trivial}
+    pending = [trivial]
+    while pending:
+        H = pending.pop()
+        for g in group:
+            if g not in H:
+                K = generated(H | {g})
+                if K not in subgroups:
+                    subgroups.add(K)
+                    pending.append(K)
+    assert len(subgroups) == 30
+
+    # Each field is represented by its fixing subgroup, reversing inclusion.
+    def meet(X, Y):
+        return generated(X | Y)
+
+    def join(X, Y):
+        return X & Y
+
+    def ratio(X, Y):
+        exponents = Counter((join(X, Y), meet(X, Y)))
+        exponents.subtract((X, Y))  # Keep negative exponents and multiplicities.
+        return exponents
+
+    cuts = strict = 0
+    for A in subgroups:
+        for B in subgroups:
+            D, L = meet(A, B), join(A, B)
+            for C in subgroups:
+                T = join(B, C)
+                if not (A <= C < D and L < T):  # D < C ≤ A and T < L in fields
+                    continue
+                U = meet(A, T)
+                assert join(U, B) == T and meet(U, B) == D
+                assert join(A, T) == L and U < D and L < T
+                assert U <= C
+                balance = ratio(A, B)
+                balance.subtract(ratio(U, B))
+                balance.subtract(ratio(A, T))
+                assert not any(balance.values())
+                cuts += 1
+                strict += int(U < C)  # C < U in fields
+    assert (cuts, strict) == (584, 24)
+    print(f"Compositum splits in S₄ verified for {cuts} cuts, including {strict} with C < U.")
+
+
 def verify_three_point_bound() -> None:
     """Square the local inequality and check it using rational points of the unit circle."""
     for q in (2, 3, 5, 9, 25, 49):
@@ -1610,6 +1680,7 @@ def main() -> int:
     verify_difference_height()
     verify_maximal_subfields()
     verify_dedekind_sieve()
+    verify_compositum_splits()
     verify_three_point_bound()
     verify_tame_inertia()
     verify_kummer_ratios()
