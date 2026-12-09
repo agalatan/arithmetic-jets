@@ -45,6 +45,7 @@ import sys
 
 from verify_order_two import verify_order_two
 from verify_skolem import verify_skolem
+from verify_mordell_and_lang import main as verify_mordell_and_lang_main
 from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
 import verify_hankel_and_theta
@@ -1194,6 +1195,7 @@ def main() -> int:
     verify_field_count_reductions()
     verify_rank_two()
     verify_skolem()
+    verify_mordell_and_lang_main()
     verify_skolem_algorithms()
     verify_pluricanonical_and_mellin_main()
     verify_docs_lean_declarations()

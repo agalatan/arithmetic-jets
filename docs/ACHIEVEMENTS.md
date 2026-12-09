@@ -663,6 +663,18 @@ its preceding index is at least $NL$. This also works for singular transitions.
 
 ---
 
+## Zero-Loss Effective Mordell, Uniform Mordell Count, and Uniform Bombieri–Lang Deductions
+
+In [MordellAndLangDeductions.lean](../ArithmeticJets/MordellAndLangDeductions.lean), exact zero-loss deductions are proved across five Diophantine specifications (`EffectiveMordell`, `MordellPlaneCurves`, `UniformMordellCount`, `UniformMordellCountSharp`, and `UniformBombieriLang`), while leaving the underlying open height, rational-point, and general-type conjectures themselves open:
+
+- **Plane-Curve Effective Mordell Deductions (`effectiveMordell_imp_joint_and_planeCurves`):** Using `PlaneGenus` (`HasLargeHeight G ↔ HasModel G`) and `d = finrank ℚ K`, `statement_imp_jointStatement` and `plane_imp_mordellPlaneCurves` prove `EffectiveMordell.Statement → EffectiveMordell.JointStatement ∧ MordellPlaneCurves.Statement` with exact constant match $`(15 \delta d)^{2 \cdot 10^9 d}`$ and $`(15 \delta d)^{4 \cdot 10^{16} d}`$.
+- **Sharp-to-Effective Uniform Mordell Count (`uniformMordellCountSharp_count_imp_uniformMordellCount`):** Without assuming monotonicity of intermediate iterates, `le_jump_and_invariant` and `le_iterate_jump` prove that `jump G b = G^[G^[99] b] b` preserves the invariant `∀ x, 1 ≤ G x ∧ x ≤ G x` and dominates `G` pointwise, yielding `ack_eleven_le_degreeBound` (`ack 11 (b + 5) ≤ degreeBound b` for all $`b \in \mathbb{N}`$) and `UniformMordellCountSharp.Count → UniformMordellCount.Statement`.
+- **Uniform Bombieri–Lang Point-Counting Deduction & 3-to-2 Reduction (`lang_imp_count`, `uniformBombieriLang_statement_iff`):** For each piece $`Z \in \mathcal{Z}`$ in `Lang`, `vanishingIdeal_isPrime` proves that `Irred X Z` makes the vanishing ideal $`I(Z) \subset k[X_1, \dots, X_N]`$ prime. Passing to $`L = \mathrm{Frac}(k[X_1, \dots, X_N] / I(Z))`$ and coordinate images $`\xi_i`$, `subsingleton_of_irred_not_dominates` tests `∀ e, ¬ Dominates e Z` at $`e = N`$ ($`a_i = X_i`$, $`b = 1`$) to force `adjoin k (Set.range ξ) = ⊥`, making every coordinate constant on $`Z`$ (`Z.Subsingleton`). Covering `points K X ⊆ ⋃₀ 𝒵` then gives `(points K X).encard ≤ 𝒵.encard ≤ B`, proving `Lang → Count` unconditionally and reducing `UniformBombieriLang.Statement` from three conjuncts to `Uniform ∧ Lang`.
+- **Lean 4 Kernel Declarations:** `statement_imp_jointStatement`, `plane_imp_mordellPlaneCurves`, `effectiveMordell_imp_joint_and_planeCurves`, `ack_eleven_le_degreeBound`, `uniformMordellCountSharp_count_imp_uniformMordellCount`, `statement_imp_uniformMordellCount`, `vanishingIdeal`, `vanishingIdeal_isPrime`, `subsingleton_of_irred_not_dominates`, `lang_imp_count`, `uniformBombieriLang_statement_iff`
+- **Executable CI Verification:** [`scripts/verify_mordell_and_lang.py`](../scripts/verify_mordell_and_lang.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
 ## Theory Roadmap Pillar #3: SNC Polydisk Radial Regimes & Conditional Adelic Pluricanonical Capacity (§7)
 
 In [PluricanonicalCapacity.lean](../ArithmeticJets/PluricanonicalCapacity.lean), the three logarithmic radial weight regimes at a full order $m$ boundary pole after angular integration — exponent $0$ (truly unweighted pole density $`\int_r^1 \frac{dt}{t} = -\log r`$), exponent $1$ (borderline single-logarithmic weight $`\int_r^1 \frac{dt}{t(1 - \log t)} = \log(1 - \log r)`$), and exponent $2$ (Carlson–Griffiths Poincaré weight $`c(r) = \int_r^1 \frac{dt}{t(1 - \log t)^2} = 1 - \frac{1}{1 - \log r}`$) — are compared across arbitrary codimension $s$ simple-normal-crossings polydisks $(0, 1]^s$ and coupled conditionally to `Height.logHeight`:

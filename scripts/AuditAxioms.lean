@@ -735,6 +735,23 @@ import Achievements
 #print axioms ClassGroupsAndFields.local_index_bound
 #print axioms ClassGroupsAndFields.statement_iff_two_bounds
 
+-- Effective Mordell, Uniform Mordell Count, and Uniform Bombieri-Lang Deductions
+#print axioms EffectiveMordell.statement_imp_jointStatement
+#print axioms EffectiveMordell.plane_imp_mordellPlaneCurves
+#print axioms EffectiveMordell.effectiveMordell_imp_joint_and_planeCurves
+#print axioms UniformMordellCountSharp.self_le_iterate_of_self_le
+#print axioms UniformMordellCountSharp.apply_le_iterate_of_pos
+#print axioms UniformMordellCountSharp.le_jump_and_invariant
+#print axioms UniformMordellCountSharp.le_iterate_jump
+#print axioms UniformMordellCountSharp.ack_eleven_le_degreeBound
+#print axioms UniformMordellCountSharp.uniformMordellCountSharp_count_imp_uniformMordellCount
+#print axioms UniformMordellCountSharp.statement_imp_uniformMordellCount
+#print axioms UniformBombieriLang.closed_subset
+#print axioms UniformBombieriLang.vanishingIdeal_isPrime
+#print axioms UniformBombieriLang.subsingleton_of_irred_not_dominates
+#print axioms UniformBombieriLang.lang_imp_count
+#print axioms UniformBombieriLang.uniformBombieriLang_statement_iff
+
 -- Theory Roadmap #3: SNC Polydisk & Conditional Adelic Pluricanonical Capacity
 #print axioms ArithmeticJets.PluricanonicalCapacity.unweightedPoleRadial_one
 #print axioms ArithmeticJets.PluricanonicalCapacity.singleLogRadial_one
