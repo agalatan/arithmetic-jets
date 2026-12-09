@@ -275,6 +275,15 @@ import Achievements
 #print axioms ArithmeticJets.Achievements.lcm_rh_cubic_cases_five_to_eight
 #print axioms ArithmeticJets.Achievements.lcm_rh_cubic_cases_one_to_eight
 
+-- Lifting collisions at three
+#print axioms ArithmeticJets.FueterPolya.odd_pow_mod_three
+#print axioms ArithmeticJets.FueterPolya.three_dvd_pow_gap
+#print axioms ArithmeticJets.FueterPolya.three_gap_descent
+#print axioms ArithmeticJets.FueterPolya.first_pair_descent
+#print axioms ArithmeticJets.FueterPolya.second_pair_descent
+#print axioms ArithmeticJets.FueterPolya.three_collision_size
+#print axioms ArithmeticJets.FueterPolya.three_gap_shift
+
 -- Rational collisions of odd powers
 #print axioms ArithmeticJets.FueterPolya.power_gap
 #print axioms ArithmeticJets.FueterPolya.power_span
