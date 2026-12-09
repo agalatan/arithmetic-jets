@@ -56,6 +56,7 @@ from verify_real_sign import verify_real_sign
 from verify_real_spectrum import verify_real_spectrum
 import verify_simultaneous_minima
 from verify_smoothed_lcm import verify_smoothed_lcm
+from verify_kernel_deficit import verify_kernel_deficit
 from verify_certificates import (
     compute_bernoulli_even,
     compute_euler_gamma,
@@ -274,6 +275,38 @@ def verify_discriminant_transfer() -> None:
                 small = sum(p < b**e for p in primes)
                 assert small <= b**e and (b**(len(primes) - small))**e <= m
     print("Discriminant patterns, exponent budget and tower inputs verified.")
+
+
+def verify_two_field_count() -> None:
+    from collections import Counter
+
+    # The independent square classes -1, 2, 3, 5 give successive multiquadratic
+    # extensions unramified outside 2, 6, 30 starting with the first two classes.
+    for m, r, omega, expected in (
+        (1, 0, 0, {1: 1}),
+        (2, 2, 1, {1: 1, 2: 3, 4: 1}),
+        (6, 3, 2, {1: 1, 2: 7, 4: 7, 8: 1}),
+        (30, 4, 3, {1: 1, 2: 15, 4: 35, 8: 15, 16: 1}),
+    ):
+        size = 1 << r
+        counts = Counter()
+        for mask in range(1, 1 << size, 2):
+            subset = {i for i in range(size) if mask & (1 << i)}
+            if all(a ^ b in subset for a in subset for b in subset):
+                counts[size // len(subset)] += 1
+        assert counts == expected and counts[2] <= 2**(1 + omega)
+        assert all(n <= math.factorial(d)**(1 + omega) for d, n in counts.items())
+        assert all(m % p == 0 for p in (2, 3, 5)[:omega])
+
+    for d in range(1, 7):
+        b = math.factorial(d)
+        for g in range(4):
+            k = 2 * (g + 1)
+            primes = (2, 3, 5, 7, 11, 23, 37, 577, 1301)
+            large = [p for p in primes if p >= b**k]
+            assert (b**len(large))**k <= math.prod(large)
+            assert len(primes) - len(large) <= b**k
+    print("Checked multiquadratic subfield counts and the factorial prime split.")
 
 
 def verify_ramification_finiteness() -> None:
@@ -725,6 +758,48 @@ def verify_fueter_values() -> None:
     print("Diagonal valuation obstruction checked for 12 prime and degree combinations.")
 
 
+def verify_weighted_degrees() -> None:
+    """Group weighted rays independently and check the extreme terms of sums of squares."""
+    def value(poly, x, y):
+        return sum(c*x**i*y**j for (i, j), c in poly.items())
+
+    def degree(poly, u, v):
+        return max((u*i + v*j for i, j in poly), default=0)
+
+    def squares(forms):
+        out = {}
+        for form in forms:
+            for (i, j), a in form.items():
+                for (k, l), b in form.items():
+                    key = (i+k, j+l)
+                    out[key] = out.get(key, 0) + a*b
+        return {key: c for key, c in out.items() if c}
+
+    for poly in ({}, {(0, 0): 7}, squares([{(1, 0): 1, (0, 1): -1}]),
+                 squares([{(2, 0): 2, (0, 3): -1, (0, 0): 1}, {(1, 1): 3}])):
+        for u in range(5):
+            for v in range(5):
+                d = degree(poly, u, v)
+                assert d % 2 == 0
+                top = {k: c for k, c in poly.items() if u*k[0] + v*k[1] == d}
+                if len(top) == 1:
+                    ((i, j), coeff), = top.items()
+                    assert coeff > 0 and i % 2 == j % 2 == 0
+                for x in range(-2, 3):
+                    for y in range(-2, 3):
+                        lead = value(top, x, y)
+                        assert lead >= 0
+                        for t in (-3, 0, 2):
+                            ray = sum(c*x**i*y**j*t**(u*i+v*j)
+                                      for (i, j), c in poly.items())
+                            assert ray == value(poly, x*t**u, y*t**v)
+                assert not poly or any(value(top, x, y) for x in (-1, 1) for y in (-1, 1))
+
+    example = {(6, 0): 1, (5, 2): 1, (0, 8): 1}
+    assert [degree(example, *w) for w in ((1, 1), (1, 0), (0, 1), (3, 2))] == [8, 6, 8, 19]
+    assert value(example, (-2)**3, (-2)**2) < 0 < value(example, 2**3, 2**2)
+
+
 def verify_dyadic_endpoints() -> None:
     """Check all odd endpoint ratios in the prime boxes through 1000."""
     survivors = []
@@ -752,6 +827,32 @@ def verify_dyadic_endpoints() -> None:
         if 2*q*q < modulus:
             assert len(ratios) <= 1
     assert survivors == [(5, -1, 5), (11, 7, 5)]
+
+
+def verify_fueter_infinity() -> None:
+    """Replay the boundary argument for quartics with and without a diagonal zero."""
+    for b in range(13):
+        box = {(x, y) for x in range(-b, b + 1) for y in range(-b, b + 1)}
+        bound = (2*b + 1)**2
+        assert len(box) == bound
+        preimages = {(n, n) for n in range(bound + 1)}
+        outside = preimages - box
+        assert outside and len(preimages) > len(box)
+        for x, y in outside:
+            r = max(abs(x), abs(y))
+            n = x**4 - y**4 + x
+            assert r >= b + 1 and 0 <= n <= bound
+            assert 0 <= Fraction(n, r**4) <= Fraction(4, r)
+    for x in range(-8, 9):
+        for y in range(-8, 9):
+            r = max(abs(x), abs(y))
+            if r == 0:
+                continue
+            u, v, t = Fraction(x, r), Fraction(y, r), Fraction(1, r)
+            assert max(abs(u), abs(v)) == 1
+            assert u**4 + v**4 >= 1
+            assert (u**4 - v**4 == 0) == (abs(x) == abs(y))
+            assert u**4 - v**4 + u*t**3 == Fraction(x**4 - y**4 + x, r**4)
 
 
 def verify_fueter_wieferich() -> None:
@@ -1203,6 +1304,30 @@ def verify_achievement_8_cauchy_mirimanoff_and_cubic() -> None:
     print("[8/10] Cauchy-Mirimanoff exact flag equality, Cartan slack >= 2N, & rational cubic verified")
 
 
+def verify_small_prime_cost() -> None:
+    """Compare every degree slice with the common box, including degree zero."""
+    for d in range(10):
+        b = math.factorial(d)
+        n = b**(2*d*d)
+        c = (n*2**d + 2)**d * 2**d
+        w = (d + 1)*(2*c + 1)**(d + 1)*d
+        total = 0
+        for k in range(d + 1):
+            bound = b**(2*k*k)
+            assert n % bound == 0
+            box = (bound*2**k + 2)**k * 2**k
+            total += (2*box + 1)**(k + 1)*k
+        assert total <= w
+        assert (w == 0) == (d == 0)
+        e = d*d*(2*d*d) + d
+        f = (e + 2)*d + d
+        a = (d + 4)**4
+        exponent = d + (f + 2)*(d + 1) + d
+        assert w <= 2**exponent
+        assert exponent <= 4*a*a <= 2**a
+    print("Small-prime Hermite sums and uniform generator costs verified through degree nine.")
+
+
 def verify_common_closure() -> None:
     def discriminant(t):
         return t if t % 4 == 1 else 4 * t
@@ -1270,6 +1395,37 @@ def verify_rational_zeta_factor() -> None:
     if counts != coeff:
         raise AssertionError("Gaussian zeta coefficients disagree with the rational factor")
     print("Rational zeta factor checked on Gaussian ideal norms through 400.")
+
+
+def verify_artin_transport() -> None:
+    """Transport inertia orbit sums in the permutation representation of S4."""
+    from itertools import permutations
+
+    def mul(g, h):
+        return tuple(g[i] for i in h)
+
+    def act(g, orbit):
+        return frozenset(g[i] for i in orbit)
+
+    def orbits(a):
+        return {frozenset((i, a[i])) for i in range(4)}
+
+    a = (1, 0, 3, 2)
+    checks = swaps = 0
+    for g in permutations(range(4)):
+        inv = tuple(g.index(i) for i in range(4))
+        b = mul(mul(g, a), inv)
+        assert {act(g, o) for o in orbits(a)} == orbits(b)
+        for f in permutations(range(4)):
+            if mul(f, a) != mul(a, f):
+                continue
+            lift = mul(mul(g, f), inv)
+            for h in (lift, mul(b, lift)):
+                for o in orbits(a):
+                    assert act(h, act(g, o)) == act(g, act(f, o))
+                    checks += 1
+                    swaps += int(act(f, o) != o)
+    assert (checks, swaps) == (768, 384)
 
 
 def verify_artin_factors() -> None:
@@ -1726,6 +1882,7 @@ def main() -> int:
     verify_inertia_generation()
     verify_discriminant_rank_loss()
     verify_discriminant_transfer()
+    verify_two_field_count()
     verify_ramification_finiteness()
     from verify_szpiro_and_serre import main as verify_szpiro_and_serre_main
     if verify_szpiro_and_serre_main() != 0:
@@ -1741,7 +1898,9 @@ def main() -> int:
     verify_achievement_4_depth1_vs_depth2()
     verify_small_prime_gaps()
     verify_fueter_values()
+    verify_weighted_degrees()
     verify_dyadic_endpoints()
+    verify_fueter_infinity()
     verify_fueter_wieferich()
     verify_minimal_exponents()
     verify_achievement_5_variational_and_subseq_gap()
@@ -1751,10 +1910,12 @@ def main() -> int:
     verify_proportional_centers()
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
+    verify_small_prime_cost()
     verify_common_closure()
     verify_explicit_hermite()
     verify_rational_zeta_factor()
     verify_artin_factors()
+    verify_artin_transport()
     verify_difference_height()
     verify_maximal_subfields()
     verify_dedekind_sieve()
@@ -1778,6 +1939,7 @@ def main() -> int:
     verify_docs_lean_declarations()
     verify_issue2_simultaneous_minima()
     verify_smoothed_lcm()
+    verify_kernel_deficit()
     if verify_hankel_and_theta.main() != 0:
         raise SystemExit(1)
     print("OK: all documented achievements, documentation-to-Lean sync, and Issue #2 checks passed.")
