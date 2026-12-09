@@ -17,7 +17,6 @@ public import ArithmeticJets.SkolemProblem
 public import ArithmeticJets.FueterThree
 public import ArithmeticJets.IntegerRootCutoff
 public import ArithmeticJets.Flags
-public import ArithmeticJets.SharpMordell.SplitDegree
 public import ArithmeticJets.ExplicitHermite
 public import ArithmeticJets.KummerCounting
 public import ArithmeticJets.QuadraticCounting
@@ -28,6 +27,7 @@ public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.ArtinHolomorphic
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import ArithmeticJets.SharpMordell.SplitDegree
 public import ArithmeticJets.DiscriminantTransfer
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import ArithmeticJets.SharpMordell.DiscBound
