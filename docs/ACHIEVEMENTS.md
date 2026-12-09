@@ -18,6 +18,16 @@ This document records the main mathematical results in the manuscript and topic 
 
 ---
 
+## From fixed discriminants to prescribed ramification
+
+[DiscriminantTransfer.lean](../ArithmeticJets/DiscriminantTransfer.lean) proves a sufficient condition for the prescribed-ramification estimate. Write $T_5$ for five iterations of $x \mapsto 2^x$. Suppose the number of subfields of degree $d$ with absolute discriminant $D>0$ is at most $`T_5(2^{(d+4)^4}(h+1)^6) D^{1/(h+1)}`$ for all natural $d,h$. Then the count with ramification supported on $m>0$ is at most $`T_5(2^{7(d+4)^4}(g+1)^6) m^{1/(g+1)}`$. The fixed-discriminant hypothesis has a smaller constant than the original multiplicity conjecture and remains open.
+
+Set $B=2d^2$ and $h+1=2(B+1)(g+1)$. Each prime dividing $m$ allows at most $B+1$ discriminant exponents, and $D \le m^B$. Thus each fiber uses at most half the available exponent of $m$. Primes at least $N=(B+1)^{2(g+1)}$ pay for their exponent choices from the other half. Smaller primes contribute at most $(B+1)^N$. A strict increase in the tower input absorbs this factor along with the change in precision.
+
+The proof uses `exists_discriminant_patterns`, `prime_support_bound`, `discr_rpow_le`, `tower_square_step`, `transfer_cost` and `unramified_of_multiplicity`. The [verification suite](../scripts/verify_achievements.py) checks empty and repeated prime support, the prime cutoff and the strict gap in tower inputs using integer arithmetic.
+
+---
+
 ## Finiteness for prescribed ramification in every degree
 
 Let $K$ have degree $d$ and absolute discriminant $D$. For every prime $p$, the [trace argument](../ArithmeticJets/RamificationFinite.lean) gives $v_p(D)\le 2d^2$. Thus if every prime dividing $D$ divides a fixed positive integer $m$, then $D\mid m^{2d^2}$. Hermite’s theorem gives finiteness of the set of such subfields of $\overline{\mathbb Q}$ in each degree.

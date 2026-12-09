@@ -637,6 +637,14 @@ import Achievements
 #print axioms ArithmeticJets.TraceRank.trace_rank_le_mod_prime
 #print axioms ClassGroupsAndFields.CountingFields.exists_index_le_discr
 
+-- From fixed discriminants to prescribed ramification
+#print axioms ClassGroupsAndFields.CountingFields.exists_discriminant_patterns
+#print axioms ClassGroupsAndFields.CountingFields.prime_support_bound
+#print axioms ClassGroupsAndFields.CountingFields.discr_rpow_le
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.tower_square_step
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.transfer_cost
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.unramified_of_multiplicity
+
 -- Discriminant upper bounds and finiteness with prescribed ramification
 #print axioms ClassGroupsAndFields.CountingFields.cancel_small_factor
 #print axioms ArithmeticJets.Newton.dvd_mul_esymm

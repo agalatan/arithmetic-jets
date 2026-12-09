@@ -153,6 +153,31 @@ def verify_discriminant_rank_loss() -> None:
     print("Trace rank and discriminant divisibility verified at 2, 3 and 5")
 
 
+def verify_discriminant_transfer() -> None:
+    from itertools import product
+
+    for d in range(7):
+        b = 2 * d**2 + 1
+        for g in range(6):
+            e = 2 * (g + 1)
+            h = b * e - 1
+            u = 2**((d + 4)**4) * (h + 1)**6
+            assert b * (e + 1) <= u < 2**(7 * (d + 4)**4) * (g + 1)**6
+            assert Fraction(b - 1, h + 1) + Fraction(1, e) <= Fraction(1, g + 1)
+
+    for m in (1, 2, 12, 72, 210, 2 * 7 * 11 * 83):
+        primes = [p for p in sieve_primes(84) if m % p == 0]
+        for b in (1, 2, 3, 9):
+            patterns = {math.prod(p**k for p, k in zip(primes, ks))
+                        for ks in product(range(b), repeat=len(primes))}
+            assert len(patterns) == b**len(primes)
+            assert all(x > 0 and m**(b - 1) % x == 0 for x in patterns)
+            for e in (2, 4):
+                small = sum(p < b**e for p in primes)
+                assert small <= b**e and (b**(len(primes) - small))**e <= m
+    print("Discriminant patterns, exponent budget and tower inputs verified.")
+
+
 def verify_ramification_finiteness() -> None:
     from itertools import combinations
 
@@ -1086,6 +1111,7 @@ def main() -> int:
     verify_fueter_collisions()
     verify_quadratic_counts()
     verify_discriminant_rank_loss()
+    verify_discriminant_transfer()
     verify_ramification_finiteness()
     verify_achievement_1_arakelov()
     verify_achievement_2_q101_and_gassmann()
