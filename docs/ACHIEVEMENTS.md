@@ -166,3 +166,15 @@ Consequently, a lower bound $a$ on every positive index implies $\mathrm{rad}(D)
 - **Lean 4 Kernel Declarations:** `exceptional_cubic_parametrization`, `exceptional_cubic_outside_boundary`, `cauchy_mirimanoff_poly_roots`, `cauchy_mirimanoff_flag_exact_and_slack`, `min_supermodular`, `flag_truncated_rearrangement_le`, `flag_truncated_le_cartan_untruncated`
 - **Executable CI Verification:** `verify_achievement_8_cauchy_mirimanoff_and_cubic` in [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 - **Manuscript Reference:** [`ArithmeticJetTheory.pdf`](../ArithmeticJetTheory.pdf) §8, Theorem 8.1
+
+---
+
+## Conditional reductions for number field counts
+
+In [FieldCounts.lean](../ArithmeticJets/FieldCounts.lean), `statement_iff` reduces the ten bounds to three estimates with five exponentials. They count fields unramified outside a prescribed set of primes, count fields subject to Malle’s index constraint, and bound class group torsion. Fixing the absolute discriminant $D$ restricts ramification to primes dividing $D$. Summing over $1 \le D \le X$ gives the nearly linear bound. The comparison `five_le_six` also covers the torsion parameter $(d+1)\ell$ when $d,\ell \le g$.
+
+The conditional theorem `malle_of_local_index` assumes that for each prime $p \mid D$ some automorphism $\sigma$ has $`0 < \mathrm{index}_K(\sigma) \le v_p(D)`$. If every positive index is at least $a$, then $\mathrm{rad}(D)^a \le D$. For $D \le X$, summing the unramified estimate over integers $1 \le m \le X^{1/a}$ therefore gives the Malle bound $`C(d,g) X^{1/a + 1/(g+1)}`$. The local hypothesis, unramified estimate and torsion estimate remain open.
+
+The function `verify_field_count_reductions` in [the verification suite](../scripts/verify_achievements.py) checks finite examples of the tower comparison and radical bound.
+
+- **Lean 4 Kernel Declarations:** `statement_iff`, `five_le_six`, `multiplicity_of_unramified`, `nearlyLinear_of_discriminantMultiplicity`, `support_pow_le`, `malle_of_local_index`, `statement_iff_of_local_index`
