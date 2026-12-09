@@ -33,7 +33,7 @@ themselves open), and proves two families of unconditional theorems and cross-ar
      `FixedDegree.AbcRelativeFixedDegree` alone implies uniform all-degrees `SlopeOneWith`.
    - **Four-Parameter Monotonicity, Tower Computability, & Rational `abc`
      (`allFieldsAt_mono`, `slopeOneWith_mono`, `slopeTwoWith_mono`,
-     `primrec_abcRelative_towers`, `allFieldsAt_imp_naturalInequalityAt`,
+     `computable_abcRelative_towers`, `allFieldsAt_imp_naturalInequalityAt`,
      `relativeAt_one_imp_naturalInequalityAt`):**
      Proves upward monotonicity of `AllFieldsAt A B C E` in all four parameters, primitive
      recursiveness and computability of all six explicit tower functions in

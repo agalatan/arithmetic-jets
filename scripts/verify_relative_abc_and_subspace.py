@@ -5,18 +5,20 @@
 Exercises using only the Python standard library (`fractions`, `itertools`, `math`):
 1. `AbcInequalityRelative`:
    - Tightness of the `r = 1` diagonal specialization `RelativeAt 1 n C E -> AllFieldsAt (1 + 1/(n+1)) (C + 2) C E`
-     across number fields of degrees `1..6` (`n = 0` attains `1 + 1/(0+1) + C == C + 2`, plus an
-     explicit negative test rejecting `C + 1` at `n = 0`), four-parameter monotonicity of
-     `AllFieldsAt`, and `F = Q` rational `abc` specialization on coprime triples `a + b = c`.
+     across genuine number-field `(degree, |discr|)` pairs in degrees `1..6` (`n = 0` attains
+     `1 + 1/(0+1) + C == C + 2`, plus a coefficient-loss check showing `C + 1 < 1 + 1 + C` on the
+     diagonal RHS when `|discr F| > 1`), four-parameter monotonicity of `AllFieldsAt`, and `F = Q`
+     rational `abc` specialization on coprime triples `a + b = c`.
 2. `EffectiveSubspace` computability & adelic height identities:
    - Exact agreement of the primitive-recursive recurrence `log2Rec(m)` with `floor(log_2 m)` across
      all `m in [0, 4096]`, and exact adelic `relativeLogHeight = mulHeight` (for `x != 0`), `0` at
-     `x = 0`, and nonnegativity of `affineHeight`, `formHeight`, `listHeight` over `Q` and `Q(i)`
+     `x = 0`, and nonnegativity of `affineHeight`, `formHeight`, `listHeight` over `Q`
      (including `n = 0` and `R = 0`).
 3. `r = 2` Subspace-to-Roth hyperplane height & Northcott finiteness bridge:
    - Exact identity `y_1 != 0`, `x_1 / x_0 == -y_0 / y_1`, and `logHeight_1(x_1 / x_0) == [K:Q] * affineHeight(y)`
-     across orthogonal pairs in `Q^2` and `Q(i)^2`, plus negative check at `x_0 == 0` where `y_1 == 0`
-     can occur, and two-regime Northcott bounding `max(B_1, B_2)`.
+     across orthogonal pairs in `Q^2` and explicit Gaussian rational ratios `r = -y_0 / y_1` in
+     `Q(i)` verified via primitive minimal polynomials in `Z[X]`, negative check at `x_0 == 0`
+     where `y_1 == 0` can occur, and explicit two-branch `max(B_1, B_2)` cutoff checks.
 4. Structural source-fidelity & exact `== 1` `scripts/AuditAxioms.lean` line coverage check.
 """
 
@@ -117,10 +119,10 @@ def rat_tuple_mul_height(xs: tuple[Fraction, ...]) -> Fraction:
 
 
 def verify_relative_abc_diagonal_and_monotone() -> None:
-    # 1A. Diagonal k := F ([F : F] = 1) specialization across degrees 1..6
-    # Fields: (d_F, |discr F|) for Q (1, 1), Q(i) (2, 4), Q(sqrt(5)) (2, 5), cubic (3, 23),
-    # Q(zeta_8) (4, 256), sextic (6, 147).
-    sample_fields = [(1, 1), (2, 4), (2, 5), (3, 23), (4, 256), (6, 147)]
+    # 1A. Diagonal k := F ([F : F] = 1) specialization across genuine number fields of degrees 1..6:
+    # Q (1, 1), Q(i) (2, 4), Q(sqrt(5)) (2, 5), cubic x^3-x-1 (3, 23), Q(zeta_8) (4, 256),
+    # Q(zeta_11)^+ (5, 14641 = 11^4), Q(zeta_7) (6, 16807 = 7^5).
+    sample_fields = [(1, 1), (2, 4), (2, 5), (3, 23), (4, 256), (5, 14641), (6, 16807)]
     diag_checks = 0
     for d_f, disc_abs in sample_fields:
         disc_ratio = math.log(disc_abs) / d_f
@@ -152,7 +154,9 @@ def verify_relative_abc_diagonal_and_monotone() -> None:
                             assert abs(tight_rhs - all_fields_rhs) <= 1e-11
                         diag_checks += 1
 
-    # Negative check: replacing C + 2 by C + 1 fails at n = 0 whenever |discr F| > 1 (e.g. Q(sqrt(5)))
+    # Coefficient-tightness check on the formal diagonal RHS: replacing C + 2 by C + 1 drops
+    # strictly below the RelativeAt 1 0 C E discriminant term (1 + 1/(0+1) + C) * (log |discr F| / [F:Q])
+    # whenever |discr F| > 1 (e.g. Q(sqrt(5))); this tests tightness of the algebraic deduction, not abc failure.
     disc_q5 = math.log(5) / 2.0
     c0 = 3
     tight_n0 = (1.0 + 1.0 + c0) * disc_q5
@@ -266,29 +270,81 @@ def verify_r2_subspace_to_roth_bridge() -> None:
     assert y_bad[0] * x_bad[0] + y_bad[1] * x_bad[1] == 0
     assert y_bad[1] == 0
 
-    # 3B. Same hyperplane orthogonality height identity over K = Q(i) ([K : Q] = 2):
-    # Represent z in Q(i) as (re, im) in Q^2; N_{Q(i)/Q}(a + b i) = a^2 + b^2.
-    # For primitive Gaussian integer pair y = (y_0, y_1) in Z[i]^2 with gcd(N(y_0), N(y_1)) == 1
-    # (so all finite Gaussian prime norms have max(|y_0|_v, |y_1|_v) == 1!),
-    # relativeLogHeight(y) = max(|y_0|, |y_1|)^2 = max(N(y_0), N(y_1)), and
-    # logHeight_1(x_1 / x_0) = 2 * affineHeight(y) = log max(N(y_0), N(y_1))!
+    # 3B. Explicit Gaussian rational ratio r = x_1 / x_0 = -y_0 / y_1 over K = Q(i) ([K : Q] = 2):
+    # Construct r = (r_re, r_im) in Q(i) directly, check y_0 * x_0 + y_1 * x_1 == 0 in Q(i),
+    # construct the primitive minimal polynomial A * X^2 + B * X + C in Z[X] of r (when r_im != 0),
+    # verify A * r^2 + B * r + C == 0 in Q(i), and check its Mahler-measure height log(max(|A|, |C|))
+    # equals 2 * affineHeight(y) independently!
+    def qi_mul(u: tuple[Fraction, Fraction], v: tuple[Fraction, Fraction]) -> tuple[Fraction, Fraction]:
+        return (u[0] * v[0] - u[1] * v[1], u[0] * v[1] + u[1] * v[0])
+
+    def qi_add(u: tuple[Fraction, Fraction], v: tuple[Fraction, Fraction]) -> tuple[Fraction, Fraction]:
+        return (u[0] + v[0], u[1] + v[1])
+
+    def qi_div(u: tuple[Fraction, Fraction], v: tuple[Fraction, Fraction]) -> tuple[Fraction, Fraction]:
+        denom = v[0] * v[0] + v[1] * v[1]
+        assert denom != 0
+        return ((u[0] * v[0] + u[1] * v[1]) / denom, (u[1] * v[0] - u[0] * v[1]) / denom)
+
     qi_pairs = [
-        ((2, 1), (3, -2)),  # N = 5, 13 (coprime!)
-        ((1, 4), (2, 3)),   # N = 17, 13 (coprime!)
-        ((3, 0), (1, 2)),   # N = 9, 5 (coprime!)
+        ((2, 1), (3, -2)),  # N = 5, 13 (coprime in Z[i])
+        ((1, 4), (2, 3)),   # N = 17, 13 (coprime in Z[i])
+        ((3, 0), (1, 2)),   # N = 9, 5 (coprime in Z[i])
     ]
-    for y0, y1 in qi_pairs:
-        n0 = y0[0] ** 2 + y0[1] ** 2
-        n1 = y1[0] ** 2 + y1[1] ** 2
-        assert math.gcd(n0, n1) == 1 and n1 > 0
-        # Choose x = (y_1, -y_0) so y_0 * x_0 + y_1 * x_1 == 0 with x_0 = y_1 != 0:
+    for y0_int, y1_int in qi_pairs:
+        y0 = (Fraction(y0_int[0]), Fraction(y0_int[1]))
+        y1 = (Fraction(y1_int[0]), Fraction(y1_int[1]))
+        x0 = y1
+        x1 = (-y0[0], -y0[1])
+        # Verify orthogonality y_0 * x_0 + y_1 * x_1 == 0 in Q(i):
+        assert qi_add(qi_mul(y0, x0), qi_mul(y1, x1)) == (Fraction(0), Fraction(0))
+        r = qi_div(x1, x0)
+        neg_y0_over_y1 = qi_div((-y0[0], -y0[1]), y1)
+        assert r == neg_y0_over_y1 and r[1] != 0
+        # Primitive minimal polynomial of r = u + v i (v != 0) over Z:
+        # (X - u)^2 + v^2 = X^2 - 2*u*X + (u^2 + v^2); clear denominators & divide by gcd:
+        p1 = -2 * r[0]
+        p0 = r[0] * r[0] + r[1] * r[1]
+        lcm_d = math.lcm(p1.denominator, p0.denominator)
+        a_c = lcm_d
+        b_c = int(p1 * lcm_d)
+        c_c = int(p0 * lcm_d)
+        g_poly = math.gcd(a_c, math.gcd(abs(b_c), abs(c_c)))
+        a_c, b_c, c_c = a_c // g_poly, b_c // g_poly, c_c // g_poly
+        r_sq = qi_mul(r, r)
+        poly_at_r = (
+            Fraction(a_c) * r_sq[0] + Fraction(b_c) * r[0] + Fraction(c_c),
+            Fraction(a_c) * r_sq[1] + Fraction(b_c) * r[1],
+        )
+        assert poly_at_r == (Fraction(0), Fraction(0))
+        # Mahler measure of quadratic with complex conjugate roots |r|^2 = c_c / a_c:
+        # a_c * max(1, |r|)^2 = a_c * max(1, c_c / a_c) = max(a_c, c_c):
+        log_h1_ratio = math.log(max(a_c, c_c))
+        n0 = y0_int[0] ** 2 + y0_int[1] ** 2
+        n1 = y1_int[0] ** 2 + y1_int[1] ** 2
+        assert math.gcd(n0, n1) == 1
         aff_y = 0.5 * math.log(max(n0, n1))
-        log_h1_ratio = math.log(max(n0, n1))
         assert abs(log_h1_ratio - 2.0 * aff_y) <= 1e-12
+
+    # 3C. Explicit two-branch max(B_1, B_2) cutoff check over Q:
+    # Branch 1 (B_1 > B_2, small-height point affineHeight(x) <= B_1):
+    b1_hi, b2_lo = math.log(10.0), math.log(4.0)
+    x_small = (Fraction(1), Fraction(7))  # affineHeight(x) = log(7) <= log(10) = B_1
+    h_ratio_small = math.log(float(rat_tuple_mul_height(x_small)))
+    assert b2_lo < h_ratio_small <= b1_hi <= max(b1_hi, b2_lo)
+    # Branch 2 (B_2 > B_1, large-height x on bounded hyperplane affineHeight(y) <= B_2):
+    b1_lo, b2_hi = math.log(3.0), math.log(11.0)
+    y_hyper = (Fraction(-9), Fraction(2))  # affineHeight(y) = log(9) <= log(11) = B_2
+    x_on_hyper = (Fraction(4), Fraction(18))  # y . x = 0, x_1 / x_0 = 9 / 2
+    assert y_hyper[0] * x_on_hyper[0] + y_hyper[1] * x_on_hyper[1] == 0
+    q_hyper = x_on_hyper[1] / x_on_hyper[0]
+    h_ratio_hyper = math.log(max(abs(q_hyper.numerator), q_hyper.denominator))
+    assert b1_lo < h_ratio_hyper <= b2_hi <= max(b1_lo, b2_hi)
 
     print(
         f"[Track 16B / 3] r=2 Subspace-to-Roth hyperplane height identity verified across "
-        f"{orth_checks} rational pairs + 3 Gaussian Q(i) pairs (with x_0=0 negative check)."
+        f"{orth_checks} rational pairs, 3 explicit Q(i) minimal-polynomial ratios, x_0=0 negative check, "
+        f"and both branches of max(B_1, B_2)."
     )
 
 
