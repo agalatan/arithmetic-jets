@@ -2679,6 +2679,11 @@ def main() -> int:
     verify_mark_interpolation()
     verify_sharp_mordell()
     verify_rank_two()
+    from verify_dedekind_frobenius_filtration import (
+        main as verify_dedekind_frobenius_filtration_main,
+    )
+    if verify_dedekind_frobenius_filtration_main() != 0:
+        raise SystemExit(1)
     verify_skolem()
     from verify_skolem_and_erh import main as verify_skolem_and_erh_main
     if verify_skolem_and_erh_main() != 0:
