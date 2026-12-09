@@ -19,16 +19,6 @@ import Achievements
 #print axioms ClassGroupsAndFields.statement_iff
 #print axioms ClassGroupsAndFields.statement_iff_of_local_index
 
--- Section 1: Abstract Arithmetic Jets, Product Laws, and Three-Site Interpolation
-#print axioms ArithmeticJets.IsJet.dvd_apply
-#print axioms ArithmeticJets.wronskian_dvd_branches
-#print axioms ArithmeticJets.wronskian_dvd_of_isJet
-#print axioms ArithmeticJets.wronskian_dvd_of_isCoprime
-#print axioms ArithmeticJets.poly_wronskian_dvd
-#print axioms ArithmeticJets.defect_iff
-#print axioms ArithmeticJets.interpolate_iff
-#print axioms ArithmeticJets.three_site_poly_interp_iff
-
 -- Quadratic fields with prescribed ramification
 #print axioms ClassGroupsAndFields.CountingFields.exists_quadratic_generator
 #print axioms ClassGroupsAndFields.CountingFields.exists_signed_squarefree
@@ -40,6 +30,16 @@ import Achievements
 #print axioms ClassGroupsAndFields.CountingFields.low_degree_count
 #print axioms ClassGroupsAndFields.CountingFields.unramified_of_degree_le_two
 #print axioms ClassGroupsAndFields.unramified_iff_degree_ge_three
+
+-- Section 1: Abstract Arithmetic Jets, Product Laws, and Three-Site Interpolation
+#print axioms ArithmeticJets.IsJet.dvd_apply
+#print axioms ArithmeticJets.wronskian_dvd_branches
+#print axioms ArithmeticJets.wronskian_dvd_of_isJet
+#print axioms ArithmeticJets.wronskian_dvd_of_isCoprime
+#print axioms ArithmeticJets.poly_wronskian_dvd
+#print axioms ArithmeticJets.defect_iff
+#print axioms ArithmeticJets.interpolate_iff
+#print axioms ArithmeticJets.three_site_poly_interp_iff
 
 -- Section 2: Machine-Verified Depth-1 Counterexample (`ℚ[X^2, X^3]`)
 #print axioms ArithmeticJets.CuspRing.natDegree_ne_one
