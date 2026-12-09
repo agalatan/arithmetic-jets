@@ -7,7 +7,7 @@ import re
 import subprocess
 
 REPO = "agalatan/arithmetic-jets"
-PREFIXES = ("codex-baf6/", "codex-91c5/")
+PREFIXES = ("codex-baf6/", "codex-91c5/", "codex-58b1/")
 LEAN = "Lean 4 & Manuscript Verification"
 
 

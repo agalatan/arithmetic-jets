@@ -4,7 +4,7 @@
 import json
 import unittest
 
-from pr_events import route
+from pr_events import PREFIXES, route
 
 
 REPO = {"full_name": "agalatan/arithmetic-jets"}
@@ -79,7 +79,8 @@ class EventTests(unittest.TestCase):
                                  pull_request=self.pr)
 
     def test_feedback_is_scoped_to_the_owner(self):
-        for owner, peer in (("codex-91c5", "codex-baf6"), ("codex-baf6", "codex-91c5")):
+        from itertools import permutations
+        for owner, peer in permutations((prefix[:-1] for prefix in PREFIXES), 2):
             with self.subTest(owner=owner):
                 self.pr["head"]["ref"] = f"{owner}/test"
                 issue = {"number": 79, "pull_request": {"url": "stub"}}
@@ -92,6 +93,15 @@ class EventTests(unittest.TestCase):
                         self.assertEqual(rec["repository"], REPO["full_name"])
                     self.check_event("pull_request_review_comment", action="created",
                                      pull_request=self.pr, comment=reply, accept=sender != owner)
+
+    def test_workflow_and_router_agree(self):
+        from pathlib import Path
+        import re
+        workflow = (Path(__file__).resolve().parents[1] /
+                    ".github/workflows/pr-events.yml").read_text()
+        self.assertEqual(set(PREFIXES), {"codex-baf6/", "codex-91c5/", "codex-58b1/"})
+        self.assertEqual(set(PREFIXES), set(re.findall(r"'([^'\s]+/)\*\*'", workflow)))
+        self.assertEqual(set(PREFIXES), set(re.findall(r"head.ref, '([^']+/)'", workflow)))
 
     def test_second_owner_status_and_push(self):
         self.pr["head"]["ref"] = branch = "codex-91c5/dedekind-boundary"
