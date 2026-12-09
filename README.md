@@ -14,6 +14,8 @@ Across [the core](ArithmeticJets.lean), [topic modules](ArithmeticJets/) and [ac
 
 **Number field counts.** The [Kummer reduction](ArithmeticJets/KummerCounting.lean) proves that ten explicit bounds, including class-group torsion and the Malle upper bound, are equivalent to one prescribed-ramification estimate with the original five-exponential constant. The [remaining inequality](ArithmeticJets/AboveTower.lean) concerns only degrees at least three and squarefree moduli strictly above an explicit fourfold tower. It remains open.
 
+For fields whose [normal closures have 2-power degree](ArithmeticJets/TwoFieldCount.lean), the estimate holds in every degree. The number of degree $d$ fields ramified only at prime divisors of $m>0$ in this family is at most $(d!)^{1+\omega(m)}$, where $\omega(m)$ counts distinct prime divisors.
+
 ---
 
 ## Major Achievements Proven in This Repository
@@ -104,6 +106,7 @@ Run `node scripts/triangles.js` to check all 646,422 maximal minors in odd dimen
 | **Weighted LCM Sum** | Exponent-one target $S(t) > \frac{2}{3}t^3 - t^{5/2}$ | Kernel: $1 \le t \le 25$; floating point: $t \le 10^5$; exact integer replay: $t \le 10^7$ | Lean: `lcm_rh_target_one_to_twentyFive`; `scripts/lcm_crossings.js` |
 | **Global Wronskian** | Least three-site affine error of a non-collinear global jet, coprime $a, b > 0$, $a + b = c$ | $\frac{\mathrm{divRadical}(abc)}{2c}$, attained by a global jet | Lean: `fits_iff` |
 | **Odd-Power Collisions** | Height of a rational collision of $a^n + 3b^n$ | $n \le H\log 7 < 2H$ | Lean: `exponent_le_log`, `collision_size` |
+| **Signed Prime Boxes** | [Injectivity of $x^q + 3y^q$ on integer pairs](docs/ACHIEVEMENTS.md#which-odd-endpoints-can-survive-a-collision) | $-q \le x,y \le q$ for every prime $5 \le q \le 1000$ | Lean: `separates_box_thousand` |
 | **Padé–Chudnovsky ($\sqrt[3]{2}$)** | Content density $b_\ast$ & asymptotic irrationality exponent $\kappa(b_\ast)$ | $b_\ast = \frac{3}{2}\log 3 - \frac{\pi}{2\sqrt{3}} \approx 0.74101875$; $\kappa(0) \approx 2.94709 < 2.948$; $\kappa(b_\ast) \approx 2.42971 < 2.430$ | `scripts/verify_certificates.py` (§9, Thm. 9.2) |
 
 ---
@@ -133,6 +136,8 @@ Lean proves the number-field Euler product and nonvanishing for $\Re(s)>1$. Both
 ## Weighted LCM crossings
 
 [Signed quadratic kernels](docs/ACHIEVEMENTS.md#direct-quadratic-kernels-for-the-weighted-lcm) give a direct zeta-free lower bound for the weighted sum. Lean proves $S(t)\ge 0.66t^3-3.2525t^2$ for every integer $t\ge16$ and the strict §6(a) target through 21,513. A separate exact Python certificate gives $S(t)\ge0.666029t^3-187t^2$ for $t\ge880$. The all-height target remains open.
+
+[Möbius rigidity](docs/ACHIEVEMENTS.md#möbius-rigidity-and-the-number-of-weights) forces a cubic coefficient deficit of at least $8/(2835K^2)$ for every such kernel with $K$ weights. Lean proves this independently of how large the indices are.
 
 [The crossing argument](docs/LcmCrossings.pdf) ([TeX](docs/LcmCrossings.tex)) reduces §6(a) at exponent one to prime powers whose LCM jump straddles the slope of the target. Any failure at $t$ yields a crossing below $64t^2$ with at least as large a deficit. [Lean](ArithmeticJets/LcmCrossings.lean) proves the finite reduction and makes the cofinal positivity hypothesis explicit. The note proves that hypothesis by elementary estimates. Positivity at all crossings remains open.
 
@@ -194,7 +199,7 @@ python3 scripts/verify_achievements.py
 python3 scripts/check_tex_sync.py
 python3 scripts/verify_certificates.py
 
-# 5. Recompile the LaTeX manuscript cleanly from source
+# 5. Recompile the LaTeX manuscript from source (local only: CI does not build PDFs)
 mkdir -p /tmp/texbuild
 pdflatex -interaction=nonstopmode -halt-on-error -output-directory /tmp/texbuild ArithmeticJetTheory.tex
 pdflatex -interaction=nonstopmode -halt-on-error -output-directory /tmp/texbuild ArithmeticJetTheory.tex
