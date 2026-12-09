@@ -969,6 +969,38 @@ def verify_achievement_6_lcm_erh_and_decoder() -> None:
     )
 
 
+def verify_center_lift() -> None:
+    """Check the central remainder and lift against local solutions with both gap signs."""
+    for n in range(1, 21):
+        for z in range(-9, 10):
+            for h in range(-9, 10):
+                rem = (z+h)**n - (z-h)**n - 2*n*h*z**(n-1)
+                assert rem % h**3 == 0 if h else rem == 0
+
+    for n in (5, 11, 17, 23, 35):
+        for c in range(9):
+            for b in range(9):
+                for k in range(9):
+                    residual = (c+3*k)**n - c**n - 3*((b+k)**n - b**n)
+                    if residual % 9 == 0:
+                        assert k % 3 == 0
+        for gap in (3, 9, 27):
+            modulus = gap**2
+            # One full residue system for M, starting high enough for both maxima.
+            for sign in (-1, 1):
+                hits = []
+                for m in range(2*gap, 2*gap + modulus):
+                    a, c = sign*m, sign*(m-3*gap)
+                    d, b = sign*(m-1), sign*(m-1-gap)
+                    assert max(abs(a), abs(c)) == 1 + max(abs(b), abs(d)) == m
+                    residual = a**n - c**n - 3*(d**n - b**n)
+                    if residual % (3*gap*modulus) == 0:
+                        assert (2*m - 2*gap - 1) % modulus == 0
+                        assert modulus + 2*gap + 1 <= 2*m
+                        hits.append(m)
+                assert hits == [gap + (modulus + 1)//2]
+
+
 def verify_proportional_centers() -> None:
     """Check strict convexity, the telescoping sum, and both endpoint orientations."""
     for n in (3, 5, 7, 9, 15):
@@ -1543,6 +1575,33 @@ def verify_field_count_reductions() -> None:
     print("Field-counting examples passed for tower inputs and radical cutoffs")
 
 
+def verify_sharp_mordell() -> None:
+    """Guard the supplied predicates and exercise the diagonal transfer over exact rationals."""
+    import hashlib
+
+    # SharpMordellConjecture.lean from statements_only.tar.gz, from the first option
+    # to the end of the namespace, excluding only the placeholder theorem.
+    defs = (ROOT / "ArithmeticJets/SharpMordell/Defs.lean").read_text(encoding="utf-8")
+    normalized = " ".join(defs[defs.index("set_option autoImplicit"):].split())
+    digest = "132793282dd3568843c726a934d3624ea8c33393bd401eb22336bbc135c5f76c"
+    assert hashlib.sha256(normalized.encode()).hexdigest() == digest
+
+    for g in range(5):
+        for n in range(1, 8):
+            if 2 * g + n <= 3:
+                continue
+            assert 2 * g + (n - 1) > 2
+            for degree in (1, 2, 7):
+                for eps in (Fraction(1, 17), Fraction(2, 3), Fraction(1)):
+                    s = max(degree, g + n - 1, math.ceil(1 / eps) - 1)
+                    assert g + n <= s + 1 and 1 <= eps * (s + 1)
+                    for mass in (0, 3, 31):
+                        for shift in (-5, 0, 4):
+                            w = (1 + Fraction(1, s + 1)) * Fraction(mass, degree) + shift
+                            assert w * degree <= (1 + eps) * mass + abs(shift) * s
+    print("Sharp Mordell definitions and diagonal height transfer verified")
+
+
 def verify_skolem_algorithms() -> None:
     """Check the two coefficient conventions and the strict periodicity cutoff."""
     def orbit(coefficients, initial, count):
@@ -1670,6 +1729,7 @@ def main() -> int:
     verify_achievement_5_variational_and_subseq_gap()
     verify_three_gaps()
     verify_achievement_6_lcm_erh_and_decoder()
+    verify_center_lift()
     verify_proportional_centers()
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
@@ -1687,6 +1747,7 @@ def main() -> int:
     verify_two_group_count()
     verify_kummer_ramification()
     verify_field_count_reductions()
+    verify_sharp_mordell()
     verify_rank_two()
     verify_skolem()
     verify_skolem_algorithms()
