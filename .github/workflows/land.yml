@@ -10,16 +10,26 @@ name: Land a Pull Request (/land)
 #    from a different agent family (`scripts/review.sh`).
 # If valid, queues the PR at `headRefOid` with label `LAND:<sha>` (`scripts/land_queue.py`).
 #
-# The `dispatch` job then starts the oldest queued landing, unless one is already running: it
-# dispatches `.github/workflows/lean.yml` (`land=true`) bound to `(PR, sha)` and marks the PR
-# `LANDING`. Landings therefore run one at a time, each against the trunk it will land on.
+# The `dispatch` job then starts the next landing train, unless one is already running: it
+# takes up to `LAND_TRAIN_MAX` (default 6) valid PRs from the head of the queue, marks them
+# `LANDING` and dispatches `.github/workflows/lean.yml` on trunk (`land=true`,
+# `train=<pr>:<sha>,...`). That run merges the members into trunk in queue order, verifies
+# the merged tree once and lands them with one push. A PR labelled `LAND-SOLO` travels alone.
+# Only one train runs at a time, each against the trunk it will land on.
 # The job also runs when a landing run ends (`workflow_dispatch` from lean.yml's `release`
-# job) and on a timer, which clears a queue left behind by a cancelled or crashed run.
+# job, and `workflow_run`) and on a timer, which clears a queue left behind by a cancelled
+# or crashed run.
 
 on:
   issue_comment:
     types: [created]
   workflow_dispatch:
+  # Every dispatched verification run that ends. The `release` job of a landing run starts
+  # the dispatcher itself; this also covers a run whose `release` job never ran (cancelled,
+  # or started by an older lean.yml), so the queue does not sit idle until the timer.
+  workflow_run:
+    workflows: ["Lean 4 & Manuscript Verification"]
+    types: [completed]
   schedule:
     - cron: '*/10 * * * *'
 
@@ -52,6 +62,7 @@ jobs:
           COMMENTER: ${{ github.event.comment.user.login }}
           ASSOCIATION: ${{ github.event.comment.author_association }}
           OWNER: ${{ github.repository_owner }}
+          LAND_TRAIN_MAX: ${{ vars.LAND_TRAIN_MAX || '6' }}
         run: |
           set -euo pipefail
           source scripts/agent_ids.sh
@@ -112,11 +123,17 @@ jobs:
           python3 scripts/land_queue.py enqueue "$PR" "$sha"
 
   dispatch:
-    name: Start the next queued landing
+    name: Start the next landing train
     needs: [land]
     # Runs after an accepted /land, after a landing run ends, and on the timer. Not after
-    # unrelated comments (the land job is skipped) or refused requests (it fails).
-    if: ${{ always() && (github.event_name != 'issue_comment' || needs.land.result == 'success') }}
+    # unrelated comments (the land job is skipped), refused requests (it fails), or ordinary
+    # push and pull-request verification runs.
+    if: >-
+      ${{ always() && (
+        (github.event_name == 'issue_comment' && needs.land.result == 'success') ||
+        (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'workflow_dispatch') ||
+        (github.event_name != 'issue_comment' && github.event_name != 'workflow_run')
+      ) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     # One dispatcher at a time. A newer pending run may replace an older pending one; that is
@@ -128,7 +145,9 @@ jobs:
       - name: Checkout default branch
         uses: actions/checkout@v4
 
-      - name: Start the oldest queued landing if none is running
+      - name: Start the next landing train if none is running
         env:
           GH_TOKEN: ${{ github.token }}
+          # Optional repository variable: the largest landing train (1 lands PRs one by one).
+          LAND_TRAIN_MAX: ${{ vars.LAND_TRAIN_MAX || '6' }}
         run: python3 scripts/land_queue.py next
