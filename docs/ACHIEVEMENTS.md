@@ -194,7 +194,7 @@ If $n=mk$ is odd, first raise both coordinates to the power $k$, then apply the 
 ## Artin products over finite primes
 
 For any finite-dimensional complex representation and any choice of its local Artin
-factors, the reciprocal Euler product converges to a nonzero value when $\Re(s)>1$.
+factors, the reciprocal Euler product is holomorphic and nonzero when $\Re(s)>1$.
 This includes ramified primes and the case where inertia has no fixed vectors.
 Entire continuation for the nontrivial irreducible representations remains open.
 
@@ -203,10 +203,29 @@ so a determinant in dimension at most $d$ satisfies
 $|\det(1-zA)-1|\le (2^d-1)|z|$ for $|z|<1$.
 The nonzero Dedekind zeta residue gives summability of the ideal weights in this
 half-plane. Restricting to primes and taking $z=(N\mathfrak p)^{-s}$ proves
-absolute convergence. The nonvanishing of each determinant permits inversion.
+absolute convergence. For any $a>1$, the same argument gives the common
+summable bound $(2^d-1)(N\mathfrak p)^{-a}$ on $\Re(s)>a$.
+The forward products of entire local factors therefore converge locally uniformly.
+Their nonzero limit has a holomorphic reciprocal. Taking $a$ between one and the
+real part of each point covers the full half-plane.
 
-- **Lean 4 Kernel Declarations:** `det_estimate_of_pow_eq_one`, `summable_prime_norm`, `summable_factor_sub_one`, `hasProd_artin`, `artin_hasProd_iff`
-- The [Lean proof](../ArithmeticJets/ArtinProduct.lean) treats every representation. The [CI replay](../scripts/verify_achievements.py) checks permutation actions by exact rational arithmetic.
+- **Lean 4 Kernel Declarations:** `det_estimate_of_pow_eq_one`, `summable_prime_norm`, `summable_factor_sub_one`, `hasProd_artin`, `artin_hasProd_iff`, `factor_bound_on_halfPlane`, `differentiableOn_artinProduct`, `artin_condition_iff`
+- The [convergence proof](../ArithmeticJets/ArtinProduct.lean) and [holomorphy proof](../ArithmeticJets/ArtinHolomorphic.lean) treat every representation. The [CI replay](../scripts/verify_achievements.py) checks permutation actions by exact rational arithmetic.
+
+---
+
+## How divisibility by three constrains a collision
+
+Consider a primitive integer solution of $a^n-c^n=3(d^n-b^n)$ with odd $n$, distinct input pairs and largest absolute coordinate $H$. Write $v=v_3(n)$. Odd powers preserve every residue class modulo three, so $a$ and $c$ agree modulo three. [FueterThree.lean](../ArithmeticJets/FueterThree.lean) gives three cases.
+
+- If $3^k$ divides both $a$ and $c$, with $k\ge 1$, then $3^{kn-1-v}$ divides $d-b$.
+- If $3^k$ divides both $b$ and $d$, with $k\ge 1$, then $3^{kn+1-v}$ divides $a-c$.
+- Otherwise $v_3(a-c)=1+v_3(d-b)$, even when three divides the exponent.
+
+In the first two cases, primitivity prevents the other pair from sharing a factor of three. Lifting the exponent on that pair removes exactly $v$ powers from the divisibility bound. Since both differences are nonzero and have absolute value at most $2H$, these cases require $3^{n-1-v}\le 2H$. This strengthens the size obstruction on those residue classes. It leaves large solutions and the third case open.
+
+- **Lean 4 Kernel Declarations:** `odd_pow_mod_three`, `three_dvd_pow_gap`, `three_gap_descent`, `first_pair_descent`, `second_pair_descent`, `three_collision_size`, `three_gap_shift`
+- The verification suite checks all three cases on primitive cubic collisions and tests the lifting identity for several odd exponents.
 
 ---
 
