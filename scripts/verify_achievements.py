@@ -2650,6 +2650,9 @@ def main() -> int:
     verify_pole_gaps()
     verify_pole_generators()
     verify_achievement_4_depth1_vs_depth2()
+    from verify_depth_two_interpolation import main as verify_depth_two_interpolation_main
+    if verify_depth_two_interpolation_main() != 0:
+        raise SystemExit(1)
     verify_small_prime_gaps()
     verify_dyadic_prime_boxes()
     verify_fueter_values()
