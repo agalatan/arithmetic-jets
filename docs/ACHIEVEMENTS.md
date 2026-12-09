@@ -214,6 +214,32 @@ with base point zero attains the upper bound over the rationals.
 - **Lean 4 Kernel Declarations:** `DifferenceHeight.affine`, `restrict_le`, `ratio_le`, `signed_le`, `two_values`, `small`, `three`, `three_normalized`, `centered_bounds`, `normalized_bounds`, `sharp_example`
 - The rational checks clear denominators and divide by the common gcd before comparing heights.
 
+### Comparing a tuple with its triples
+
+Write $H$ for the logarithmic height of all ordered differences. Choose two
+indices $o,j$ with $y_o\ne y_j$. The [anchored sum](../ArithmeticJets/DifferenceHeight/Anchored.lean)
+satisfies
+
+$$
+H(y) \le \sum_{i\ne o,j} H(y_o,y_j,y_i) + [K:\mathbb{Q}]\log 2.
+$$
+
+After sending the anchors to zero and one, the normalized coordinates occur in
+the Segre product of the individual projective pairs. Its height is the sum of
+their heights. Passing to all differences costs the archimedean error only once.
+
+Even the largest height among **all** triples can fall arbitrarily far short.
+For integers $p\ge 2$, the [quadruple](../ArithmeticJets/DifferenceHeight/Quadruple.lean)
+$(0,p,2p-1,p(2p-1))$ has height $\log(p(2p-1))$ because the differences are
+primitive. Deleting any one entry and dividing the remaining differences by
+$p-1$, $2p-1$, $p$ or $1$, respectively, gives integers of absolute value at
+most $2p$. Thus every triple has height at most $\log(2p)$, even with repeated
+indices. The [unbounded gap](../ArithmeticJets/DifferenceHeight/Gap.lean)
+rules out a maximum plus a fixed constant. The sharp conductor bound remains open.
+
+- **Lean 4 Kernel Declarations:** `anchored_sum_erase`, `quad_height`, `quad_omit_le`, `quad_triple_le`, `unbounded_triple_gap`
+- The rational tests check all distinct anchor values on a finite grid and all 64 ordered triples for each of 100 quadruples.
+
 ---
 
 ## Prime factors after cancelling the common gap
@@ -485,6 +511,19 @@ In the first two cases, primitivity prevents the other pair from sharing a facto
 
 - **Lean 4 Kernel Declarations:** `odd_pow_mod_three`, `three_dvd_pow_gap`, `three_gap_descent`, `first_pair_descent`, `second_pair_descent`, `three_collision_size`, `three_gap_shift`
 - The verification suite checks all three cases on primitive cubic collisions and tests the lifting identity for several odd exponents.
+
+---
+
+## Degree on every rational line
+
+If a polynomial $F$ is injective on $\mathbb{Q}^2$, its restriction $F(a+ut,b+vt)$ has degree at least three for every rational direction $(u,v)\ne(0,0)$ and every rational base point. In particular, a polynomial bijection must have total degree at least three. The line test also excludes some higher-degree polynomials. For example, $x^5-y^5+y^2$ restricts to $t^2$ on the diagonal.
+
+The [curve argument](../ArithmeticJets/FueterLines.lean) works on any injectively parametrized proper subset with polynomial restriction. A quadratic takes equal values at opposite offsets from its vertex. An injective restriction of degree at most two must therefore be affine with nonzero slope. It takes every rational value, including the value of a point outside the subset, contradicting injectivity.
+
+Thus it suffices to prove the no-bijection assertion for polynomials passing every line test. This remaining case of the supplied rational pairing problem is open.
+
+- **Lean 4 Kernel Declarations:** `low_degree_surjective`, `proper_curve_degree`, `line_injective_not_surjective`, `line_eval`, `line_degree_le`, `line_degree_ge`, `pairing_degree_ge`, `no_pairing_iff_line_test`
+- The function `verify_fueter_lines` checks rational reflection and affine collisions, including degree drops along a diagonal.
 
 ---
 
