@@ -16,12 +16,33 @@ source "${SCRIPT_DIR}/agent_ids.sh"
 MAIN="$(git -C "${SCRIPT_DIR}/.." rev-parse --show-toplevel)"
 AGENT="${AGENT_ID:-}"
 
+PRIMARY_MAIN="$(cd "$(dirname "$(git -C "${SCRIPT_DIR}/.." rev-parse --path-format=absolute --git-common-dir)")" && pwd -P)"
+
 status_only() {
-  local trunk remote_sha local_sha
+  local trunk remote_sha local_sha remote_full built
   trunk="$(detect_trunk_branch "$MAIN")"
   remote_sha="$(git -C "$MAIN" rev-parse --short "origin/${trunk}" 2>/dev/null || echo "unknown")"
   local_sha="$(git -C "$MAIN" rev-parse --short "refs/heads/${trunk}" 2>/dev/null || echo "unset")"
   echo "trunk = ${trunk} (local = ${local_sha}, origin/${trunk} = ${remote_sha})"
+  remote_full="$(git -C "$PRIMARY_MAIN" rev-parse "origin/${trunk}" 2>/dev/null || true)"
+  built="$(cat "${PRIMARY_MAIN}/.lake/trunk-cache/built-commit" 2>/dev/null || true)"
+  if [[ -n "$built" && "$built" == "$remote_full" ]]; then
+    echo "local build cache (.lake/trunk-cache): ${trunk} ${built:0:7}, current"
+  elif [[ -n "$built" ]]; then
+    echo "local build cache (.lake/trunk-cache): ${trunk} ${built:0:7}; origin/${trunk} is ${remote_sha}"
+  else
+    echo "local build cache (.lake/trunk-cache): none published yet"
+  fi
+}
+
+packages_check() {
+  local top msg
+  top="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+  [[ -n "$top" && "$top" != "$PRIMARY_MAIN" && -f "${top}/lake-manifest.json" && -e "${top}/.lake/packages" ]] || return 0
+  if ! msg="$(bash "${SCRIPT_DIR}/package_store.sh" --check-pins "$top" 2>&1)"; then
+    echo "ACTION: ${top}: ${msg}"
+    echo "        Before any lake command run: (cd ${top} && scripts/package_store.sh --if-needed)"
+  fi
 }
 
 owner_of() {
@@ -220,4 +241,5 @@ else
 fi
 
 echo "${TRUNK} = $(git -C "$MAIN" rev-parse --short "refs/heads/${TRUNK}") (origin/${TRUNK} = $(git -C "$MAIN" rev-parse --short "origin/${TRUNK}"))"
+packages_check
 audit_branches "$TRUNK"

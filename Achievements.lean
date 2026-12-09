@@ -8,6 +8,7 @@ public import ArithmeticJets.HankelRigidity
 public import ArithmeticJets.SzpiroAndSerreReductions
 public import ArithmeticJets.KummerFibers
 public import ArithmeticJets.FueterGaps
+public import ArithmeticJets.BombieriLangSizedData
 public import ArithmeticJets.FueterValues
 public import ArithmeticJets.FueterDyadic
 public import ArithmeticJets.FueterInfinity
@@ -43,6 +44,7 @@ public import ArithmeticJets.ThreeMarksGeneralPosition
 public import ArithmeticJets.SpectrumList
 public import ArithmeticJets.Flags
 public import ArithmeticJets.CubicIdealFactors
+public import ArithmeticJets.IteratedFrobeniusTower
 public import ArithmeticJets.InertiaGeneration
 public import ArithmeticJets.SmallPrimeCost
 public import ArithmeticJets.ExplicitHermite
@@ -77,7 +79,9 @@ public import ArithmeticJets.SmoothedLcm
 public import ArithmeticJets.KernelRigidity
 public import ArithmeticJets.ArtinOrbits
 public import ArithmeticJets.ArtinHolomorphic
+public import ArithmeticJets.ArtinSplitting
 public import ArithmeticJets.ArtinUnique
+public import ArithmeticJets.ArtinPrimes
 public import ArithmeticJets.CarlsonGriffiths.Radial
 public import ArithmeticJets.SharpMordell.FiniteDisc
 public import ArithmeticJets.CarlsonGriffiths.Submean
@@ -94,8 +98,11 @@ public import ArithmeticJets.DifferenceHeight.BaseChange
 public import ArithmeticJets.DifferenceHeight.Gap
 public import ArithmeticJets.SampledGrowth
 public import ArithmeticJets.ErdosSzemerediAndDedekind
+public import ArithmeticJets.TorsionAndSzpiroReductions
 public import ArithmeticJets.DifferenceHeight.RootHeight
+public import ArithmeticJets.DifferenceHeight.RootDegree
 public import ArithmeticJets.PluricanonicalCapacity
+public import ArithmeticJets.SkolemAndErhReductions
 public import ArithmeticJets.MellinLandau
 
 /-!

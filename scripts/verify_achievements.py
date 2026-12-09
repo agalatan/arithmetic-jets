@@ -47,9 +47,11 @@ import sys
 from verify_order_two import verify_order_two
 from verify_height_field import verify_height_field
 from verify_root_height import verify_root_height
+from verify_root_degree import verify_root_degree
 from verify_zilber_pink import main as verify_zilber_pink_main
 from verify_skolem import verify_skolem
 from verify_finite_disc import verify_finite_disc
+import verify_bombieri_lang_sized_data
 from verify_sampled_and_sumproduct import main as verify_sampled_and_sumproduct_main
 from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
@@ -1719,6 +1721,48 @@ def verify_common_closure() -> None:
     print("Checked discriminant primes for pairs of signed quadratic radicands.")
 
 
+def verify_artin_split() -> None:
+    """Sign-twisted S3 permutation module = sign line plus sum-zero plane."""
+    from itertools import permutations
+
+    def mul(g, h):
+        return tuple(g[i] for i in h)
+
+    def act(g, x):
+        sign = (-1)**sum(g[i] > g[j] for i in range(3) for j in range(i+1, 3))
+        return tuple(sign * x[g.index(i)] for i in range(3))
+
+    def det(m):
+        a, b, c = m
+        return (a[0]*(b[1]*c[2]-b[2]*c[1]) - a[1]*(b[0]*c[2]-b[2]*c[0])
+                + a[2]*(b[0]*c[1]-b[1]*c[0]))
+
+    identity = (0, 1, 2)
+    checks = 0
+    for a in permutations(range(3)):
+        inertia = {identity, a, mul(a, a)}
+        for f in permutations(range(3)):
+            if {mul(f, h) for h in inertia} != {mul(h, f) for h in inertia}:
+                continue
+
+            def image(x):
+                # Compose the inertia projector with f. The kernel contributes determinant one.
+                return act(f, tuple(Fraction(sum(act(h, x)[i] for h in inertia), len(inertia))
+                                    for i in range(3)))
+
+            line = image((1, 1, 1))
+            assert line[0] == line[1] == line[2]
+            u, v = image((1, 0, -1)), image((0, 1, -1))
+            assert sum(u) == sum(v) == 0
+            columns = [image(e) for e in ((1, 0, 0), (0, 1, 0), (0, 0, 1))]
+            for z in (-2, -1, 0, 1, 2):
+                full = det([[int(i == j) - z*columns[j][i] for j in range(3)] for i in range(3)])
+                plane = (1-z*u[0])*(1-z*v[1]) - z*z*u[1]*v[0]
+                assert full == (1-z*line[0])*plane
+                checks += 1
+    assert checks == 120
+
+
 def verify_explicit_hermite() -> None:
     from itertools import product
 
@@ -1983,6 +2027,56 @@ def verify_dedekind_sieve() -> None:
     print("Dedekind sieve verified at ramified, split and inert Gaussian primes.")
 
 
+def verify_prime_orbits(group, subgroups, generated) -> None:
+    """Compare Frobenius cycles on I-orbits of G/H with H-orbits of primes G/D."""
+    mul = {(a, b): tuple(a[i] for i in b) for a in group for b in group}
+    inv = {g: tuple(g.index(i) for i in range(len(g))) for g in group}
+
+    def labels(left, right):
+        # Label all elements in a double coset by the smallest representative.
+        result = {}
+        for g in group:
+            if g not in result:
+                for a in left:
+                    for b in right:
+                        result[mul[mul[a, g], b]] = g
+        return result
+
+    cases = ramified = 0
+    for d in subgroups:
+        primes = {h: labels(h, d) for h in subgroups}
+        for inertia in subgroups:
+            if not inertia <= d:
+                continue
+            lifts = [s for s in d if generated(inertia | {s}) == d
+                     and all(mul[mul[s, i], inv[s]] in inertia for i in inertia)]
+            if not lifts:
+                continue
+            for h in subgroups:
+                orbit = labels(inertia, h)
+                target = {g: primes[h][inv[g]] for g in group}
+                assert all(target[g] == target[orbit[g]] for g in group)
+                for s in lifts:
+                    step = {x: orbit[mul[s, x]] for x in set(orbit.values())}
+                    assert all(step[orbit[g]] == orbit[mul[s, g]] for g in group)
+                    remaining = set(step)
+                    seen = set()
+                    while remaining:
+                        start = x = min(remaining)
+                        assert target[x] not in seen
+                        seen.add(target[x])
+                        while x in remaining:
+                            assert target[x] == target[start]
+                            remaining.remove(x)
+                            x = step[x]
+                        assert x == start
+                    assert seen == set(primes[h].values())
+                    cases += 1
+                    ramified += len(inertia) > 1
+    assert 0 < ramified < cases
+    print(f"Prime orbit bijections verified on {cases} S4 cases ({ramified} ramified).")
+
+
 def verify_compositum_splits() -> None:
     """Check all ordered compositum cuts in the reversed subgroup lattice of S₄."""
     from collections import Counter
@@ -2018,6 +2112,8 @@ def verify_compositum_splits() -> None:
                     subgroups.add(K)
                     pending.append(K)
     assert len(subgroups) == 30
+
+    verify_prime_orbits(group, subgroups, generated)
 
     # Each field is represented by its fixing subgroup, reversing inclusion.
     def meet(X, Y):
@@ -2400,7 +2496,12 @@ def main() -> int:
     verify_ideal_cube_cover()
     verify_inertia_generation()
     verify_discriminant_rank_loss()
+    if verify_bombieri_lang_sized_data.main() != 0:
+        raise SystemExit(1)
     verify_discriminant_transfer()
+    from verify_iterated_frobenius_tower import main as verify_iterated_frobenius_tower_main
+    if verify_iterated_frobenius_tower_main() != 0:
+        raise SystemExit(1)
     verify_two_field_count()
     verify_ramification_finiteness()
     from verify_szpiro_and_serre import main as verify_szpiro_and_serre_main
@@ -2440,7 +2541,11 @@ def main() -> int:
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
     verify_small_prime_cost()
     verify_common_closure()
+    verify_artin_split()
     verify_explicit_hermite()
+    from verify_torsion_and_szpiro import main as verify_torsion_and_szpiro_main
+    if verify_torsion_and_szpiro_main() != 0:
+        raise SystemExit(1)
     verify_rational_zeta_factor()
     from verify_relative_abc_and_subspace import main as verify_relative_abc_and_subspace_main
     if verify_relative_abc_and_subspace_main() != 0:
@@ -2451,6 +2556,7 @@ def main() -> int:
     verify_difference_height()
     verify_height_field()
     verify_root_height()
+    verify_root_degree()
     verify_maximal_subfields()
     verify_dedekind_sieve()
     verify_compositum_splits()
@@ -2477,6 +2583,9 @@ def main() -> int:
     verify_sharp_mordell()
     verify_rank_two()
     verify_skolem()
+    from verify_skolem_and_erh import main as verify_skolem_and_erh_main
+    if verify_skolem_and_erh_main() != 0:
+        raise SystemExit(1)
     verify_finite_disc()
     verify_skolem_algorithms()
     verify_pluricanonical_and_mellin_main()

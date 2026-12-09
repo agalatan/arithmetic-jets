@@ -201,6 +201,58 @@ import Achievements
 #print axioms ArithmeticJets.affine_minimax
 #print axioms ArithmeticJets.de_weger_jet_cert
 
+-- Iterated Buium-Frobenius Wronskian GCD tower and coordinatewise Frobenius subring index
+#print axioms ArithmeticJets.IteratedFrobeniusTower.prime_pow_factorization_self
+#print axioms ArithmeticJets.IteratedFrobeniusTower.factorization_eq_padicValNat
+#print axioms ArithmeticJets.IteratedFrobeniusTower.int_pow_dvd_iff_natAbs
+#print axioms ArithmeticJets.IteratedFrobeniusTower.padicValNat_eq_of_dvd_not_dvd
+#print axioms ArithmeticJets.IteratedFrobeniusTower.dvd_and_not_dvd_of_padicValNat_eq
+#print axioms ArithmeticJets.IteratedFrobeniusTower.buiumDeriv_zero
+#print axioms ArithmeticJets.IteratedFrobeniusTower.iter_buiumDeriv_zero
+#print axioms ArithmeticJets.IteratedFrobeniusTower.pow_padicValNat_succ_dvd_pow_sub_pow
+#print axioms ArithmeticJets.IteratedFrobeniusTower.buiumDeriv_sub_modEq_div
+#print axioms ArithmeticJets.IteratedFrobeniusTower.padicValNat_buiumDeriv_sub
+#print axioms ArithmeticJets.IteratedFrobeniusTower.padicValNat_iter_buiumDeriv_sub
+#print axioms ArithmeticJets.IteratedFrobeniusTower.coprime_pow_dvd_iter_buiumDeriv_sub
+#print axioms ArithmeticJets.IteratedFrobeniusTower.self_dvd_buiumDeriv_of_not_dvd
+#print axioms ArithmeticJets.IteratedFrobeniusTower.int_gcd_self_buiumDeriv
+#print axioms ArithmeticJets.IteratedFrobeniusTower.stripMult_pos
+#print axioms ArithmeticJets.IteratedFrobeniusTower.prod_primeFactors_pow_self
+#print axioms ArithmeticJets.IteratedFrobeniusTower.stripMult_dvd_self
+#print axioms ArithmeticJets.IteratedFrobeniusTower.finsupp_sum_apply_nat
+#print axioms ArithmeticJets.IteratedFrobeniusTower.factorization_stripMult
+#print axioms ArithmeticJets.IteratedFrobeniusTower.stripMult_zero
+#print axioms ArithmeticJets.IteratedFrobeniusTower.naturalRadical_pos_local
+#print axioms ArithmeticJets.IteratedFrobeniusTower.naturalRadical_dvd_self_local
+#print axioms ArithmeticJets.IteratedFrobeniusTower.stripMult_one
+#print axioms ArithmeticJets.IteratedFrobeniusTower.stripMult_add
+#print axioms ArithmeticJets.IteratedFrobeniusTower.stripMult_mul_of_coprime
+#print axioms ArithmeticJets.IteratedFrobeniusTower.stripMult_eq_one_iff
+#print axioms ArithmeticJets.IteratedFrobeniusTower.padicValNat_mul_of_not_dvd
+#print axioms ArithmeticJets.IteratedFrobeniusTower.int_sub_padicValNat_of_lt
+#print axioms ArithmeticJets.IteratedFrobeniusTower.iter_buium_wronskian_local
+#print axioms ArithmeticJets.IteratedFrobeniusTower.two_dvd_triple_prod
+#print axioms ArithmeticJets.IteratedFrobeniusTower.two_mul_wronskian_buiumDeriv_two
+#print axioms ArithmeticJets.IteratedFrobeniusTower.mem_frobeniusTowerPairs
+#print axioms ArithmeticJets.IteratedFrobeniusTower.iterated_frobenius_wronskian_gcd
+#print axioms ArithmeticJets.IteratedFrobeniusTower.level_one_frobenius_wronskian_gcd
+#print axioms ArithmeticJets.IteratedFrobeniusTower.iterated_frobenius_wronskian_gcd_eq_one_iff
+#print axioms ArithmeticJets.IteratedFrobeniusTower.mem_congruenceTripleSubring
+#print axioms ArithmeticJets.IteratedFrobeniusTower.congruenceTripleSubring_anti
+#print axioms ArithmeticJets.IteratedFrobeniusTower.congruenceTripleSubring_le_of_gens_mem
+#print axioms ArithmeticJets.IteratedFrobeniusTower.congruenceTripleSubring_eq_closure_gens
+#print axioms ArithmeticJets.IteratedFrobeniusTower.congruenceTripleSubring_index
+#print axioms ArithmeticJets.IteratedFrobeniusTower.finset_gcd_eq_linear_comb_local
+#print axioms ArithmeticJets.IteratedFrobeniusTower.primeFactors_gcd_div_eq_stripMult_one
+#print axioms ArithmeticJets.IteratedFrobeniusTower.stripMult_one_dvd_buiumDeriv_sub
+#print axioms ArithmeticJets.IteratedFrobeniusTower.embed_stripMult_one_mem_step
+#print axioms ArithmeticJets.IteratedFrobeniusTower.frobeniusTowerSubring_zero
+#print axioms ArithmeticJets.IteratedFrobeniusTower.frobeniusTowerSubring_eq_congruenceTripleSubring
+#print axioms ArithmeticJets.IteratedFrobeniusTower.frobeniusTowerSubring_index
+#print axioms ArithmeticJets.IteratedFrobeniusTower.frobeniusTowerSubring_index_zero
+#print axioms ArithmeticJets.IteratedFrobeniusTower.frobeniusTowerSubring_index_one
+#print axioms ArithmeticJets.IteratedFrobeniusTower.iterated_frobenius_wronskian_gcd_eq_tower_index
+
 -- Section 4: Function-Field Instantiation — Mason–Stothers `abc` and Polynomial FLT
 #print axioms ArithmeticJets.derivative_isJet
 #print axioms ArithmeticJets.mason_stothers
@@ -408,6 +460,38 @@ import Achievements
 #print axioms ArithmeticJets.dvd_coeff_zero_mul_legElemAt
 #print axioms ArithmeticJets.two_leg_scalar_intersection_iff
 
+-- Skolem Problem 7-to-3 / 7-to-2 Reductions & ERH Continuation Bridges (#234)
+#print axioms SkolemProblem.AbcStatement.tower_eq_explicit
+#print axioms SkolemProblem.AbcStatement.primrec_tower
+#print axioms SkolemProblem.AbcStatement.computable_tower
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.nonnegBool_eq_true_iff
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.isZeroBool_eq_true_iff
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.primrec_nonnegBool
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.primrec_isZeroBool
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.primrec_torsionBound
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.primrec_skolemPeriod
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.primrec_skolemExplicit
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.computable_skolemExplicit_holds
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.primrec_signsExplicit
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.computable_signsExplicit
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.primrec_recSeqList
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.zipWith_mul_eq_map_range
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.primrec_recurrenceStep
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.primrec_listRecurrence
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.skolemZerosPeriodic_imp_skolemZeroSet
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.skolemZeroSet_imp_skolemDecidable
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.skolemBound_imp_skolemDecidable
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.skolemZerosPeriodic_imp_skolemBound
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.positivityFinite_imp_positivityDecision
+#print axioms SkolemProblem.skolemProblem_statement_iff
+#print axioms SkolemProblem.skolemProblem_statement_iff_two
+#print axioms ExtendedRiemannHypothesis.regularized_continuation_unique
+#print axioms ExtendedRiemannHypothesis.regularized_rat_unique
+#print axioms ExtendedRiemannHypothesis.regularized_rat_eval
+#print axioms ExtendedRiemannHypothesis.statement_imp_riemannHypothesis
+#print axioms ExtendedRiemannHypothesis.statement_imp_critical_strip_zeros
+#print axioms ExtendedRiemannHypothesis.statement_iff_rh_of_dedekind_quotients
+
 -- Rational-field ERH and the quotient zero test
 #print axioms ArithmeticJets.RationalERH.rational_span_absNorm
 #print axioms ArithmeticJets.RationalERH.rational_ideal_count
@@ -436,6 +520,17 @@ import Achievements
 -- Local Artin factors at finite places
 #print axioms ArithmeticJets.ArtinFactors.map_inertiaInvariants
 #print axioms ArithmeticJets.ArtinFactors.exists_eulerFactor
+
+-- Prime labels for Frobenius cycles on inertia orbits
+#print axioms ArithmeticJets.ArtinFactors.sameCycle_iff_decomposition
+#print axioms ArithmeticJets.ArtinFactors.stabilizer_eq_inertia_mul_pow
+#print axioms ArithmeticJets.ArtinFactors.IsFrobeniusAt.exists_inertia_mul_pow
+#print axioms ArithmeticJets.ArtinFactors.under_inv_smul_eq_iff
+#print axioms ArithmeticJets.ArtinFactors.primeOfCoset_mk
+#print axioms ArithmeticJets.ArtinFactors.primeOfCoset_surjective
+#print axioms ArithmeticJets.ArtinFactors.primeOfCoset_eq_iff
+#print axioms ArithmeticJets.ArtinFactors.primeOfInertia_surjective
+#print axioms ArithmeticJets.ArtinFactors.IsFrobeniusAt.prime_eq_iff
 
 -- Absolute convergence and nonvanishing of the Artin product
 #print axioms ArithmeticJets.ArtinFactors.det_one_sub_smul_eq_prod
@@ -505,6 +600,13 @@ import Achievements
 #print axioms ArithmeticJets.FrobeniusFiltrationAndLifts.extremal_even_liftMultiplier_closed_form
 #print axioms ArithmeticJets.FrobeniusFiltrationAndLifts.extremal_even_attains_minimal_wronskian
 #print axioms ArithmeticJets.FrobeniusFiltrationAndLifts.extremal_even_archimedean_radical_eq
+
+-- Artin factors on complementary subrepresentations
+#print axioms ArithmeticJets.ArtinFactors.split_eulerFactor
+#print axioms ArithmeticJets.ArtinFactors.entireFactors_of_split
+#print axioms ArithmeticJets.ArtinFactors.entireFactors_zero
+#print axioms ArithmeticJets.ArtinFactors.entireFactors_of_no_fixed
+#print axioms ArithmeticJets.ArtinFactors.artin_iff_no_fixed
 
 -- Holomorphy on the half-plane of absolute convergence
 #print axioms ArithmeticJets.ArtinFactors.differentiableOn_tprod_of_summable
@@ -611,6 +713,10 @@ import Achievements
 #print axioms ArithmeticJets.DifferenceHeight.height_eq_of_prod_eq
 #print axioms ArithmeticJets.DifferenceHeight.normalized_height_embedding
 #print axioms ArithmeticJets.DifferenceHeight.normalized_height_eq_of_factorizations
+#print axioms ArithmeticJets.DifferenceHeight.splitting_degree_dvd_factorial
+#print axioms ArithmeticJets.DifferenceHeight.exists_root_list
+#print axioms ArithmeticJets.DifferenceHeight.exists_factorization_of_degree_dvd
+#print axioms ArithmeticJets.DifferenceHeight.root_height_bound_iff_degree_dvd
 
 -- Proportional small gaps at prime exponents
 #print axioms ArithmeticJets.FueterPolya.low_degree_surjective
@@ -980,6 +1086,64 @@ import Achievements
 #print axioms ArithmeticJets.recover_integer
 #print axioms ArithmeticJets.squareJump_normLayer
 #print axioms ArithmeticJets.three_layer_stable_recovery
+
+-- TorsionAndSzpiroReductions (Issue #215)
+#print axioms TorsionConjecture.isCM_iff_cmConjugation
+#print axioms TorsionConjecture.isCM_of_isOfFinOrder
+#print axioms TorsionConjecture.isCM_of_mem_totallyReal_or_cmField
+#print axioms TorsionConjecture.cmFieldProperties_holds
+#print axioms TorsionConjecture.torsionConjecture_statement_iff
+#print axioms TorsionConjecture.TorsionPoints.arithmeticAction_refl
+#print axioms TorsionConjecture.TorsionPoints.arithmeticAction_trans
+#print axioms TorsionConjecture.TorsionPoints.arithmeticAction_baseChangePoint
+#print axioms TorsionConjecture.TorsionPoints.TorsionCM.mono
+#print axioms TorsionConjecture.TorsionPoints.bound_mono
+#print axioms TorsionConjecture.primrec_ack_section
+#print axioms TorsionConjecture.primrec₂_bound
+#print axioms TorsionConjecture.computable₂_bound
+#print axioms SzpiroConjecture.tower_eq_explicitBounds
+#print axioms SzpiroConjecture.sharpConstant_eq_explicitBounds
+#print axioms SzpiroConjecture.szpiroFieldSharpConst_eq_explicitBounds
+#print axioms SzpiroConjecture.primrec₂_tower
+#print axioms SzpiroConjecture.computable₂_tower
+#print axioms SzpiroConjecture.primrec_integerConstant
+#print axioms SzpiroConjecture.computable_integerConstant
+#print axioms SzpiroConjecture.primrec₂_sharpConstant
+#print axioms SzpiroConjecture.computable₂_sharpConstant
+#print axioms SzpiroConjecture.primrec_szpiroIndex
+#print axioms SzpiroConjecture.primrec₂_szpiroFieldSharpConst_sharp
+#print axioms SzpiroConjecture.constantComputable_holds
+#print axioms SzpiroConjecture.szpiroConjecture_statement_iff
+#print axioms SzpiroConjecture.ConductorCount.KodairaSymbol.one_le_componentCount
+#print axioms SzpiroConjecture.ConductorCount.KodairaSymbol.componentCount_eq_one_iff
+#print axioms SzpiroConjecture.ConductorCount.oggValues_le_disc_valuation
+#print axioms SzpiroConjecture.ConductorCount.conductorExponent_le_of_tateForm
+#print axioms SzpiroConjecture.ConductorCount.conductorExponent_eq_zero_of_good_tateForm
+#print axioms SzpiroConjecture.ConductorCount.conductorExponent_le_one_of_multiplicative_tateForm
+#print axioms SzpiroConjecture.Corollaries.condExp_le_two
+#print axioms SzpiroConjecture.Corollaries.condExp_eq_zero_iff
+#print axioms SzpiroConjecture.Corollaries.condExp_le_two_mul_minDiscOrd
+#print axioms SzpiroConjecture.Corollaries.log_absNorm_nonneg
+#print axioms SzpiroConjecture.Corollaries.logMinDisc_nonneg
+#print axioms SzpiroConjecture.Corollaries.logTameCond_nonneg
+#print axioms SzpiroConjecture.Corollaries.logTameCond_le_two_mul_logMinDisc
+#print axioms SzpiroConjecture.self_le_tower
+#print axioms SzpiroConjecture.tower_add
+#print axioms SzpiroConjecture.tower_mono_right
+#print axioms SzpiroConjecture.tower_mono
+#print axioms SzpiroConjecture.sharpConstant_mono
+#print axioms SzpiroConjecture.sharpConstant_le_szpiroFieldSharpConst
+#print axioms SzpiroConjecture.SzpiroFieldSharpWith.mono
+#print axioms SzpiroConjecture.primrec₂_sharpOverFieldConst
+#print axioms SzpiroConjecture.computable₂_sharpOverFieldConst
+#print axioms SzpiroConjecture.factorial_le_self_pow
+#print axioms SzpiroConjecture.four_mul_le_two_pow
+#print axioms SzpiroConjecture.sharpOverField_inner_le_tower3
+#print axioms SzpiroConjecture.sharpOverFieldConst_le_szpiroConst
+#print axioms SzpiroConjecture.szpiroFieldSharpWith_iff_sharp
+#print axioms SzpiroConjecture.overField_of_sharpFieldConst
+#print axioms SzpiroConjecture.overField_of_szpiroConjectureSharp
+#print axioms SzpiroConjecture.overField_of_generalisedSzpiroSharp
 
 -- ============================================================================
 -- Part II: Flagship Proven Achievements (`Achievements.lean`, 31 propositions)
@@ -1576,6 +1740,41 @@ import Achievements
 #print axioms ArithmeticJets.RankTwo.threshold_computable
 #print axioms ArithmeticJets.RankTwo.height_pos
 #print axioms ArithmeticJets.RankTwo.samples_le_height
+
+-- Unconditional `BombieriLangHypersurface.SizedDataExist` & Cross-Archive Deductions
+#print axioms ArithmeticJets.BombieriLangSizedData.bounded_mono
+#print axioms ArithmeticJets.BombieriLangSizedData.bounded_of_polySizeThreshold_le
+#print axioms ArithmeticJets.BombieriLangSizedData.exceptional_mono
+#print axioms ArithmeticJets.BombieriLangSizedData.algOfSize_mono
+#print axioms ArithmeticJets.BombieriLangSizedData.quotOfSize_mono
+#print axioms ArithmeticJets.BombieriLangSizedData.coord_ne_zero_of_not_mem
+#print axioms ArithmeticJets.BombieriLangSizedData.adjoin_indeterminateValues_some_eq_top
+#print axioms ArithmeticJets.BombieriLangSizedData.isAlgebraic_of_isFractionRing
+#print axioms ArithmeticJets.BombieriLangSizedData.isAlgebraic_over_adjoin_indeterminateValues
+#print axioms ArithmeticJets.BombieriLangSizedData.exists_coord_transcendenceBasis
+#print axioms ArithmeticJets.BombieriLangSizedData.isScalarTower_rat
+#print axioms ArithmeticJets.BombieriLangSizedData.algebraicIndependent_rat_iff_base
+#print axioms ArithmeticJets.BombieriLangSizedData.isAlgebraic_over_rat_adjoin_of_transcendenceBasis
+#print axioms ArithmeticJets.BombieriLangSizedData.clear_denominators_mvPolynomial_family
+#print axioms ArithmeticJets.BombieriLangSizedData.optionEquivLeft_rename_some
+#print axioms ArithmeticJets.BombieriLangSizedData.exists_algOfSize_of_isAlgebraic
+#print axioms ArithmeticJets.BombieriLangSizedData.exists_quotOfSize_of_primitive_and_relevant
+#print axioms ArithmeticJets.BombieriLangSizedData.kaehlerBasisOfTranscendenceBasis_apply
+#print axioms ArithmeticJets.BombieriLangSizedData.wedgeD_span_eq_top
+#print axioms ArithmeticJets.BombieriLangSizedData.pluriForm_eq_smul_tprod_wedgeD
+#print axioms ArithmeticJets.BombieriLangSizedData.sizedDataExist
+#print axioms ArithmeticJets.BombieriLangSizedData.bombieriLangHypersurface_statement_iff
+#print axioms ArithmeticJets.BombieriLangSizedData.isGeneralType_toHypersurfaceVariety_iff
+#print axioms ArithmeticJets.BombieriLangSizedData.pointsNotDense_of_int_hypersurface
+#print axioms ArithmeticJets.BombieriLangSizedData.bombieriLang_of_oneHypersurface
+#print axioms ArithmeticJets.BombieriLangSizedData.bombieriLang_of_withForms
+#print axioms ArithmeticJets.BombieriLangSizedData.bombieriLang_of_oneHypersurfaceOver
+#print axioms ArithmeticJets.BombieriLangSizedData.bombieriLang_of_fromEquations
+#print axioms ArithmeticJets.BombieriLangSizedData.isTranscendenceBasis_of_algOfSize_coords
+#print axioms ArithmeticJets.BombieriLangSizedData.bombieriLangWith_of_generalOver
+#print axioms ArithmeticJets.BombieriLangSizedData.bombieriLangWith_mono
+#print axioms ArithmeticJets.BombieriLangSizedData.fromEquations_imp_bombieriLang_and_with
+#print axioms ArithmeticJets.BombieriLangSizedData.bombieriLangBound_of_withForms_and_generalOver
 
 -- SkolemRankTwo
 #print axioms ArithmeticJets.RankTwo.one_wave
