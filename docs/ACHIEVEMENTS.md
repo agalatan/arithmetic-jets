@@ -192,6 +192,31 @@ critical-line assertion remain open here.
 
 ---
 
+## No zeros on the right boundary of the critical strip
+
+Suppose an entire function $Z$ agrees with $(s-1)\zeta_K(s)$ for $\Re(s)>1$.
+Then $Z$ has no zero on $\Re(s)=1$. This reduces the zero condition in the
+extended Riemann hypothesis to $0<\Re(s)<1$. The existence of such an extension
+and the location of zeros inside the strip remain open here.
+
+For $x>1$ and real $t$, the [local factor estimate](../ArithmeticJets/DedekindPhase.lean)
+and the Euler product give
+
+$$
+1\le \left|\zeta_K(x)^3\zeta_K(x+it)^4\zeta_K(x+2it)\right|.
+$$
+
+Each term in the real logarithm of the local product is a nonnegative multiple
+of $(1+\cos(n\theta))^2$. If $Z(1+it)=0$ for $t\ne0$, set $x=1+u$.
+After clearing the shifts, the left side tends to $2|t|^5$ while the right side
+contains $u$ times bounded factors, including the fourth power of the difference
+quotient of $Z$ at $1+it$. This is impossible. At $t=0$ the residue is nonzero.
+
+- **Lean 4 Kernel Declarations:** `phase_log_nonneg`, `norm_factor_bound`, `three_point_bound`, `shifted_bound`, `boundary_ne_zero`, `erh_open_strip_iff`, `erh_statement_iff`
+- The [boundary proof](../ArithmeticJets/DedekindBoundary.lean) works over all number fields. The [CI replay](../scripts/verify_achievements.py) checks the squared local inequality at rational points of the unit circle.
+
+---
+
 ## 6. All $a \ge 1$ Ideal-LCM Equivalences of ERH, $0.71\%$ Critical-Line Phase Alignment, & 3-Sample Decoder
 
 - **Context & Problem Solved:** Corollary 4.5 of `Jet-spectra.tex` proved an LCM criterion for the Riemann Hypothesis only under the heavy restriction $a \ge 16$. By analyzing the exact remainder signs $`(x + c_0)t^{-2} \ge 0`$ and $-(1 - t^{-2})\log(1 - t^{-2}) \ge 0$ and machine-verifying finite base cases in Lean 4, we eliminate $a \ge 16$ completely down to **every integer $a \ge 1$** (including $a = 1$), extend the equivalence to Dedekind ideal LCMs $`\mathfrak{L}_K(j)`$ for $`\mathrm{ERH}(\zeta_K)`$, upgrade the unconditional positive oscillation at $t = 7$ to $+0.04238522 > +0.0412$, and discover the $0.71\%$ coherent phase alignment of all critical-line zeros at $x = 0$.
