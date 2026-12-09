@@ -112,6 +112,16 @@ The [verification script](../scripts/verify_achievements.py) enumerates cubing f
 
 ---
 
+## Fields whose normal closures have 2-power degree
+
+For $d,m>0$, the number of degree $d$ fields in $\overline{\mathbb Q}$ ramified only at prime divisors of $m$ and whose normal closures have 2-power degree is at most $(d!)^{1+\omega(m)}$. Here $\omega(m)$ counts distinct prime divisors. This proves the original prescribed-ramification bound for this family in every degree, including non-Galois fields. The hypothesis on the normal closure is stronger than asking that $d$ be a power of two.
+
+[TwoFieldCount.lean](../ArithmeticJets/TwoFieldCount.lean) embeds the finite family in a single Galois 2-extension with the same restriction on ramification. The equivalence `subfieldsEquivIndex` gives `finite_subfields_le` and `ncard_subfields_eq_index`, counting conjugate subfields separately. Discriminant divisibility and the quadratic bound give `ncard_quadratic_le_of_support`. The resulting limit on the number of index-two subgroups gives `two_group_field_count` via the subgroup bound.
+
+For each prime $p \ge (d!)^{2(g+1)}$, the factor $d!$ is at most $p^{1/(2(g+1))}$. The lemmas `factorial_small_prime_cost` and `factorial_pow_le_five` absorb the other factors into the original fivefold tower. The theorem `unramified_two_group` concludes the estimate. The [verification suite](../scripts/verify_achievements.py) counts intermediate fields in multiquadratic examples and checks the prime split with integer powers.
+
+---
+
 ## Counting quadratic fields by ramification
 
 For $m\ge 1$, at most $2\cdot 2^{\omega(m)}$ quadratic subfields of $\overline{\mathbb Q}$ ramify only at primes dividing $m$, where $\omega(m)$ counts distinct prime factors. The [Lean proof](../ArithmeticJets/QuadraticCounting.lean) works with the actual subfields inside the fixed algebraic closure.

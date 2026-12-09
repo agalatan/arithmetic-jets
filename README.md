@@ -14,6 +14,8 @@ Across [the core](ArithmeticJets.lean), [topic modules](ArithmeticJets/) and [ac
 
 **Number field counts.** The [Kummer reduction](ArithmeticJets/KummerCounting.lean) proves that ten explicit bounds, including class-group torsion and the Malle upper bound, are equivalent to one prescribed-ramification estimate with the original five-exponential constant. The [remaining inequality](ArithmeticJets/AboveTower.lean) concerns only degrees at least three and squarefree moduli strictly above an explicit fourfold tower. It remains open.
 
+For fields whose [normal closures have 2-power degree](ArithmeticJets/TwoFieldCount.lean), the estimate holds in every degree. The number of degree $d$ fields ramified only at prime divisors of $m>0$ in this family is at most $(d!)^{1+\omega(m)}$, where $\omega(m)$ counts distinct prime divisors.
+
 ---
 
 ## Major Achievements Proven in This Repository
