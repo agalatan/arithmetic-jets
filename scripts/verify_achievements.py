@@ -51,6 +51,32 @@ ROOT = Path(__file__).resolve().parent.parent
 ACHIEVEMENTS_DOC = ROOT / "docs" / "ACHIEVEMENTS.md"
 
 
+def verify_quadratic_counts() -> None:
+    primes = sieve_primes(512)
+    # A signed squarefree radicand r gives discriminant r or 4r.
+    by_support = {}
+    for r in range(-256, 257):
+        if r in (0, 1) or any(r % (p * p) == 0 for p in primes):
+            continue
+        disc = r if r % 4 == 1 else 4 * r
+        support = frozenset(p for p in primes if disc % p == 0)
+        odd = frozenset(p for p in support if r % p == 0)
+        assert abs(r) == math.prod(odd) and disc // r in (1, 4)
+        code = (disc < 0, odd)
+        assert code not in by_support
+        by_support[code] = support
+    for m in range(1, 257):
+        primes_m = {p for p in primes if m % p == 0}
+        count = sum(s <= primes_m for s in by_support.values())
+        assert count <= 2 * 2**len(primes_m)
+        if m in (1, 2, 6):
+            assert count == {1: 0, 2: 3, 6: 7}[m]
+        for g in range(9):
+            large = {p for p in primes_m if p >= 2**(g + 1)}
+            assert (2**len(large))**(g + 1) <= math.prod(large) <= m
+    print("Signed quadratic discriminants and prime cutoffs verified")
+
+
 def verify_discriminant_rank_loss() -> None:
     """Check tame and wild examples by computing the image of the trace matrix modulo p."""
     from itertools import product
@@ -730,6 +756,7 @@ def verify_docs_lean_declarations() -> None:
 
 
 def main() -> int:
+    verify_quadratic_counts()
     verify_discriminant_rank_loss()
     verify_achievement_1_arakelov()
     verify_achievement_2_q101_and_gassmann()

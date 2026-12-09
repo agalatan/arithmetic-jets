@@ -29,6 +29,18 @@ import Achievements
 #print axioms ArithmeticJets.interpolate_iff
 #print axioms ArithmeticJets.three_site_poly_interp_iff
 
+-- Quadratic fields with prescribed ramification
+#print axioms ClassGroupsAndFields.CountingFields.exists_quadratic_generator
+#print axioms ClassGroupsAndFields.CountingFields.exists_signed_squarefree
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.one_le_five
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.small_support_le_five
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.quadratic_support_bound
+#print axioms ClassGroupsAndFields.CountingFields.adjoin_eq_of_square_factor
+#print axioms ClassGroupsAndFields.CountingFields.quadratic_count
+#print axioms ClassGroupsAndFields.CountingFields.low_degree_count
+#print axioms ClassGroupsAndFields.CountingFields.unramified_of_degree_le_two
+#print axioms ClassGroupsAndFields.unramified_iff_degree_ge_three
+
 -- Section 2: Machine-Verified Depth-1 Counterexample (`ℚ[X^2, X^3]`)
 #print axioms ArithmeticJets.CuspRing.natDegree_ne_one
 #print axioms ArithmeticJets.CuspRing.isUnit_of_natDegree_eq_zero
