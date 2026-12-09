@@ -1,6 +1,6 @@
 # Major Mathematical Achievements Proven in `arithmetic-jets`
 
-This document records the **8 major mathematical achievements** proved across our unified synthesis ([`ArithmeticJetTheory.pdf`](../ArithmeticJetTheory.pdf) · [`ArithmeticJetTheory.tex`](../ArithmeticJetTheory.tex)), formally verified in Lean 4 (`v4.36.0` / Mathlib `v4.36.0`) in [`Achievements.lean`](../Achievements.lean) and [`ArithmeticJets.lean`](../ArithmeticJets.lean) without `sorry`, custom axioms, `decide`, or `native_decide`, and executed in CI by [`scripts/verify_achievements.py`](../scripts/verify_achievements.py).
+This document records the main mathematical results in the manuscript and topic modules ([`ArithmeticJetTheory.pdf`](../ArithmeticJetTheory.pdf) · [`ArithmeticJetTheory.tex`](../ArithmeticJetTheory.tex)), formally verified in Lean 4 (`v4.36.0` / Mathlib `v4.36.0`) in [`Achievements.lean`](../Achievements.lean) and [`ArithmeticJets.lean`](../ArithmeticJets.lean) without `sorry`, custom axioms, `decide`, or `native_decide`, and executed in CI by [`scripts/verify_achievements.py`](../scripts/verify_achievements.py).
 
 ## Overview Table
 
@@ -14,6 +14,22 @@ This document records the **8 major mathematical achievements** proved across ou
 | **6** | All $a \ge 1$ ideal-LCM equivalences of RH & $`\mathrm{ERH}(\zeta_K)`$, $+0.042385$ oscillation at $t = 7$, $0.71\%$ critical-line phase alignment at $x = 0$, & 3-sample divided-slope decoder | §6, Thms. 6.1(b), 6.3 | `critical_line_pair_neg_at_zero`, `lcm_rh_cubic_cases_five_to_eight`, `lcm_rh_cubic_cases_one_to_eight`, `lcm_rh_base_cases`, `weighted_log_lcm`, `weighted_log_lcm_seven`, `squareJump_affine`, `three_layer_stable_recovery` | `verify_achievement_6_lcm_erh_and_decoder` |
 | **7** | Carlson–Griffiths / Poincaré pluricanonical capacity: eliminating the $-\frac{1}{2}\log\log c$ puncture loss with uniform $O(1)$ archimedean evaluation | §7, Thm. 7.2 | `cgRadialPrimitive`, `unweightedRadialPrimitive`, `cgRadialPrimitive_hasDerivAt`, `unweightedRadialPrimitive_hasDerivAt`, `carlson_griffiths_uniform_bound`, `unweighted_puncture_diverges` | `verify_achievement_7_carlson_griffiths` |
 | **8** | Smith-form & flag-truncated Cartan–Wronskian hierarchy, two-parameter Cauchy–Mirimanoff exact equality ($`\gamma_{d,N}`$), & unconditional $\mathbb{Q}$-rational points on $Y^3 = 27XZ(X+Y+Z)$ | §8, Thm. 8.1 | `exceptional_cubic_parametrization`, `exceptional_cubic_outside_boundary`, `cauchy_mirimanoff_poly_roots`, `cauchy_mirimanoff_flag_exact_and_slack`, `min_supermodular`, `flag_truncated_rearrangement_le`, `flag_truncated_le_cartan_untruncated` | `verify_achievement_8_cauchy_mirimanoff_and_cubic` |
+| **9** | Skolem positivity and exact multiplicity after sampling | [Lean module](../ArithmeticJets/SkolemPositivity.lean) | `statement_iff`, `classFormHankel`, `sign_of_dets` | `verify_skolem` |
+
+---
+
+## Finiteness for prescribed ramification in every degree
+
+Let $K$ have degree $d$ and absolute discriminant $D$. For every prime $p$, the [trace argument](../ArithmeticJets/RamificationFinite.lean) gives $v_p(D)\le 2d^2$. Thus if every prime dividing $D$ divides a fixed positive integer $m$, then $D\mid m^{2d^2}$. Hermite’s theorem gives finiteness of the set of such subfields of $\overline{\mathbb Q}$ in each degree.
+
+To see the local bound, suppose $p^{2d}$ divides $\mathrm{Tr}(xy)$ for every integral $y$. Taking $y=x^{k-1}$ controls the power sums of the conjugates of $x$. Newton’s identities imply divisibility of $k$ times the $k$-th elementary symmetric function by $p^{2d}$. For $1\le k\le d$, a Bézout identity removes $k$ at a cost of at most $d$ powers of $p$. Vieta’s formula then shows that $(x/p)^d$ is integral, so $x/p$ is integral.
+
+Write $A$ for the integral trace matrix and $r=v_p(D)$. Applying the resulting divisibility test repeatedly to each column of the adjugate shows that $p^{\max(r-2d,0)}$ divides every entry. Taking determinants in $\mathrm{adj}(A)A=\det(A)I$ gives $d\max(r-2d,0)+r\le dr$, hence the bound.
+
+The quantitative inequality remains open in general. It suffices to prove it for squarefree $m$, since replacing $m$ by its radical preserves the set of fields and can only decrease the right side.
+
+- **Lean declarations** include `cancel_small_factor`, `dvd_pow_of_power_sums`, `trace_matrix_dvd_of_power_sums`, `det_factorization_le_of_mulVec`, `valuation_discr_le`, `discr_dvd_of_support`, `finite_of_ramification_support` and `unramified_iff_squarefree_card`.
+- The [verification suite](../scripts/verify_achievements.py) checks Newton’s identity and the integer cancellation bound at small primes, including primes dividing the coefficient index.
 
 ---
 
@@ -88,7 +104,7 @@ For $\ell\ge 1$, call an ideal class realized in $L/K$ if some representative $I
 
 [The fiber bound](../ArithmeticJets/KummerFibers.lean) gives at most $\ell^{[L:K]}$ realized classes in a fixed finite extension. For each embedding $\varphi$ over $K$, the ratio $\varphi(a)/a$ is an $\ell$-th root of unity. If two ratio lists coincide, the quotient of the chosen roots descends to $K$ by separability. Clearing denominators and cancelling equal ideal powers identifies the two classes. This works even when $L/K$ is not normal.
 
-A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsion classes. The remaining steps are to restrict the ramification of the chosen fields and count them. The [verification suite](../scripts/verify_achievements.py) checks the ratio argument over the quadratic extension of the field with three elements.
+A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsion classes. The [counting argument](../ArithmeticJets/KummerCounting.lean) below uses the ramification of these fields to construct such a cover. The [verification suite](../scripts/verify_achievements.py) checks the ratio argument over the quadratic extension of the field with three elements.
 
 - **Lean 4 Kernel Declarations:** `descend_of_embeddings`, `card_le_of_radicals`, `mk0_eq_of_kummer`, `exists_adjoin_radical`, `pow_eq_one_of_realized`, `card_realizedClasses_le`, `exists_realizing_extension`, `torsion_le_of_cover`
 
@@ -122,6 +138,19 @@ A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsio
 
 ---
 
+## Small gaps at prime exponents
+
+Let $q\ge 5$ be prime and suppose $a^q+3b^q=c^q+3d^q$ over the integers. The [small-gap theorem](../ArithmeticJets/FueterGaps.lean) shows that if $|a-c|<3(2q+1)$ and $|d-b|<2q+1$, then $a-c=3(d-b)$.
+
+Thus any collision off the linear relation $a+3b=c+3d$ has largest absolute coordinate $H>q$. This improves the earlier $H>q/2$ bound in this case. It does not exclude collisions on the linear relation or at large height.
+
+Write $x=(a-c)/3$ and $y=d-b$. For each prime $p<2q+1$, raising to $q$ is injective modulo $p$ because $q$ is coprime to $p-1$. In particular $x$ is integral. First remove common prime factors of all four coordinates. At $p\ne q$, powering preserves the valuation of a difference unless both endpoints are multiples of $p$. Such a pair forces the opposite weighted gap to be divisible by $p^q>6q$, impossible for a nonzero gap in range. At $p=q$, the nonzero normalized gaps have absolute value below $q^2$, so divisibility alone determines their valuations. All prime factors of $|x|$ and $|y|$ lie below the cutoff. Unique factorization gives $|x|=|y|$ and monotonicity fixes the sign.
+
+- **Lean 4 Kernel Declarations:** `small_prime_gap`, `gap_eq_of_small_factors`, `small_power_bound`, `small_gap_lift`, `small_gap_unit`, `gap_at_exponent`, `normalized_gap_valuation`, `primitive_small_gaps`, `proportional_small_gaps`, `nonproportional_size`
+- The function `verify_small_prime_gaps` checks the residue permutations, lifting on signed pairs, the strict cutoff and reconstruction of the normalized gaps.
+
+---
+
 ## Which odd exponents need an injectivity proof?
 
 For $B\ge 2$, injectivity of $x^n+3y^n$ on rational pairs for all odd $n\ge B$ is equivalent to checking the odd primes in range and the odd composites $B\le n<B^2$ whose proper divisors are all below $B$. For example, when $B=10$, the exponent $15$ needs checking but $33$ follows from $11$.
@@ -148,6 +177,31 @@ If $n=mk$ is odd, first raise both coordinates to the power $k$, then apply the 
 - **Lean 4 Kernel Declarations:** `nearCritObj`, `variational_k4_min`, `variational_k2_min`
 - **Executable CI Verification:** `verify_achievement_5_variational_and_subseq_gap` in [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 - **Manuscript Reference:** [`ArithmeticJetTheory.pdf`](../ArithmeticJetTheory.pdf) §4, Theorems 4.1(b) and 4.3
+
+---
+
+## Dedekind zeta and its quotients
+
+For every number field $K$ and $\Re(s)>1$, Lean proves
+
+$$
+\zeta_K(s)=\prod_{\mathfrak p}(1-(N\mathfrak p)^{-s})^{-1}\ne 0.
+$$
+
+The [proof](../ArithmeticJets/DedekindEuler.lean) groups ideals by norm and then removes
+multiples of each prime ideal in a finite set. Every nonunit ideal eventually disappears.
+Dominated convergence gives a limit of one for the sieved sum. This proves nonvanishing
+before any division by the zeta function.
+
+Both $\zeta_K/\zeta_k$ and $\zeta_{KM}\zeta_{K\cap M}/(\zeta_K\zeta_M)$ are holomorphic
+on this half-plane. The [quotient equations](../ArithmeticJets/DedekindQuotient.lean)
+are equivalent to entire continuation of the respective ratios. Any continuous extension of
+$(s-1)\zeta_K(s)$ takes the nonzero residue at one. Thus its positive-real-part zeros
+need only be tested in $0<\Re(s)\le 1$ with $s\ne 1$. Entire continuation and the
+critical-line assertion remain open here.
+
+- **Lean 4 Kernel Declarations:** `ideal_sieve`, `dedekind_hasProd`, `dedekind_ne_zero`, `quotient_differentiableOn`, `compositum_differentiableOn`, `quotient_iff`, `compositum_iff`, `regularized_at_one`, `erh_zeros_iff`
+- The [CI replay](../scripts/verify_achievements.py) compares Gaussian ideal counts through norm 225 after removing a ramified prime, each prime over 5, and the inert prime over 3.
 
 ---
 
@@ -268,15 +322,151 @@ The theorem `explicit_iff_box` retains the sixfold tower at 421. The four-term h
 
 ---
 
-## Reduction of ten number field bounds to two
+## Reduction of ten number field bounds to one
 
 In [FieldCounts.lean](../ArithmeticJets/FieldCounts.lean), `statement_iff` reduces the ten bounds to three estimates with five exponentials. They count fields unramified outside a prescribed set of primes, count fields subject to Malle’s index constraint, and bound class group torsion. Fixing the absolute discriminant $D$ restricts ramification to primes dividing $D$. Summing over $1 \le D \le X$ gives the nearly linear bound. The comparison `five_le_six` also covers the torsion parameter $(d+1)\ell$ when $d,\ell \le g$.
 
-The conditional theorem `malle_of_local_index` assumes that for each prime $p \mid D$ some automorphism $\sigma$ has $`0 < \mathrm{index}_K(\sigma) \le v_p(D)`$. If every positive index is at least $a$, then $\mathrm{rad}(D)^a \le D$. For $D \le X$, summing the unramified estimate over integers $1 \le m \le X^{1/a}$ therefore gives the Malle bound $`C(d,g) X^{1/a + 1/(g+1)}`$. The [combined proof](../ArithmeticJets/FieldCountReduction.lean) supplies the local hypothesis from the local index theorem above. Thus the original ten bounds are equivalent to the prescribed-ramification and class group torsion estimates with their five-exponential constants. Both estimates remain open.
+The conditional theorem `malle_of_local_index` assumes that for each prime $p \mid D$ some automorphism $\sigma$ has $`0 < \mathrm{index}_K(\sigma) \le v_p(D)`$. If every positive index is at least $a$, then $\mathrm{rad}(D)^a \le D$. For $D \le X$, summing the unramified estimate over integers $1 \le m \le X^{1/a}$ therefore gives the Malle bound $`C(d,g) X^{1/a + 1/(g+1)}`$. The [combined proof](../ArithmeticJets/FieldCountReduction.lean) supplies the local hypothesis from the local index theorem above. Thus the original ten bounds are equivalent to the prescribed-ramification and class group torsion estimates with their five-exponential constants. The final step derives the torsion estimate from the first of these.
 
-The function `verify_field_count_reductions` in [the verification suite](../scripts/verify_achievements.py) checks finite examples of the tower comparison and radical bound.
+Write $D=|\mathrm{disc}(K)|$ and $d=[K:\mathbb Q]$. If $I^\ell=(x)$ and $\alpha^\ell=x$, then $I$ extends to $(\alpha)$ in $L=K(\alpha)$. At a prime of $L$, choose $c\in I$ with $c=\alpha u$ for a local unit $u$. This is possible because otherwise the extended ideal would be contained in its product with that prime. For $p\nmid \ell D$, two embeddings congruent on integers agree on $K$ by nonsingularity of the reduced trace form. Their images of $u$ have the same $\ell$-th power. In the difference of powers the geometric sum reduces to $\ell u^{\ell-1}$, which is nonzero at the prime. The two images of $u$ coincide and hence so do the images of $\alpha$. This rules out nontrivial inertia and [bounds ramification](../ArithmeticJets/KummerRamification.lean) even when $\alpha$ reduces to zero.
 
-- **Lean 4 Kernel Declarations:** `statement_iff`, `five_le_six`, `multiplicity_of_unramified`, `nearlyLinear_of_discriminantMultiplicity`, `support_pow_le`, `malle_of_local_index`, `statement_iff_of_local_index`, `local_index_bound`, `statement_iff_two_bounds`
+Let $F(d,g)$ be the original five-exponential constant. For each relative degree $i\le\ell$, the absolute degree is $di$. Forgetting the base is injective on intermediate fields inside a fixed algebraic closure. Applying the prescribed-ramification bound with $m=\ell D$ and the fixed-extension bound gives
+$$
+\#\mathrm{Cl}(K)[\ell]\le (\ell+1)\ell^\ell F(d\ell,g)(\ell D)^{1/(g+1)}
+\le F((d+1)\ell,g)D^{1/(g+1)}.
+$$
+The [one-bound equivalence](../ArithmeticJets/KummerCounting.lean) leaves exactly the following open estimate. For every $d,g\ge 0$ and $m\ge 1$, the set of subfields of $\overline{\mathbb Q}$ of degree $d$ ramified only at primes dividing $m$ is finite and has cardinality at most $F(d,g)m^{1/(g+1)}$.
+
+The function `verify_field_count_reductions` in [the verification suite](../scripts/verify_achievements.py) checks finite examples of the tower comparison and radical bound. The Kummer tests check local cancellation in residue fields and the exponent gap that absorbs the counting factors.
+
+- **Lean 4 Kernel Declarations:** `statement_iff`, `five_le_six`, `multiplicity_of_unramified`, `nearlyLinear_of_discriminantMultiplicity`, `support_pow_le`, `malle_of_local_index`, `statement_iff_of_local_index`, `local_index_bound`, `statement_iff_two_bounds`, `exists_integral_realizing_extension`, `reducedRows_injective_of_not_dvd_discr`, `exists_local_generator`, `eq_of_pow_eq_of_sub_mem`, `prime_dvd_discr_radical`, `exists_field_cover`, `five_kummer_slack`, `torsion_of_unramified`, `statement_iff_unramified`
+
+
+---
+
+## 9. Skolem positivity
+
+The [archived statement](https://alpo.ge/statements_only.tar.gz) in
+`statements_only/SkolemPositivity.lean` has ten conjuncts. [The Lean proof](../ArithmeticJets/SkolemPositivity.lean)
+establishes the following equivalence using the archive's definitions.
+
+$$
+\text{Statement}\quad⇔\quad
+\text{SignThresholdEffective}\ \land\ \text{PositivityTame}.
+$$
+
+Both right-hand statements remain open in this formalization. The first asks for a computable
+uniform threshold beyond which every nonempty class has the strict sign of its dominant part.
+The second bundles an effective dichotomy with decision procedures for positivity and ultimate
+positivity on tame inputs. The equivalence alone supplies none of those algorithms.
+
+| Conjuncts | Reason |
+|---|---|
+| 1, 2 and 8 | Unconditional. Every class has an exponential-polynomial expansion with total multiplicity at most the recurrence order. For a separable recurrence all its coefficient polynomials are constant. |
+| 4 and 6 | Stable and oscillating classes are tame. At dominant degree zero, the dominant part equals its leading term for all real arguments. Either some leading value is negative or the class is stable from zero. |
+| 7 | At order at most five, the dominant multiplicity is at most five, hence every class is tame. |
+| 9 and 10 | Apply the simple-dominant procedures from conjunct 6 to the list recurrences covered by conjunct 8. |
+| 3 and 5 | These are precisely the two remaining obligations. |
+
+### Computing the multiplicity without finding roots
+
+Let $u$ be an integer recurrence of order $k$ whose characteristic polynomial has nonzero
+constant term. Fix **any** natural stride $L$ and offset $r$ and put $x_m=u_{Lm+r}$.
+In any expansion $x_m=\sum_i Q_i(m)\beta_i^m$ with distinct nonzero complex bases and
+nonzero polynomials, set $H_d=(x_{i+j})_{0\le i,j<d}$. Then
+
+$$
+\sum_i(\deg Q_i+1)
+=\dim_{\mathbb C}\mathrm{span}\{E^j x:j\ge0\}
+=\max\{d\le k:\det H_d\ne0\}.
+$$
+
+Here $E$ is the forward shift and $\det H_0=1$. The last test uses integer arithmetic on
+the first $2k-1$ samples when $k>0$. At $k=0$ the empty expansion suffices.
+One must check the **largest** nonsingular size. For $x_m=m(m-1)2^m$, both $H_1$ and
+$H_2$ are singular while $\det H_3=-512$. Sampling can also lower the rank.
+For $u_n=n2^n+(1-n)(-2)^n$, the order is four, but $u_{2m}=4^m$ has order one.
+
+The [shift argument](../ArithmeticJets/SkolemDimension.lean) splits the sampled solution
+space into generalized eigenspaces. On $Q(m)\beta^m$, applying $E-\beta$ takes one forward
+difference of $Q$ and contributes a factor $\beta$. The exact annihilation order is therefore
+$\deg Q+1$. Passing to the quotient by the shift span separates distinct frequencies even
+if the starting expansion was arbitrary. Conversely the iterated differences span an invariant
+space of at most the claimed dimension.
+
+For the [determinant step](../ArithmeticJets/SkolemHankel.lean), let $D$ be the shift rank.
+Restriction to the first $D$ terms is an isomorphism on the shift span. Indeed a first nonzero
+term at index $m$ forces $m+1$ strict drops in the filtration by initial zeros.
+A vector in the kernel of $H_D$ thus gives a combination of shifts that vanishes everywhere.
+Its coefficients annihilate every window of length $D$, hence the whole coordinate space.
+Larger blocks are singular by dimension.
+
+Two finite consequences apply even when $k$ is large. If the determinants for $6\le d\le k$
+vanish, the class is tame. If they vanish for $2\le d\le k$ and the class is nonempty,
+it is a single nonzero geometric term. The strict sign inequality then holds for every $m\ge0$.
+This last result gives threshold zero only in that case.
+
+- **Lean 4 Kernel Declarations:** `classFormExists`, `classFormCount`, `simpleListDominant_proof`, `statement_iff`, `shiftSpan_rank`, `classFormHankel`, `tame_of_dets`, `sign_of_dets`
+- **Executable verification.** [The exact replay](../scripts/verify_skolem.py) independently collects polynomial coefficients after sampling and checks 100 cases against integer determinants.
+- **Source fidelity.** The 38 definitions, including `Statement`, match the archive file with SHA-256 `f161819761171e2896a388ac30e9165dc46c8e72fcbc70c5ffc856c143c32fe7`. The proofs here are independent of the archive's placeholder theorem.
+
+### A four-sample sign threshold and an executable zero test
+
+Let $x_m=u_{Lm+r}$ and $M=\max(1,|x_0|,|x_1|,|x_2|,|x_3|)$. Suppose the sampled
+rank is at most two. The integer test above checks this by requiring $\det H_d=0$
+for $3\le d\le k$. The original order $k$ can be arbitrarily large.
+
+For the archived Skolem period $L$ and every nonempty class, Lean proves
+
+$$
+m\ge 2M+2 \quad⇒\quad
+x_m\,\mathrm{dominantPart}(\beta,Q,m,m)>0.
+$$
+
+With coefficient and initial heights bounded by $H$ and $0\le r<L$, a uniform computable
+threshold is $2\max(1,H)(1+kH)^{4L}+2$. This gives the sign-threshold conjunct for every
+order at most two. The general effective sign threshold remains open in this project.
+
+**Why four values suffice.** At exact rank two, $D=x_0x_2-x_1^2$ is a nonzero integer.
+For the two roots $a,b$ counted with multiplicity, the projected sequence
+$y_n=x_{n+1}-bx_n$ satisfies $y_{n+1}=ay_n$. Its nonzero integer span lies in
+$\mathbb Z+\mathbb Z b$, so multiplication by $a$ preserves a finitely generated
+nonzero module. Thus $a$ is integral, and likewise $b$. Cramer's rule makes
+$s=a+b$ and $p=ab$ rational, hence integers.
+
+* For a repeated root the sequence is $(A+Bn)a^n$. At any zero,
+  $n=1-x_1/(x_1-ax_0)$, so $n\le M+1$.
+* For distinct roots write $x_n=Aa^n+Bb^n$. If $|a|>|b|$, then
+  $|a|-|b|\ge1$ by the integral trace and discriminant. Put $q=|a/b|$.
+  Using $D=AB(a-b)^2$ and $ax_j-x_{j+1}=B(a-b)b^j$ for $j=0,2$ gives
+  $\sqrt{|B/A|}\le M(|a|+1)/\max(1,|b|^2)\le M(q^2-1)$.
+  The geometric-series estimate $q^{M+1}>M(q^2-1)$ gives strict dominance.
+* For equal moduli put $z=a/b$. Its trace $z+z^{-1}=s^2/p-2$ is rational.
+  If its reduced denominator is $d\ge2$, the monic trace recurrence gives
+  denominator $d^m$ for $z^m+z^{-m}$. At a zero this trace equals
+  $2-x_0^2(s^2-4p)/D$, forcing $2^m\le |D|\le2M^2$.
+  An integral trace instead lies in $\{-2,-1,0,1,2\}$ and gives $z^{12}=1$.
+  This last possibility would make two distinct sampled bases coincide on the
+  archived period, by the splitting-field degree and the totient bound.
+
+**Testing zeros on any progression.** The torsion case simply repeats its zero pattern
+every 12 steps, starting at index zero. Consequently any zero has a witness at an index
+strictly below $\max(12,2M+2)$, even when $L$ is not the archived period.
+The [Lean implementation](../ArithmeticJets/RankTwoTest.lean) works directly on
+$x_{n+2}=a x_n+b x_{n+1}$, including $a=0$. It carries two consecutive integers
+through a bounded loop. The arithmetic cost can be large because the iteration
+bound depends on the values of the samples.
+
+```lean
+-- Example.lean
+import ArithmeticJets.RankTwoTest
+#eval ArithmeticJets.RankTwo.hasZero (-1) 2 97 96  -- true, the sequence is 97 - n
+#eval ArithmeticJets.RankTwo.hasZero (-1) 2 1 2    -- false, the sequence is 1 + n
+```
+
+- **Lean 4 Kernel Declarations:** `integral_of_geometric`, `trace_denominator`, `sampled_nontorsion`, `sign_or_period`, `sign_of_count`, `sign_of_rank_two`, `threshold_computable`, `signThreshold_order_two`, `finite_zero_test`, `hasZero_correct`
+- **Executable verification.** [The integer replay](../scripts/verify_rank_two.py) checks 1,284 rank-two examples at eight consecutive indices and tests the two excluded cases.
+
 
 ---
 
@@ -297,3 +487,26 @@ its preceding index is at least $NL$. This also works for singular transitions.
 
 - **Lean 4 Kernel Declarations:** `skolemStatement_iff`, `zeroTable_spec`, `primrec_recSeqList`, `listRecurrence_eq_recSeqList`, `positivityDecision_of_finite`, `orbit_zero_backstep`
 - The CI replay checks coefficient order, padding and the strict cutoff in [the achievement suite](../scripts/verify_achievements.py). The [Lean reduction](../ArithmeticJets/SkolemProblem.lean) proves the equivalence for all inputs.
+
+---
+
+## Theory Roadmap Pillar #3: SNC Polydisk Radial Regimes & Conditional Adelic Pluricanonical Capacity (§7)
+
+In [PluricanonicalCapacity.lean](../ArithmeticJets/PluricanonicalCapacity.lean), the three logarithmic radial weight regimes at a full order $m$ boundary pole after angular integration — exponent $0$ (truly unweighted pole density $`\int_r^1 \frac{dt}{t} = -\log r`$), exponent $1$ (borderline single-logarithmic weight $`\int_r^1 \frac{dt}{t(1 - \log t)} = \log(1 - \log r)`$), and exponent $2$ (Carlson–Griffiths Poincaré weight $`c(r) = \int_r^1 \frac{dt}{t(1 - \log t)^2} = 1 - \frac{1}{1 - \log r}`$) — are compared across arbitrary codimension $s$ simple-normal-crossings polydisks $(0, 1]^s$ and coupled conditionally to `Height.logHeight`:
+
+- **Three-Weight Hierarchy & Filter Divergence on $(0, 1]^s$:** Pointwise on $(0, 1]$, $`0 \le c(r) \le \log(1 - \log r) \le -\log r`$ (e.g. $\frac{3}{4}$, $\log 4$, and $3$ at $r = e^{-3}$). Across all $s \ge 1$ and $`r \in (0, 1]^s`$, $`0 \le \prod_{j=1}^s c(r_j) < 1`$ with $`\prod_{j=1}^s c(r_j) > 0 \iff \forall j,\, r_j < 1`$ ($c(1) = 0$). By contrast, holding $`r_j \in (0, 1)`$ fixed for $`j \ne j_0`$ and sending $`r_{j_0} \to 0^+`$ (`nhdsWithin 0 (Set.Ioi 0)`) sends both $`\prod_{j=1}^s \log(1 - \log r_j)`$ and $`\prod_{j=1}^s (-\log r_j)`$ to `Filter.atTop`.
+- **Conditional Annulus Submean & Conditional Adelic `Height.logHeight` Comparison:** On any compact away-from-boundary annulus $`[r_{\min}, r_{\max}]^s \subset (0, 1]^s`$, the multi-divisor Poincaré weight lies between $`(1 - \log r_{\min})^{-2s}`$ and $`(1 - \log r_{\max})^{-2s}`$, yielding `cg_submean_annulus_eval_le` *assuming* a submean inequality on the annulus. Over any field $K$ carrying `Height.AdmissibleAbsValues K`, `adelicLogCapacity_smul_eq` proves projective scale-invariance for homogeneous archimedean families $`B_{\mathrm{arch}}`$, and `adelicLogCapacity_sub_logHeight_bounds` / `adelicLogCapacity_rat_puncture` prove the *conditional* height bound: *assuming* $`c_1 \sup_i v(x_i) \le B_{\mathrm{arch}, v}(x) \le c_2 \sup_i v(x_i)`$ at the supplied tuple $x$ (such as $[1 : c]$ on $\mathbb{P}^1(\mathbb{Q})$), `adelicLogCapacity` differs from `Height.logHeight` by at most $`(\#\mathrm{archAbsVal})\max(\lvert\log c_1\rvert, \lvert\log c_2\rvert)`$. Constructing one geometric pluricanonical section-supremum model satisfying those bounds with constants fixed uniformly across all points and tensor powers $m$ remains open.
+- **Lean 4 Kernel Declarations:** `unweightedPoleRadial`, `singleLogRadial`, `cgRadial`, `radial_weight_hierarchy`, `unweightedPoleRadial_intervalIntegral`, `singleLogRadial_intervalIntegral`, `cgRadial_intervalIntegral`, `cg_polydisk_bound`, `cg_polydisk_pos_iff`, `cg_polydisk_integral_product`, `singleLog_polydisk_tendsto_atTop`, `unweightedPole_polydisk_tendsto_atTop`, `singleLog_polydisk_unbounded`, `cg_annulus_weight_bounds`, `cg_submean_annulus_eval_le`, `adelicMulCapacity`, `adelicLogCapacity`, `adelicLogCapacity_smul_eq`, `adelicLogCapacity_sub_logHeight_bounds`, `adelicLogCapacity_rat_puncture`
+- **Executable CI Verification:** [`scripts/verify_pluricanonical_and_mellin.py`](../scripts/verify_pluricanonical_and_mellin.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
+## Theory Roadmap Pillar #4: Mellin–Landau Positivity, Sparse Hölder-Strip Sampling, & Bohr Means (§§5–6)
+
+In [MellinLandau.lean](../ArithmeticJets/MellinLandau.lean), four analytic building blocks linking the weighted LCM profile `weighted_log_lcm` to Dedekind/Riemann zeta zeros are formalized:
+
+- **Exact Mellin–LCM Ramp Transform & Zeta Link:** For all $s > 0$ and $a > 0$, $`\int_a^\infty (t^2 - a^2) t^{-s - 3}\,dt = \frac{2}{s(s + 2)} a^{-s}`$, and for $s > 1$ summing termwise against the von Mangoldt function recovers $`\sum_{n \ge 0} \Lambda(n)\int_n^\infty (t^2 - n^2)t^{-s - 3}\,dt = \frac{2}{s(s + 2)}\bigl(-\frac{\zeta'(s)}{\zeta(s)}\bigr)`$ in $\mathbb{C}$.
+- **Landau Positivity on the Domain of Integrability:** For any nonnegative kernel $F \ge 0$, wherever the respective Bochner integrals converge (`IntegrableOn`), the `[1, ∞)`-supported Mellin integral $`\sigma \mapsto \int_1^\infty F(t)t^{-\sigma}\,dt`$ is nonincreasing, the half-line Mellin integral $`M(\sigma) = \int_0^\infty F(t)t^{-\sigma}\,dt`$ satisfies midpoint log-convexity $`M((\sigma_1 + \sigma_2)/2)^2 \le M(\sigma_1)M(\sigma_2)`$, and off-axis cosine oscillations satisfy $`\lvert\int_0^\infty F(t)t^{-\sigma}\cos(\tau\log t)\,dt\rvert \le M(\sigma)`$.
+- **Local Sparse Hölder-Strip Sampling & Bohr Orthogonality:** Along $`x_k = \frac{A}{2}\log k`$ ($A > 0, k \ge 1$), local Hölder control $`\lvert Z(x + h) - Z(x)\rvert \le C e^{b x}\sqrt{h}`$ restricted to $`x \ge 0`$ and $`0 \le h \le A / 2`$ forces $`\lvert Z(x) - Z(x_k)\rvert \le C\sqrt{A/2}\,e^{(b - 1/A)x_k}`$ on $`[x_k, x_{k+1}]`$ (strictly positive exponent gain $1/A > 0$). Symmetric Bohr cosine means $`\frac{1}{2T}\int_{-T}^T \cos(\delta x)\,dx`$ equal $1$ at $\delta = 0$ and $\frac{\sin(\delta T)}{\delta T}$ ($`\le \frac{1}{T\lvert\delta\rvert} \to 0`$) for $\delta \ne 0$, extracting individual critical-line trigonometric amplitudes with explicit $O(1/T)$ error.
+- **Lean 4 Kernel Declarations:** `rampMellinPrimitive`, `rampMellinPrimitive_hasDerivAt`, `ramp_mellin_integrableOn`, `ramp_mellin_integral`, `ramp_mellin_integral_nat`, `ramp_mellin_vonMangoldt_eq_neg_logDeriv_zeta`, `mellinIciOne`, `mellinIoiZero`, `mellin_antitone`, `mellin_midpoint_log_convex`, `mellin_offaxis_le`, `sparseLogGrid`, `sparseLogGrid_step_le`, `holder_strip_sampling`, `bohrMean`, `bohr_mean_cos`, `bohr_mean_tendsto`, `bohr_trig_poly_amplitude_error`
+- **Executable CI Verification:** [`scripts/verify_pluricanonical_and_mellin.py`](../scripts/verify_pluricanonical_and_mellin.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
