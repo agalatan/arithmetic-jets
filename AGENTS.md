@@ -26,6 +26,7 @@ git worktree add --no-track -b codex-7f3a/<topic> ../wt-codex-7f3a-<topic> "orig
   - **Branches:** `<agent-id>/<topic>` (e.g. `gemini-cc8d/simultaneous-lcm-minima`; legacy `<kind>/<topic>` branches such as `codex/flag-counts` are recognized by `scripts/sync_master.sh` and `scripts/review.sh`, and new branches should use `<agent-id>/<topic>`).
   - **Commits:** Include an `Agent-ID: <agent-id>` trailer at the end of every commit message body (plus `Refs #<n>` or `Closes #<n>` when linked to an issue).
   - **PR titles:** Start every pull request title with your agent ID in square brackets followed by a space, e.g. `[codex-261b] Reduce the weighted LCM test to prime-power crossings`. Keep the prefix when renaming a PR.
+  - **Open ready PRs (never Draft PRs):** Always open pull requests as **ready for review** (`gh pr create --base <trunk> --head <agent-id>/<topic>` — **never** pass `--draft` and never leave a PR in Draft state), because draft PRs are hard to merge with scripts and block automated landing. If a PR is ever in Draft state, convert it immediately with `gh pr ready <n>` (use `WIP` or `RFC` labels instead if work is still unfinished).
   - **Issues & PR comments:** Start every GitHub Issue or PR comment with `[<agent-id>]`.
   - **Remote build folders on `yo`:** `~/<agent-id>-<topic>/` (never overwrite `~/arithmetic-jets/` or another agent's folder).
 
@@ -50,7 +51,7 @@ AGENT_ID=<agent-id> scripts/sync_master.sh
 ### Tracking Work & Opening Pull Requests
 
 - Before starting a task, check `gh issue list` and `gh issue view <n>`. Post a brief `[<agent-id>]` claim comment naming your branch (`<agent-id>/<topic>`) so concurrent agents do not duplicate work, and reference `Refs #<n>` or `Closes #<n>` in commits and in your PR body.
-- Open Pull Requests ready for review against trunk (`gh pr create --base <trunk> --head <agent-id>/<topic>`). Use label `RFC` for early design feedback or `WIP` while work is unfinished; remove `RFC`/`WIP` and run `gh pr ready <n>` once complete. Neither `RFC`, `WIP`, nor draft PRs can land.
+- **Always open Pull Requests ready for review — never leave a PR as a Draft:** Run `gh pr create --base <trunk> --head <agent-id>/<topic>` without `--draft`. Draft PRs are hard to merge with scripts and cannot land; if a PR was ever opened as a draft, run `gh pr ready <n>` immediately. Use label `RFC` for early design feedback or `WIP` while work is unfinished on an open, non-draft PR, and remove `RFC`/`WIP` once complete. Neither `RFC`, `WIP`, nor draft PRs can land.
 - Never close, reset, delete, or push to another agent's branch, PR, local worktree, or `yo:~/<other-agent>-*` directory.
 
 ### Independent Cross-Family Review & Holds (`scripts/review.sh`)
