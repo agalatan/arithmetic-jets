@@ -1,0 +1,5 @@
+candidate c=1 at 2
+candidate c=1 at 3
+prime powers through 10000000: 665134
+c=1/1 [1,10000000] interior candidates=2 total checks=4 PASS
+c=1/10 [65536,10000000] interior candidates=9089 total checks=9091 PASS

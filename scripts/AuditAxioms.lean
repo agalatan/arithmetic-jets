@@ -180,3 +180,14 @@ import Achievements
 #print axioms ArithmeticJets.Flags.cubic_counts
 #print axioms ArithmeticJets.Flags.cubic_counts_three
 #print axioms ArithmeticJets.Flags.excess_zero_iff
+
+-- Weighted LCM minima at prime-power crossings
+#print axioms ArithmeticJets.LcmCrossings.sqrt_support
+#print axioms ArithmeticJets.LcmCrossings.target_support
+#print axioms ArithmeticJets.LcmCrossings.slack_step
+#print axioms ArithmeticJets.LcmCrossings.log_lcm_step
+#print axioms ArithmeticJets.LcmCrossings.primePower_of_crosses
+#print axioms ArithmeticJets.LcmCrossings.crosses_of_local_min
+#print axioms ArithmeticJets.LcmCrossings.interval_min
+#print axioms ArithmeticJets.LcmCrossings.failure_witness
+#print axioms ArithmeticJets.LcmCrossings.all_iff_crossings
