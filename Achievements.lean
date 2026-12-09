@@ -10,6 +10,7 @@ public import ArithmeticJets.FueterValues
 public import ArithmeticJets.FueterExponents
 public import ArithmeticJets.DedekindQuotient
 public import ArithmeticJets.CMConjugation
+public import ArithmeticJets.OrderTwoPositivity
 public import ArithmeticJets.SkolemPositivity
 public import ArithmeticJets.RankTwoTest
 public import ArithmeticJets
