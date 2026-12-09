@@ -198,8 +198,8 @@ theorem unramified_of_multiplicity
   let A := (B + 1) ^ ((B + 1) ^ (2 * (g + 1)))
   let C := multiplicityConstant d h
   let r := 1 / (2 * (g + 1 : ℝ))
-  have hh : h + 1 = 2 * (B + 1) * (g + 1) := by
-    exact Nat.sub_add_cancel (show 0 < 2 * (B + 1) * (g + 1) by positivity)
+  have hh : h + 1 = 2 * (B + 1) * (g + 1) :=
+    Nat.sub_add_cancel (show 0 < 2 * (B + 1) * (g + 1) by positivity)
   obtain ⟨I, hcard, hbounds, hcover⟩ := exists_discriminant_patterns B hm
   let fiber (D : ℕ) : Set Subfields := {K | finrank ℚ K.1 = d ∧ (discr K.1).natAbs = D}
   let S : Set Subfields := {K | finrank ℚ K.1 = d ∧
