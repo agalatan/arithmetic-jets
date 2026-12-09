@@ -111,6 +111,20 @@ import Achievements
 #print axioms ArithmeticJets.dvd_X_sub_one_pow_of_dvd_mul_and_period
 #print axioms ArithmeticJets.int_poly_natDegree_eq_zero_of_mod_p_period
 
+-- Explicit Skolem and Szpiro constants
+#print axioms ArithmeticJets.ExplicitBounds.primrec_pow
+#print axioms ArithmeticJets.ExplicitBounds.primrec_tower
+#print axioms ArithmeticJets.ExplicitBounds.primrec_factorial
+#print axioms ArithmeticJets.ExplicitBounds.primrec_skolemExplicit
+#print axioms ArithmeticJets.ExplicitBounds.computable_skolemExplicit
+#print axioms ArithmeticJets.ExplicitBounds.primrec_szpiroFieldSharpConst
+#print axioms ArithmeticJets.ExplicitBounds.computable_szpiroFieldSharpConst
+
+-- First zeros of eventually periodic zero sets
+#print axioms ArithmeticJets.ExplicitBounds.orbit_zero_backstep
+#print axioms ArithmeticJets.ExplicitBounds.skolemBound_of_periodic
+#print axioms ArithmeticJets.ExplicitBounds.skolemBound_explicit_of_periodic
+
 -- Section 8: Flag-Truncated Cartan–Wronskian Supermodular Rearrangement Inequality
 #print axioms ArithmeticJets.min_supermodular
 #print axioms ArithmeticJets.flag_truncated_rearrangement_le
