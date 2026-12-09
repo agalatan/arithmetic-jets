@@ -23,6 +23,8 @@ public import ArithmeticJets.SpectrumList
 public import ArithmeticJets.Flags
 public import ArithmeticJets.InertiaGeneration
 public import ArithmeticJets.ExplicitHermite
+public import ArithmeticJets.AbcAndRidoutBridges
+public import ArithmeticJets.LogFormsDivisorial
 public import ArithmeticJets.KummerCounting
 public import ArithmeticJets.QuadraticCounting
 public import ArithmeticJets.TameInertia
