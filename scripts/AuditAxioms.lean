@@ -446,6 +446,12 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.cubic_expansion
 #print axioms ArithmeticJets.FueterPolya.cubic_top_ne
 #print axioms ArithmeticJets.FueterPolya.cubic_det_direction
+#print axioms ArithmeticJets.FueterPolya.ray_coeff_dichotomy
+#print axioms ArithmeticJets.FueterPolya.cubic_tangent_kernel
+#print axioms ArithmeticJets.FueterPolya.cubic_hessian_zero
+#print axioms ArithmeticJets.FueterPolya.cubic_not_injective
+#print axioms ArithmeticJets.FueterPolya.rational_injection_degree
+#print axioms ArithmeticJets.FueterPolya.no_pairing_iff_degree_four
 
 -- Comparison of the exact rational injectivity thresholds
 #print axioms FueterPolyaConjecture.kappa10_seed

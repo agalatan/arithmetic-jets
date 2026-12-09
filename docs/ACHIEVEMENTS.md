@@ -844,6 +844,26 @@ Thus it suffices to prove the no-bijection assertion for polynomials passing eve
 - **Lean 4 Kernel Declarations:** `low_degree_surjective`, `proper_curve_degree`, `line_injective_not_surjective`, `line_eval`, `line_degree_le`, `line_degree_ge`, `pairing_degree_ge`, `no_pairing_iff_line_test`
 - The function `verify_fueter_lines` checks rational reflection and affine collisions, including degree drops along a diagonal.
 
+### Rational cubic obstruction
+
+Every polynomial injection from $\mathbb{Q}^2$ to $\mathbb{Q}$ has total degree at least four. The [proof for cubics](../ArithmeticJets/FueterRationalCubics.lean) also rules out forms such as $x^3+3y^3$ whose degree stays three on every rational line.
+
+Suppose a polynomial of degree at most three is injective. At any rational base point write its translated polynomial as a constant plus the linear, quadratic and cubic forms $L,Q,P$. The line test gives $P(v)\ne 0$ in every nonzero rational direction. Choose such a $v$ with $L(v)=0$. Comparing the base point with the line in direction $v$ forces $Q(v)=0$, since otherwise the parameter $-Q(v)/P(v)$ gives a collision.
+
+Now compare directions $tw+v$ and $tw$ at a common parameter $s$. Their value difference is
+
+$$
+s^2 t B(w,v)+s^3(P(tw+v)-P(tw)),
+\qquad B(w,v)=Q(w+v)-Q(w)-Q(v).
+$$
+
+If $B(w,v)\ne 0$, injectivity forces the cubic difference to vanish at $t=1,-1,2$. It has degree at most two in $t$, yet its constant term is $P(v)\ne 0$. Thus $v$ belongs to the kernel of the Hessian at the base point, and the Hessian determinant vanishes everywhere.
+
+Write $P(x,y)=ax^3+bx^2y+cxy^2+dy^3$. Second differences of the determinant give $3ac=b^2$ and $9ad=bc$. If $a=0$, then $P(1,0)=0$. Otherwise $P(-b,3a)=0$. Either direction contradicts the line test. This reduces the rational no-pairing clause of `FueterPolyaConjecture` to total degree at least four. The higher-degree case remains open.
+
+- **Lean 4 Kernel Declarations:** `cubic_expansion`, `cubic_top_ne`, `cubic_det_direction`, `ray_coeff_dichotomy`, `cubic_tangent_kernel`, `cubic_hessian_zero`, `cubic_not_injective`, `rational_injection_degree`, `no_pairing_iff_degree_four`
+- The function `verify_rational_cubics` constructs distinct rational inputs of equal value for all 19,683 choices of the nine nonconstant coefficients in $\{-1,0,1\}$ with constant term seven. It checks each equality by exact substitution.
+
 ---
 
 ## Theory Roadmap: Hankel rigidity (§4)
