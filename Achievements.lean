@@ -11,6 +11,7 @@ public import ArithmeticJets.SkolemPeriod
 public import ArithmeticJets.Flags
 public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.LcmCrossings
+public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.ArtinFactors
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
