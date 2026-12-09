@@ -26,6 +26,7 @@ public import ArithmeticJets.SpectrumList
 public import ArithmeticJets.Flags
 public import ArithmeticJets.InertiaGeneration
 public import ArithmeticJets.ExplicitHermite
+public import ArithmeticJets.CommonClosure
 public import ArithmeticJets.SharpMordell.MarkHeight
 public import ArithmeticJets.AbcAndRidoutBridges
 public import ArithmeticJets.LogFormsDivisorial
