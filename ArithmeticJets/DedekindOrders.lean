@@ -1,6 +1,8 @@
 module
 
 public import ArithmeticJets.DedekindBoundary
+public import ArithmeticJets.RationalERH
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.Analysis.Meromorphic.NormalForm
 public import Mathlib.Analysis.Complex.CauchyIntegral
 
@@ -110,5 +112,51 @@ theorem compositum_orders_iff (A : Regularization K) (B : Regularization M)
     rw [meromorphicOrderAt_mul (A.entire.analyticAt s).meromorphicAt
       (B.entire.analyticAt s).meromorphicAt, meromorphicOrderAt_mul
       (C.entire.analyticAt s).meromorphicAt (E.entire.analyticAt s).meromorphicAt]
+
+/-- Entire continuation for every field, monotonicity in towers and the
+sum inequality for a compositum and intersection. -/
+def OrderConditions : Prop :=
+  (∀ (F : Type) [Field F] [NumberField F], Nonempty (Regularization F)) ∧
+  (∀ (k K : Type) [Field k] [NumberField k] [Field K] [NumberField K] [Algebra k K]
+    (A : Regularization k) (B : Regularization K) (s : ℂ), s.re < 1 →
+      meromorphicOrderAt A.Z s ≤ meromorphicOrderAt B.Z s) ∧
+  ∀ (K M : IntermediateField ℚ (AlgebraicClosure ℚ)) [NumberField K] [NumberField M]
+    [NumberField ↥(K ⊔ M)] [NumberField ↥(K ⊓ M)]
+    (A : Regularization K) (B : Regularization M)
+    (C : Regularization ↥(K ⊔ M)) (E : Regularization ↥(K ⊓ M)) (s : ℂ), s.re < 1 →
+      meromorphicOrderAt A.Z s + meromorphicOrderAt B.Z s ≤
+      meromorphicOrderAt C.Z s + meromorphicOrderAt E.Z s
+
+/-- Both original clauses together imply the required continuations, by
+taking quotients over ℚ and multiplying by the regularized Riemann zeta. -/
+theorem statement_iff_orders :
+    ((∀ (k K : Type) [Field k] [NumberField k] [Field K] [NumberField K] [Algebra k K],
+      ∃ g : ℂ → ℂ, Differentiable ℂ g ∧
+        ∀ s : ℂ, 1 < s.re → g s * dedekindZeta k s = dedekindZeta K s) ∧
+    ∀ (K M : IntermediateField ℚ (AlgebraicClosure ℚ)) [NumberField K] [NumberField M]
+      [NumberField ↥(K ⊔ M)] [NumberField ↥(K ⊓ M)],
+      ∃ g : ℂ → ℂ, Differentiable ℂ g ∧ ∀ s : ℂ, 1 < s.re →
+        g s * (dedekindZeta K s * dedekindZeta M s) =
+          dedekindZeta ↥(K ⊔ M) s * dedekindZeta ↥(K ⊓ M) s) ↔ OrderConditions := by
+  constructor
+  · rintro ⟨hq, hc⟩
+    refine ⟨?_, fun k K _ _ _ _ _ A B ↦ (quotient_orders_iff A B).mp (hq k K),
+      fun K M _ _ _ _ A B C E ↦ (compositum_orders_iff A B C E).mp (hc K M)⟩
+    intro F _ _
+    obtain ⟨g, hg, he⟩ := hq ℚ F
+    exact ⟨⟨fun s ↦ g s * RationalERH.regularized s, hg.mul RationalERH.regularized_entire,
+      fun _ hs ↦ RationalERH.quotient_agreement F he hs⟩⟩
+  · rintro ⟨hr, hq, hc⟩
+    constructor
+    · intro k K _ _ _ _ _
+      obtain ⟨A⟩ := hr k
+      obtain ⟨B⟩ := hr K
+      exact (quotient_orders_iff A B).mpr (hq k K A B)
+    · intro K M _ _ _ _
+      obtain ⟨A⟩ := hr K
+      obtain ⟨B⟩ := hr M
+      obtain ⟨C⟩ := hr ↥(K ⊔ M)
+      obtain ⟨E⟩ := hr ↥(K ⊓ M)
+      exact (compositum_orders_iff A B C E).mpr (hc K M A B C E)
 
 end ArithmeticJets.DedekindEuler

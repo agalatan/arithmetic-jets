@@ -378,10 +378,16 @@ The identity theorem extends the regularized product equation to the plane.
 Conversely, the inequalities rule out every pole of the meromorphic ratio.
 Its analytic extension supplies the witness, including at common zeros where
 pointwise division can give the wrong value. Nonvanishing on $\Re(s)\ge 1$
-removes that region from both tests. The existence of the regularizations and
-the number-field multiplicity inequalities remain open in this development.
+removes that region from both tests.
 
-- **Lean 4 Kernel Declarations:** `regularized_division_iff`, `zero_left`, `quotient_orders_iff`, `compositum_orders_iff`
+For the full conjecture, Lean proves an equivalence with no extra assumptions.
+The two original clauses together are equivalent to existence of all the
+regularizations and the two families of order inequalities above. Indeed, the
+quotient clause over $\mathbb Q$ supplies an entire factor for every field.
+Multiplying it by the regularized Riemann zeta function constructs $Z_F$.
+Proving the conditions on the right remains open in this development.
+
+- **Lean 4 Kernel Declarations:** `regularized_division_iff`, `zero_left`, `quotient_orders_iff`, `compositum_orders_iff`, `statement_iff_orders`
 - The [CI replay](../scripts/verify_achievements.py) compares order sums with exact polynomial division for products with two possible roots and repeated factors.
 
 ---

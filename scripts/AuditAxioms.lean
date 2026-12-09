@@ -144,6 +144,7 @@ import Achievements
 #print axioms ArithmeticJets.DedekindEuler.Regularization.zero_left
 #print axioms ArithmeticJets.DedekindEuler.quotient_orders_iff
 #print axioms ArithmeticJets.DedekindEuler.compositum_orders_iff
+#print axioms ArithmeticJets.DedekindEuler.statement_iff_orders
 
 -- Nonvanishing of the regularization on the boundary
 #print axioms ArithmeticJets.DedekindEuler.phase_log_nonneg
