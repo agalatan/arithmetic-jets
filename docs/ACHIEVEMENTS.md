@@ -365,6 +365,23 @@ and the empty product. The conductor bound for this common height remains open.
 - **Lean 4 Kernel Declarations:** `DifferenceHeight.height_eq_of_prod_eq`, `map_factorization`, `common_number_field`, `normalized_height_embedding`, `normalized_height_eq_of_factorizations`
 - The [exact factorization checks](../scripts/verify_root_height.py) expand six products in every distinct ordering, including a conjugate pair over $\mathbb{Q}(i)$.
 
+### Bounding the degree needed to test root heights
+
+For a separable polynomial with a full factorization of length $n$, testing
+a normalized difference-height bound over all number fields above $F$ is
+[equivalent](../ArithmeticJets/DifferenceHeight/RootDegree.lean) to testing it
+over extensions whose degree divides $n!$. The right-hand side is unchanged.
+
+Indeed, the Galois group of the splitting field acts faithfully on the $n$
+roots, so its order divides $n!$. Enumerating the roots there gives a second
+factorization of the same length and the same normalized height. For example,
+$X^2-2$ splits over $\mathbb{Q}(\sqrt{2},\sqrt{3})$ of degree four, but
+$\mathbb{Q}(\sqrt{2})$ of degree two suffices. This reduction leaves the
+numerical height estimate open.
+
+- **Lean 4 Kernel Declarations:** `DifferenceHeight.splitting_degree_dvd_factorial`, `exists_root_list`, `exists_factorization_of_degree_dvd`, `root_height_bound_iff_degree_dvd`
+- The [permutation checks](../scripts/verify_root_degree.py) compute images, kernels and cosets for the two sign changes and the full symmetric group on three letters.
+
 ### Comparing a tuple with its triples
 
 Write $H$ for the logarithmic height of all ordered differences. Choose two

@@ -576,6 +576,10 @@ import Achievements
 #print axioms ArithmeticJets.DifferenceHeight.height_eq_of_prod_eq
 #print axioms ArithmeticJets.DifferenceHeight.normalized_height_embedding
 #print axioms ArithmeticJets.DifferenceHeight.normalized_height_eq_of_factorizations
+#print axioms ArithmeticJets.DifferenceHeight.splitting_degree_dvd_factorial
+#print axioms ArithmeticJets.DifferenceHeight.exists_root_list
+#print axioms ArithmeticJets.DifferenceHeight.exists_factorization_of_degree_dvd
+#print axioms ArithmeticJets.DifferenceHeight.root_height_bound_iff_degree_dvd
 
 -- Proportional small gaps at prime exponents
 #print axioms ArithmeticJets.FueterPolya.low_degree_surjective
