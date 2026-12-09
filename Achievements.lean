@@ -46,6 +46,8 @@ public import ArithmeticJets.AboveTower
 public import ArithmeticJets.CubicClassFibers
 public import ArithmeticJets.QuadraticCounting
 public import ArithmeticJets.TameInertia
+public import ArithmeticJets.BogomolovMiyaokaYauAndLangSilverman
+public import ArithmeticJets.EffectiveMordellSharpDeductions
 public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.FueterWeightedDegrees
 public import ArithmeticJets.FueterSearch

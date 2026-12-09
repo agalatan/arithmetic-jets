@@ -52,6 +52,7 @@ from verify_sampled_and_sumproduct import main as verify_sampled_and_sumproduct_
 from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
 import verify_hankel_and_theta
+import verify_bmy_and_mordell_sharp
 from verify_pluricanonical_and_mellin import main as verify_pluricanonical_and_mellin_main
 from verify_log_forms_and_bridges import main as verify_log_forms_and_bridges_main
 from verify_real_sign import verify_real_sign
@@ -2164,6 +2165,8 @@ def main() -> int:
     verify_integer_quadratics()
     verify_three_gaps()
     verify_achievement_6_lcm_erh_and_decoder()
+    if verify_bmy_and_mordell_sharp.main() != 0:
+        raise SystemExit(1)
     verify_center_lift()
     verify_proportional_centers()
     verify_achievement_7_carlson_griffiths()
