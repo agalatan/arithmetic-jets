@@ -1866,6 +1866,36 @@ def verify_rational_zeta_factor() -> None:
     print("Rational zeta factor checked on Gaussian ideal norms through 400.")
 
 
+def verify_quotient_orders() -> None:
+    """Compare two local order inequalities with global monic polynomial division."""
+    from itertools import product
+
+    def polynomial(orders):
+        coeffs = [1]
+        for root, order in zip((-2, 0), orders):
+            for _ in range(order):
+                coeffs = [u - root*v for u, v in zip([0] + coeffs, coeffs + [0])]
+        return coeffs
+
+    def divides(den, num):
+        rem = num[:]
+        while len(rem) >= len(den):
+            lead = rem[-1]
+            for i, c in enumerate(reversed(den), 1):
+                rem[-i] -= lead*c
+            if rem.pop() != 0:
+                raise AssertionError('Expected a monic divisor')
+        return not any(rem)
+
+    pairs = list(product(range(3), repeat=2))
+    for a, b, c, d in product(pairs, repeat=4):
+        den = tuple(x+y for x, y in zip(a, b))
+        num = tuple(x+y for x, y in zip(c, d))
+        expected = all(x <= y for x, y in zip(den, num))
+        if divides(polynomial(den), polynomial(num)) != expected:
+            raise AssertionError((a, b, c, d))
+
+
 def verify_artin_transport() -> None:
     """Transport inertia orbit sums in the permutation representation of S4."""
     from itertools import permutations
@@ -2644,6 +2674,7 @@ def main() -> int:
     from verify_relative_abc_and_subspace import main as verify_relative_abc_and_subspace_main
     if verify_relative_abc_and_subspace_main() != 0:
         raise SystemExit(1)
+    verify_quotient_orders()
     verify_artin_factors()
     verify_artin_orbits()
     verify_artin_transport()

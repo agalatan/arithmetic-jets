@@ -18,6 +18,7 @@ public import ArithmeticJets.FueterExponents
 public import ArithmeticJets.DedekindMaximal
 public import ArithmeticJets.DedekindBoundary
 public import ArithmeticJets.DedekindCompositum
+public import ArithmeticJets.DedekindOrders
 public import ArithmeticJets.FiniteRigidityBootstrap
 public import ArithmeticJets.ThreeMarksAbcEquivalence
 public import ArithmeticJets.CMConjugation

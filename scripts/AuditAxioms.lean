@@ -505,6 +505,13 @@ import Achievements
 #print axioms ArithmeticJets.DedekindCompositum.ratio_of_test
 #print axioms ArithmeticJets.DedekindCompositum.compositum_iff_test
 
+-- Orders of zeros in the two Dedekind quotients
+#print axioms ArithmeticJets.DedekindEuler.regularized_division_iff
+#print axioms ArithmeticJets.DedekindEuler.Regularization.zero_left
+#print axioms ArithmeticJets.DedekindEuler.quotient_orders_iff
+#print axioms ArithmeticJets.DedekindEuler.compositum_orders_iff
+#print axioms ArithmeticJets.DedekindEuler.statement_iff_orders
+
 -- Nonvanishing of the regularization on the boundary
 #print axioms ArithmeticJets.DedekindEuler.phase_log_nonneg
 #print axioms ArithmeticJets.DedekindEuler.phase_product_bound
