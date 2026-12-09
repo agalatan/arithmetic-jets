@@ -1,0 +1,51 @@
+name: Cancel Checks of Merged or Deleted Branches
+
+on:
+  pull_request:
+    types: [closed]
+  delete:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  cancel:
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.merged == true) ||
+      (github.event_name == 'delete' && github.event.ref_type == 'branch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Cancel running and queued verification runs for merged/deleted branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref || github.event.ref }}
+        run: |
+          if [[ -z "$BRANCH" || "$BRANCH" == "main" || "$BRANCH" == "master" ]]; then
+            echo "Trunk branch (${BRANCH:-unset}); nothing to cancel."
+            exit 0
+          fi
+          ids="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/lean.yml/runs?branch=${BRANCH}&per_page=50" \
+            --jq '.workflow_runs[] | select(.status != "completed") | .id' 2>/dev/null || true)"
+          for id in $ids; do
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/runs/${id}/cancel" >/dev/null 2>&1 \
+              && echo "cancelled run ${id} of ${BRANCH}" \
+              || echo "run ${id}: already completed or could not cancel"
+          done
+          [[ -n "$ids" ]] || echo "no active verification runs for ${BRANCH}"
+
+      - name: Delete build caches of merged/deleted branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref || github.event.ref }}
+        run: |
+          if [[ -z "$BRANCH" || "$BRANCH" == "main" || "$BRANCH" == "master" ]]; then
+            exit 0
+          fi
+          gh api "repos/${GITHUB_REPOSITORY}/actions/caches?ref=refs/heads/${BRANCH}&per_page=100" --jq '.actions_caches[].id' 2>/dev/null |
+            while IFS= read -r id; do
+              [[ -z "$id" ]] && continue
+              gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/caches/${id}" >/dev/null 2>&1 \
+                && echo "deleted cache ${id} of ${BRANCH}" || true
+            done

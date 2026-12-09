@@ -1,14 +1,11 @@
 #!/usr/bin/env bash
-# Fetch `origin`, fast-forward the local trunk ref (`master` if `origin/master` exists, else `main`),
-# and audit remote agent branches for CI status, open PRs, and merge conflicts against trunk.
+# Fetch `origin`, fast-forward the local trunk ref (`master` or `main`), and audit remote agent
+# branches for CI status, open PRs, `RFC`/`WIP`/`HOLD:*` labels, independent reviews, and conflicts.
 #
 # Safe to run from the primary checkout or from any linked `git worktree`:
 #   AGENT_ID=gemini-cc8d scripts/sync_master.sh
 #   scripts/sync_master.sh --status
-#
-# Rules enforced in audit output (AGENTS.md):
-# - Never commit, push, or merge directly to trunk (`master` / `main`).
-# - Deliver via a ready Pull Request and leave merging exclusively to the user (never `gh pr merge`).
+#   scripts/sync_master.sh --trunk
 
 set -euo pipefail
 
@@ -19,22 +16,9 @@ source "${SCRIPT_DIR}/agent_ids.sh"
 MAIN="$(git -C "${SCRIPT_DIR}/.." rev-parse --show-toplevel)"
 AGENT="${AGENT_ID:-}"
 
-detect_trunk() {
-  if git -C "$MAIN" show-ref --verify --quiet refs/remotes/origin/master 2>/dev/null; then
-    printf 'master\n'
-  elif git -C "$MAIN" show-ref --verify --quiet refs/remotes/origin/main 2>/dev/null; then
-    printf 'main\n'
-  else
-    local sym
-    sym="$(git -C "$MAIN" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null || true)"
-    sym="${sym#origin/}"
-    printf '%s\n' "${sym:-main}"
-  fi
-}
-
 status_only() {
   local trunk remote_sha local_sha
-  trunk="$(detect_trunk)"
+  trunk="$(detect_trunk_branch "$MAIN")"
   remote_sha="$(git -C "$MAIN" rev-parse --short "origin/${trunk}" 2>/dev/null || echo "unknown")"
   local_sha="$(git -C "$MAIN" rev-parse --short "refs/heads/${trunk}" 2>/dev/null || echo "unset")"
   echo "trunk = ${trunk} (local = ${local_sha}, origin/${trunk} = ${remote_sha})"
@@ -82,19 +66,21 @@ audit_branches() {
     echo "!! and act only on YOUR branches."
   fi
 
-  local runs="" prs=""
+  local runs="" prs="" gh_enabled=0
   if [[ "${SYNC_SKIP_GH:-0}" != "1" ]] && command -v gh >/dev/null 2>&1; then
+    gh_enabled=1
     runs="$(gh run list --workflow lean.yml --limit 100 \
       --json headBranch,headSha,conclusion,status,databaseId \
       --jq 'group_by(.headBranch) | map(max_by(.databaseId)) | .[] | "\(.headBranch)\t\(.headSha)\t\(.status)\t\(if (.conclusion // "") == "" then "-" else .conclusion end)\t\(.databaseId)"' \
       2>/dev/null || true)"
     prs="$(gh pr list --state open --limit 100 \
-      --json number,headRefName,isDraft,headRefOid,reviewDecision \
-      --jq '.[] | [.headRefName, (.number|tostring), (.isDraft|tostring), .headRefOid, (if (.reviewDecision // "") == "" then "-" else .reviewDecision end)] | @tsv' \
+      --json number,headRefName,isDraft,labels,headRefOid \
+      --jq '.[] | [.headRefName, (.number|tostring), (.isDraft|tostring), ([.labels[].name] | join(",") | if . == "" then "-" else . end), .headRefOid] | @tsv' \
       2>/dev/null || true)"
   fi
 
-  local found=0 todo=0 b own tip behind conflict line sha st concl run_id pr_line prn prd prsha prrev state action
+  local found=0 todo=0 b own tip behind conflict line sha st concl run_id pr_line prn prd prl prsha
+  local state action statuses verdicts rev_summary approver wf_diff
   while IFS= read -r b; do
     [[ -z "$b" ]] && continue
     own="$(owner_of "$b" "$trunk")"
@@ -104,7 +90,7 @@ audit_branches() {
 
     if git -C "$MAIN" merge-base --is-ancestor "$tip" "origin/${trunk}" 2>/dev/null; then
       echo "  ${b} [${own}]: already in ${trunk}"
-      echo "      -> ACTION: clean up merged branch: git push origin --delete ${b} (and remove its local worktree/branch, AGENTS.md §5)"
+      echo "      -> ACTION: clean up merged branch: git push origin --delete ${b} (and remove local worktree/branch, AGENTS.md §6)"
       todo=$((todo + 1))
       continue
     fi
@@ -113,7 +99,7 @@ audit_branches() {
     conflict=""
     if ! git -C "$MAIN" merge-tree --write-tree "origin/${trunk}" "$tip" >/dev/null 2>&1; then
       conflict="$(git -C "$MAIN" merge-tree --write-tree --name-only "origin/${trunk}" "$tip" \
-        2>/dev/null | tail -n +2 | grep -v '^$' | head -6 | tr '\n' ' ')"
+        2>/dev/null | sed -n '2,/^$/p' | sed '/^$/d' | head -6 | tr '\n' ' ')"
       conflict="${conflict:-overlapping changes }"
     fi
 
@@ -122,8 +108,9 @@ audit_branches() {
     pr_line=""
     [[ -n "$prs" ]] && pr_line="$(printf '%s\n' "$prs" | awk -F '\t' -v b="$b" '$1 == b {print; exit}')"
 
-    prn=""; prd=""; prsha=""; prrev=""
-    [[ -n "$pr_line" ]] && IFS=$'\t' read -r _ prn prd prsha prrev <<< "$pr_line"
+    prn=""; prd=""; prl=""; prsha=""
+    [[ -n "$pr_line" ]] && IFS=$'\t' read -r _ prn prd prl prsha <<< "$pr_line"
+    [[ "$prl" == "-" ]] && prl=""
 
     sha=""; st=""; concl=""; run_id=""
     action=""
@@ -142,24 +129,40 @@ audit_branches() {
       [[ -n "$sha" && "$sha" != "$tip" ]] && state="${state} [older commit]"
     fi
 
+    verdicts=""
+    approver=""
     if [[ -n "$prn" ]]; then
-      if [[ "$prd" == "true" ]]; then
-        state="${state}; PR #${prn} [draft]"
-      else
-        state="${state}; PR #${prn} [ready]"
+      if [[ "$gh_enabled" -eq 1 && -n "$prsha" ]]; then
+        statuses="$(gh api "repos/{owner}/{repo}/commits/${prsha}/statuses?per_page=100" \
+          --jq '.[] | select(.context == "Independent review") | "\(.state)\t\(.description)"' 2>/dev/null || true)"
+        verdicts="$(independent_verdicts "$own" <<< "$statuses")"
+        approver="$(evaluate_independent_reviews "$own" "$statuses" 2>/dev/null || true)"
       fi
+      rev_summary="${verdicts//$'\n'/, }"
+      state="${state}; PR #${prn}${prd:+ $([[ "$prd" == "true" ]] && echo "[draft]" || echo "[ready]")}${prl:+ [${prl}]}; review: ${rev_summary:-none}"
     fi
 
     if [[ -n "$conflict" ]]; then
       action="CONFLICT with ${trunk} in: ${conflict}-> run 'git merge origin/${trunk}' (never force-push), resolve carefully, re-run verification scripts, and push ${b} (never merge into ${trunk} yourself)"
     elif [[ -n "$prn" ]]; then
-      if [[ "$prd" == "true" ]]; then
-        [[ -z "$action" ]] && action="PR #${prn} is a draft: once checks pass, mark ready with 'gh pr ready ${prn}' and leave merging to the user (never run gh pr merge)"
-      elif [[ -z "$action" && "$st" == "completed" && "$concl" == "success" && "$behind" -gt 0 ]]; then
-        action="PR #${prn} is GREEN (${behind} commit(s) behind ${trunk}); leave merging to the user (never run gh pr merge), or merge origin/${trunk} if needed"
-      elif [[ -z "$action" && "$st" == "completed" && "$concl" == "success" ]]; then
-        echo "  ${b} [${own}]: ${state}, ${behind} behind ${trunk} (ready for user review/merge; do NOT run gh pr merge)"
-        continue
+      if [[ ",${prl}," == *,HOLD:* || ",${prl}," == *,HOLD,* ]]; then
+        [[ -z "$action" ]] && action="PR #${prn} is on HOLD (${prl}): wait for the reviewer's verdict via scripts/review.sh (do NOT /land)"
+      elif [[ ",${prl}," == *,RFC,* || ",${prl}," == *,WIP,* || "$prd" == "true" ]]; then
+        if [[ -z "$action" ]]; then
+          action="PR #${prn} is pending (draft/RFC/WIP): when ready for review, clear RFC/WIP labels and run 'gh pr ready ${prn}'"
+        fi
+      elif [[ "$verdicts" == *"failure ["* ]]; then
+        [[ -z "$action" ]] && action="PR #${prn} is blocked by Independent review (${rev_summary}): address comments, push a fix, and request re-review"
+      elif [[ -n "$approver" && "$st" == "completed" && "$concl" == "success" && "$sha" == "$tip" ]]; then
+        git -C "$MAIN" diff --quiet "origin/${trunk}...${tip}" -- .github/workflows/
+        wf_diff=$?
+        if [[ "$wf_diff" -eq 1 ]]; then
+          action="PR #${prn} is GREEN and approved by ${approver} (touches .github/workflows/): comment '/land <your-agent-id>' if MERGE_TOKEN is set, or let the user merge by hand (never run gh pr merge)"
+        else
+          action="PR #${prn} is GREEN and approved by ${approver}: comment '/land <your-agent-id>' on PR #${prn} to auto-land via [jets-ci] (never run gh pr merge)"
+        fi
+      elif [[ -z "$action" ]]; then
+        action="PR #${prn} awaits Independent review on ${tip:0:12} by a different agent family (scripts/review.sh; AGENTS.md §4)"
       fi
     elif [[ -z "$action" ]]; then
       action="no open PR: open a ready PR against ${trunk} ('gh pr create --base ${trunk} --head ${b}') when ready, and NEVER push or merge directly into ${trunk}"
@@ -182,15 +185,19 @@ audit_branches() {
   echo "======================================================================================"
 }
 
+if [[ "${1:-}" == "--trunk" ]]; then
+  detect_trunk_branch "$MAIN"
+  exit 0
+fi
+
 if [[ "${1:-}" == "--status" ]]; then
   status_only
   exit 0
 fi
 
 git -C "$MAIN" fetch --prune origin
-TRUNK="$(detect_trunk)"
+TRUNK="$(detect_trunk_branch "$MAIN")"
 
-# Locate any worktree that currently has `refs/heads/${TRUNK}` checked out.
 WT="$(git -C "$MAIN" worktree list --porcelain | awk -v ref="refs/heads/${TRUNK}" '/^worktree /{w=substr($0, 10)} /^branch /{if (substr($0, 8) == ref) print w}')"
 
 if [[ -z "$WT" ]]; then
