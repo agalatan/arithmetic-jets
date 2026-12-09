@@ -79,6 +79,16 @@ For any $g\ge 0$, each prime $p\ge 2^{g+1}$ contributes a factor $2\le p^{1/(g+1
 
 ---
 
+## Generation by finite-prime inertia
+
+Let $E/\mathbb Q$ be a finite Galois extension. Its inertia groups at finite primes generate the full Galois group. Choosing one prime of $E$ above each rational prime dividing the discriminant gives normal generation. When the Galois group is nilpotent, the selected groups already generate it. If each selected inertia group is cyclic, the Galois group therefore has a generating set of size at most the number of distinct discriminant primes.
+
+[InertiaGeneration.lean](../ArithmeticJets/InertiaGeneration.lean) proves `ramificationIdx_eq_one_of_inertia_le` by comparing the inertia orders over the rationals and over the fixed field of a subgroup containing inertia. The tower formula forces the intervening ramification index to be one. If the subgroup contains all inertia groups, Minkowski's discriminant bound forces its fixed field to equal $\mathbb Q$, giving `eq_top_of_inertia_le`.
+
+Conjugacy gives `inertia_le_of_liesOver` and `eq_top_of_normal_of_inertia`. Every maximal subgroup of a finite nilpotent group is normal. Applying `eq_top_of_normal_overgroups` gives `eq_top_of_nilpotent_of_inertia` and then `exists_generators_of_cyclic_inertia`. Cyclicity of the inertia groups is an explicit hypothesis of the last result. The [verification suite](../scripts/verify_achievements.py) checks examples from cyclotomic fields and compares normal and ordinary generation in two dihedral groups.
+
+---
+
 ## 1. Arakelov / Bost–Harder–Narasimhan Characterization of Jet Transition Heights & Two-Species Volume Cancellation
 
 - **Context & Problem Solved:** Earlier treatments introduced the polynomial-jet transition heights $`T_j = (N I_j)^{1/n} V_{j-1, N} / V_{j, N}`$ and $`U_j = Q_j (\sqrt{\lvert\Delta_K\rvert}\, N I_j)^{1/n}`$ as ad-hoc combinatorial thresholds governing lattice counts $`C_{\mathcal{L}}(N, H)`$. We identify these transitions intrinsically in Arakelov geometry as the successive Bost–Harder–Narasimhan slopes of the filtered adelic jet bundle $`\overline{\mathcal{P}_{\le 2d}}`$, explaining simultaneously why the transition piece is piecewise-linear with slopes $0, n, 2n, \ldots$ and why comparing two congruence species cancels all archimedean Newton volumes identically.
@@ -633,15 +643,67 @@ at least doubles the relative contribution of the largest active base. The state
 number of blocks beats even $kB^{18k}$, giving strict dominance. Zero height and
 order zero are handled separately.
 
-For general real expansions the [conditional theorem](../ArithmeticJets/RealSignCutoff.lean)
-uses at most $k$ terms on each parity, amplitude ratios to the leading term at most
-$B^{18k}$, and a positive leading base dominating the other absolute bases by a factor
-at least $1+B^{-2(k-1)}$. It also allows identically zero parities. Deriving these
-bounds for algebraic real roots is still a [written argument in #69](https://github.com/agalatan/arithmetic-jets/issues/69).
-The general nonreal case remains open.
-
 - **Lean 4 Kernel Declarations:** `integer_stable`, `finite_tests`, `integer_explicit`, `pair_root_bound`, `integer_projection`, `collect_separated`, `explicit_tests`
 - [Lean proof](../ArithmeticJets/IntegerRootCutoff.lean) and [exact CI replay](../scripts/verify_real_sign.py) on 264 recurrences of orders one through six and eight.
+
+## Effective signs and zeros for all simple real spectra
+
+Let $u$ be an integer recurrence of order $k$ whose coefficients and first $k$ terms
+have absolute value at most $H$. Assume the characteristic polynomial $\chi$ is
+separable, has nonzero constant coefficient, and splits over the reals. Only the
+splitting hypothesis is added to the [archived simple inputs](../ArithmeticJets/SkolemProblem.lean).
+Write $B=1+kH$ and for positive order set
+
+$$
+L=B^{2(k-1)},\qquad M=L k\bigl(1+18(1+\lfloor\log_2 B\rfloor)\bigr).
+$$
+
+**Theorem.** For each $r=0,1$, either $u_{2m+r}$ vanishes for all $m$, or it is
+strictly positive for every $m\ge M$, or it is strictly negative for every $m\ge M$.
+The inclusive prefix through $2M+1$ therefore decides global nonnegativity and the
+existence of a zero. Ultimate nonnegativity needs only the two terms at $2M$ and
+$2M+1$. Order zero gives the zero sequence. Lean also proves $M\le20kB^{2k-1}$
+for positive order and the three conclusions at the original archived sign and
+zero cutoffs, including the prescribed zero period.
+
+**Proof.** Write $u_n=\sum_i c_i x_i^n$ using the real roots $x_i$ and Vandermonde
+inversion. Put $R_i=\max(1,|x_i|)$. Evaluating at the imaginary unit gives
+$\prod_i R_i\le|\chi(\mathrm{i})|\le B$. The key observation is that the absolute
+product of the nonzero eigenvalues of an integer matrix equals the absolute value
+of its lowest nonzero characteristic coefficient, hence is at least one.
+The [matrix argument](../ArithmeticJets/SpectrumProduct.lean) applies this twice.
+
+1. For the companion matrix $C$, the Kronecker difference of $C^2$ with itself
+   has eigenvalues $x_i^2-x_j^2$. Normalize each off-diagonal factor by $R_i^2 R_j^2$,
+   replacing zero gaps by one before normalizing. All normalized factors are at most
+   one. The total denominator is at most $L^2$. Keeping both orders of one unequal
+   pair gives $x_j^2\ge(1+1/L)x_i^2$ whenever $x_j^2>x_i^2$.
+2. Apply the moment functional $T^j\mapsto u_j$ to the divided difference
+   $(\chi(T)-\chi(X))/(T-X)$. The resulting integer polynomial $N$ satisfies
+   $N(x_i)=c_iD(x_i)$ for $D=\chi'$. Both polynomials are bounded at $x$ by
+   $B^2\max(1,|x|)^{k-1}$. On parity $r$ put $P(X)=X^rN(X)$. If $x,-x$ both
+   occur, combine their contributions before taking the lower bound. The common
+   numerator is $P(X)D(-X)+P(-X)D(X)$, bounded by $B^5\max(1,|X|)^{2k}$.
+   For each polynomial $G$ used here, apply the product observation to $G(C)$.
+   A nonzero value $G(x_i)$ cannot be smaller in modulus than the reciprocal of
+   the product bound for the other values. This argument allows exact cancellations.
+
+After equal squares are collected, [the amplitude estimates](../ArithmeticJets/SpectrumAmplitude.lean)
+give $B^{-11k}\le |A|\le B^{6k}$ for each nonzero amplitude. Every block of $L$
+parity steps at least doubles the leading term relative to each smaller term.
+The chosen $M$ makes the leading term strictly dominate the entire remainder.
+This proves the [real-root case of #69](https://github.com/agalatan/arithmetic-jets/issues/69).
+General nonreal spectra remain open.
+
+**Execution.** [The list procedure](../ArithmeticJets/SpectrumList.lean) accepts
+coefficients ordered oldest first and an equal-length initial list. It uses the sum
+of the absolute input entries as $H$ and scans the prefix once. Its three booleans
+report global nonnegativity, ultimate nonnegativity and existence of a zero, in that
+order. It assumes the stated polynomial hypotheses. No roots are supplied or
+computed during the scan. The cutoff can make direct execution impractical.
+
+- **Lean 4 Kernel Declarations:** `nonzero_spectrum_product`, `spectrum_gap`, `spectrum_numerator`, `amplitude_bounds`, `real_parity_sign`, `real_stable`, `realCutoff_le`, `real_explicit`, `realTests`, `realTests_correct`
+- [Main theorem](../ArithmeticJets/RealSpectrum.lean) and [exact CI replay](../scripts/verify_real_spectrum.py) over $\mathbb Q(\sqrt5)$ on 20 recurrences with 685 samples, including opposite irrational roots and cancellations.
 
 ## Effective Skolem algorithms
 
