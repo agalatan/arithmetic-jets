@@ -154,6 +154,31 @@ If $n=mk$ is odd, first raise both coordinates to the power $k$, then apply the 
 
 ---
 
+## Dedekind zeta and its quotients
+
+For every number field $K$ and $\Re(s)>1$, Lean proves
+
+$$
+\zeta_K(s)=\prod_{\mathfrak p}(1-(N\mathfrak p)^{-s})^{-1}\ne 0.
+$$
+
+The [proof](../ArithmeticJets/DedekindEuler.lean) groups ideals by norm and then removes
+multiples of each prime ideal in a finite set. Every nonunit ideal eventually disappears.
+Dominated convergence gives a limit of one for the sieved sum. This proves nonvanishing
+before any division by the zeta function.
+
+Both $\zeta_K/\zeta_k$ and $\zeta_{KM}\zeta_{K\cap M}/(\zeta_K\zeta_M)$ are holomorphic
+on this half-plane. The [quotient equations](../ArithmeticJets/DedekindQuotient.lean)
+are equivalent to entire continuation of the respective ratios. Any continuous extension of
+$(s-1)\zeta_K(s)$ takes the nonzero residue at one. Thus its positive-real-part zeros
+need only be tested in $0<\Re(s)\le 1$ with $s\ne 1$. Entire continuation and the
+critical-line assertion remain open here.
+
+- **Lean 4 Kernel Declarations:** `ideal_sieve`, `dedekind_hasProd`, `dedekind_ne_zero`, `quotient_differentiableOn`, `compositum_differentiableOn`, `quotient_iff`, `compositum_iff`, `regularized_at_one`, `erh_zeros_iff`
+- The [CI replay](../scripts/verify_achievements.py) compares Gaussian ideal counts through norm 225 after removing a ramified prime, each prime over 5, and the inert prime over 3.
+
+---
+
 ## 6. All $a \ge 1$ Ideal-LCM Equivalences of ERH, $0.71\%$ Critical-Line Phase Alignment, & 3-Sample Decoder
 
 - **Context & Problem Solved:** Corollary 4.5 of `Jet-spectra.tex` proved an LCM criterion for the Riemann Hypothesis only under the heavy restriction $a \ge 16$. By analyzing the exact remainder signs $`(x + c_0)t^{-2} \ge 0`$ and $-(1 - t^{-2})\log(1 - t^{-2}) \ge 0$ and machine-verifying finite base cases in Lean 4, we eliminate $a \ge 16$ completely down to **every integer $a \ge 1$** (including $a = 1$), extend the equivalence to Dedekind ideal LCMs $`\mathfrak{L}_K(j)`$ for $`\mathrm{ERH}(\zeta_K)`$, upgrade the unconditional positive oscillation at $t = 7$ to $+0.04238522 > +0.0412$, and discover the $0.71\%$ coherent phase alignment of all critical-line zeros at $x = 0$.

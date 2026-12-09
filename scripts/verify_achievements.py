@@ -804,6 +804,31 @@ def verify_artin_factors() -> None:
     print("Artin determinant bounds verified on permutation cycles.")
 
 
+def verify_dedekind_sieve() -> None:
+    """Compare norm coefficients with direct sieving of Gaussian integers up to units."""
+    limit = 225
+    reps = [(a, b, a*a + b*b) for a in range(1, math.isqrt(limit) + 1)
+            for b in range(math.isqrt(limit - a*a) + 1)]
+    coeffs = [0] * (limit + 1)
+    for _, _, n in reps:
+        coeffs[n] += 1
+    # The norm-5 primes are distinct. Remove each separately to test multiplicity.
+    for q, divides in ((2, lambda a, b: (a + b) % 2 == 0),
+                       (5, lambda a, b: (a + 2*b) % 5 == 0),
+                       (5, lambda a, b: (a - 2*b) % 5 == 0),
+                       (9, lambda a, b: a % 3 == b % 3 == 0)):
+        reps = [(a, b, n) for a, b, n in reps if not divides(a, b)]
+        direct = [0] * (limit + 1)
+        for _, _, n in reps:
+            direct[n] += 1
+        # Multiplication by (1 - q^(-s)) subtracts the old coefficients shifted by q.
+        for n in range(limit // q, 0, -1):
+            coeffs[q*n] -= coeffs[n]
+        if coeffs != direct:
+            raise AssertionError(f"Incorrect Gaussian sieve at norm {q}")
+    print("Dedekind sieve verified at ramified, split and inert Gaussian primes.")
+
+
 def verify_kummer_ratios() -> None:
     # Nonzero elements of F9 are powers of a generator of order 8.
     # F3* has exponents 0 and 4. Frobenius sends exponent i to 3i.
@@ -978,6 +1003,7 @@ def main() -> int:
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
     verify_artin_factors()
+    verify_dedekind_sieve()
     verify_kummer_ratios()
     verify_kummer_ramification()
     verify_field_count_reductions()
