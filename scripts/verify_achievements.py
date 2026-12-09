@@ -45,6 +45,7 @@ import re
 import sys
 
 from verify_order_two import verify_order_two
+from verify_zilber_pink import main as verify_zilber_pink_main
 from verify_skolem import verify_skolem
 from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
@@ -54,6 +55,7 @@ from verify_log_forms_and_bridges import main as verify_log_forms_and_bridges_ma
 from verify_real_sign import verify_real_sign
 from verify_real_spectrum import verify_real_spectrum
 import verify_simultaneous_minima
+from verify_smoothed_lcm import verify_smoothed_lcm
 from verify_certificates import (
     compute_bernoulli_even,
     compute_euler_gamma,
@@ -752,6 +754,35 @@ def verify_fueter_values() -> None:
     print("Diagonal valuation obstruction checked for 12 prime and degree combinations.")
 
 
+def verify_dyadic_endpoints() -> None:
+    """Check all odd endpoint ratios in the prime boxes through 1000."""
+    survivors = []
+    for q in sieve_primes(1000):
+        if q < 5:
+            continue
+        modulus = 1 << q
+        # Invert q modulo phi(2^q), then check the resulting root directly.
+        root = pow(3, pow(q, -1, modulus // 2), modulus)
+        assert root % 2 == 1 and pow(root, q, modulus) == 3
+        assert 2*q < modulus
+        # Simultaneous negation lets us take s positive. The determinant
+        # congruence with (root, 1) leaves at most one r in [-q, q].
+        ratios = set()
+        for s in range(1, q + 1, 2):
+            r = (root*s + modulus//2) % modulus - modulus//2
+            if abs(r) > q:
+                continue
+            assert r % 2 == 1 and (r**q - 3*s**q) % modulus == 0
+            ratios.add(Fraction(r, s))
+            survivors.append((q, r, s))
+            for v in range(1-q, q, 2):
+                u = 3*(s + v) - r
+                assert not (max(abs(r), abs(u)) == max(s, abs(v)) + 1 <= q)
+        if 2*q*q < modulus:
+            assert len(ratios) <= 1
+    assert survivors == [(5, -1, 5), (11, 7, 5)]
+
+
 def verify_minimal_exponents() -> None:
     """Check that the proposed test exponents cover every odd n by divisibility."""
     for threshold in range(2, 32):
@@ -1127,6 +1158,26 @@ def verify_achievement_8_cauchy_mirimanoff_and_cubic() -> None:
     print("[8/10] Cauchy-Mirimanoff exact flag equality, Cartan slack >= 2N, & rational cubic verified")
 
 
+def verify_common_closure() -> None:
+    def discriminant(t):
+        return t if t % 4 == 1 else 4 * t
+
+    def support(t):
+        n = abs(discriminant(t))
+        return {p for p in range(2, n + 1)
+                if n % p == 0 and all(p % q for q in range(2, math.isqrt(p) + 1))}
+
+    radicands = [a for a in range(-20, 21) if a not in (0, 1)
+                 and all(a % (q * q) for q in range(2, math.isqrt(abs(a)) + 1))]
+    assert support(1) == set() and support(-1) == {2}
+    assert support(-3) == {3} and support(6) == {2, 3}
+    for a in radicands:
+        for b in radicands:
+            c = a * b // math.gcd(a, b)**2
+            assert support(c) <= support(a) | support(b)
+    print("Checked discriminant primes for pairs of signed quadratic radicands.")
+
+
 def verify_explicit_hermite() -> None:
     from itertools import product
 
@@ -1234,6 +1285,50 @@ def verify_difference_height() -> None:
         assert max(height(differences(t)) for t in product(quad, repeat=3)) == 2 * p
 
 
+def verify_maximal_subfields() -> None:
+    """Check norm transport and the cover reduction on a non-chain lattice."""
+    from itertools import combinations, permutations
+
+    # In Z[i] take one generator per ideal up to units, including the zero ideal.
+    # Conjugation of a+bi has canonical representative b+ai when b is positive.
+    ideals = {(a, b) for a in range(1, 21) for b in range(21)
+              if a*a + b*b <= 400} | {(0, 0)}
+    image = {(b, a) if b else (a, b) for a, b in ideals}
+    if image != ideals or (1, 2) not in image or (2, 1) not in image:
+        raise AssertionError("Gaussian conjugation lost an ideal")
+    for a, b in ideals:
+        c, d = (b, a) if b else (a, b)
+        if c*c + d*d != a*a + b*b:
+            raise AssertionError("Ideal norm changed")
+
+    # Reverse inclusions of subgroups model intermediate fields via Galois theory.
+    # A4 has maximal subgroups of composite index, so prime steps would miss covers.
+    one = tuple(range(4))
+    group = [p for p in permutations(one)
+             if sum(p[i] > p[j] for i, j in combinations(one, 2)) % 2 == 0]
+    subgroups = []
+    for order in (1, 2, 3, 4, 6, 12):
+        for rest in combinations(group[1:], order - 1):
+            h = frozenset((one, *rest))
+            if all(tuple(p[i] for i in q) in h for p in h for q in h):
+                subgroups.append(h)
+    if len(subgroups) != 10:
+        raise AssertionError("Incorrect A4 subgroup count")
+    pairs = {(h, k) for h in subgroups for k in subgroups if k <= h}
+    covers = {(h, k) for h, k in pairs if k < h and not any(k < j < h for j in subgroups)}
+    if sum(len(h) == 4 * len(k) for h, k in covers) != 4:
+        raise AssertionError("Missing composite-index maximal inclusions")
+    reached = covers | {(h, h) for h in subgroups}
+    while True:
+        step = {(h, k) for h, j in reached for m, k in covers if j == m}
+        if step <= reached:
+            break
+        reached |= step
+    if reached != pairs:
+        raise AssertionError("Cover chains do not recover all inclusions")
+    print("Gaussian norm transport and all A4 subgroup intervals verified.")
+
+
 def verify_dedekind_sieve() -> None:
     """Compare norm coefficients with direct sieving of Gaussian integers up to units."""
     limit = 225
@@ -1257,6 +1352,76 @@ def verify_dedekind_sieve() -> None:
         if coeffs != direct:
             raise AssertionError(f"Incorrect Gaussian sieve at norm {q}")
     print("Dedekind sieve verified at ramified, split and inert Gaussian primes.")
+
+
+def verify_compositum_splits() -> None:
+    """Check all ordered compositum cuts in the reversed subgroup lattice of S₄."""
+    from collections import Counter
+    from functools import lru_cache
+    from itertools import permutations
+
+    identity = tuple(range(4))
+    group = list(permutations(identity))
+
+    @lru_cache(maxsize=None)
+    def generated(generators):
+        # In a finite group, repeated right multiplication also reaches inverses.
+        seen = {identity}
+        todo = [identity]
+        while todo:
+            p = todo.pop()
+            for q in generators:
+                pq = tuple(p[i] for i in q)
+                if pq not in seen:
+                    seen.add(pq)
+                    todo.append(pq)
+        return frozenset(seen)
+
+    trivial = frozenset({identity})
+    subgroups = {trivial}
+    pending = [trivial]
+    while pending:
+        H = pending.pop()
+        for g in group:
+            if g not in H:
+                K = generated(H | {g})
+                if K not in subgroups:
+                    subgroups.add(K)
+                    pending.append(K)
+    assert len(subgroups) == 30
+
+    # Each field is represented by its fixing subgroup, reversing inclusion.
+    def meet(X, Y):
+        return generated(X | Y)
+
+    def join(X, Y):
+        return X & Y
+
+    def ratio(X, Y):
+        exponents = Counter((join(X, Y), meet(X, Y)))
+        exponents.subtract((X, Y))  # Keep negative exponents and multiplicities.
+        return exponents
+
+    cuts = strict = 0
+    for A in subgroups:
+        for B in subgroups:
+            D, L = meet(A, B), join(A, B)
+            for C in subgroups:
+                T = join(B, C)
+                if not (A <= C < D and L < T):  # D < C ≤ A and T < L in fields
+                    continue
+                U = meet(A, T)
+                assert join(U, B) == T and meet(U, B) == D
+                assert join(A, T) == L and U < D and L < T
+                assert U <= C
+                balance = ratio(A, B)
+                balance.subtract(ratio(U, B))
+                balance.subtract(ratio(A, T))
+                assert not any(balance.values())
+                cuts += 1
+                strict += int(U < C)  # C < U in fields
+    assert (cuts, strict) == (584, 24)
+    print(f"Compositum splits in S₄ verified for {cuts} cuts, including {strict} with C < U.")
 
 
 def verify_three_point_bound() -> None:
@@ -1491,6 +1656,7 @@ def main() -> int:
     verify_discriminant_transfer()
     verify_ramification_finiteness()
     verify_achievement_1_arakelov()
+    verify_zilber_pink_main()
     verify_achievement_2_q101_and_gassmann()
     verify_fueter_threshold()
     verify_order_two()
@@ -1500,6 +1666,7 @@ def main() -> int:
     verify_achievement_4_depth1_vs_depth2()
     verify_small_prime_gaps()
     verify_fueter_values()
+    verify_dyadic_endpoints()
     verify_minimal_exponents()
     verify_achievement_5_variational_and_subseq_gap()
     verify_three_gaps()
@@ -1507,11 +1674,14 @@ def main() -> int:
     verify_proportional_centers()
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
+    verify_common_closure()
     verify_explicit_hermite()
     verify_rational_zeta_factor()
     verify_artin_factors()
     verify_difference_height()
+    verify_maximal_subfields()
     verify_dedekind_sieve()
+    verify_compositum_splits()
     verify_three_point_bound()
     verify_tame_inertia()
     verify_kummer_ratios()
@@ -1526,6 +1696,7 @@ def main() -> int:
         raise SystemExit(1)
     verify_docs_lean_declarations()
     verify_issue2_simultaneous_minima()
+    verify_smoothed_lcm()
     if verify_hankel_and_theta.main() != 0:
         raise SystemExit(1)
     print("OK: all documented achievements, documentation-to-Lean sync, and Issue #2 checks passed.")
