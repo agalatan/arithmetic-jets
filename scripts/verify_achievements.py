@@ -1714,6 +1714,9 @@ def main() -> int:
     verify_dedekind_sieve()
     verify_compositum_splits()
     verify_three_point_bound()
+    from verify_mordell_and_lang import main as verify_mordell_and_lang_main
+    if verify_mordell_and_lang_main() != 0:
+        raise SystemExit(1)
     verify_tame_inertia()
     verify_kummer_ratios()
     verify_two_group_count()
