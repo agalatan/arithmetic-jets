@@ -45,9 +45,14 @@ import re
 import sys
 
 from verify_order_two import verify_order_two
+from verify_interpolation import verify_interpolation
 from verify_height_field import verify_height_field
+from verify_root_height import verify_root_height
+from verify_root_degree import verify_root_degree
 from verify_zilber_pink import main as verify_zilber_pink_main
 from verify_skolem import verify_skolem
+from verify_finite_disc import verify_finite_disc
+import verify_bombieri_lang_sized_data
 from verify_sampled_and_sumproduct import main as verify_sampled_and_sumproduct_main
 from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
@@ -58,12 +63,16 @@ import verify_hankel_and_theta
 import verify_bmy_and_mordell_sharp
 from verify_pluricanonical_and_mellin import main as verify_pluricanonical_and_mellin_main
 from verify_log_forms_and_bridges import main as verify_log_forms_and_bridges_main
+from verify_height_transfer_and_flags import main as verify_height_transfer_and_flags_main
 from verify_real_sign import verify_real_sign
 from verify_line_small import verify_line_small
 from verify_real_spectrum import verify_real_spectrum
 from verify_lcm_crossings_cofinal import main as verify_lcm_crossings_cofinal_main
+from verify_pole_gaps import verify_pole_gaps
+from verify_pole_generators import verify_pole_generators
 import verify_simultaneous_minima
 from verify_smoothed_lcm import verify_smoothed_lcm
+from verify_square_jet_modulus import verify_square_jet_modulus
 from verify_kernel_deficit import verify_kernel_deficit
 from verify_certificates import (
     compute_bernoulli_even,
@@ -72,6 +81,7 @@ from verify_certificates import (
     compute_zeta3_and_deriv,
     sieve_primes,
 )
+from verify_rigidity_and_threemarks_abc import main as verify_rigidity_and_threemarks_abc_main
 
 ROOT = Path(__file__).resolve().parent.parent
 ACHIEVEMENTS_DOC = ROOT / "docs" / "ACHIEVEMENTS.md"
@@ -167,7 +177,7 @@ def verify_fueter_lines() -> None:
 def verify_fueter_collisions() -> None:
     """Check all repeated values on signed grids, including primitive cubic examples."""
     cubic = 0
-    for n in (3, 5, 7, 11, 61):
+    for n in (3, 5, 7, 9, 11, 43, 45, 61):
         seen = {}
         for a in range(-30, 31):
             for b in range(-30, 31):
@@ -179,10 +189,22 @@ def verify_fueter_collisions() -> None:
                     height = max(map(abs, (a, b, c, d))) // g
                     assert height**n <= 7*(height - 1)**n
                     assert n < 2*height
+                    assert n < height*math.log(4)
+                    x, y, z, w = (t//g for t in (a, b, c, d))
+                    assert (x-z) % 3 == 0
+                    if max(abs(y), abs(w)) == height:
+                        assert height**n <= 3*(height-1)**n
+                    elif abs(y) == abs(w) == height-1:
+                        assert y == -w and (x-z) % 2**n == 0
+                        assert n <= height
+                    else:
+                        assert height**n <= 3*(height-1)**n + 4*(height-2)**n
+                        assert height**n < 4*(height-1)**n
                     if n == 3 and g == 1:
                         cubic += 1
                 seen[value].append((a, b))
-        if n == 61:
+        if n in (43, 45, 61):
+            assert 4**30 * 3**n < 8**n  # 4^30 < (8/3)^n < exp(n)
             assert len(seen) == 61**2
     assert cubic > 0
     # Small stand-ins for the two independent strict cutoffs in boxTest.
@@ -201,6 +223,41 @@ def verify_fueter_collisions() -> None:
     assert box_test(7, 3, 20) == ([], True)
     assert box_test(7, 5, 9) == ([7], True)
     print(f"Fueter–Pólya height checks passed, including {cubic} primitive cubic collisions.")
+
+
+def verify_difference_search() -> None:
+    """Compare the triangular gap test with full signed images and exponent filters."""
+    def gaps(n, r):
+        return {x**n - y**n for x in range(1, r+1) for y in range(-x, x)}
+
+    for n in range(3, 32, 2):
+        for r in range(21):
+            side = range(-r, r+1)
+            delta = gaps(n, r)
+            assert len(delta) <= r*(r+1)
+            assert delta == {x**n - y**n for x in side for y in side if y < x}
+            image = {x**n + 3*y**n for x in side for y in side}
+            assert delta.isdisjoint(3*t for t in delta) == (len(image) == len(side)**2)
+    assert gaps(3, 2).isdisjoint(3*t for t in gaps(3, 2))
+    assert {9, 27} <= gaps(3, 3)  # 2^3 - (-1)^3 and 3^3 - 0^3
+
+    def selected(b, n):
+        ds = [d for d in range(1, n) if n % d == 0]
+        return ds == [1] or (n < b*b and max(ds) < b)
+
+    for b in range(7, 25):
+        for n in range(b, 401):
+            if n % 2:
+                assert selected(b, n) == all(n % d for d in range(b, n))
+    # A decreasing sample radius. The strict inner cutoff omits n=15 and
+    # the outer cutoff omits 17 even when radius 9 would permit it.
+    def retained(t, radius):
+        return [n for n in range(7, t) if n % 2 and selected(7, n) and n < 2*radius(n)]
+
+    assert retained(17, lambda n: 21-n) == [7, 9, 11, 13]
+    assert retained(17, lambda n: 9) == [7, 9, 11, 13, 15]
+    assert retained(18, lambda n: 9) == [7, 9, 11, 13, 15, 17]
+    print("Reflected power gaps agree with all 315 signed grids and both strict cutoffs.")
 
 
 def verify_above_tower() -> None:
@@ -281,6 +338,57 @@ def verify_quadratic_counts() -> None:
             large = {p for p in primes_m if p >= 2**(g + 1)}
             assert (2**len(large))**(g + 1) <= math.prod(large) <= m
     print("Signed quadratic discriminants and prime cutoffs verified")
+
+
+def verify_tame_nilpotent_counts() -> None:
+    """Check all subfields and pairs of subfields in small cyclotomic extensions."""
+    from collections import Counter
+    from itertools import combinations_with_replacement
+
+    for n, primes in ((1, ()), (9, (3,)), (21, (3, 7)), (63, (3, 7)), (105, (3, 5, 7))):
+        units = {a for a in range(n) if math.gcd(a, n) == 1}
+        # In this abelian group, multiplying cyclic subgroups gives every subgroup.
+        trivial = frozenset({1 % n})
+        fields = {trivial}
+        for a in units:
+            cyclic = {pow(a, k, n) for k in range(len(units))}
+            fields |= {frozenset(x*y % n for x in h for y in cyclic) for h in fields if a not in h}
+
+        # Inertia is the kernel of reduction modulo the prime-to-p part of n.
+        # Its image in the quotient by h has order e_p of the fixed field.
+        inertia = {}
+        for p in primes:
+            m = n
+            while m % p == 0:
+                m //= p
+            inertia[p] = {a for a in units if (a - 1) % m == 0}
+        e = {h: {p: len(i) // len(i & h) for p, i in inertia.items()} for h in fields}
+        tame = {h for h in fields if all(index % p for p, index in e[h].items())}
+        for h, k in combinations_with_replacement(fields, 2):
+            # The compositum corresponds to the intersection of fixing subgroups.
+            assert h & k in fields
+            for p in primes:
+                assert e[h][p] * e[k][p] % e[h & k][p] == 0
+            assert ((h & k) in tame) == (h in tame and k in tame)
+
+        # Count by degree for every allowed subset of the ramification support.
+        for mask in range(1 << len(primes)):
+            support = {p for j, p in enumerate(primes) if mask & (1 << j)}
+            counts = Counter(len(units) // len(h) for h in tame
+                             if all(p in support or i == 1 for p, i in e[h].items()))
+            assert all(c <= math.factorial(d)**len(support) for d, c in counts.items())
+            if not support:
+                assert counts == {1: 1}
+        counts = Counter(len(units) // len(h) for h in tame)
+        if n == 9:
+            assert e[trivial] == {3: 6} and trivial not in tame and counts == {1: 1, 2: 1}
+        if n == 21:
+            assert len(units) == 12 and e[trivial] == {3: 2, 7: 6} and trivial in tame
+        if n in (21, 63):
+            assert counts == {1: 1, 2: 3, 3: 1, 4: 1, 6: 3, 12: 1}
+        if n == 105:
+            assert counts[2] == 7
+    print("Verified tame cyclotomic subfield counts and inertia divisibility for composita.")
 
 
 def verify_ideal_cube_cover() -> None:
@@ -1074,6 +1182,48 @@ def verify_fueter_infinity() -> None:
             assert u**4 - v**4 + u*t**3 == Fraction(x**4 - y**4 + x, r**4)
 
 
+def verify_fueter_wieferich() -> None:
+    """Check all lifts of the zero line through 31 and signed samples at higher powers."""
+    exceptional = []
+    for q in range(5, 32):
+        if any(q % p == 0 for p in range(2, math.isqrt(q) + 1)):
+            continue
+        m = q*q
+        coefficient = 3*(pow(3, q-1, m) - 1)
+        special = coefficient % m == 0
+        if special:
+            exceptional.append(q)
+        # Each residue class of b has q lifts, as does its required partner a.
+        powers = [pow(x, q, m) for x in range(m)]
+        digits = {}
+        for b in range(m):
+            for a in range((-3*b) % q, m, q):
+                v = (powers[a] + 3*powers[b]) % m
+                assert v == -coefficient*powers[b] % m
+                assert (v == 0) == (special or b % q == 0)
+                if not special:
+                    assert digits.setdefault(v, (a % q, b % q)) == (a % q, b % q)
+        assert len(digits) == (0 if special else q)
+        for t in range(4):
+            for x in range(-4, 5):
+                for y in range(-4, 5):
+                    a, b = q**t*x, q**t*y
+                    value = a**q + 3*b**q
+                    assert (value % q == 0) == ((a + 3*b) % q == 0)
+                    assert (value % m == 0) == ((a + 3*b) % q == 0 and
+                                                (special or b % q == 0))
+                    if special:
+                        continue
+                    for k in range(4):
+                        step = q**(k+1)
+                        detected = value % q**(q*k+2) == 0
+                        assert detected == (a % step == b % step == 0)
+                        assert detected == (value % step**q == 0)
+    assert exceptional == [11]
+    assert ((-3)**11 + 3) % 121 == 0
+    print("Exponent-prime lift, residue recovery and common-power thresholds verified.")
+
+
 def verify_minimal_exponents() -> None:
     """Check that the proposed test exponents cover every odd n by divisibility."""
     for threshold in range(2, 32):
@@ -1191,6 +1341,36 @@ def verify_integer_quadratics() -> None:
                 assert k*v + j*j == (k*y + j)**2 + k*u*u
                 if k == 0:
                     assert j == 0 and v == u*u
+
+
+def verify_value_primes() -> None:
+    """Check cross-product lifting and prime restrictions on residue pairs."""
+    def valuation(z, p):
+        assert z
+        e = 0
+        while z % p == 0:
+            z //= p
+            e += 1
+        return e
+
+    for q in (5, 7, 11, 13, 17, 19):
+        for p in sieve_primes(500):
+            roots = [x for x in range(p) if (pow(x, q, p) + 3) % p == 0]
+            if len(roots) >= 2:
+                assert len(roots) == q and p >= 8*q + 1 and (p-1) % q == 0
+                assert pow(3, (p-1)//q, p) == 1
+                for x in roots:
+                    assert x and pow(x, q, p) == pow(roots[0], q, p)
+            for x in (-5, -1, 1, 2, 7):
+                if x % p:
+                    for e in (1, 2, 3):
+                        y = x + p**e
+                        assert valuation(x**q-y**q, p) == e + int(p == q)
+        for a in range(-9, 10, 3):
+            for b in (-5, -2, 1, 4):
+                assert valuation(a**q + 3*b**q, 3) == 1
+    assert (3**5 + 3) % 41 == (7**5 + 3) % 41 == 0
+    assert (3-7) % 41 and 3**5 + 3 != 7**5 + 3
 
 
 def verify_three_gaps() -> None:
@@ -1596,6 +1776,48 @@ def verify_common_closure() -> None:
     print("Checked discriminant primes for pairs of signed quadratic radicands.")
 
 
+def verify_artin_split() -> None:
+    """Sign-twisted S3 permutation module = sign line plus sum-zero plane."""
+    from itertools import permutations
+
+    def mul(g, h):
+        return tuple(g[i] for i in h)
+
+    def act(g, x):
+        sign = (-1)**sum(g[i] > g[j] for i in range(3) for j in range(i+1, 3))
+        return tuple(sign * x[g.index(i)] for i in range(3))
+
+    def det(m):
+        a, b, c = m
+        return (a[0]*(b[1]*c[2]-b[2]*c[1]) - a[1]*(b[0]*c[2]-b[2]*c[0])
+                + a[2]*(b[0]*c[1]-b[1]*c[0]))
+
+    identity = (0, 1, 2)
+    checks = 0
+    for a in permutations(range(3)):
+        inertia = {identity, a, mul(a, a)}
+        for f in permutations(range(3)):
+            if {mul(f, h) for h in inertia} != {mul(h, f) for h in inertia}:
+                continue
+
+            def image(x):
+                # Compose the inertia projector with f. The kernel contributes determinant one.
+                return act(f, tuple(Fraction(sum(act(h, x)[i] for h in inertia), len(inertia))
+                                    for i in range(3)))
+
+            line = image((1, 1, 1))
+            assert line[0] == line[1] == line[2]
+            u, v = image((1, 0, -1)), image((0, 1, -1))
+            assert sum(u) == sum(v) == 0
+            columns = [image(e) for e in ((1, 0, 0), (0, 1, 0), (0, 0, 1))]
+            for z in (-2, -1, 0, 1, 2):
+                full = det([[int(i == j) - z*columns[j][i] for j in range(3)] for i in range(3)])
+                plane = (1-z*u[0])*(1-z*v[1]) - z*z*u[1]*v[0]
+                assert full == (1-z*line[0])*plane
+                checks += 1
+    assert checks == 120
+
+
 def verify_explicit_hermite() -> None:
     from itertools import product
 
@@ -1645,6 +1867,36 @@ def verify_rational_zeta_factor() -> None:
     print("Rational zeta factor checked on Gaussian ideal norms through 400.")
 
 
+def verify_quotient_orders() -> None:
+    """Compare two local order inequalities with global monic polynomial division."""
+    from itertools import product
+
+    def polynomial(orders):
+        coeffs = [1]
+        for root, order in zip((-2, 0), orders):
+            for _ in range(order):
+                coeffs = [u - root*v for u, v in zip([0] + coeffs, coeffs + [0])]
+        return coeffs
+
+    def divides(den, num):
+        rem = num[:]
+        while len(rem) >= len(den):
+            lead = rem[-1]
+            for i, c in enumerate(reversed(den), 1):
+                rem[-i] -= lead*c
+            if rem.pop() != 0:
+                raise AssertionError('Expected a monic divisor')
+        return not any(rem)
+
+    pairs = list(product(range(3), repeat=2))
+    for a, b, c, d in product(pairs, repeat=4):
+        den = tuple(x+y for x, y in zip(a, b))
+        num = tuple(x+y for x, y in zip(c, d))
+        expected = all(x <= y for x, y in zip(den, num))
+        if divides(polynomial(den), polynomial(num)) != expected:
+            raise AssertionError((a, b, c, d))
+
+
 def verify_artin_transport() -> None:
     """Transport inertia orbit sums in the permutation representation of S4."""
     from itertools import permutations
@@ -1674,6 +1926,63 @@ def verify_artin_transport() -> None:
                     checks += 1
                     swaps += int(act(f, o) != o)
     assert (checks, swaps) == (768, 384)
+
+
+def verify_artin_orbits() -> None:
+    """Compare restricted determinants with cycle products for cyclic inertia in S_0 to S_5."""
+    from itertools import permutations
+
+    def orbits(p):
+        seen = set()
+        for start in range(len(p)):
+            if start in seen:
+                continue
+            block = []
+            i = start
+            while i not in seen:
+                seen.add(i)
+                block.append(i)
+                i = p[i]
+            yield block
+
+    def determinant(a):
+        if not a:
+            return 1
+        return sum((-1)**j * x * determinant([r[:j] + r[j+1:] for r in a[1:]])
+                   for j, x in enumerate(a[0]) if x)
+
+    cases = twists = 0
+    for n in range(6):
+        points = tuple(range(n))
+        perms = list(permutations(points))
+        for t in perms:
+            blocks = list(orbits(t))
+            label = {x: j for j, block in enumerate(blocks) for x in block}
+            powers = {points}
+            p = t
+            while p not in powers:
+                powers.add(p)
+                p = tuple(t[x] for x in p)
+            for s in perms:
+                inv = [s.index(x) for x in points]
+                conjugate = tuple(s[t[i]] for i in inv)
+                if conjugate not in powers:
+                    continue
+                twists += conjugate != t
+                # Pull back the invariant indicator functions, then read one row per block.
+                rows = [[int(inv[x] in block) for block in blocks] for x in points]
+                assert all(rows[x] == rows[t[x]] for x in points)
+                a = [rows[block[0]] for block in blocks]
+                action = [label[s[block[0]]] for block in blocks]
+                lengths = [len(c) for c in orbits(action)]
+                for z in (-2, -1, 0, 1, 3):
+                    mat = [[int(i == j) - z * x for j, x in enumerate(row)]
+                           for i, row in enumerate(a)]
+                    assert determinant(mat) == math.prod(1 - z**m for m in lengths)
+                    cases += 1
+    assert twists > 0
+    print(f"Artin inertia orbits verified in {cases} determinant tests, "
+          f"including {twists} noncommuting normalizer pairs.")
 
 
 def verify_artin_factors() -> None:
@@ -1803,6 +2112,63 @@ def verify_dedekind_sieve() -> None:
     print("Dedekind sieve verified at ramified, split and inert Gaussian primes.")
 
 
+def verify_shafarevich_and_effective_curves_main() -> None:
+    import verify_shafarevich_and_effective_curves
+
+    if verify_shafarevich_and_effective_curves.main() != 0:
+        raise SystemExit(1)
+
+
+def verify_prime_orbits(group, subgroups, generated) -> None:
+    """Compare Frobenius cycles on I-orbits of G/H with H-orbits of primes G/D."""
+    mul = {(a, b): tuple(a[i] for i in b) for a in group for b in group}
+    inv = {g: tuple(g.index(i) for i in range(len(g))) for g in group}
+
+    def labels(left, right):
+        # Label all elements in a double coset by the smallest representative.
+        result = {}
+        for g in group:
+            if g not in result:
+                for a in left:
+                    for b in right:
+                        result[mul[mul[a, g], b]] = g
+        return result
+
+    cases = ramified = 0
+    for d in subgroups:
+        primes = {h: labels(h, d) for h in subgroups}
+        for inertia in subgroups:
+            if not inertia <= d:
+                continue
+            lifts = [s for s in d if generated(inertia | {s}) == d
+                     and all(mul[mul[s, i], inv[s]] in inertia for i in inertia)]
+            if not lifts:
+                continue
+            for h in subgroups:
+                orbit = labels(inertia, h)
+                target = {g: primes[h][inv[g]] for g in group}
+                assert all(target[g] == target[orbit[g]] for g in group)
+                for s in lifts:
+                    step = {x: orbit[mul[s, x]] for x in set(orbit.values())}
+                    assert all(step[orbit[g]] == orbit[mul[s, g]] for g in group)
+                    remaining = set(step)
+                    seen = set()
+                    while remaining:
+                        start = x = min(remaining)
+                        assert target[x] not in seen
+                        seen.add(target[x])
+                        while x in remaining:
+                            assert target[x] == target[start]
+                            remaining.remove(x)
+                            x = step[x]
+                        assert x == start
+                    assert seen == set(primes[h].values())
+                    cases += 1
+                    ramified += len(inertia) > 1
+    assert 0 < ramified < cases
+    print(f"Prime orbit bijections verified on {cases} S4 cases ({ramified} ramified).")
+
+
 def verify_compositum_splits() -> None:
     """Check all ordered compositum cuts in the reversed subgroup lattice of S₄."""
     from collections import Counter
@@ -1838,6 +2204,8 @@ def verify_compositum_splits() -> None:
                     subgroups.add(K)
                     pending.append(K)
     assert len(subgroups) == 30
+
+    verify_prime_orbits(group, subgroups, generated)
 
     # Each field is represented by its fixing subgroup, reversing inclusion.
     def meet(X, Y):
@@ -1909,6 +2277,40 @@ def verify_tame_inertia() -> None:
             if n == 8:
                 assert len(units) == 4 and all(a*a % n == 1 for a in units)
     print("Checked tame and wild inertia characters for seven cyclotomic fields.")
+
+
+def verify_cubic_kummer() -> None:
+    """Compare split classes and Frobenius characters in explicit cubic fields."""
+    from itertools import product
+
+    for p in (7, 13, 19):
+        cubes = {pow(i, 3, p) for i in range(1, p)}
+        roots = {i for i in range(1, p) if pow(i, 3, p) == 1}
+        assert len(roots) == 3 and 3 * len(cubes) == p - 1
+        # A cubic without a root is irreducible. Use the basis 1, t, t² with t³ = d.
+        d = next(i for i in range(1, p) if i not in cubes)
+
+        def mul(x, y):
+            a, b, c = x
+            u, v, w = y
+            return ((a*u + d*(b*w + c*v)) % p,
+                    (a*v + b*u + d*c*w) % p, (a*w + b*v + c*u) % p)
+
+        pairs = set()
+        for x in product(range(p), repeat=3):
+            a, b, c = mul(mul(x, x), x)
+            if not a or b or c:
+                continue
+            # Frobenius(x)/x = x^(p−1) = a^((p−1)/3).
+            frob = (1, 0, 0)
+            for _ in range(p):
+                frob = mul(frob, x)
+            chi = pow(a, (p - 1) // 3, p)
+            assert frob == mul((chi, 0, 0), x)
+            pairs.add((frozenset(a*u % p for u in cubes), chi))
+        assert len(pairs) == len({q for q, _ in pairs}) == 3
+        assert {chi for _, chi in pairs} == roots
+    print("Verified cubic Kummer classes and Frobenius characters over F7, F13 and F19.")
 
 
 def verify_kummer_ratios() -> None:
@@ -2042,6 +2444,8 @@ def verify_sharp_mordell() -> None:
                             assert w * degree <= (1 + eps) * mass + abs(shift) * s
     from verify_split_degree import verify_split_degree
     verify_split_degree()
+    from verify_splitting_existence import verify_splitting_existence
+    verify_splitting_existence()
 
     # Closed marks on the rational line cut out by X-1, X²+1 and X³-2.
     # Check every sub-divisor, including the empty one, in ascending coefficients.
@@ -2070,6 +2474,8 @@ def verify_sharp_mordell() -> None:
                     normalized = a * mass / base + term
                     assert relative * (a * mass + term) <= base * relative * normalized
     verify_rational_support()
+    from verify_empty_pair import verify_empty_pair
+    verify_empty_pair()
     print("Sharp Mordell definitions and diagonal height transfer verified")
 
 
@@ -2198,17 +2604,31 @@ def verify_issue2_simultaneous_minima() -> None:
     )
 
 
+def verify_faltings_and_vojta_main() -> None:
+    import verify_faltings_and_vojta
+
+    if verify_faltings_and_vojta.main() != 0:
+        raise SystemExit(1)
+
+
 def main() -> int:
     verify_rational_cubics()
     verify_fueter_lines()
     verify_fueter_collisions()
+    verify_difference_search()
     verify_above_tower()
     verify_cubic_class_fibers()
     verify_quadratic_counts()
+    verify_tame_nilpotent_counts()
     verify_ideal_cube_cover()
     verify_inertia_generation()
     verify_discriminant_rank_loss()
+    if verify_bombieri_lang_sized_data.main() != 0:
+        raise SystemExit(1)
     verify_discriminant_transfer()
+    from verify_iterated_frobenius_tower import main as verify_iterated_frobenius_tower_main
+    if verify_iterated_frobenius_tower_main() != 0:
+        raise SystemExit(1)
     verify_two_field_count()
     verify_ramification_finiteness()
     from verify_szpiro_and_serre import main as verify_szpiro_and_serre_main
@@ -2218,11 +2638,17 @@ def main() -> int:
     verify_zilber_pink_main()
     verify_achievement_2_q101_and_gassmann()
     verify_fueter_threshold()
+    verify_shafarevich_and_effective_curves_main()
+    from verify_pasten_log_derivative_abc import main as verify_pasten_log_derivative_abc_main
+    if verify_pasten_log_derivative_abc_main() != 0:
+        raise SystemExit(1)
     verify_order_two()
     verify_achievement_3_finite_rigidity_and_dead_zone()
     verify_real_sign()
     verify_line_small()
     verify_real_spectrum()
+    verify_pole_gaps()
+    verify_pole_generators()
     verify_achievement_4_depth1_vs_depth2()
     from verify_depth_two_interpolation import main as verify_depth_two_interpolation_main
     if verify_depth_two_interpolation_main() != 0:
@@ -2233,10 +2659,12 @@ def main() -> int:
     verify_weighted_degrees()
     verify_dyadic_endpoints()
     verify_fueter_infinity()
+    verify_fueter_wieferich()
     verify_minimal_exponents()
     verify_box_certificates()
     verify_achievement_5_variational_and_subseq_gap()
     verify_integer_quadratics()
+    verify_value_primes()
     verify_three_gaps()
     verify_achievement_6_lcm_erh_and_decoder()
     if verify_bmy_and_mordell_sharp.main() != 0:
@@ -2249,40 +2677,81 @@ def main() -> int:
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
     verify_small_prime_cost()
     verify_common_closure()
+    verify_artin_split()
     verify_explicit_hermite()
+    from verify_torsion_and_szpiro import main as verify_torsion_and_szpiro_main
+    if verify_torsion_and_szpiro_main() != 0:
+        raise SystemExit(1)
     verify_rational_zeta_factor()
     from verify_relative_abc_and_subspace import main as verify_relative_abc_and_subspace_main
     if verify_relative_abc_and_subspace_main() != 0:
         raise SystemExit(1)
+    verify_quotient_orders()
     verify_artin_factors()
+    verify_artin_orbits()
+    from verify_ramification_smith_artin import main as verify_ramification_smith_artin_main
+    if verify_ramification_smith_artin_main() != 0:
+        raise SystemExit(1)
     verify_artin_transport()
+    from verify_adelic_transition_heights import main as verify_adelic_transition_heights_main
+    if verify_adelic_transition_heights_main() != 0:
+        raise SystemExit(1)
     verify_difference_height()
     verify_height_field()
+    verify_root_height()
+    verify_root_degree()
     verify_maximal_subfields()
     verify_dedekind_sieve()
     verify_compositum_splits()
+    if verify_rigidity_and_threemarks_abc_main() != 0:
+        raise SystemExit(1)
     verify_sampled_and_sumproduct_main()
     verify_three_point_bound()
+    verify_interpolation()
     from verify_mordell_and_lang import main as verify_mordell_and_lang_main
     if verify_mordell_and_lang_main() != 0:
         raise SystemExit(1)
+    from verify_frobenius_filtration_and_lifts import (
+        main as verify_frobenius_filtration_and_lifts_main,
+    )
+    if verify_frobenius_filtration_and_lifts_main() != 0:
+        raise SystemExit(1)
     verify_tame_inertia()
+    verify_cubic_kummer()
     verify_lcm_crossings_cofinal_main()
+    from verify_integral_conformal_radius import main as verify_integral_conformal_radius_main
+    if verify_integral_conformal_radius_main() != 0:
+        raise SystemExit(1)
     verify_kummer_ratios()
     verify_two_group_count()
     verify_kummer_ramification()
+    verify_faltings_and_vojta_main()
+    from verify_multipoint_vandermonde_jets import main as verify_multipoint_vandermonde_jets_main
+    verify_multipoint_vandermonde_jets_main()
     verify_field_count_reductions()
     verify_mark_interpolation()
     verify_sharp_mordell()
     verify_rank_two()
+    from verify_dedekind_frobenius_filtration import (
+        main as verify_dedekind_frobenius_filtration_main,
+    )
+    if verify_dedekind_frobenius_filtration_main() != 0:
+        raise SystemExit(1)
     verify_skolem()
+    from verify_skolem_and_erh import main as verify_skolem_and_erh_main
+    if verify_skolem_and_erh_main() != 0:
+        raise SystemExit(1)
+    verify_finite_disc()
     verify_skolem_algorithms()
     verify_pluricanonical_and_mellin_main()
     if verify_log_forms_and_bridges_main() != 0:
         raise SystemExit(1)
+    if verify_height_transfer_and_flags_main() != 0:
+        raise SystemExit(1)
     verify_docs_lean_declarations()
     verify_issue2_simultaneous_minima()
     verify_smoothed_lcm()
+    verify_square_jet_modulus()
     verify_kernel_deficit()
     if verify_hankel_and_theta.main() != 0:
         raise SystemExit(1)
