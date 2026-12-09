@@ -669,6 +669,27 @@ existence of such quotients over $\mathbb Q$. It leaves RH and the quotient zero
 
 ---
 
+## Artin holomorphy for representations without fixed vectors
+
+For each finite Galois extension $L/K$, the [direct-sum argument](../ArithmeticJets/ArtinSplitting.lean)
+proves that the archived Artin conjecture for this extension is equivalent to
+entire continuation for every finite-dimensional complex representation $V$
+whose only vector fixed by **all** group elements is zero.
+
+For a stable decomposition $V=U\oplus W$, uniqueness of the two components
+splits the inertia-fixed space at each prime. Using the same prime and
+Frobenius lift in both summands makes the local determinant a product.
+Multiplying the two entire witnesses gives the required product identity on
+$\Re(s)>1$. Maschke's theorem now gives induction on dimension. The zero
+space contributes the constant one. Conversely, the fixed subspace of a
+nontrivial irreducible action must vanish. Entire continuation for those
+irreducible actions remains open.
+
+- **Lean 4 Kernel Declarations:** `split_eulerFactor`, `entireFactors_of_split`, `entireFactors_zero`, `entireFactors_of_no_fixed`, `artin_iff_no_fixed`
+- The [CI replay](../scripts/verify_achievements.py) checks the sign-twisted permutation representation of $S_3$ on the sign line and sum-zero plane for every cyclic inertia generator and every normalizing lift.
+
+---
+
 ## Artin products over finite primes
 
 For any finite-dimensional complex representation and any choice of its local Artin
