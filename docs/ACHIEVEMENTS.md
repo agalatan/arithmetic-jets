@@ -278,6 +278,31 @@ critical-line assertion remain open here.
 
 ---
 
+## Extended RH over the rational field
+
+The rational-field clause of the extended Riemann hypothesis is equivalent to
+Mathlib's Riemann hypothesis. In particular, the full all-fields statement
+implies classical RH without any assumption about Dedekind quotients.
+
+Over $\mathbb Q$, there is [one integral ideal of each norm](../ArithmeticJets/RationalIdealSeries.lean).
+The series therefore agrees with Riemann zeta for $\Re(s)>1$. Assigning the residue
+$1$ at $s=1$ makes $(s-1)\zeta(s)$ [entire](../ArithmeticJets/RiemannRegularized.lean).
+The identity theorem forces any entire witness to be this function. Away from the
+pole its zeros agree with those of zeta, and the zeros with $\Re(s)\le 0$ are
+exactly the negative even integers.
+
+For any number field $K$, suppose an entire $g$ satisfies $g(s)\zeta(s)=\zeta_K(s)$
+on $\Re(s)>1$. Multiplication by the regularized Riemann zeta gives the entire
+witness for $K$. Its zero condition is equivalent to classical RH together with
+$\Re(s)=1/2$ for every zero of $g$ with positive real part.
+The [all-fields equivalence](../ArithmeticJets/RationalERH.lean) assumes the
+existence of such quotients over $\mathbb Q$. It leaves RH and the quotient zero tests open.
+
+- **Lean 4 Kernel Declarations:** `rational_ideal_count`, `rational_dedekind_eq`, `regularized_entire`, `regularized_zeros_iff`, `rational_unique`, `rational_erh_iff`, `rh_of_erh`, `field_erh_iff_of_quotient`, `erh_iff_of_quotients`
+- The [CI replay](../scripts/verify_achievements.py) checks the finite coefficient identity for $\mathbb Q(i)$ by counting Gaussian ideals directly and comparing with the divisor sum of the character modulo four.
+
+---
+
 ## Artin products over finite primes
 
 For any finite-dimensional complex representation and any choice of its local Artin

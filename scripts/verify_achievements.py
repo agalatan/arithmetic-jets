@@ -907,6 +907,25 @@ def verify_explicit_hermite() -> None:
     print("Explicit Hermite count checked on coefficient boxes and binary exponents.")
 
 
+def verify_rational_zeta_factor() -> None:
+    """Check the rational zeta factor in the Gaussian ideal series coefficient by coefficient."""
+    limit = 400
+    counts = [0] * (limit + 1)
+    # Each nonzero Gaussian ideal has a single generator with real part > 0, imaginary part >= 0.
+    for a in range(1, math.isqrt(limit) + 1):
+        for b in range(math.isqrt(limit - a*a) + 1):
+            counts[a*a + b*b] += 1
+    # Convolution with the all-ones sequence of rational ideal counts.
+    coeff = [0] * (limit + 1)
+    for d in range(1, limit + 1, 2):
+        character = 1 if d % 4 == 1 else -1
+        for n in range(d, limit + 1, d):
+            coeff[n] += character
+    if counts != coeff:
+        raise AssertionError("Gaussian zeta coefficients disagree with the rational factor")
+    print("Rational zeta factor checked on Gaussian ideal norms through 400.")
+
+
 def verify_artin_factors() -> None:
     """A permutation cycle of length m contributes 1 - z**m to the determinant."""
     for cycles in ((), (1,), (2,), (1, 1, 1), (2, 3), (1, 3, 5)):
@@ -1127,6 +1146,7 @@ def main() -> int:
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
     verify_explicit_hermite()
+    verify_rational_zeta_factor()
     verify_artin_factors()
     verify_dedekind_sieve()
     verify_kummer_ratios()

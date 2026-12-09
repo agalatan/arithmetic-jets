@@ -152,6 +152,23 @@ import Achievements
 #print axioms ArithmeticJets.dvd_coeff_zero_mul_legElemAt
 #print axioms ArithmeticJets.two_leg_scalar_intersection_iff
 
+-- Rational-field ERH and the quotient zero test
+#print axioms ArithmeticJets.RationalERH.rational_span_absNorm
+#print axioms ArithmeticJets.RationalERH.rational_ideal_count
+#print axioms ArithmeticJets.RationalERH.rational_dedekind_eq
+#print axioms ArithmeticJets.RationalERH.regularized_one
+#print axioms ArithmeticJets.RationalERH.regularized_eq
+#print axioms ArithmeticJets.RationalERH.regularized_entire
+#print axioms ArithmeticJets.RationalERH.entire_eq
+#print axioms ArithmeticJets.RationalERH.regularized_zeros_iff
+#print axioms ArithmeticJets.RationalERH.rational_agreement
+#print axioms ArithmeticJets.RationalERH.rational_unique
+#print axioms ArithmeticJets.RationalERH.rational_erh_iff
+#print axioms ArithmeticJets.RationalERH.rh_of_erh
+#print axioms ArithmeticJets.RationalERH.quotient_agreement
+#print axioms ArithmeticJets.RationalERH.field_erh_iff_of_quotient
+#print axioms ArithmeticJets.RationalERH.erh_iff_of_quotients
+
 -- Local Artin factors at finite places
 #print axioms ArithmeticJets.ArtinFactors.map_inertiaInvariants
 #print axioms ArithmeticJets.ArtinFactors.exists_eulerFactor

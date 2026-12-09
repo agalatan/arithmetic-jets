@@ -22,6 +22,7 @@ public import ArithmeticJets.KummerCounting
 public import ArithmeticJets.QuadraticCounting
 public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.FueterSearch
+public import ArithmeticJets.RationalERH
 public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.ArtinHolomorphic
