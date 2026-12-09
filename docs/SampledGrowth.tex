@@ -1,0 +1,930 @@
+% docs/SampledGrowth.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[a4paper,margin=26mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{xcolor,fancyhdr}
+\definecolor{blue}{HTML}{145980}
+\definecolor{deep}{HTML}{142F44}
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue,pdftitle={Sampling arithmetic jets}]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\LARGE\sffamily\bfseries\color{deep}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\normalfont\large\sffamily\bfseries\color{blue}}{\thesubsection}{.6em}{}
+\newtheoremstyle{result}{9pt}{7pt}{\itshape}{}{\color{deep}\bfseries}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{blue} Sampling arithmetic jets}
+\fancyhead[R]{\small\sffamily\color{blue} Research note \quad / \quad December 2026}
+\fancyfoot[R]{\sffamily\small\color{deep}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{1.05em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1.7em}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\raggedbottom
+\widowpenalty=10000\clubpenalty=10000
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Int}{\operatorname{Int}}
+\setcounter{tocdepth}{1}
+\newcommand{\route}[2]{\par\medskip\noindent{\sffamily\bfseries\color{blue}#1}\quad #2\par}
+\begin{document}
+\noindent{\huge\sffamily\bfseries\color{deep} Sampling arithmetic jets\par}
+\medskip
+\noindent A research supplement to Sections~4 and~6 of \emph{Arithmetic Jet Theory}.
+We treat two different growth scales. For the scale $X^{1/a}$ in
+the main manuscript see Theorem~\ref{sg:critical}. For the smaller
+scale $(X\log X)^{1/(a+1)}$ we also classify the possible cardinalities
+at equality in Theorem~\ref{sg:card}. The proofs here are written
+arguments. The weighted LCM lower bound remains open.
+
+\section{Exact growth on an arbitrary subsequence}\label{sg}
+
+Fix $a=m+1\ge2$ and $\alpha=1/a$. All logarithms are natural.
+We consider two classes of functions $f:\mathbb N_0\to\mathbb Z$
+with $f(0)=0$. In the first class require only
+\[
+     f(x+p^a)\equiv f(x)\pmod p\qquad\text{for every prime }p .
+\]
+In the second, the full jets, require
+$v_p(f(x)-f(y))\ge v_p(x-y)-a+1$ for every prime and distinct $x,y$,
+using $v_p(0)=+\infty$. Write $M_j$ for the modulus of the chosen class,
+respectively
+\[
+ M_j=\prod_{p^a\le j}p
+ \qquad\text{or}\qquad
+ M_j=\prod_p p^{(\lfloor\log_p j\rfloor-a+1)_+}\quad(j\ge1).
+\]
+In both cases $M_j\mid M_{j+1}$ and $\log M_j=O_a(j^\alpha)$.
+
+Let $X_1<X_2<\cdots$ be arbitrary positive integers tending to infinity.
+Set $\|f\|_Y=\max_{0\le x\le Y}|f(x)|$ and
+\[
+ \Phi(Y)=(Y\log Y)^{1/(a+1)},\qquad
+ R=\limsup_{r\to\infty}
+      \frac{X_{r+1}}{X_r^{a+1}(\log X_r)^a}.
+\]
+\begin{theorem}[Exact constant]\label{sg:constant}
+For either class one has
+\[
+ \boxed{\quad
+   \min_{f\ {\rm nonpolynomial}}\limsup_{r\to\infty}
+       \frac{\log(1+\|f\|_{X_r})}{\Phi(X_r)}
+       =\frac{a}{((a+1)R)^{1/(a+1)}} .
+ \quad}
+\]
+The right side is $+\infty$ at $R=0$ and zero at $R=+\infty$.
+For finite minimum there are continuum many minimizers, even in
+the smaller class of full jets.
+\end{theorem}
+
+For example, at $m=1$ the minimum is $2/(3R)^{1/3}$.
+A nonpolynomial jet with sampled limsup strictly less than one
+exists exactly when $R>8/3$. Thus a single large gap has no effect,
+whereas an arbitrarily thin infinite subsequence of large gaps can
+determine the answer. A pointwise bound at the limiting constant
+is a separate issue addressed in Section~\ref{endpoint}.
+
+\subsection{The coefficient description}
+
+The unique Newton expansion is
+$f(x)=\sum_{j\ge1}u_j\binom{x}{j}$, where $u_j=\Delta^jf(0)$.
+Every sum is pointwise finite. In either class membership is equivalent
+to $M_j\mid u_j$ for all $j$. For sufficiency, if $v_p(h)=e$ and
+$1\le i\le j$, then $i\binom hi=h\binom{h-1}{i-1}$ gives
+$v_p\binom hi\ge e-\lfloor\log_p j\rfloor$. Apply Vandermonde's
+identity to $\binom{x+h}j-\binom xj$. For the first class take
+$h=p^a$. For necessity subtract the earlier terms inductively.
+The residual at $j$ is $u_j$ and it vanishes at all earlier sites.
+Compare $j$ to $j-p^a$ in the first class, and to
+$j-p^{\lfloor\log_p j\rfloor}$ in the second.
+The argument applies without change on a finite grid $0,\ldots,Y$.
+Consequently the infinite module in Newton coordinates is
+$\prod_{j\ge1}M_j\mathbb Z$. The individual Newton terms give a
+topological basis with pointwise convergence. Their algebraic span
+is precisely the polynomial submodule.
+
+\subsection{A formula for arbitrary growth scales}
+
+Take positive weights $h_r$ such that
+$\log X_r=o(h_r)$ and $h_r=o(X_r^\alpha)$. For $n\le Y$ put
+$T_n(Y)=M_n\binom Yn$. Set
+\[
+ \mathcal L_h(f)=\limsup_r\frac{\log(1+\|f\|_{X_r})}{h_r},
+ \qquad
+ A_r=\sup_{s>r}\frac{\log T_{X_r+1}(X_s)}{h_s}.
+\]
+The supremum allows the heights to fluctuate after a gap.
+
+\begin{theorem}[Diagonal formula]\label{sg:diag}
+For either class and every $f$ in it,
+\[
+ \mathcal L_h(f)=
+ \limsup_r\frac{1}{h_r}\max_{1\le j\le X_r}
+                \log\left(1+|u_j|\binom{X_r}j\right).
+\]
+Moreover
+\[
+       \min_{f\ {\rm nonpolynomial}}\mathcal L_h(f)=\liminf_r A_r.
+\]
+\end{theorem}
+\begin{proof}
+The triangle inequality gives one direction with loss at most
+$\log(1+X_r)=o(h_r)$. For the other it suffices to treat a finite
+left side. On $0,\ldots,Y$ with $Y=X_r$, the finite rigidity result
+in the appendix gives a polynomial $P$ of degree
+$d=O_a(Y^\alpha/\log Y)$ for all sufficiently large $r$.
+This step applies since $\log(1+\|f\|_Y)=o(Y^\alpha)$.
+If $d=0$ there is nothing to prove. Otherwise, taking the $d$th
+difference with step $v=\lfloor Y/d\rfloor$ at zero gives
+\[
+       2^d\|P\|_Y\ge v^d |u_d|\ge (Y/(2d))^d.
+\]
+In particular $d=O(h_r/\log Y)=o(h_r)$.
+
+Write $P(Yz)=\sum_{\ell=0}^d c_\ell z^\ell$.
+Interpolation at $iv/Y$, $0\le i\le d$, gives
+\[
+ \sum_\ell |c_\ell|
+   \le \|P\|_Y\,2^d(Y/v)^d\sum_{i=0}^d\frac1{i!(d-i)!}
+   \le(8e)^d\|P\|_Y .
+\]
+Indeed each linear numerator has coefficient sum at most two and
+$Y/v\le2d$. Taking $j$th differences at zero kills powers below
+$j$, and $|\Delta^j x^\ell|_{x=0}\le 2^j j^\ell$ for $\ell\ge j$.
+Hence
+\[
+ |u_j|\binom Yj\le (2e)^j\sum_\ell |c_\ell|\qquad(1\le j\le d).
+\]
+All later coefficients through $Y$ vanish. The loss is $O(d)=o(h_r)$.
+
+Now suppose $u_j\ne0$ at infinitely many indices $j$, with finite
+sampled rate. For each such large $j$ choose $r$ with
+$X_r<j\le X_{r+1}$. On every later sample $X_s$, $s>r$, the degree
+bound just proved implies $j\le X_s/2$. Consequently
+\[
+        |u_j|\binom{X_s}j\ge M_{X_r+1}\binom{X_s}{X_r+1}.
+\]
+The diagonal formula bounds $A_r$ from above by the supremum of
+the corresponding normalized maxima over $s>r$. This proves the
+required lower bound for the minimum.
+
+Conversely choose increasing $r_i$ with $A_{r_i}\to\liminf A_r$
+when the limit inferior is finite. Put $u_{X_{r_i}+1}=\pm M_{X_{r_i}+1}$
+and set all other coefficients to zero. Each late term is controlled
+at \emph{every} later sample by its $A_{r_i}$, and the finitely many
+early terms have logarithmic size $O(\log X_s)=o(h_s)$.
+Use $\log(1+T)\le\log T+\log2$ for $T\ge1$. This gives the upper
+bound and allows arbitrary independent signs. When the limit inferior
+is infinite the lower bound already suffices.
+\end{proof}
+
+\subsection{Computing the constant}
+
+\begin{proof}[Proof of Theorem~\ref{sg:constant}]
+Apply Theorem~\ref{sg:diag} with $h_s=\Phi(X_s)$, changing any
+initial zero weight. Write $n=X_r+1$ and
+$Y_C=Cn^{a+1}(\log n)^a$ for fixed $C>0$. At an integer within
+one of $Y_C$ we have
+\[
+ \log T_n(Y_C)=(a+o(1))n\log n,\qquad
+ \Phi(Y_C)\sim((a+1)C)^{1/(a+1)}n\log n .
+\]
+Here and in asymptotic comparisons with a real argument use the
+falling-factorial polynomial for $\binom Yn$.
+For all real $Y\ge Y_C$, the ratio $\log T_n(Y)/\Phi(Y)$ decreases
+for sufficiently large $n$. Indeed the logarithmic-coordinate
+derivative of $\log T_n(Y)$ is $\sum_{j=0}^{n-1}Y/(Y-j)\le2n$,
+whereas $\log T_n(Y)\gg n\log n$ and
+$Y\Phi'(Y)/\Phi(Y)\ge1/(a+1)$.
+For every $0<C<R$ we have $X_{r+1}\ge Y_C$ infinitely often,
+so $\liminf A_r\le a/((a+1)C)^{1/(a+1)}$.
+
+For the converse, a subsequence with $A_r$ bounded forces
+$n\le X_{r+1}/2$ for large $r$ on it. Otherwise
+$\log M_n\gg n^\alpha$ by the prime number theorem, contradicting
+boundedness. In fact for $Y=X_{r+1}$,
+$n\log(Y/n)\le\log T_n(Y)\ll\Phi(Y)$ first gives $n\ll\Phi(Y)$,
+then $n\ll\Phi(Y)/\log Y$, hence $Y\gg n^{a+1}(\log n)^a$.
+For each fixed $C>R$ we also have $Y\le Y_C$ eventually.
+The same monotonicity on this range proves the reverse inequality
+by sending $C$ down to $R$. These arguments include the two infinite
+endpoints by taking $C$ arbitrarily large or small.
+\end{proof}
+
+\subsection{The larger scale used in the main manuscript}\label{large}
+
+Section~4 of \emph{Arithmetic Jet Theory} also considers the larger
+weight $X^{1/a}$. The gap parameter changes at that scale. Here is a
+sharp strict-inequality criterion throughout the range of any
+available finite rigidity bound.
+
+Let $\Lambda>0$ have the following property. For every $0<\lambda<\Lambda$,
+every sufficiently long first-congruence jet on $[0,Y]$ with
+$\log(1+\|f\|_Y)\le\lambda Y^{1/a}$ has interpolation degree
+$O_{a,\lambda}(Y^{1/a}/\log Y)$. The appendix proves this with
+$\Lambda=\lambda_-$. Any improvement of the finite input, including
+the split-block estimate when used as a hypothesis, transfers unchanged.
+
+\begin{theorem}[Critical-scale gaps]\label{sg:critical}
+Put
+\[
+  R_*=\limsup_r\frac{X_{r+1}}{(X_r\log X_r)^a},\qquad
+  B=(a-1)R_*^{-1/a},\qquad
+  L_*(f)=\limsup_r\frac{\log(1+\|f\|_{X_r})}{X_r^{1/a}},
+\]
+with $B=+\infty$ at $R_*=0$ and $B=0$ at $R_*=+\infty$.
+For either class, over all nonpolynomial jets,
+\[
+   \min(\Lambda,B)\le \inf_f L_*(f)\le B .
+\]
+When $B<\Lambda$, the infimum equals $B$ and is attained by
+continuum many full jets. In particular for $0<\lambda\le\Lambda$,
+\[
+ \boxed{\quad \exists f\text{ nonpolynomial with } L_*(f)<\lambda
+       \quad\Longleftrightarrow\quad
+       R_*>\left(\frac{a-1}{\lambda}\right)^a .\quad}
+\]
+\end{theorem}
+\begin{proof}
+Suppose $L_*(f)<\Lambda$. Choose an intermediate $\lambda<\Lambda$
+strictly above the rate. At every large sample $Y$ the assumed
+degree bound gives $d=O(Y^{1/a}/\log Y)$. Thus the interpolation
+estimate in the proof of Theorem~\ref{sg:diag} still loses only
+$O(d)=o(Y^{1/a})$ in the logarithm.
+
+For infinitely many gaps there is some $j$ with $u_j\ne0$ and
+$n=X_r+1\le j\le Y=X_{r+1}$. Then $j\le d\le Y/2$, so
+\[
+   \log(1+\|f\|_Y)\ge \log T_n(Y)-o(Y^{1/a}).
+\]
+Also $n\ll Y^{1/a}/\log Y$, which implies
+$Y\gg(n\log n)^a$. On $Y\ge c(n\log n)^a$ for any fixed $c>0$,
+the ratio $\log T_n(Y)/Y^{1/a}$ is eventually decreasing in $Y$
+by the same derivative estimate as before. At $Y=C(n\log n)^a$
+it tends to $(a-1)C^{-1/a}$, since $\log M_n=O(n^{1/a})$
+and $\log\binom Yn=n\log(Y/n)+O(n)$ there.
+Comparing with every $C>R_*$ proves $L_*(f)\ge B$ when $R_*$ is
+finite. The lower bound is automatic when $R_*=+\infty$.
+
+Conversely, for $0<R_*\le+\infty$ select a subsequence of gaps
+whose ratios approach $R_*$. Place coefficients $\pm M_n$ at the
+first new degree $n$ of each selected gap and zero elsewhere.
+By monotonicity each term is controlled at every later sample by its
+normalized size at the first one, which tends to $B$ by comparison
+with fixed $C$ on either side of $R_*$ (or arbitrarily large $C$
+for $R_*=+\infty$). The triangle inequality loses only
+$O(\log Y)=o(Y^{1/a})$. Fixed early terms have rate zero.
+This proves the upper bound with arbitrary signs and gives the
+strict-inequality criterion. If $R_*=0$ the upper bound is vacuous.
+\end{proof}
+
+For $a=2$ the criterion becomes $R_*>\lambda^{-2}$. The result uses
+a limsup of the gap ratios, so no uniform lower bound on all late
+gaps is needed. It gives no conclusion about attainment of a pointwise
+cap at the larger scale when $B\ge\Lambda$.
+
+\clearpage
+\section{Exact cost of a new coefficient}\label{endpoint}
+
+A rate alone cannot distinguish between a bound attained from above
+and one attained from below. The following finite extremal calculation
+resolves the difference for almost every choice of the constant.
+
+\begin{theorem}[A prescribed interval of zeros]\label{sg:exact}
+Let $1\le n\le Y$ and suppose $\log T_n(Y)=o(Y^\alpha)$ as
+$Y\to\infty$. Among nonzero jets on $0,\ldots,Y$ that vanish
+at $0,\ldots,n-1$, in either of the two classes, the minimum
+supremum norm for all sufficiently large $Y$ is exactly
+\[
+             \boxed{\quad T_n(Y)=M_n\binom Yn.\quad}
+\]
+The only minimizers are the restrictions of
+$\pm M_n\binom xn$. Every competitor of degree $>n$ has norm
+larger by a factor tending to infinity.
+\end{theorem}
+\begin{proof}
+The proposed functions are admissible. It suffices to rule out
+higher degrees with norm at most a fixed multiple of $T_n(Y)$,
+for each fixed multiple. By the appendix any such competitor $P$
+has degree $d=O_a(Y^\alpha/\log Y)=o(\sqrt Y)$. It factors as
+$P(x)=\binom xn Q(x)$, since it vanishes on the indicated prefix.
+If $d=n$ the conclusion follows from $M_n\mid u_n$.
+
+Let $k=d-n\ge1$ and $v=\lfloor Y/(4d)\rfloor$.
+The degree-$k$ leading coefficient of $Q$ is $u_d n!/d!$.
+Its $k$th difference at step $v$ on the last $k+1$ sites
+$Y-kv,\ldots,Y-v,Y$ has magnitude $|u_d|v^k/\binom dk$.
+Every one of these sites has binomial factor at least
+$\binom{Y-kv}n$. Thus
+\[
+ \frac{\|P\|_Y}{T_n(Y)}
+ \ge\frac{M_d}{M_n}
+   \frac{\binom{Y-kv}n}{\binom Yn}
+   \frac{v^k}{2^k\binom dk}
+ \ge \frac{M_d}{M_n}\left(\frac{Yk}{16e^{3/2}d^2}\right)^k.
+\]
+Indeed $Y-n+1\ge3Y/4$, so each factor in the binomial ratio is
+at least $1-k/(3d)$, giving a product at least $e^{-k/2}$.
+Use also $v\ge Y/(8d)$ and $\binom dk\le(ed/k)^k$.
+The last lower bound diverges uniformly since $Y/d^2\to\infty$.
+\end{proof}
+
+\subsection{The pointwise cap}
+
+Fix $\tau>0$. Write $H(Y)=\lfloor e^{\tau\Phi(Y)}-1\rfloor$.
+Call a gap $X_r\to X_{r+1}$ \emph{admissible} if, with
+$n=X_r+1$ and $Y=X_{r+1}$, it satisfies
+\[
+                  \log T_n(Y)\le\tau\Phi(Y).
+\]
+Since $T_n(Y)$ is an integer this allows $H(Y)=T_n(Y)-1$.
+A previous polynomial can supply precisely this unit of cancellation.
+
+\begin{theorem}[Pointwise test]\label{sg:point}
+Infinitely many admissible gaps suffice for a nonpolynomial jet with
+$\|f\|_{X_r}\le H(X_r)$ eventually. Conversely, if such a jet exists,
+then for infinitely many gaps
+\[
+             T_n(Y)\le H(Y)+T_n(Y)^{o(1)} .
+\]
+Outside a single set of $\tau$ of Hausdorff dimension zero depending
+only on $a$, for \emph{every} sampling sequence and either class,
+infinitely many admissible gaps are necessary and sufficient.
+\end{theorem}
+\begin{proof}
+For sufficiency start with $P(x)=x$, which satisfies the cap at
+every sufficiently large integer. Choose an admissible gap so late
+that $P$ has constant nonzero sign on $x\ge n$. Add
+$\pm M_n\binom xn$ with the opposite sign. For $x\ge n$ the
+absolute value of the sum is at most the maximum of $|P(x)|$
+and $T_n(x)-1$, by integrality. Below $n$ nothing changed.
+As shown at the end of Section~\ref{sg}, admissibility forces
+$Y\gg_\tau n^{a+1}(\log n)^a$, and $\log T_n(t)/\Phi(t)$
+is decreasing thereafter. Thus the new polynomial meets the cap
+at every integer $t\ge Y$ in the supremum norm on $[0,t]$.
+Choose successively later admissible gaps with $n$ exceeding the
+current degree. No earlier sample is changed. The resulting infinite
+Newton expansion has the asserted properties.
+
+For necessity let $P$ be the polynomial from the Newton coefficients
+through $n-1$, and $P'$ the one through $Y$. Infinitely many gaps
+have $P'\ne P$. At those gaps finite rigidity and the wide-difference
+bound of Section~\ref{sg} give
+\[
+ \deg P=O(\Phi(n)/\log n),\qquad
+ n\le\deg P'=O(\Phi(Y)/\log Y).
+\]
+In particular $\log(Y/n)\gg\log Y$. By the elementary bound
+$|u_j|\le 2^j\|f\|_{n-1}$ we have
+$\log(1+\|P\|_Y)\ll \Phi(n)+(\deg P+1)\log Y=o(n\log Y)$.
+Since $\log T_n(Y)\ge n\log(Y/n)$ this gives
+$\|P\|_Y\le T_n(Y)^{o(1)}$. Also $\log T_n(Y)=O(\Phi(Y))$
+from the degree bound and $\log M_n\ll n^\alpha$.
+Apply Theorem~\ref{sg:exact} to $P'-P$ to prove necessity.
+
+On a compact range $0<u\le\tau\le v$, a nonadmissible change
+must therefore satisfy for large $Y$
+\[
+   0<\frac{\log T_n(Y)}{\Phi(Y)}-\tau
+       \le \frac{2e^{-u\Phi(Y)/2}}{\Phi(Y)}.
+\]
+Indeed $e^{\tau\Phi(Y)}<T_n(Y)\le e^{\tau\Phi(Y)}+\sqrt{T_n(Y)}$
+eventually at such changes. For each integer $Y$ there are at most
+$Y$ possible $n$ per class. For every $s>0$ the sum of the $s$th
+powers of these interval lengths, with these multiplicities, is
+finite. The set covered infinitely often has Hausdorff dimension
+zero by the definition of Hausdorff measure. Exhaust $(0,\infty)$
+by countably many compact ranges.
+\end{proof}
+
+
+\subsection{An exact test for every height constant}
+
+There is also a criterion with no exceptional constants. Its input
+at a gap is the integer shortfall
+\[
+  n=X_r+1,\qquad Y=X_{r+1},\qquad D_r=(T_n(Y)-H(Y))_+ .
+\]
+It needs only one evaluation at the right endpoint for each proposed
+change. The tests for different changes can depend on one another.
+
+\begin{theorem}[Finite chains]\label{sg:chain}
+For every $\tau>0$ and either class, a nonpolynomial jet meets the
+eventual sampled cap if and only if there is a \emph{single} polynomial
+$P_0$ in that class from which chains of every finite length can be made.
+Starting at $P=P_0$, take gaps in strictly increasing index order.
+A step is allowed if
+\[
+      n>\deg P,\qquad Y\ge n^2,\qquad D_r\le |P(Y)|.
+\]
+For a zero polynomial use degree $-\infty$. The update is forced
+by the following convention, with $\operatorname{sgn}(0)=1$,
+\[
+            P\ \longleftarrow\
+               P-\operatorname{sgn}(P(Y))\,M_n\binom{x}{n}.
+\]
+In particular, if $D_r\le Y^k$ infinitely often for some fixed
+$k\ge0$, existence is automatic. Otherwise each polynomial has only
+finitely many possible next gaps. This is a characterization by finite
+chains, with no bound asserted on the search for the next gap.
+\end{theorem}
+
+\begin{proof}
+First suppose $D_r\le Y^k$ infinitely often. Along those gaps
+$\log T_n(Y)\le\tau\Phi(Y)+o(1)$, so Section~\ref{sg} gives
+$Y\gg_\tau n^{a+1}(\log n)^a$. Start with
+$P_0=M_l\binom xl$ for an integer $l>k$. At any stage the current
+polynomial has degree greater than $k$. Thus $|P(Y)|\ge Y^k$
+eventually, and we can continue indefinitely by choosing a sufficiently
+late gap at each step.
+
+In the other case $D_r$ eventually exceeds every fixed power of $Y$.
+For any fixed $P$ only finitely many indices can then pass the test.
+Hence arbitrarily long chains from the same seed give an infinite
+one. Indeed one of the finitely many children must still admit
+arbitrarily long continuations, and this argument iterates.
+
+We show that every infinite chain works. At a sufficiently late
+step, the preceding degree is at most $\sqrt{n-1}$, since the
+preceding chosen endpoint was at most $n-1$. Apart from the fixed
+seed, all nonzero Newton coefficients so far are $\pm M_j$.
+Consequently, uniformly at these steps, with $T=T_n(Y)$,
+\[
+ \log\left(1+\sum_j|u_j(P)|\binom Yj\right)
+       =O_{P_0,a}(\sqrt n\log Y)=o(\log T),
+ \qquad \log T\ge n\log(Y/n)\ge\tfrac12 n\log Y .
+\]
+Thus $D_r\le T^{o(1)}$. At $Y$ the updated absolute value is
+$T-|P(Y)|\le H(Y)$. At all smaller sites its magnitude is bounded by
+\[
+         T_n(Y-1)+T^{o(1)}=T-\frac nY T+T^{o(1)}\le H(Y),
+\]
+since $nT/Y\ge T^{1-2/n}$. This verifies the entire grid.
+
+For clarity, the step also respects all later samples up to the next
+chosen gap. For $t\ge Y$ the ratios $\binom tj/\binom tn$ decrease
+when $j<n$. Hence the norm of the updated polynomial on $[0,t]$
+is at most $(1+T^{-1/2})T_n(t)$ for large steps.
+At $Y$ we have $\tau\Phi(Y)-\log T\ge -2T^{-1/2}$.
+On $[Y,Y+1]$ the derivative of $\tau\Phi(t)-\log T_n(t)$ is at least
+$c_{a,\tau}\Phi(Y)/Y$ for large steps, since
+$n=o(\Phi(Y))$ by the preceding estimates. This gain dominates
+$T^{-1/2}$. The ratio $\log T_n(t)/\Phi(t)$ decreases for $t\ge Y$
+by the derivative bound in Section~\ref{sg}, so the positive margin
+at $Y+1$ can only grow. Thus
+$1+(1+T^{-1/2})T_n(t)\le e^{\tau\Phi(t)}$ at every integer $t>Y$.
+Later updates preserve earlier samples. The limiting expansion
+is a nonpolynomial jet satisfying the cap.
+
+It remains to extract chains from a solution when $D_r$ eventually
+exceeds every power of $Y$. At every sufficiently late actual change,
+the necessity proof of Theorem~\ref{sg:point} gives $Y\ge n^2$,
+$\|P\|_Y\le T^{o(1)}$, and $\log T=O(\Phi(Y))$ for the old
+polynomial $P$. The difference of the new and old polynomials
+has norm at most $H(Y)+T^{o(1)}<2T$ since $D_r>0$.
+Theorem~\ref{sg:exact} excludes higher degree. Divisibility and the
+strict bound $2T$ leave only $\pm M_n\binom xn$. At $Y$ the sign
+must oppose $P(Y)$, and $|P(Y)|\ge D_r$. These are exactly the
+stated rules. Taking the old polynomial before any sufficiently
+late change as seed gives a single infinite chain.
+\end{proof}
+
+This also explains why the first numerical test is so effective.
+Any polynomial-sized deficit can be absorbed on a sparse subsequence.
+Only deficits growing faster than every power along the full tail
+can force a dependence on the previous choices.
+
+
+\subsection{How many jets survive at the critical rate?}
+
+Keep $f(0)=0$ and count distinct functions, including both signs.
+A fixed polynomial perturbation can distinguish solutions even though
+it contributes zero to their normalized rate.
+
+\begin{theorem}[Cardinalities at the endpoint]\label{sg:card}
+Fix $a$ and either jet class. For $\tau$ outside a set of Hausdorff
+dimension zero, every sampling sequence admits either zero or
+continuum many nonpolynomial solutions of the eventual cap.
+There is a dense $G_\delta$ set of positive $\tau$, of Hausdorff
+dimension zero, such that for each of its members \emph{every} value
+\[
+             0,\quad 2,4,6,\ldots,\quad\aleph_0,\quad 2^{\aleph_0}
+\]
+occurs for some sequence with the very same critical ratio
+$R=a^{a+1}/((a+1)\tau^{a+1})$. These exhaust all possibilities.
+For the example with two solutions, replacing $H(Y)$ by $H(Y)-1$
+on the same sequence eliminates both and leaves no nonpolynomial
+solution.
+\end{theorem}
+
+\begin{proof}
+Infinitely many admissible gaps give continuum many jets. In the
+construction of Theorem~\ref{sg:point}, at each stage choose two
+different sufficiently late gaps as alternative next steps. Requiring
+all later steps to follow both alternatives distinguishes the two
+branches by their first different Newton coefficient. This proves
+the first assertion. In general nonzero solutions come in sign
+pairs. If uncountably many nonpolynomial solutions exist, uncountably
+many obey the cap from one common sample onward. Each finite prefix
+has only finitely many possible values under these bounds. Starting
+with any prefix having uncountably many such extensions, two longer
+incompatible prefixes must have uncountably many extensions each.
+Otherwise there would be a unique continuing branch and at most
+countably many departures from it. Binary splitting gives continuum
+many limits satisfying all congruences and the common tail bounds,
+and only countably many polynomials can be lost.
+
+\medskip
+\noindent\textbf{Prescribing a gap.}
+Write $T_n(x)=M_n\binom xn$ as a polynomial.
+For each fixed polynomial jet $P$ of degree $d\ge4$, use the following
+possible prescriptions at $Y>n^2$, $n>d$:
+\[
+ \begin{split}
+   H(Y)&=T_n(Y)-|P(Y)|+W(Y),\\
+   W(Y)&\in\{-1,\ kY\ (k=0,1,\ldots),\
+                              Y^{\lfloor\sqrt d\rfloor}\}.
+ \end{split}
+\]
+Allow also $H(Y)=2T_n(Y)$. For any fixed prescription and lower
+bound on $n$, the union of the interiors of its $\tau$-intervals
+is open dense in $(0,\infty)$. Indeed for target $\tau_0>0$ take
+$Y$ nearest $Cn^{a+1}(\log n)^a$, with
+$C=a^{a+1}/((a+1)\tau_0^{a+1})$. If the prescribed integer is $L$,
+the interval endpoints are $\log(L+1)/\Phi(Y)$ and
+$\log(L+2)/\Phi(Y)$. Both tend to $\tau_0$ by Section~\ref{sg}.
+Only countably many demands occur. Baire's theorem gives a dense
+$G_\delta$ meeting them all, for both classes simultaneously.
+
+Fix such a $\tau$. We select successive disjoint jumps
+$n_i-1\to Y_i$ with $n_{i+1}>Y_i+1$, filling between jumps with
+consecutive integers. Start with $P_0=M_4\binom x4$. At each step
+use $P=P_{i-1}$ in the first prescription and write
+\[
+     s_i=\operatorname{sgn}P_{i-1}(Y_i),\qquad
+     P_i=P_{i-1}-s_i T_{n_i},\qquad f_*=\lim_i P_i .
+\]
+Choose the gap so late that $s_i$ is the leading sign, that
+$|W(Y_i)|\le |P_{i-1}(Y_i)|/2$, and that the step shortfall
+$D_i=|P_{i-1}(Y_i)|-W(Y_i)$ exceeds $Y_i^{d/2}$
+where $d=\deg P_{i-1}$. These are possible for each fixed current
+polynomial. The signs alternate. For $i\ge2$,
+\[
+  |P_{i-1}(Y_i)|=(1+o(1))T_{n_{i-1}}(Y_i).
+\]
+Indeed $\deg P_{i-2}\le\sqrt{n_{i-1}}$ for large $i$, and its
+logarithmic size is $O(\sqrt{n_{i-1}}\log Y_i)$, whereas the logarithm
+of the displayed leading term is at least
+$\tfrac12 n_{i-1}\log Y_i$. The same estimates one step later give
+$D_i=T_{n_i}(Y_i)^{o(1)}$. Thus $\log T_{n_i}(Y_i)/\Phi(Y_i)\to\tau$,
+forcing the stated ratio by Section~\ref{sg}. Consecutive gaps
+contribute zero to the limiting ratio and have shortfall exceeding
+every power eventually, since $\log M_Y\sim Y^\alpha$.
+
+\medskip
+\noindent\textbf{Every nonpolynomial solution follows the prescribed tail.}
+By Theorem~\ref{sg:chain} and its necessity proof, every sufficiently
+late change of a nonpolynomial solution occurs at a selected jump, with
+increment $\pm T_{n_i}$ opposing the old value. In fact every
+sufficiently late jump must be taken. Otherwise there are arbitrarily
+late taken jumps $i$ with $i-1$ skipped. Before such a jump the degree
+is at most $n_{i-2}\le\sqrt{n_{i-1}}$, apart from a fixed initial
+polynomial. The same coefficient estimate as above bounds its value
+at $Y_i$ by $T_{n_{i-1}}(Y_i)^{o(1)}$, smaller than $D_i$.
+This contradicts the endpoint test.
+
+The last increment therefore dominates the sign at the next endpoint,
+so actual increments also alternate eventually. Up to overall sign,
+every nonpolynomial solution must have the form $f_*+Q$ with $Q$
+a fixed polynomial jet. Conversely, for such a $Q$ the exact test is
+\[
+                  -s_i Q(Y_i)\le W(Y_i)
+                       \qquad\text{for all sufficiently large }i.
+\]
+Indeed the old value has sign $s_i$ and magnitude
+$|P_{i-1}(Y_i)|+s_iQ(Y_i)$ for large $i$. Apply the endpoint
+calculation in Theorem~\ref{sg:chain}, which also verifies the
+intervening samples. The two overall sign classes are disjoint
+because $f_*$ has infinitely many nonzero Newton coefficients.
+
+\medskip
+\noindent\textbf{Counting.}
+With $W=-1$ no polynomial works, since a nonzero polynomial has
+eventually constant sign. With $W=0$ only $Q=0$ works. Reducing
+this latter cap by one makes the necessary alternating inequalities
+impossible, since any candidate would already have satisfied the
+original cap. For nonnegative integers $A,B$ take $W=AY_i$ when
+$s_i=-1$ and $W=BY_i$ when $s_i=1$. The sign is known from the
+leading coefficient before the gap is chosen. Precisely $Q(x)=bx$
+with $b\in\mathbb Z$ and $-B\le b\le A$ work, since $Q(0)=0$.
+This gives $2(A+B+1)$ solutions. With $W=Y_i^{\lfloor\sqrt d\rfloor}$
+every fixed polynomial jet works, giving countably infinitely many.
+
+Finally use $H(Y_i)=2T_{n_i}(Y_i)$ at every selected jump.
+The same limiting ratio follows and the gaps are admissible, so
+the first paragraph gives continuum many solutions. The two-solution
+example forces the dense $G_\delta$ above into the dimension-zero
+exceptional set of Theorem~\ref{sg:point}.
+\end{proof}
+
+\subsection{Reading the prime factors from a transition}
+
+Fix $\tau>0$. For large $n$ let $Y_n$ be the first integer $Y\ge n^2$
+at which a nonzero admissible-class jet vanishing on $0,\ldots,n-1$
+has norm at most $H(Y)$. This threshold is determined by the single
+term $T_n(Y)$. In fact if such a jet exists the proof of
+Theorem~\ref{sg:exact} applies directly to it, since
+$\log(1+H(Y))=o(Y^\alpha)$, giving norm at least $T_n(Y)$.
+The converse is immediate. The comparison at $Y_C$ gives
+\[
+       Y_n\sim \frac{a^{a+1}}{(a+1)\tau^{a+1}}\,
+                         n^{a+1}(\log n)^a .
+\]
+Here the ratio $\log T_n(t)/\Phi(t)$ decreases already for
+$t\ge n^2$ by the same derivative estimate. The negligible difference
+between $\log T_n$ and $\log(1+T_n)$ does not affect the comparison.
+
+Define $J_n=\tau\Phi(Y_n)-\log\binom{Y_n}n$.
+At $Y_n$ the threshold holds and at $Y_n-1$ it fails. Subtracting
+the two bounds, and using monotonicity of the binomial coefficient,
+gives
+\[
+     0\le J_n-\log M_n
+       \le \tau(\Phi(Y_n)-\Phi(Y_n-1))+1/T_n(Y_n-1)
+       =O_\tau(n\log n/Y_n)=o(1).
+\]
+Thus $J_n-J_{n-1}$ detects every sufficiently large jump.
+In the first class $\log(M_n/M_{n-1})=\log p$ precisely at $n=p^a$.
+For full jets the jumps occur at all $p^l$, $l\ge a$.
+At all other integers the jump is zero. In either class,
+rounding $\exp(J_n-J_{n-1})$ to the nearest integer recovers
+$M_n/M_{n-1}$ exactly for large $n$, since that integer is at most
+$n^{1/a}$ and the displayed error times $n^{1/a}$ tends to zero.
+
+\subsection{The weighted LCM sum from the same experiment}
+
+Use just the conditions
+\[
+           f(x+p^{2i})\equiv f(x)\pmod {p^i}\qquad(i\ge1)
+\]
+where available. The same coefficient proof gives
+$M_n=\prod_p p^{\lfloor(\log_p n)/2\rfloor}$.
+Indeed if $p^{2i}>n$ and $l=\lfloor\log_p n\rfloor$, then
+$\lfloor l/2\rfloor+2i-l\ge i$. Necessity follows by looking back
+from $n$ by the largest available even power. This class has the
+first congruence with $a=2$, so all preceding degree and finite-cost
+arguments apply. The $a=2$ growth scale is still
+$\Phi(Y)=(Y\log Y)^{1/3}$.
+
+At a square the threshold has a particularly simple interpretation.
+\[
+       M_{j^2}=\operatorname{lcm}(1,\ldots,j),\qquad
+       J_{j^2}=\log\operatorname{lcm}(1,\ldots,j)
+                       +O_\tau(1/(j^4\log j)).
+\]
+This follows from $Y_n\asymp_\tau n^3(\log n)^2$.
+Put $S(t)=\sum_{j<t}(2j+1)\log\operatorname{lcm}(1,\ldots,j)$.
+After omitting finitely many initial terms or assigning them any
+fixed values, absolute summation yields
+\[
+  \sum_{j<t}(2j+1)J_{j^2}=S(t)+C_\tau+O_\tau(1/(t^2\log t)).
+\]
+The constant depends also on the initial convention.
+The transitions furthermore recover each large prime-power jump
+exactly by rounding $\exp(J_{j^2}-J_{(j-1)^2})$.
+
+There is a useful exact finite statement independent of the transition
+asymptotics. On a common grid of length $Y=t^8$ let $A_j$ be the
+least supremum norm of a nonzero even-level jet vanishing at
+$0,\ldots,j^2-1$. Uniformly for $1\le j<t$ and large $t$,
+Theorem~\ref{sg:exact} applies because
+$\log T_{j^2}(Y)=O(t^2\log t)=o(\sqrt Y)$. Consequently
+\[
+  \boxed{\quad
+     \prod_{j<t}\left(\frac{A_j}{\binom{t^8}{j^2}}\right)^{2j+1}
+                          =\exp(S(t)).
+  \quad}
+\]
+For Section~6(a) of the main manuscript with exponent one, the
+remaining task is to prove that this product exceeds
+$\exp(\frac23 t^3-t^{5/2})$ for every positive integer $t$. For each fixed
+smaller $t$ one can replace $t^8$ throughout by a sufficiently large
+grid endpoint. The original, more demanding test at $t=k^{16}$ for
+$k\ge2$ asks for the exponent $\frac23 t^3-\frac1{10}t^{5/2}$.
+Neither estimate follows from the individual minima alone.
+\clearpage\appendix
+\section{Finite rigidity from differentiated recurrences}\label{if:section}
+
+The quantifiers here allow a different sequence at each length $N$.
+Fix an integer $a\ge2$ and set
+\[
+ \alpha=1/a,\qquad
+ \lambda_-=\frac{a}{a+1}\,2^{-1/a},\qquad
+ \lambda_+=\frac{a}{a+1}.
+\]
+Only the first congruence at each prime will be needed for rigidity.
+For the constructions in the opposite direction we can impose every
+higher congruence as well.
+
+\begin{theorem}\label{if:finite}
+Let $0<\lambda<\lambda_-$. Suppose $f:\{0,\ldots,N\}\to\Z$ satisfies
+\[
+ f(x+p^a)\equiv f(x)\pmod p\quad(0\le x\le N-p^a)
+ \qquad\text{and}\qquad
+ \log(1+\|f\|_\infty)\le\lambda N^\alpha
+\]
+for every prime $p$. Then $f$ agrees on the whole interval with an
+integer-valued polynomial of degree $O_{a,\lambda}(N^\alpha/\log N)$
+as $N\to\infty$.
+Conversely, for every $\lambda>\lambda_+$ there exists
+$\delta=\delta(a,\lambda)>0$ such that for every sufficiently large
+$N$ there are examples with this size bound, satisfying even
+\[
+ f(0)=0,\qquad
+ v_p(f(x)-f(y))\ge v_p(x-y)-(a-1)
+ \quad(0\le x<y\le N,\ p\text{ prime}),
+\]
+whose interpolation degree is at least $\delta N$.
+\end{theorem}
+
+For $a=2$ the two constants are $\sqrt{2}/3$ and $2/3$.
+The key point in the lower bound is that differentiating a small
+auxiliary polynomial costs little at the real place and preserves
+the required congruences. This forces every irreducible factor of
+the minimal recurrence to occur repeatedly in the auxiliary polynomial.
+
+\subsection{Three simultaneous recurrences}
+
+Assume $f$ is nonzero and write $E$ for unit forward shift,
+$F=\log\|f\|_\infty$, $d=\lfloor N/2\rfloor$ and $y=d^\alpha$.
+Choose a small constant $\eta>0$ such that
+\[
+ 2^\alpha\lambda+\frac1{a+1}+2\eta<1,\qquad
+ 2^\alpha\lambda+\frac23\left(\frac1{a+1}+\eta\right)<1.
+\]
+Put $H=\lceil \exp((1/(a+1)+\eta)y)\rceil$.
+For each polynomial of degree at most $d$ with coefficients in
+$\{0,\ldots,H\}$ record its residue modulo $(p,X^{p^a}-1)$ at every
+$p\le y$. By the prime number theorem and partial summation the
+logarithm of the number of records is at most
+\[
+ \sum_{p\le y}p^a\log p\sim\frac{y^{a+1}}{a+1}
+ <(d+1)\log(H+1)
+\]
+for large $N$. Take a nonzero difference $P$ of two polynomials with
+the same record and divide out every factor $X$. This preserves the
+congruences because $X$ is a unit in the quotients. Thus $P(0)\ne0$,
+$r=\deg P\le d$, and its coefficients are bounded by $H$.
+
+Ordinary differentiation preserves each ideal $(p,X^{p^a}-1)$ since
+the derivative of $X^{p^a}-1$ vanishes modulo $p$. Therefore for
+$j=0,1,2$ and $A=P^{(j)}\ne0$, one has
+\[
+ A(E)f(x)=0\qquad(0\le x\le N-\deg A).
+\]
+Indeed, modulo each $p\le y$ the residue of $A$ is divisible by
+$X^{p^a}-1$, so $A(E)f(x)$ vanishes modulo $p$ wherever all its
+inputs are available. Its log magnitude if nonzero is at most
+$F+\log((d+1)d^2H)<(1-\eta/2)y$ for large $N$, whereas the log
+product of the primes is $(1+o(1))y$.
+
+Since $P$ is nonzero at both ends, it extends $f$ by its recurrence
+to a two-sided rational sequence $g$ agreeing on all known sites.
+Here $r>0$ because $f\ne0$. For each of the above $A$, $A(E)g$ also
+satisfies $P$ and vanishes on at least $N-d+1\ge r$ consecutive
+sites. It therefore vanishes identically. Let $Q$ be the primitive
+integral polynomial of minimal degree annihilating $g$. By polynomial
+division $Q$ divides $P,P',P''$ over $\Q$. In characteristic zero
+each irreducible factor $G$ of $Q$ thus occurs in $P$ with multiplicity
+at least three. In particular $G^3\mid P$ over $\Z$ by Gauss's lemma.
+
+For a polynomial $A$ let $\mathcal M(A)$ be its Mahler measure, the
+absolute leading coefficient times the product of $\max(1,|\gamma|)$
+over all roots with multiplicities. Its logarithm is the circular mean
+of $\log|A|$ on the unit circle, by factoring into linear terms. By
+multiplicativity and the quadratic mean bound,
+\begin{equation}\label{if:measure}
+ h=\log\mathcal M(P)\le\log(H\sqrt{d+1}),\qquad
+ \log\mathcal M(G)\le h/3 .
+\end{equation}
+The latter improvement applies separately to every irreducible
+factor, even when it occurs many times in $Q$.
+
+\subsection{Rank at the finite primes}
+
+Write $D=\deg Q$ and $Q=(X-1)^kB$ with $B(1)\ne0$.
+Let $b_p$ be the multiplicity of $1$ in the reduction of $B$ modulo
+$p$, which is a nonzero polynomial since $B$ is primitive. We claim
+\begin{equation}\label{if:disc}
+ \sum_p b_p\log p\le(D-k)\bigl(2h/3+\log(2d)\bigr).
+\end{equation}
+For an irreducible factor $G$ of $B$ of degree $l$ and multiplicity
+$b>0$ at $1$ modulo $p$, we have $p\mid G(1)$ and
+$p^{b-1}\mid\operatorname{Res}(G,G')$. Indeed the Sylvester map
+$(U,V)\mapsto UG+VG'$ for $\deg U<l-1,\deg V<l$ has image modulo
+$p$ divisible by $(X-1)^{b-1}$. Its corank is at least $b-1$,
+even if the degree drops in reduction. A square integral matrix with
+corank at least $s$ modulo $p$ has determinant divisible by $p^s$
+by integral row reduction. Neither $G(1)$ nor the resultant is zero.
+Hadamard's inequality for the Vandermonde matrix of the roots gives
+$|\operatorname{disc} G|\le l^l\mathcal M(G)^{2l-2}$. The resultant
+has one more factor of the absolute leading coefficient, and
+$|G(1)|\le2^l\mathcal M(G)$. Thus the sum of $b\log p$ is at most
+$l(\log(2d)+2h/3)$ by \eqref{if:measure}. Summing with factor
+multiplicities proves \eqref{if:disc}.
+
+The integral matrix $V=(g(i+j))_{0\le i,j<D}$ is nonsingular.
+Indeed a dependence gives an annihilator of degree less than $D$
+on $D$ consecutive sites and hence everywhere by the recurrence $Q$,
+whose two end coefficients are nonzero. All entries lie in the known
+interval since $2D-2\le N$. For $p^a\le N-D$, periodically continue
+the given values modulo $p$ with period $p^a$. They satisfy the
+recurrence $Q$ over a full period, hence everywhere. The translates
+of this periodic sequence span a space of dimension at most $k+b_p$
+because it is killed by $\gcd(Q\bmod p,(X-1)^{p^a})$. Thus
+$p^{(D-k-b_p)_+}$ divides $\det V$. Summing over these primes and
+using Hadamard's inequality gives
+\[
+ (D-k)\left(\sum_{p^a\le N-D}\log p-2h/3-\log(2d)\right)
+       \le D(F+\tfrac12\log D).
+\]
+The prime sum is at least $(1+o(1))y$ since $D\le d$. Our second
+inequality for $\eta$ now implies $k\ge c_{a,\lambda}D$ for a fixed
+positive constant $c_{a,\lambda}$ and all large $N$.
+
+\subsection{Removing the remaining factors}
+
+The order $k$ at $1$ is sublinear. To see the quantitative bound,
+the first $k$ Taylor coefficients of $P(e^{it})$ vanish at $t=0$.
+Taylor's integral remainder on each exponential gives
+\[
+ |P(e^{it})|\le(d+1)H(ed|t|/k)^k .
+\]
+Use this for $|t|\le k/(ed)$ and the bound $(d+1)H$ elsewhere.
+Averaging logarithms saves $k^2/(\pi e d)$ from $\log((d+1)H)$.
+The mean is nonnegative, so $k=O(N^{(1+\alpha)/2})$.
+
+For $k\ge2$ put $v=\lfloor(N-D)/k\rfloor$. The sequence $B(E)g$
+is a polynomial in the index of degree exactly $k-1$ by minimality.
+Its $(k-1)$st unit difference at zero is a nonzero integer.
+The same difference at step $v$ multiplies it by $v^{k-1}$.
+All sites used lie in $[0,N]$. Since
+$\|B\|_1\le 2^{D-k}\mathcal M(B)$, with $\|\cdot\|_1$ denoting
+the sum of absolute coefficients, we get
+\[
+ (k-1)\log v\le F+h+D\log 2 .
+\]
+Here $\log v\ge((1-\alpha)/2+o(1))\log N$ and $D\ll_{a,\lambda} k$.
+Consequently $D=O_{a,\lambda}(N^\alpha/\log N)$, also if $k=1$.
+
+Finally for $p^a\le N-D$ with $p\nmid B(1)$ the periodic continuation
+above is annihilated by $(E-1)^k$ modulo $p$. The logarithm of the
+product of these primes is at least
+\[
+ (1+o(1))N^\alpha-\log |B(1)|
+ \ge (1+o(1))N^\alpha-h-(D-k)\log2 .
+\]
+By the choice of $\eta$ this exceeds $F+k\log2$ for large $N$.
+Therefore $\Delta^k f$ vanishes on all available sites. The Newton
+expansion in $\binom{x}{j}$ finishes the first assertion.
+
+\subsection{An upper ceiling from the full lattice}
+
+For completeness the full congruence lattice on $0,\ldots,N$ with
+value zero at zero has index $\prod_{j=1}^N M_j$ in $\Z^N$, where
+\[
+ M_j=\prod_p p^{(\lfloor\log_p j\rfloor-a+1)_+}.
+\]
+Indeed the next value at $j$ is restricted to one residue class
+modulo $M_j$. At each prime the strongest congruence comes from a
+previous input at distance $p^{\lfloor\log_p j\rfloor}$ when this
+power is at least $p^a$. All weaker congruences agree with it by
+the pairwise conditions on the earlier inputs. The Chinese remainder
+theorem then gives exactly one class. The same argument, adjoining
+one input at a time in any order, extends any finite assignment to
+all of $\Z$.
+
+The prime number theorem yields
+$\log M_j=\sum_{l\ge a}\sum_{p^l\le j}\log p=(1+o(1))j^\alpha$,
+since the terms with $l>a$ contribute
+$O(j^{1/(a+1)}\log j)$. Thus the logarithm of the index is
+$(\lambda_++o(1))N^{1+\alpha}$. Consider the box of integral vectors
+with coordinates from zero to $\lfloor e^{\lambda N^\alpha}/2\rfloor$.
+One coset contains at least
+$\exp((\lambda-\lambda_++o(1))N^{1+\alpha})$ such vectors.
+Subtract a fixed one of them from the others. The resulting distinct
+lattice vectors have the required size. Those of interpolation degree
+at most $\lfloor\delta N\rfloor$ are determined by their first
+$\lfloor\delta N\rfloor+1$ values, so there are at most
+$\exp((\delta\lambda+o(1))N^{1+\alpha})$ of them. Choosing
+$0<\delta<1-\lambda_+/\lambda$ proves the converse.
+
+\end{document}

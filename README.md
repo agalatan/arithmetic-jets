@@ -64,6 +64,10 @@ Full theorem statements, historical context, proof ideas, Lean declaration mappi
 
 ---
 
+## Sampling arithmetic jets
+
+[The sampling supplement](docs/SampledGrowth.pdf) ([TeX](docs/SampledGrowth.tex)) gives the sharp strict-inequality gap criterion at the scale of §4 throughout the available finite rigidity range. It also treats a smaller growth scale, including the number of nonpolynomial solutions at the pointwise endpoint. The final part of §2 recovers the weighted LCM product from finite jet minima. The proofs are written arguments and the collective lower bound remains open.
+
 ## Theory Roadmap (Next Analytic Formalization Targets)
 
 [`ArithmeticJetTheory.pdf`](ArithmeticJetTheory.pdf) establishes the full analytic, Arakelov-geometric, and Diophantine theory built atop [`ArithmeticJets.lean`](ArithmeticJets.lean) and [`Achievements.lean`](Achievements.lean). The next deep analytic components queued for Lean formalization are:
