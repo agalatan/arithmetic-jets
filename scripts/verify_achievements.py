@@ -75,6 +75,7 @@ from verify_certificates import (
     compute_zeta3_and_deriv,
     sieve_primes,
 )
+from verify_rigidity_and_threemarks_abc import main as verify_rigidity_and_threemarks_abc_main
 
 ROOT = Path(__file__).resolve().parent.parent
 ACHIEVEMENTS_DOC = ROOT / "docs" / "ACHIEVEMENTS.md"
@@ -2453,6 +2454,8 @@ def main() -> int:
     verify_maximal_subfields()
     verify_dedekind_sieve()
     verify_compositum_splits()
+    if verify_rigidity_and_threemarks_abc_main() != 0:
+        raise SystemExit(1)
     verify_sampled_and_sumproduct_main()
     verify_three_point_bound()
     from verify_mordell_and_lang import main as verify_mordell_and_lang_main
