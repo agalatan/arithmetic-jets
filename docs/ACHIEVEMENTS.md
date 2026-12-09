@@ -367,6 +367,27 @@ The theorem `explicit_iff_box` retains the sixfold tower at 421. The four-term h
 
 ---
 
+## Proportional collisions of odd powers
+
+Suppose $a^n-c^n=3(d^n-b^n)$, $a-c=3(d-b)$ and $d\ne b$, with odd $n\ge 3$. For real coordinates the [center inequalities](../ArithmeticJets/FueterCenters.lean) give
+
+$$
+0<|d+b|-|a+c|<2|d-b|.
+$$
+
+For $t>0$, the function $f(x)=(x+t)^n-(x-t)^n$ is even and strictly convex. Its second derivative is positive because $n-2$ is odd. Split the longer interval into thirds. The power equation equates the average of three values of $f$ to the value at the doubled center of the shorter interval, using $t=|d-b|$ and doubling all endpoints. This average lies strictly between the central value and the value at the furthest of the three centers.
+
+For integer coordinates the center difference is even, so $|d-b|\ge 2$. Put $H=\max(|a|,|c|)$ and $D=\max(|b|,|d|)$. The same center inequalities imply $D<H$ and $H^n<3D^n$, hence $n<H\log 3$. Indeed, orient the pairs so that $d>b$, then write the two power differences as $H^n+u^n$ and $D^n+v^n$. The residual endpoints $u=3t-H$ and $v=t-D$ satisfy both $u>v$ and $u>3v$, so $u^n>3v^n$ for either sign of $v$.
+
+Combining this estimate with the nonproportional bound gives $q<\max(H,D)\log 3$ for every nontrivial integer collision at a prime exponent $q\ge 5$. If $\max(H,D)\le q$, the collision must be proportional and $H=D+1$. Indeed, a gap of at least two would imply $(H/D)^q\ge 1+2q/D\ge 3$ by Bernoulli's inequality.
+
+These conditions restrict the proportional case without excluding it. For instance, $(a,b,c,d)=(5,1,-4,4)$ gives a cubic collision.
+
+- **Lean 4 Kernel Declarations:** `centeredGap_even`, `centeredGap_deriv`, `centeredGap_strict`, `even_strict_center`, `even_center_mono`, `center_average`, `proportional_centers`, `proportional_separation`, `oriented_power_sum`, `proportional_dominance`, `gap_log_three`, `proportional_height`, `prime_collision_height`, `consecutive_maxima`
+- The function `verify_proportional_centers` checks the three-term inequality for five exponents and the endpoint bounds on 81 signed cubic examples in both orientations. It also checks the consecutive maxima implication for primes from 5 through 97.
+
+---
+
 ## Reduction of ten number field bounds to one
 
 In [FieldCounts.lean](../ArithmeticJets/FieldCounts.lean), `statement_iff` reduces the ten bounds to three estimates with five exponentials. They count fields unramified outside a prescribed set of primes, count fields subject to Malle’s index constraint, and bound class group torsion. Fixing the absolute discriminant $D$ restricts ramification to primes dividing $D$. Summing over $1 \le D \le X$ gives the nearly linear bound. The comparison `five_le_six` also covers the torsion parameter $(d+1)\ell$ when $d,\ell \le g$.
