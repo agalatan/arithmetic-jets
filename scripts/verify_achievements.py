@@ -56,6 +56,7 @@ from verify_pluricanonical_and_mellin import main as verify_pluricanonical_and_m
 from verify_log_forms_and_bridges import main as verify_log_forms_and_bridges_main
 from verify_real_sign import verify_real_sign
 from verify_real_spectrum import verify_real_spectrum
+from verify_lcm_crossings_cofinal import main as verify_lcm_crossings_cofinal_main
 import verify_simultaneous_minima
 from verify_smoothed_lcm import verify_smoothed_lcm
 from verify_kernel_deficit import verify_kernel_deficit
@@ -1997,6 +1998,7 @@ def main() -> int:
     if verify_mordell_and_lang_main() != 0:
         raise SystemExit(1)
     verify_tame_inertia()
+    verify_lcm_crossings_cofinal_main()
     verify_kummer_ratios()
     verify_two_group_count()
     verify_kummer_ramification()

@@ -50,6 +50,7 @@ public import ArithmeticJets.FueterThreshold
 public import ArithmeticJets.FueterCenters
 public import ArithmeticJets.RationalERH
 public import ArithmeticJets.LcmCrossings
+public import ArithmeticJets.LcmCrossingsCofinal
 public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.SmoothedLcm
 public import ArithmeticJets.KernelRigidity

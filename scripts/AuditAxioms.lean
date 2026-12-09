@@ -890,6 +890,56 @@ import Achievements
 #print axioms ArithmeticJets.LcmCrossings.failure_witness
 #print axioms ArithmeticJets.LcmCrossings.all_iff_crossings
 
+-- Unconditional cofinal positivity and prime-power crossing equivalence for weighted LCM sums
+#print axioms ArithmeticJets.LcmCrossingsCofinal.log_four_lt_three_halves
+#print axioms ArithmeticJets.LcmCrossingsCofinal.log_eight_thirds_lt_one
+#print axioms ArithmeticJets.LcmCrossingsCofinal.log_two_lt_three_quarters
+#print axioms ArithmeticJets.LcmCrossingsCofinal.one_lt_log_three
+#print axioms ArithmeticJets.LcmCrossingsCofinal.log_three_lt_five_quarters
+#print axioms ArithmeticJets.LcmCrossingsCofinal.psi_lt_three_mul
+#print axioms ArithmeticJets.LcmCrossingsCofinal.psi_nat_le_three_mul
+#print axioms ArithmeticJets.LcmCrossingsCofinal.weightedF_eq_sum_max
+#print axioms ArithmeticJets.LcmCrossingsCofinal.weightedF_mono
+#print axioms ArithmeticJets.LcmCrossingsCofinal.sum_Ico_mul_two_add_one
+#print axioms ArithmeticJets.LcmCrossingsCofinal.sum_vonMangoldt_mul_sub_sq_eq
+#print axioms ArithmeticJets.LcmCrossingsCofinal.weightedF_le_two_mul
+#print axioms ArithmeticJets.LcmCrossingsCofinal.neg_four_thirds_mul_le_errE
+#print axioms ArithmeticJets.LcmCrossingsCofinal.slack_eq_sq_mul_sqrt_sub_errE
+#print axioms ArithmeticJets.LcmCrossingsCofinal.sqrt_sub_two_thirds_le_errE_of_all_nonpos
+#print axioms ArithmeticJets.LcmCrossingsCofinal.hasDerivAt_of_eq
+#print axioms ArithmeticJets.LcmCrossingsCofinal.hasDerivAt_finset_sum
+#print axioms ArithmeticJets.LcmCrossingsCofinal.phiKernel_of_le
+#print axioms ArithmeticJets.LcmCrossingsCofinal.phiKernel_of_not_le
+#print axioms ArithmeticJets.LcmCrossingsCofinal.phiDeriv_of_le
+#print axioms ArithmeticJets.LcmCrossingsCofinal.phiDeriv_of_not_le
+#print axioms ArithmeticJets.LcmCrossingsCofinal.hasDerivAt_phiBranch
+#print axioms ArithmeticJets.LcmCrossingsCofinal.hasDerivAt_phiKernel
+#print axioms ArithmeticJets.LcmCrossingsCofinal.phiPot_eq_sum_Icc
+#print axioms ArithmeticJets.LcmCrossingsCofinal.hasDerivAt_altPotH
+#print axioms ArithmeticJets.LcmCrossingsCofinal.phiKernel_div_nat
+#print axioms ArithmeticJets.LcmCrossingsCofinal.sum_phiPot_div_eq_psiLog
+#print axioms ArithmeticJets.LcmCrossingsCofinal.sum_Icc_two_mul_pair
+#print axioms ArithmeticJets.LcmCrossingsCofinal.sum_alt_harmonic_eq_tail
+#print axioms ArithmeticJets.LcmCrossingsCofinal.oddIntervalSum_eq_closed
+#print axioms ArithmeticJets.LcmCrossingsCofinal.le_of_hasDerivAt_nonneg
+#print axioms ArithmeticJets.LcmCrossingsCofinal.abs_antideriv_sub_trapezoid_le
+#print axioms ArithmeticJets.LcmCrossingsCofinal.sum_trapezoid_Ico
+#print axioms ArithmeticJets.LcmCrossingsCofinal.sum_telescoping_Ico
+#print axioms ArithmeticJets.LcmCrossingsCofinal.abs_sum_sub_antideriv_of_deriv_mono
+#print axioms ArithmeticJets.LcmCrossingsCofinal.abs_sum_sub_antideriv_of_deriv_anti
+#print axioms ArithmeticJets.LcmCrossingsCofinal.harmonic_tail_bound
+#print axioms ArithmeticJets.LcmCrossingsCofinal.sum_log_trapezoid_bound
+#print axioms ArithmeticJets.LcmCrossingsCofinal.sum_log_sq_trapezoid_bound
+#print axioms ArithmeticJets.LcmCrossingsCofinal.sum_sq_mul_log_trapezoid_bound
+#print axioms ArithmeticJets.LcmCrossingsCofinal.psiLog_approx_bound
+#print axioms ArithmeticJets.LcmCrossingsCofinal.oddIntervalSum_upper_linear
+#print axioms ArithmeticJets.LcmCrossingsCofinal.sum_clamped_odd_intervals_le
+#print axioms ArithmeticJets.LcmCrossingsCofinal.oddIntervalSum_lower_of_all_nonpos
+#print axioms ArithmeticJets.LcmCrossingsCofinal.exists_pos_slack_in_Icc
+#print axioms ArithmeticJets.LcmCrossingsCofinal.cofinal_pos_slack
+#print axioms ArithmeticJets.LcmCrossingsCofinal.unconditional_failure_witness_lt_64_sq
+#print axioms ArithmeticJets.LcmCrossingsCofinal.all_pos_slack_iff_crossings_unconditional
+
 -- Theory Roadmap #1: Hankel rank bootstrap, mod-p period collapse, and 0.4832 matrix certificate
 #print axioms ArithmeticJets.HankelRigidity.fwdDiff_apply
 #print axioms ArithmeticJets.HankelRigidity.fwdDiff_iterate_add

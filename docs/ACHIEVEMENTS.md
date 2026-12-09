@@ -874,6 +874,19 @@ density differs from the unweighted mass in the Sharp Mordell specification.
 
 ---
 
+## Unconditional Cofinal Positivity & Prime-Power Crossing Equivalence for Weighted LCM Sums
+
+- **Context & Problem Solved:** In [`ArithmeticJets/LcmCrossings.lean`](../ArithmeticJets/LcmCrossings.lean), the prime-power crossing reduction `LcmCrossings.all_iff_crossings` assumed the cofinal positivity hypothesis `hcof : ∀ t : ℕ, 1 ≤ t → ∃ b ≥ t, 0 < LcmCrossings.slack b` whose analytic proof was sketched separately in [`docs/LcmCrossings.tex`](LcmCrossings.tex). In [`ArithmeticJets/LcmCrossingsCofinal.lean`](../ArithmeticJets/LcmCrossingsCofinal.lean), we formalize a 100% Zeta-free and measure-theory-free proof of Lemmas 3 and 4 and Theorem 1 of `docs/LcmCrossings.tex`, discharging `hcof` unconditionally. (Global positivity at all prime-power crossings—equivalent at $c = 1$ to the RH-scale weighted LCM inequality—remains open.)
+- **Mathematical Statement:** Let $`\mathrm{slack}(n) = \sum_{j=0}^{n-1}(2j+1)\log\mathrm{lcm}(1,\ldots,j) - \left(\frac{2}{3}n^3 - n^{5/2}\right)`$ and let `LcmCrossings.Crosses q` denote $`\psi(q-1) < q - \frac{5}{4}\sqrt{q} < \psi(q)`$.
+  1. **Elementary Chebyshev & Error Floor Bounds:** For every real $x \ge 1$, $`\psi(x) < 3x`$, $`F(x) = \sum_{1 \le n \le x}\Lambda(n)(1 - n^2/x^2) \le 2x`$, and $`E(x) = \frac{2}{3}x - F(x) \ge -\frac{4}{3}x`$.
+  2. **Finite-Window & Cofinal Positivity:** For every integer $N \ge 9$, there exists an integer $`b \in [N, 64N^2]`$ with $`\mathrm{slack}(b) > 0`$; consequently, for every integer $t \ge 1$, there exists $b \ge t$ with $`\mathrm{slack}(b) > 0`$.
+  3. **Explicit $< 64t^2$ Witness & Unconditional Crossing Equivalence:** Every failure $`\mathrm{slack}(t) \le 0`$ at $t \ge 1$ admits a prime-power crossing $`1 < q < 64t^2`$ with $`\mathrm{slack}(q) \le \mathrm{slack}(t)`$; hence, with zero extra hypotheses, $`\mathrm{slack}(n) > 0`$ for all $n \ge 1$ if and only if $`\mathrm{slack}(q) > 0`$ at every prime-power crossing $q > 1$.
+- **Proof Idea:** The potential $`H(y) = \frac{2}{3}(y-1) - \sum_{1 \le n \le y}\Lambda(n)\!\left(\log\frac{y}{n} - \frac{1}{2}(1 - \frac{n^2}{y^2})\right)`$ is everywhere $C^1$ on $(0, \infty)$ with classical derivative $H'(u) = E(u)/u$ even across integer nodes. Finite divisor grouping via $\sum_{d \mid k}\Lambda(d) = \log k$ cancels the alternating sum $`I(M) = \sum_{k=1}^M (H(\frac{2M}{2k-1}) - H(\frac{2M}{2k}))`$ against elementary Mean-Value-Theorem trapezoid sums, giving $`I(32N^2) \le N + \frac{51}{4}`$ for $N \ge 9$, whereas failure across $[N, 64N^2]$ forces $`I(32N^2) \ge \frac{248}{75}N + \frac{5}{6}`$ from the $k = 1$ window $[32N^2, 64N^2]$.
+- **Lean 4 Kernel Declarations:** `ArithmeticJets.LcmCrossingsCofinal.psi_lt_three_mul`, `ArithmeticJets.LcmCrossingsCofinal.weightedF_le_two_mul`, `ArithmeticJets.LcmCrossingsCofinal.neg_four_thirds_mul_le_errE`, `ArithmeticJets.LcmCrossingsCofinal.slack_eq_sq_mul_sqrt_sub_errE`, `ArithmeticJets.LcmCrossingsCofinal.hasDerivAt_altPotH`, `ArithmeticJets.LcmCrossingsCofinal.sum_phiPot_div_eq_psiLog`, `ArithmeticJets.LcmCrossingsCofinal.oddIntervalSum_eq_closed`, `ArithmeticJets.LcmCrossingsCofinal.oddIntervalSum_upper_linear`, `ArithmeticJets.LcmCrossingsCofinal.oddIntervalSum_lower_of_all_nonpos`, `ArithmeticJets.LcmCrossingsCofinal.exists_pos_slack_in_Icc`, `ArithmeticJets.LcmCrossingsCofinal.cofinal_pos_slack`, `ArithmeticJets.LcmCrossingsCofinal.unconditional_failure_witness_lt_64_sq`, `ArithmeticJets.LcmCrossingsCofinal.all_pos_slack_iff_crossings_unconditional`
+- **Executable CI Verification:** [`scripts/verify_lcm_crossings_cofinal.py`](../scripts/verify_lcm_crossings_cofinal.py) (invoked by [`scripts/verify_achievements.py`](../scripts/verify_achievements.py))
+
+---
+
 ## Extended RH over the rational field
 
 The rational-field clause of the extended Riemann hypothesis is equivalent to
