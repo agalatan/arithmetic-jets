@@ -953,6 +953,28 @@ def verify_field_count_reductions() -> None:
     print("Field-counting examples passed for tower inputs and radical cutoffs")
 
 
+def verify_mark_interpolation() -> None:
+    """Check integral separation, including rings with nonzero zero divisors."""
+    for p in (2, 3, 5, 7):
+        for modulus in (p, p**2, p**3):
+            for n in range(p + 1):
+                marks = [i + p * (i + 1) for i in range(n)]
+                values = [(i**2 - 3 * i + 2) % modulus for i in range(n)]
+                for k, x in enumerate(marks):
+                    basis = []
+                    for i, a in enumerate(marks):
+                        delta = math.prod((x - b) * pow(a - b, -1, modulus)
+                                          for j, b in enumerate(marks) if j != i)
+                        basis.append(delta % modulus)
+                    assert basis == [int(i == k) for i in range(n)]
+                    assert sum(b * v for b, v in zip(basis, values)) % modulus == values[k]
+                assert all(math.prod(x - a for a in marks) % modulus == 0 for x in marks)
+                if n == 0:
+                    assert math.prod(1 - a for a in marks) == 1
+            # The two evaluations at 0 and p coincide modulo p and cannot separate.
+            assert all((u * p) % modulus != 1 for u in range(modulus))
+
+
 def verify_sharp_mordell() -> None:
     """Guard the supplied predicates and exercise the diagonal transfer over exact rationals."""
     import hashlib
@@ -1102,6 +1124,7 @@ def main() -> int:
     verify_kummer_ratios()
     verify_kummer_ramification()
     verify_field_count_reductions()
+    verify_mark_interpolation()
     verify_sharp_mordell()
     verify_rank_two()
     verify_skolem()

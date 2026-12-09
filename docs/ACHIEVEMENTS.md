@@ -222,6 +222,33 @@ critical-line assertion remain open here.
 
 ---
 
+## Rational marks from the divisor estimate
+
+The [marked-height implication](../ArithmeticJets/SharpMordell/MarkHeight.lean)
+proves that the ring estimate for divisors implies the estimate for rational
+marks at the same genus, degree, field bound, error and additive constant.
+Thus the original ring conjunction reduces to the point estimate at depth 22
+and the divisor estimate at depth 23. Both quantitative bounds remain open.
+
+For $n$ distinct marks, take the intersection of their evaluation kernels.
+The finite gap condition supplies a function with a pole. Subtract each marked
+value and multiply the resulting nonzero factors to obtain a nonzero member of
+the ideal. The ideal is radical, and interpolation identifies its quotient
+with the product of $n$ copies of the ground field. At a good place the
+separating differences have absolute value one, so the same interpolation
+works over the integral ring and proves finiteness and formal unramifiedness.
+The empty family gives the unit ideal and a zero-dimensional quotient.
+
+Finally, a list of distinct characters as long as the quotient dimension
+exhausts all characters into the extension field. The divisor witnesses
+therefore control every rational mark without changing the Laurent expansions
+or the exceptional set.
+
+- **Lean 4 Kernel Declarations:** `split_quotient`, `mark_ideal_ne_bot`, `character_exhaustion`, `divisor_reduction_of_marked`, `marked_height_of_divisor`, `pair_height_iff_divisor`, `rings_iff_point_and_divisor`
+- The numerical checks interpolate over prime-power residue rings and test a collision modulo the residue characteristic.
+
+---
+
 ## Sharp Mordell via disc heights
 
 [The Lean reduction](../ArithmeticJets/SharpMordell.lean) proves that the full
