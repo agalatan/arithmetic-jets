@@ -23,6 +23,8 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import ArithmeticJets.RamificationFinite
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import ArithmeticJets.RationalAbc
+public import ArithmeticJets.PluricanonicalCapacity
+public import ArithmeticJets.MellinLandau
 
 /-!
 # Flagship Proven Achievements in Arithmetic Jet Theory

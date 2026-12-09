@@ -558,3 +558,48 @@ import Achievements
 -- Combined field-counting equivalence
 #print axioms ClassGroupsAndFields.local_index_bound
 #print axioms ClassGroupsAndFields.statement_iff_two_bounds
+
+-- Theory Roadmap #3: SNC Polydisk & Conditional Adelic Pluricanonical Capacity
+#print axioms ArithmeticJets.PluricanonicalCapacity.unweightedPoleRadial_one
+#print axioms ArithmeticJets.PluricanonicalCapacity.singleLogRadial_one
+#print axioms ArithmeticJets.PluricanonicalCapacity.cgRadial_one
+#print axioms ArithmeticJets.PluricanonicalCapacity.cgRadial_bounds
+#print axioms ArithmeticJets.PluricanonicalCapacity.cgRadial_pos_iff
+#print axioms ArithmeticJets.PluricanonicalCapacity.singleLogRadial_pos_iff
+#print axioms ArithmeticJets.PluricanonicalCapacity.unweightedPoleRadial_pos_iff
+#print axioms ArithmeticJets.PluricanonicalCapacity.radial_weight_hierarchy
+#print axioms ArithmeticJets.PluricanonicalCapacity.unweightedPoleRadial_intervalIntegral
+#print axioms ArithmeticJets.PluricanonicalCapacity.singleLogRadial_intervalIntegral
+#print axioms ArithmeticJets.PluricanonicalCapacity.cgRadial_intervalIntegral
+#print axioms ArithmeticJets.PluricanonicalCapacity.prod_lt_one_of_nonneg_of_lt_one
+#print axioms ArithmeticJets.PluricanonicalCapacity.cg_polydisk_bound
+#print axioms ArithmeticJets.PluricanonicalCapacity.cg_polydisk_pos_iff
+#print axioms ArithmeticJets.PluricanonicalCapacity.cg_polydisk_integral_product
+#print axioms ArithmeticJets.PluricanonicalCapacity.singleLog_polydisk_tendsto_atTop
+#print axioms ArithmeticJets.PluricanonicalCapacity.unweightedPole_polydisk_tendsto_atTop
+#print axioms ArithmeticJets.PluricanonicalCapacity.singleLog_polydisk_unbounded
+#print axioms ArithmeticJets.PluricanonicalCapacity.finset_prod_le_prod
+#print axioms ArithmeticJets.PluricanonicalCapacity.cg_annulus_weight_bounds
+#print axioms ArithmeticJets.PluricanonicalCapacity.cg_submean_annulus_eval_le
+#print axioms ArithmeticJets.PluricanonicalCapacity.multiset_arch_sup_pos
+#print axioms ArithmeticJets.PluricanonicalCapacity.multiset_prod_arch_sandwich
+#print axioms ArithmeticJets.PluricanonicalCapacity.adelicLogCapacity_smul_eq
+#print axioms ArithmeticJets.PluricanonicalCapacity.adelicLogCapacity_sub_logHeight_bounds
+#print axioms ArithmeticJets.PluricanonicalCapacity.adelicLogCapacity_rat_puncture
+
+-- Theory Roadmap #4: Mellin–Landau Positivity, Sparse Hölder-Strip Sampling, & Bohr Means
+#print axioms ArithmeticJets.MellinLandau.rampMellinPrimitive_hasDerivAt
+#print axioms ArithmeticJets.MellinLandau.rampMellinPrimitive_tendsto_zero
+#print axioms ArithmeticJets.MellinLandau.ramp_mellin_integrableOn
+#print axioms ArithmeticJets.MellinLandau.ramp_mellin_integral
+#print axioms ArithmeticJets.MellinLandau.ramp_mellin_integral_nat
+#print axioms ArithmeticJets.MellinLandau.ramp_mellin_vonMangoldt_eq_neg_logDeriv_zeta
+#print axioms ArithmeticJets.MellinLandau.mellin_antitone
+#print axioms ArithmeticJets.MellinLandau.mellin_midpoint_log_convex
+#print axioms ArithmeticJets.MellinLandau.mellin_offaxis_le
+#print axioms ArithmeticJets.MellinLandau.sparseLogGrid_step_le
+#print axioms ArithmeticJets.MellinLandau.holder_strip_sampling
+#print axioms ArithmeticJets.MellinLandau.bohr_mean_cos
+#print axioms ArithmeticJets.MellinLandau.bohr_mean_tendsto
+#print axioms ArithmeticJets.MellinLandau.intervalIntegral_finset_sum
+#print axioms ArithmeticJets.MellinLandau.bohr_trig_poly_amplitude_error
