@@ -313,6 +313,10 @@ import Achievements
 #print axioms ArithmeticJets.ArtinFactors.factor_bound_on_halfPlane
 #print axioms ArithmeticJets.ArtinFactors.differentiableOn_artinProduct
 #print axioms ArithmeticJets.ArtinFactors.artin_condition_iff
+#print axioms ArithmeticJets.ArtinFactors.transport_invariants
+#print axioms ArithmeticJets.ArtinFactors.IsEulerFactor.unique
+#print axioms ArithmeticJets.ArtinFactors.existsUnique_eulerFactor
+#print axioms ArithmeticJets.ArtinFactors.artin_condition_iff_one
 
 -- Zilber-Pink Effective-to-Qualitative and Combinatorial Habegger-Pila Reductions
 #print axioms ZilberPinkConjecture.PureShimuraBounds.abs_lie_coeff_le_triple_sum
