@@ -3,18 +3,21 @@
 `ArithmeticJets/BombieriLangSizedData.lean`.
 
 Exercises using only the Python standard library (`fractions`, `itertools`, `math`):
-1. Two-sided `Bounded`, `polySizeThreshold`, `AlgOfSize`, and full `QuotOfSize` verification
-   (degree/`ℓ^1` bounds, denominator nonvanishing in `V.functionField`, cleared quotient identity
-   in the coordinate domain `k[u_1][u_0] / (u_0^5 + θ u_1^5 - 1)`, and negative rejection of
-   zero, ideal-vanishing, and mismatched denominators/numerators) across `n = 0` over `ℚ(√2)` and
-   `n = 1` Fermat-type curves `X_0^5 + θ X_1^5 - X_2^5 = 0` over genuinely irreducible quadratic
-   `θ^2 - 2 = 0`, cubic `θ^3 - 2 = 0`, and quartic `θ^4 + 1 = 0` number fields `k = ℚ(θ)`.
+1. Two-sided `Bounded`, `polySizeThreshold`, `AlgOfSize`, and full 4-conjunct `QuotOfSize`
+   verification (degree/`ℓ^1` bounds, denominator nonvanishing in `V.functionField`, cleared
+   quotient identity, and negative rejection of zero, ideal-vanishing, and mismatched
+   denominators/numerators) on both:
+   - `n = 1` Fermat-type curves `X_0^5 + θ X_1^5 - X_2^5 = 0` in the affine coordinate domain
+     `k[u_1][u_0] / (u_0^5 + θ u_1^5 - 1)` over genuinely irreducible quadratic `θ^2 - 2 = 0`,
+     cubic `θ^3 - 2 = 0`, and quartic `θ^4 + 1 = 0` number fields `k = ℚ(θ)`; and
+   - `n = 0` projective point `V = {[1 : √2]} ⊂ ℙ^1_{ℚ(√2)}` directly in `K = ℚ(√2)`.
 2. Exact multilinear & alternating exterior-power determinant scaling and `TensorPower` scalar
    collapse across all `(n, m)` in `{0, 1, 2, 3} x {0, 1, 2, 3, 4}` (including `n = 0` and `m = 0`).
 3. Cross-archive `pointsNotDense_of_int_hypersurface` hypothesis checks (self-contained mod-3
-   universal vanishing on `X_0^2 + X_1^2 - 3 X_2^2 = 0`, bounded-box primitive-point check on
-   `X_0^3 + X_1^3 - X_2^3 = 0` with `Ψ = X_0 X_1 X_2`, and negative counterexample `[-5 : 4 : 1]`
-   rejecting `Ψ = X_0^2 - X_1 X_2` on `X_0^3 + 2 X_1^3 - 3 X_2^3 = 0`) plus
+   descent proving `V_conic(ℚ) = ∅` so universal vanishing holds vacuously on
+   `X_0^2 + X_1^2 - 3 X_2^2 = 0`, bounded-box primitive-point check on `X_0^3 + X_1^3 - X_2^3 = 0`
+   with `Ψ = X_0 X_1 X_2`, and negative counterexample `[-5 : 4 : 1]` rejecting
+   `Ψ = X_0^2 - X_1 X_2` on `X_0^3 + 2 X_1^3 - 3 X_2^3 = 0`) plus
    `ProjectiveHeights.GeneralOver G -> BombieriLangWith G` height-division & monotonicity checks.
 4. Structural source-fidelity check on `ArithmeticJets/BombieriLangSizedData.lean`.
 """
@@ -404,15 +407,76 @@ def verify_sized_polynomial_models() -> None:
     assert model_checks == 3
 
     # C. Dimension n = 0 edge case: 0-dimensional point V = {[1 : sqrt(2)]} in P^1_{Q(sqrt(2))},
-    # I = (theta * X_0 - X_1), chart b = 1 => u_0 = 1/theta = theta/2, u_1 = 1, T : Fin 0 -> Fin 2.
-    # Here u_0 satisfies 2 * Y^2 - 1 = 0 over Z (0 transcendence variables)!
+    # I = (theta * X_0 - X_1), chart b = 1 => w = (theta, u_0, u_1) = (sqrt(2), sqrt(2)/2, 1)
+    # in K = V.functionField = Q(sqrt(2)), T : Fin 0 -> Fin 2 (0 transcendence variables).
+    minpoly_n0 = (-2, 0, 1)
+    zero_n0 = [Fraction(0), Fraction(0)]
+    theta_n0 = [Fraction(0), Fraction(1)]
+    u0_n0 = [Fraction(0), Fraction(1, 2)]  # 1 / sqrt(2) = sqrt(2) / 2
+    one_n0 = [Fraction(1), Fraction(0)]
+    w_n0 = (theta_n0, u0_n0, one_n0)
+
+    def eval_univar_n0(poly: IntMvPoly, val_k: list[Fraction]) -> list[Fraction]:
+        acc = list(zero_n0)
+        for (ey,), coeff in poly.items():
+            term = [Fraction(coeff) * c for c in nf_pow(val_k, ey, minpoly_n0)]
+            acc = nf_add(acc, term, minpoly_n0)
+        return acc
+
+    def eval_w_n0(poly: IntMvPoly) -> list[Fraction]:
+        acc = list(zero_n0)
+        for exp, coeff in poly.items():
+            if coeff == 0:
+                continue
+            term = [Fraction(coeff), Fraction(0)]
+            for val_k, e in zip(w_n0, exp):
+                if e > 0:
+                    term = nf_mul(term, nf_pow(val_k, e, minpoly_n0), minpoly_n0)
+            acc = nf_add(acc, term, minpoly_n0)
+        return acc
+
+    def check_quot_of_size_n0(
+        g: int, a_poly: IntMvPoly, b_poly: IntMvPoly, target_k: list[Fraction]
+    ) -> bool:
+        if not (is_bounded(g, a_poly) and is_bounded(g, b_poly)):
+            return False
+        a_val = eval_w_n0(a_poly)
+        b_val = eval_w_n0(b_poly)
+        if b_val == zero_n0:
+            return False
+        return nf_mul(b_val, target_k, minpoly_n0) == a_val
+
+    h_n0_theta: IntMvPoly = {(2,): 1, (0,): -2}
     h_n0_u0: IntMvPoly = {(2,): 2, (0,): -1}
-    assert is_bounded(poly_size_threshold(h_n0_u0), h_n0_u0)
-    assert not is_bounded(1, h_n0_u0)  # deg = 2 > 1 (two-sided check)
+    h_n0_u1: IntMvPoly = {(1,): 1, (0,): -1}
+    assert not is_bounded(1, h_n0_u0)  # deg = 2 > 1 (two-sided Bounded check)
+
+    # Full 4-conjunct QuotOfSize in K = Q(sqrt(2)) for f_0 = 1 + sqrt(2)/2 and f_1 = (3 - sqrt(2))/(2*sqrt(2)):
+    a0_n0: IntMvPoly = {(0, 1, 0): 1, (0, 0, 1): 1}  # u_0 + 1
+    b0_n0: IntMvPoly = {(0, 0, 1): 1}  # 1
+    a1_n0: IntMvPoly = {(0, 0, 1): 3, (1, 0, 0): -1}  # 3 - theta
+    b1_n0: IntMvPoly = {(1, 0, 0): 2}  # 2 * theta
+    b_ideal_n0: IntMvPoly = {(1, 1, 0): 1, (0, 0, 1): -1}  # theta * u_0 - 1 == 0 in K
+    g_n0 = max(
+        poly_size_threshold(p)
+        for p in (h_n0_theta, h_n0_u0, h_n0_u1, a0_n0, b0_n0, a1_n0, b1_n0, b_ideal_n0)
+    )
+    for h_poly, val_k in ((h_n0_theta, theta_n0), (h_n0_u0, u0_n0), (h_n0_u1, one_n0)):
+        assert trim_poly(h_poly) and is_bounded(g_n0, h_poly)
+        assert eval_univar_n0(h_poly, val_k) == zero_n0
+
+    f0_n0 = [Fraction(1), Fraction(1, 2)]
+    f1_n0 = [Fraction(-1, 2), Fraction(3, 4)]  # (3 - sqrt(2)) / (2*sqrt(2)) = -1/2 + (3/4)*sqrt(2)
+    assert check_quot_of_size_n0(g_n0, a0_n0, b0_n0, f0_n0)
+    assert check_quot_of_size_n0(g_n0, a1_n0, b1_n0, f1_n0)
+    assert not check_quot_of_size_n0(g_n0, a0_n0, {}, f0_n0)  # zero denominator rejected
+    assert trim_poly(b_ideal_n0) and is_bounded(g_n0, b_ideal_n0)
+    assert not check_quot_of_size_n0(g_n0, a0_n0, b_ideal_n0, f0_n0)  # ideal-vanishing rejected
+    assert not check_quot_of_size_n0(g_n0, {(0, 0, 1): 5}, b0_n0, f0_n0)  # wrong numerator rejected
 
     print(
         f"[Track 10 / 1] AlgOfSize & 4-conjunct QuotOfSize models (with zero/ideal-vanishing "
-        f"denominator rejections) verified across {model_checks} irreducible number fields, n=0, "
+        f"denominator rejections) verified across {model_checks} n=1 curves + n=0 in Q(sqrt(2)), "
         f"and {two_sided_hits} two-sided Bounded thresholds."
     )
 
@@ -491,15 +555,16 @@ def verify_pluriform_one_dimensionality() -> None:
 
 def verify_cross_archive_deductions() -> None:
     # A. `pointsNotDense_of_int_hypersurface` premise checks (universal F-point vanishing vs single point)
-    # A1. Self-contained universal vanishing witness over F = Q:
+    # A1. Self-contained vacuous universal-vanishing witness over F = Q:
     # V_conic = {X_0^2 + X_1^2 - 3 X_2^2 = 0} subset P^2_Q, Psi_conic(X_0, X_1, X_2) = X_2 (deg e = 1).
-    # Mod 3 check proves a^2 + b^2 == 0 (mod 3) iff a == b == 0 (mod 3), so by descent (0, 0, 0) is the
-    # ONLY rational tuple satisfying V_conic.IsPoint x, and Psi_conic(0, 0, 0) = 0 holds universally!
+    # Mod 3 check proves a^2 + b^2 == 0 (mod 3) iff a == b == 0 (mod 3), so by infinite descent (0, 0, 0)
+    # is the unique rational affine solution of the homogeneous equation; since Lean's `V_conic.IsPoint x`
+    # requires `x != 0` (`∃ i, x i ≠ 0`), the projective conic has NO rational points (`V_conic(Q) = ∅`)
+    # and the universal implication `∀ x, V_conic.IsPoint x → aeval x Psi_conic = 0` holds vacuously!
     psi_conic: IntMvPoly = {(0, 0, 1): 1}
     assert all(sum(exp) == 1 for exp in psi_conic)
     mod3_solutions = [(a, b) for a in range(3) for b in range(3) if (a * a + b * b) % 3 == 0]
     assert mod3_solutions == [(0, 0)]
-    assert eval_mv_rat(psi_conic, (Fraction(0), Fraction(0), Fraction(0))) == 0
     # Non-membership Psi_conic notin I(V_conic): over Q(sqrt(3)), (sqrt(3), 0, 1) lies on V_conic
     # while Psi_conic(sqrt(3), 0, 1) = 1 != 0:
     minpoly_sqrt3 = (-3, 0, 1)
@@ -575,7 +640,7 @@ def verify_cross_archive_deductions() -> None:
     assert height_fail_hits == 4 * 5 * 3 == 60
 
     print(
-        f"[Track 10 / 3] Cross-archive hypersurface premise checks (mod-3 universal conic, "
+        f"[Track 10 / 3] Cross-archive hypersurface premise checks (vacuous mod-3 conic, "
         f"{fermat_prim_hits} primitive Fermat points, and [-5:4:1] counterexample rejection) & "
         f"height-division bridges ({height_pass_hits} pass + {height_fail_hits} fail) verified."
     )
