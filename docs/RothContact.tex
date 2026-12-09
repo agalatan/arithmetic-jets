@@ -1,0 +1,361 @@
+% docs/RothContact.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{xcolor,fancyhdr,titlesec}
+\definecolor{blue}{HTML}{145980}
+\definecolor{deep}{HTML}{142F44}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue,
+ pdftitle={One approximation and its derivative}]{hyperref}
+\titleformat{\section}{\normalfont\Large\sffamily\bfseries\color{deep}}{\thesection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{blue} Arithmetic Jets\quad /\quad Effective Roth}
+\fancyhead[R]{\small\sffamily\color{blue} Research note\quad 9 December 2026}
+\fancyfoot[R]{\small\sffamily\color{deep}\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}\raggedbottom
+\newcommand{\Q}{\mathbb Q}\newcommand{\Z}{\mathbb Z}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\core}{\operatorname{core}}
+\newcommand{\tagline}[1]{\par\smallskip{\color{blue}\sffamily\bfseries #1}\quad}
+\newcommand{\sect}[1]{\clearpage\section{#1}}
+\begin{document}
+{\LARGE\bfseries\sffamily\color{deep} One approximation and its derivative\par}
+\medskip
+{\large A function-field proof and an arithmetic test at $\sqrt[3]{2}$}
+
+\tagline{Finding.} One derivative suffices for the cubic function-field control.
+On the integers, the first tower lattice introduces exactly the factor
+\[
+  \core(2xy)\,\core\!\left(\frac{|x^3-2y^3|}{\gcd(x,2)}\right),
+  \qquad \core(n)=n/\rad(n),
+\]
+in the minimum nonzero cleared determinant for a reduced fraction $x/y$.
+The resulting height estimate asks for a radical bound on a special family of
+abc triples. Removing the finite-place conditions makes the determinant easy
+to construct. The problem then lies entirely in differentiating a small real
+error. We quantify both effects below.
+
+\section{What the archive actually asks}
+The supplied \texttt{EffectiveRoth.lean} states the following proposition.
+For an integer polynomial of degree $e\ge2$ irreducible over $\Q$, a real
+root $\alpha$, and integers $x,y$ with $y>0$, set $\varepsilon=1/(n+1)$.
+Write $\|f\|_1$ for the sum of absolute coefficients. With
+\[
+ T=2^{\,2^{64}(n+1)^6(\lfloor\log_2(e(n+1))\rfloor+2)^5}
+\]
+the assertion is
+\[
+  \log y\ge T(1+\log\|f\|_1)
+  \quad\Longrightarrow\quad
+  |\alpha-x/y|> y^{-2-\varepsilon}.
+\]
+It concerns a single approximation. The file imposes no coprimality condition.
+Our numerical screen uses reduced fractions, with denominators far below this
+threshold. It tests a proposed proof mechanism.
+
+\tagline{Check on the Subspace observation.}
+Assume the archived \texttt{EffectiveSubspace} statement. Let $a+b=c$ be a
+primitive positive triple, $M=\max(a,b)$, $R=\rad(abc)$. Use $\Q$, dimension
+2, the three forms $X,Y,X+Y$, and parameter $n=0$. At infinity take $X,Y$.
+At each $p\mid abc$ take the form divisible by $p$ and a second independent
+one. The other two values are units. All frames have determinant $\pm1$.
+The exact left side at $(a,b)$ is
+\[
+ \frac{ab}{M^2}\prod_{p\mid abc}p^{-v_p(abc)}
+  =\frac{1}{cM^2}\le M^{-3}.
+\]
+The projective log height is $\log M$, the form heights and log discriminant
+are zero, and the sum over finite places is $\log R$. Write
+$B=\texttt{singleBound}(2,3,1,0)$. If $\log M>B(1+\log R)$, the statement
+produces a nonzero normal of height at most $4^2\cdot3^2=144$. Every such
+normal is proportional to $(b,-a)$ and has height $\log M>144$. Hence
+$c\le 2\exp(B)R^B$. This is a conditional deduction from the archived
+proposition. The archive supplies no dependency graph.
+
+\sect{A one-point function-field Roth bound}
+Let $k$ be algebraically closed of characteristic zero. Take a smooth projective
+curve $X$ of genus $g$ with a finite Galois map $\pi:X\to\mathbb P^1_k$ of
+degree $d$. A normal closure supplies this setting for an algebraic function
+$\beta$ over $k(t)$. At $P$ above a finite $t_0$ suppose $\beta$ is regular.
+Let $z=p/q\in k(t)$ with coprime polynomials, $q(t_0)\ne0$, and
+$H=\max(\deg p,\deg q)$. Measure contact by
+\[
+ L=\ord_P(z-\beta)/e_P,\qquad e_P=\ord_P(t-t_0).
+\]
+Choose an effective divisor $D$ of positive degree $b$ dominating the pole
+divisors of every conjugate of $\beta$. Fix $\epsilon>0$. Choose $m\ge1$
+so that $mb>2g-2$ and $n=mb+1-g\ge b/\epsilon$. Put $r=n+b$,
+$N=n+r$ and $s=\#\pi^{-1}(t_0)$.
+
+\tagline{Bound.} If $dH>(m+1)b$, then
+\[
+ \boxed{\displaystyle
+ L\le(2+b/n)H+
+ \frac{N(m+1)b+N(N-1)(g-1)+snr}{nd}.}
+\]
+All quantities in the error term are independent of $z$. In particular the
+coefficient is at most $2+\epsilon$.
+
+\tagline{One approximation supplies the columns.}
+By Riemann--Roch the spaces $V=H^0(X,mD)$ and $V'=H^0(X,(m+1)D)$ have
+dimensions $n,r$. Consider the $N$ sections obtained from bases of
+$pV$ and $qV'$ in the line bundle of divisor
+$E=(m+1)D+H\pi^*(\infty)$. A dependence would give $z$ as the ratio of
+two sections of $(m+1)D$, of degree at most $(m+1)b$ after common zeros
+are removed. But $\deg_X z=dH$.
+
+\tagline{Where differentiation enters.}
+In a local parameter $w$ and a common frame write the sections as $f_j$.
+Take $W=\det(\partial_w^i f_j/i!)_{0\le i<N}$. Leibniz and the chain rule
+give triangular row operations under frame and parameter changes.
+Thus $W$ is a section of $\mathcal O(NE)\otimes
+K_X^{N(N-1)/2}$. An adapted constant basis has strictly increasing
+vanishing orders $a_0,\dots,a_{N-1}$. Its leading determinant is a nonzero
+multiple of $\det\binom{a_j}{i}$, a scaled Vandermonde in characteristic
+zero. Consequently $W\ne0$ and its order is $\sum_i(a_i-i)$.
+
+\tagline{Spend the contact at every point of the fibre.}
+At each $P'$ over $t_0$ choose a conjugate $\beta'$ giving the same normalized
+contact there. Replace the first $n$ columns by $(p-q\beta')V$.
+This preserves $W$ since $\beta'V\subset V'$. These independent sections
+vanish to order at least $e_{P'}L$ in the common frame. The largest $n$
+orders therefore contribute at least $n(e_{P'}L-r)$ to the weight. Summing
+and using $\sum e_{P'}=d$ gives
+$ndL-snr\le N\deg E+N(N-1)(g-1)$, as claimed.
+The conjugate columns and the whole fibre are what prevent a spurious factor
+$d$ in the leading coefficient.
+
+\tagline{Arithmetic translation.} The large space must supply $n$ small columns
+from one input. At the real place they must yield a determinant gain of $n$
+times the logarithmic accuracy, up to explicit errors. At the other places
+the total log cost must be at most $N$ times the input height plus a
+controlled error. The determinant must survive over the coefficient field.
+Without all three estimates the dimension ratio $N/n$ says nothing about
+the exponent.
+
+\sect{A sharper control for the cubic}
+Take $\beta=(2+t)^{1/3}$ at $t=0$ and a chosen branch. Let $p,q,H$ be as on
+the previous page, with $p,q$ nonzero. Put $L=\ord_0(p/q-\beta)>0$.
+Here a separate argument uses just one derivative. Varying $2+t$ with derivative one models the normalization $D(2)=1$.
+
+\tagline{1. Differentiate the target.}
+From $\beta^3=2+t$ obtain $3(2+t)\beta'=\beta$. Hence the linear operator
+$\mathcal L=3(2+t)\partial_t-1$ kills the chosen branch.
+
+\tagline{2. Clear the denominator and keep the contact.}
+The quotient rule gives the polynomial
+\[
+ B=q^2\mathcal L(p/q)=3(2+t)(p'q-pq')-pq
+   = q^2\mathcal L(p/q-\beta).
+\]
+The derivative of a series of order $L>0$ has order $L-1$. The multiplier
+$3(2+t)$ is a unit at zero. Thus $\ord_0 B=L-1$.
+
+\tagline{3. Bound the degree and exclude degeneracy.}
+Differentiation lowers polynomial degree by one, so $\deg B\le 2H$.
+Independently, if $B=0$ then the logarithmic derivative of $p/q$ would be
+$1/(3(t+2))$, with nonintegral residue at $-2$. A rational function has
+integer orders of zeros and poles. Therefore
+\[
+                       \boxed{L\le 2H+1.}
+\]
+This is sharp. For any $H\ge0$, requiring the first $2H+1$ coefficients of
+$p-q\beta$ to vanish is a homogeneous system on $2H+2$ unknowns.
+A nonzero solution has $q\ne0$. A common factor $t^j$, $j>0$, would leave
+contact at least $2H+1-j>2(H-j)+1$ after cancellation, impossible by the
+bound. Since a zero of $q$ at zero also forces $p(0)=0$, one has $q(0)\ne0$.
+The script checks the analogous sharp contacts for $(1+t)^{1/3}$ through
+$H=20$ by exact polynomial multiplication.
+
+\tagline{What has to transfer.}
+For the general proof one needs a jet matrix with a triangular change law,
+a nonzero determinant for independent columns, the loss $nr$ per fibre
+point, and an independent global bound for the determinant. The cubic test
+retains four concrete requirements.
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item Choose a direction on the coefficient 2 and differentiate the cubic
+relation and the quotient in that same direction.
+\item Preserve the small residual at the real place with a quantified loss.
+\item Produce a nonzero cleared determinant whose denominator is controlled.
+\item Pay the global height cost of every rescaling or auxiliary choice.
+\end{enumerate}
+Finite simple poles are useful for abc. The cubic one-point proof never
+requires a radical at every prime of the residual.
+\sect{The exact arithmetic test}
+Let $x,y$ be positive and coprime, $1<x/y<2$, and write
+$\alpha=\sqrt[3]{2}$, $F=x^3-2y^3\ne0$. At the three inputs $x,y,2$ give
+the formal variations $u,v,d_2$. Differentiating the expression for $F$
+by the product rule prescribes the variation $w$. Set
+\[
+ w=3x^2u-y^3d_2-6y^2v,\qquad J=6(yu-xv)-xy d_2.
+\]
+Eliminating $u$ gives an identity, with no global operator assumed,
+\[
+ \boxed{x^2J=2yw-F(yd_2+6v).}
+\]
+For $d_2=1$ the determinant $J$ is the exact counterpart of $B$ at $t=0$.
+The quantity to control, for $J\ne0$, is
+\[
+ K(J)=\frac{x^2|J|}{2y|F|}
+     =\left|\frac{w}{F}-\frac{d_2}{2}-3\frac{v}{y}\right|.
+\]
+For example, bounding the three individual relative variations suffices.
+Their signed combination is enough. An operator evaluated independently at
+$F$ must also account for the difference between $D(F)$ and $w$.
+
+\tagline{The exponent.} Suppose an independent argument gives a nonzero
+integer $J$ and $K(J)\le C y^\eta$. Then
+\[
+ |\alpha-x/y|
+ =\frac{|F|}{y(x^2+\alpha xy+\alpha^2 y^2)}
+ \ge \frac{1}{2C y^{2+\eta}(1+\alpha y/x+\alpha^2 y^2/x^2)}
+ >\frac{1}{8C y^{2+\eta}}.
+\]
+Here $1+\alpha+\alpha^2<4$. For $\eta<\varepsilon$ this gives the desired
+strict exponent once $y^{\varepsilon-\eta}\ge8C$. To meet the archive one
+would still need an explicit valid starting height and constants of the
+specified size. A denominator bound $M$ for $J$ costs a further factor $M$.
+
+\tagline{Bare integer tangents expose the circularity.}
+Set $d_2=1$ and allow arbitrary integral $u,v$. Then
+$J\in -xy+6\Z$, and every value occurs by B\'ezout. Choose the smallest
+nonzero absolute representative, of magnitude $\rho\in\{1,2,3,6\}$.
+Solve $yu-xv=(xy+J)/6$ with $|v|\le y/2$. Then
+\[
+ \frac{|u|}{x}\le\frac23+\frac{1}{xy},\qquad
+ \frac{|v|}{y}\le\frac12,\qquad K_{\min}=\rho\,\frac{x^2}{2y|F|}.
+\]
+Thus small input variations and a nonzero integral determinant are available
+unconditionally. Their optimal contact bound is equivalent up to absolute
+constants to the target lower bound on $|\alpha-x/y|$. A proposed proof
+must explain the cancellation in $w$ independently.
+
+\tagline{Buium at the inputs.}
+For $\delta_p(n)=(n-n^p)/p$, inserting its three values gives, with $j=p-1$,
+\[
+ |J_p|=\frac{xy}{p}\left(6(x^j-y^j)-(2^j-1)\right).
+\]
+Since $x^j-y^j\ge(x-y)(2^j-1)$ and $(2^j-1)/p\ge1/2$, the minimum is
+at $p=2$. This uses the formal tangent identity. On convergents $|F|<8y$, so $K(1)>1/16$.
+As $x/y\to\alpha$, the minimum $|J_p|$ grows on the order of $y^3$.
+The actual $\delta_p$ has
+a product correction $-p\delta_p(x)\delta_p(y)$ and is not additive.
+
+\sect{What the finite conditions cost}
+Write $g_0=\gcd(x,2)$, $a=x^3/g_0$, $b=2y^3/g_0$, $f=|a-b|=|F|/g_0$.
+These three integers are pairwise coprime. For variations $U,V$ at $a,b$ put
+\[
+ W=bU-aV,\qquad J=\frac{g_0^2 W}{x^2y^2},\qquad
+ K=\frac{|W|}{bf}.
+\]
+The product rule gives this same $J$ from the previous page when $U,V$
+come from the input variations. The variation of the common divisor cancels.
+For arbitrary tower data this is a projected test, with no assumed lift.
+
+\tagline{First tower lattice.}
+Impose $\core(a)\mid U$, $\core(b)\mid V$, $\core(f)\mid U-V$.
+These are the level-one conditions on the three sites $0,a,b$ after fixing
+the value at zero. Each core divides $W$. Their product is attained.
+Indeed, writing $W$ for that product, first solve $bU-aV=W$. The first two
+conditions follow by reducing modulo the cores of $a,b$. The last follows
+from $W\equiv b(U-V)\pmod{\core(f)}$. Consequently
+\[
+ \min_{W\ne0}|J|=\core(2xy)\core(f),\qquad
+ \boxed{K_{\rm tower}=\frac{a}{\rad(abf)}.}
+\]
+Here $\rad(ab)=\rad(2xy)$, including the case $2\mid x$.
+This also proves integrality for every projected $J$. The estimate
+$K_{\rm tower}\le C y^\eta$ asks for
+$\rad(abf)\ge x^3/(g_0 C y^\eta)$, precisely a restricted abc bound.
+Even omitting the condition at $f$ leaves the full factor $\core(2xy)$.
+
+\tagline{Pasten's prime weights.}
+Let $D_\psi(n)=\sum_{p\mid n}v_p(n)(n/p)\psi_p$ for integer weights.
+Put $A,B,C$ equal to the gcds of the coefficients at $a,b,f$ respectively,
+taking the empty gcd as zero. By disjoint support the three values can be
+chosen independently in $A\Z,B\Z,C\Z$. Impose $D_\psi(a)-D_\psi(b)
+=D_\psi(a-b)$ with the odd extension to negative arguments. The minimum
+positive absolute $W$ is
+\[
+ s=\frac{\gcd(fAB,bAC,aBC)}{\gcd(A,B,C)} .
+\]
+Indeed the relation row $(A,-B,-C)$ has content $\gcd(A,B,C)$.
+A unimodular column change takes this row to its content followed by two
+zeros. The gcd of the two-row minors with $(bA,-aB,0)$ is unchanged,
+giving the formula. When $\psi_2=1$, remove the prime 2 from the gcds,
+retain its contributions as fixed offsets and solve the resulting affine
+row by B\'ezout. The attainable $W$ form a translate of the corresponding
+subgroup. The test allows arbitrary sizes for the remaining prime weights.
+
+\tagline{Buium at the endpoints.}
+Setting $(U,V)=(\delta_p(a),\delta_p(b))$ gives
+$K_p=(a/p)\sum_{j=0}^{p-2}a^jb^{p-2-j}\ge a/2$ with equality at 2.
+The two Buium tests differ because the ordinary chain rule fails.
+
+\sect{What the convergents say}
+The script enumerates all 34 regular continued-fraction convergents to
+$\sqrt[3]{2}$ with $1<y\le10^{18}$. It locates each partial quotient by
+the sign of $x^3-2y^3$ on intermediate fractions. Integer tenth powers
+test $K\le y^{1/10}$ with constant one. The counts measure the cost of each
+candidate. No finite failure here disproves a bound with an unknown constant.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Choice of determinant & Passes out of 34 & Worst index for $K$\\
+\midrule
+Theoretical floor $|J|=1$ &32&34\\
+Bare tangents, $d_2=1$ &26&34\\
+Buium, input or endpoint test &0&34\\
+First tower lattice &21&28\\
+Pasten, free weights &17&28\\
+Pasten, $\psi_2=1$ &17&28\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\tagline{The two extremes.}
+The index of $1/1$ is zero. At index 34,
+\[
+ \frac{x}{y}=\frac{72254523693324347}{57348453460122131},
+ \qquad F=-510713344018259.
+\]
+Both lattices achieve $|J|=1$, including the normalized Pasten test.
+Already $K(1)=89.1253\ldots$ exceeds $y^{1/10}=47.4080\ldots$.
+At index 28,
+\[
+ \frac{x}{y}=\frac{17628780113752}{13991972048743},
+ \qquad F=-5023455341806 .
+\]
+Here $K(1)=2.2107\ldots$, but $x$ has exactly three factors of 2 and
+$y=13\cdot61^3\cdot89\cdot53279$. The residual $f$ is squarefree.
+The tower therefore forces $|J|\ge 2^3\cdot61^2=29768$ and
+$K\ge65808.6$. The Pasten minimum doubles both figures.
+Normalization at 2 leaves the free Pasten minimum unchanged throughout
+this sample. This last observation is empirical.
+
+\tagline{Decision.}
+The first tower and Pasten pass the projected nonvanishing and finite-pole
+tests, but their independent height estimates remain open. Buium has
+finite congruence control and fails the ordinary tangent identities and
+the height test. These calculations give no new functorial extension or
+Galois Frobenius action. The next test should ask for a real-place estimate
+on the signed residual variation on page 4, with explicit denominator cost.
+Imposing all the tower divisibilities at the outset spends a restricted
+abc estimate even for this one target.
+
+\tagline{Reproduction and sources.}
+From the repository root run \texttt{node scripts/roth\_contact.js}
+with GNU \texttt{factor} available. The JSON rows store absolute $J$ values,
+not $K$. See \texttt{docs/roth-contact.json}. The argument on page 2 is a
+self-contained linear-series adaptation of the moving-target method.
+See J.~T.-Y.~Wang, \href{https://doi.org/10.1216/rmjm/1181072046}{\emph{An effective
+Roth's theorem for function fields}} (1996), and M.~Ru,
+\href{https://doi.org/10.1216/rmjm/1022009292}{\emph{A weak effective Roth's
+theorem over function fields}} (2000), \S1 for Wang's formulation.
+The archived statements are from the supplied \texttt{statements\_only}
+distribution. All proofs here are on paper.
+\end{document}
