@@ -49,6 +49,7 @@ from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
 from verify_pluricanonical_and_mellin import main as verify_pluricanonical_and_mellin_main
 from verify_real_sign import verify_real_sign
+from verify_real_spectrum import verify_real_spectrum
 import verify_simultaneous_minima
 from verify_certificates import (
     compute_bernoulli_even,
@@ -1160,6 +1161,7 @@ def main() -> int:
     verify_order_two()
     verify_achievement_3_finite_rigidity_and_dead_zone()
     verify_real_sign()
+    verify_real_spectrum()
     verify_achievement_4_depth1_vs_depth2()
     verify_small_prime_gaps()
     verify_minimal_exponents()
