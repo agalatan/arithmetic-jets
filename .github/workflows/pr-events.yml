@@ -16,7 +16,7 @@ on:
   workflow_run:
     workflows: ['Lean 4 & Manuscript Verification']
     types: [completed]
-    branches: ['codex-baf6/**', 'codex-91c5/**', 'codex-58b1/**']
+    branches: ['codex-baf6/**', 'codex-91c5/**', 'codex-58b1/**', 'codex-9b3b/**']
 
 permissions:
   contents: read
@@ -29,7 +29,8 @@ jobs:
       ((github.event.pull_request.head.repo.full_name == github.repository &&
         (startsWith(github.event.pull_request.head.ref, 'codex-baf6/') ||
          startsWith(github.event.pull_request.head.ref, 'codex-91c5/') ||
-         startsWith(github.event.pull_request.head.ref, 'codex-58b1/'))) ||
+         startsWith(github.event.pull_request.head.ref, 'codex-58b1/') ||
+         startsWith(github.event.pull_request.head.ref, 'codex-9b3b/'))) ||
        (github.event_name == 'issue_comment' && github.event.issue.pull_request) ||
        (github.event_name == 'status' && github.event.context == 'Independent review') ||
        (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' &&
