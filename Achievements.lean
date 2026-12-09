@@ -22,6 +22,7 @@ public import ArithmeticJets.IntegerRootCutoff
 public import ArithmeticJets.SpectrumList
 public import ArithmeticJets.Flags
 public import ArithmeticJets.InertiaGeneration
+public import ArithmeticJets.SmallPrimeCost
 public import ArithmeticJets.ExplicitHermite
 public import ArithmeticJets.AbcAndRidoutBridges
 public import ArithmeticJets.LogFormsDivisorial

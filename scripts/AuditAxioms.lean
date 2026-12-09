@@ -71,6 +71,12 @@ import Achievements
 #print axioms ArithmeticJets.interpolate_iff
 #print axioms ArithmeticJets.three_site_poly_interp_iff
 
+-- Uniform cost of ramification at small primes
+#print axioms ClassGroupsAndFields.CountingFields.wild_cost_le
+#print axioms ClassGroupsAndFields.CountingFields.small_support_count
+#print axioms ClassGroupsAndFields.CountingFields.wild_factorial_cost
+#print axioms ClassGroupsAndFields.CountingFields.wild_factorial_pow_le_five
+
 -- An explicit Hermite count in each degree
 #print axioms ClassGroupsAndFields.CountingFields.minkowski_le_degree_bound
 #print axioms ClassGroupsAndFields.CountingFields.exists_small_primitive
