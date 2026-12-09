@@ -30,6 +30,7 @@ public import ArithmeticJets.IntegralConformalRadius
 public import ArithmeticJets.ZilberPinkReductions
 public import ArithmeticJets.RelativeAbcAndSubspaceBridges
 public import ArithmeticJets.MinkowskiTheta
+public import ArithmeticJets.OcticSeparation
 public import ArithmeticJets.OrderTwoPositivity
 public import ArithmeticJets.DedekindFrobeniusFiltration
 public import ArithmeticJets.MordellAndLangDeductions
