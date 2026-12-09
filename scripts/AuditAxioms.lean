@@ -5,6 +5,23 @@ import Achievements
 -- Part I: Core Algebraic Formalization (`ArithmeticJets.lean`, 93 propositions)
 -- ============================================================================
 
+-- Kummer ramification and reduction to a single counting estimate
+#print axioms ClassGroupsAndFields.CountingFields.reducedRows_injective_of_not_dvd_discr
+#print axioms ClassGroupsAndFields.CountingFields.embeddings_eq_of_not_dvd_discr
+#print axioms ArithmeticJets.Kummer.eq_of_pow_eq_of_sub_mem
+#print axioms ArithmeticJets.Kummer.map_eq_span_of_radical
+#print axioms ArithmeticJets.Kummer.exists_local_generator
+#print axioms ArithmeticJets.Kummer.radical_eq_of_congr
+#print axioms ArithmeticJets.Kummer.prime_dvd_discr_radical
+#print axioms ArithmeticJets.Kummer.exists_integral_realizing_extension
+#print axioms ArithmeticJets.Kummer.tower_strictMono
+#print axioms ArithmeticJets.Kummer.five_mono
+#print axioms ArithmeticJets.Kummer.five_kummer_slack
+#print axioms ClassGroupsAndFields.CountingFields.exists_field_cover
+#print axioms ClassGroupsAndFields.kummer_count_bound
+#print axioms ClassGroupsAndFields.torsion_of_unramified
+#print axioms ClassGroupsAndFields.statement_iff_unramified
+
 -- Exact field-counting reductions
 #print axioms ClassGroupsAndFields.Arithmetic.Variants.ExplicitInequalities.Torsion.multiplicity_of_unramified
 #print axioms ClassGroupsAndFields.AbcStatement.tower_mono
@@ -117,6 +134,14 @@ import Achievements
 #print axioms ArithmeticJets.ArtinFactors.summable_factor_sub_one
 #print axioms ArithmeticJets.ArtinFactors.hasProd_artin
 #print axioms ArithmeticJets.ArtinFactors.artin_hasProd_iff
+
+-- Holomorphy on the half-plane of absolute convergence
+#print axioms ArithmeticJets.ArtinFactors.differentiableOn_tprod_of_summable
+#print axioms ArithmeticJets.ArtinFactors.IsEulerFactor.differentiable
+#print axioms ArithmeticJets.ArtinFactors.IsEulerFactor.differentiable_cpow
+#print axioms ArithmeticJets.ArtinFactors.factor_bound_on_halfPlane
+#print axioms ArithmeticJets.ArtinFactors.differentiableOn_artinProduct
+#print axioms ArithmeticJets.ArtinFactors.artin_condition_iff
 
 -- Section 6: Global All-`ℤ` Localized de Weger Certificates and Exact Optimality
 #print axioms ArithmeticJets.deWegerRes_bounds
@@ -275,6 +300,15 @@ import Achievements
 #print axioms ArithmeticJets.Achievements.lcm_rh_cubic_cases_five_to_eight
 #print axioms ArithmeticJets.Achievements.lcm_rh_cubic_cases_one_to_eight
 
+-- Lifting collisions at three
+#print axioms ArithmeticJets.FueterPolya.odd_pow_mod_three
+#print axioms ArithmeticJets.FueterPolya.three_dvd_pow_gap
+#print axioms ArithmeticJets.FueterPolya.three_gap_descent
+#print axioms ArithmeticJets.FueterPolya.first_pair_descent
+#print axioms ArithmeticJets.FueterPolya.second_pair_descent
+#print axioms ArithmeticJets.FueterPolya.three_collision_size
+#print axioms ArithmeticJets.FueterPolya.three_gap_shift
+
 -- Rational collisions of odd powers
 #print axioms ArithmeticJets.FueterPolya.power_gap
 #print axioms ArithmeticJets.FueterPolya.power_span
@@ -341,6 +375,139 @@ import Achievements
 #print axioms ArithmeticJets.LcmCrossings.interval_min
 #print axioms ArithmeticJets.LcmCrossings.failure_witness
 #print axioms ArithmeticJets.LcmCrossings.all_iff_crossings
+
+-- SkolemWave
+#print axioms ArithmeticJets.Skolem.wave_difference
+#print axioms ArithmeticJets.Skolem.wave_order
+#print axioms ArithmeticJets.Skolem.exists_wave
+
+-- SkolemSample
+#print axioms ArithmeticJets.Skolem.solutions_finite
+#print axioms ArithmeticJets.Skolem.shift_solution
+#print axioms ArithmeticJets.Skolem.shift_solution_injective
+#print axioms ArithmeticJets.Skolem.sample_space
+
+-- SkolemDimension
+#print axioms ArithmeticJets.Skolem.separate
+#print axioms ArithmeticJets.Skolem.wave_cost
+#print axioms ArithmeticJets.Skolem.total_cost
+#print axioms ArithmeticJets.Skolem.decompose
+
+-- SkolemClasses
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.first_coeff
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.classFormExists_of_linear
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.classFormCount_of_linear
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.classFormExists
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.classFormCount
+
+-- SkolemRank
+#print axioms ArithmeticJets.Skolem.span_upper
+#print axioms ArithmeticJets.Skolem.mem_shiftSpan
+#print axioms ArithmeticJets.Skolem.shiftSpan_stable
+#print axioms ArithmeticJets.Skolem.shiftSpan_le
+#print axioms ArithmeticJets.Skolem.shiftSpan_rank
+#print axioms ArithmeticJets.Skolem.zero_of_initial_window
+
+-- SkolemHankel
+#print axioms ArithmeticJets.Skolem.shift_apply
+#print axioms ArithmeticJets.Skolem.extend_product
+#print axioms ArithmeticJets.Skolem.hankel_bound
+#print axioms ArithmeticJets.Skolem.hankel_nonsingular
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.classFormHankel
+
+-- SkolemSimple
+#print axioms ArithmeticJets.Skolem.annihilate
+#print axioms ArithmeticJets.Skolem.simple_solutions
+#print axioms ArithmeticJets.Skolem.simple_space
+#print axioms ArithmeticJets.Skolem.pure_stable
+#print axioms ArithmeticJets.Skolem.pure_eigen
+#print axioms ArithmeticJets.Skolem.pure_degree
+
+-- SkolemTame
+#print axioms SkolemPositivity.Arithmetic.Roth.Subspace.listRecurrence_get
+#print axioms SkolemPositivity.Arithmetic.Roth.Subspace.listRecurrence_next
+#print axioms SkolemPositivity.Arithmetic.Roth.Subspace.zip_dot
+#print axioms SkolemPositivity.Arithmetic.Roth.Subspace.list_linear
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.dominantCount_le_order
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.tameClasses_of_orderFive
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.positivityOrderFive_of_tame
+
+-- SkolemPositivity
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.count_le_of_dets
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.tame_of_dets
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.sign_of_dets
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.degree_zero_of_simple
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.simpleListDominant_proof
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.stable_or_oscillating_of_degree_zero
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.stableOrOscillating_of_tame
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.simpleDominant_of_stable
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.simple_of_simpleDominant
+#print axioms SkolemPositivity.statement_iff
+
+-- RankTwoIntegral
+#print axioms ArithmeticJets.RankTwo.integral_of_geometric
+#print axioms ArithmeticJets.RankTwo.integer_of_multiple
+#print axioms ArithmeticJets.RankTwo.integer_coefficients
+#print axioms ArithmeticJets.RankTwo.repeated_integer
+#print axioms ArithmeticJets.RankTwo.repeated_nonzero
+#print axioms ArithmeticJets.RankTwo.term_bound
+
+-- RankTwoDominance
+#print axioms ArithmeticJets.RankTwo.real_of_gap
+#print axioms ArithmeticJets.RankTwo.modulus_gap
+#print axioms ArithmeticJets.RankTwo.ratio_growth
+#print axioms ArithmeticJets.RankTwo.ratio_bound
+#print axioms ArithmeticJets.RankTwo.sign_of_larger
+#print axioms ArithmeticJets.RankTwo.det_lower
+#print axioms ArithmeticJets.RankTwo.amplitude_bound
+#print axioms ArithmeticJets.RankTwo.leading_sign
+
+-- RankTwoCircle
+#print axioms ArithmeticJets.RankTwo.trace_fraction
+#print axioms ArithmeticJets.RankTwo.traceNumerator_eq
+#print axioms ArithmeticJets.RankTwo.traceNumerator_coprime
+#print axioms ArithmeticJets.RankTwo.trace_denominator
+#print axioms ArithmeticJets.RankTwo.circle_trace
+#print axioms ArithmeticJets.RankTwo.circle_zero
+#print axioms ArithmeticJets.RankTwo.den_too_large
+
+-- RankTwoSign
+#print axioms ArithmeticJets.RankTwo.integral_pair
+#print axioms ArithmeticJets.RankTwo.circle_nonzero
+#print axioms ArithmeticJets.RankTwo.affine_nonzero
+#print axioms ArithmeticJets.RankTwo.distinct_sign
+
+-- RankTwoPeriod
+#print axioms ArithmeticJets.RankTwo.le_twice_totient_sq
+#print axioms ArithmeticJets.RankTwo.root_ratio_degree
+#print axioms ArithmeticJets.RankTwo.ratio_not_torsion
+
+-- RankTwoSample
+#print axioms ArithmeticJets.RankTwo.inherited_root
+#print axioms ArithmeticJets.RankTwo.recurrence_monic_degree
+#print axioms ArithmeticJets.RankTwo.isolate_sample
+#print axioms ArithmeticJets.RankTwo.sampled_nontorsion
+
+-- RankTwoUniform
+#print axioms ArithmeticJets.RankTwo.dominantPart_two
+#print axioms ArithmeticJets.RankTwo.dominantPart_one
+#print axioms ArithmeticJets.RankTwo.threshold_computable
+#print axioms ArithmeticJets.RankTwo.height_pos
+#print axioms ArithmeticJets.RankTwo.samples_le_height
+
+-- SkolemRankTwo
+#print axioms ArithmeticJets.RankTwo.one_wave
+#print axioms ArithmeticJets.RankTwo.periodic_pair
+#print axioms ArithmeticJets.RankTwo.sign_or_period
+#print axioms ArithmeticJets.RankTwo.finite_zero_test
+#print axioms ArithmeticJets.RankTwo.sign_of_count
+#print axioms ArithmeticJets.RankTwo.sign_of_rank_two
+#print axioms ArithmeticJets.RankTwo.signThreshold_order_two
+
+-- RankTwoTest
+#print axioms ArithmeticJets.RankTwo.zeroBefore_iff
+#print axioms ArithmeticJets.RankTwo.hasZero_iff
+#print axioms ArithmeticJets.RankTwo.hasZero_correct
 
 -- Simultaneous jet minima, Zeta-free binomial-LCM bounds, and prime-power jump verification
 #print axioms ArithmeticJets.SimultaneousMinima.evenBlock_card

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Executable mathematical & documentation verification suite for all 8 Major Achievements.
+"""Executable mathematical & documentation verification suite for the documented achievements.
 
 Runs in GitHub Actions CI (`python3 scripts/verify_achievements.py`) using only the Python
 standard library (`math`, `fractions`, `decimal`) to exercise and verify:
@@ -25,8 +25,9 @@ standard library (`math`, `fractions`, `decimal`) to exercise and verify:
 8. Cauchy–Mirimanoff `γ_{d, N}` exact symbolic Wronskian/flag root-multiplicity verification,
    untruncated Cartan slack `>= 2N` (`d >= 5, d != 7`), and `ℚ`-rational points on
    `Y^3 = 27 X Z (X + Y + Z)`.
-9. Documentation-to-Lean declaration sync: every Lean declaration backtick-cited in
-   `docs/ACHIEVEMENTS.md` exists in `ArithmeticJets.lean` or `Achievements.lean`.
+9. Skolem class multiplicities from integer Hankel determinants on sampled progressions.
+10. Documentation-to-Lean declaration sync: every Lean declaration backtick-cited in
+   `docs/ACHIEVEMENTS.md` exists in the Lean sources.
 
 Issue #2 supplement: runs `scripts/verify_simultaneous_minima.py` (simultaneous jet
 minima, zeta-free cubic bounds, target range 1 <= t <= 100000) and checks that every
@@ -42,6 +43,8 @@ from pathlib import Path
 import re
 import sys
 
+from verify_skolem import verify_skolem
+from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
 import verify_simultaneous_minima
 from verify_certificates import (
@@ -218,7 +221,7 @@ def verify_achievement_1_arakelov() -> None:
         assert abs(diff_species - expected_pure_nonarch) < 1e-10
 
     print(
-        "[1/9] Arakelov Bost-HN slopes, polygon slopes & 2-species volume cancellation verified "
+        "[1/10] Arakelov Bost-HN slopes, polygon slopes & 2-species volume cancellation verified "
         "on Q, Q(i), Q(sqrt(101))"
     )
 
@@ -353,7 +356,7 @@ def verify_achievement_2_q101_and_gassmann() -> None:
     assert mixed_density == Fraction(17, 24) > Fraction(1, 2)
 
     print(
-        f"[2/9] Open Question 2 verified: Q(sqrt(101)) 10x gap, ratio={ratio_101:.6f} ({hits} hits), "
+        f"[2/10] Open Question 2 verified: Q(sqrt(101)) 10x gap, ratio={ratio_101:.6f} ({hits} hits), "
         f"& GL_3(F_2) mixed-prime density={mixed_density}"
     )
 
@@ -410,7 +413,7 @@ def verify_achievement_3_finite_rigidity_and_dead_zone() -> None:
     assert lam_mat > 0.48321379 > math.sqrt(2.0) / 3.0
 
     print(
-        f"[3/9] Open Question 1 verified: Stieltjes -4 log N identity, dead-zone dim={dead_dim} "
+        f"[3/10] Open Question 1 verified: Stieltjes -4 log N identity, dead-zone dim={dead_dim} "
         f"in nullspace, & lambda_mat(2)={lam_mat:.8f}"
     )
 
@@ -447,7 +450,7 @@ def verify_achievement_4_depth1_vs_depth2() -> None:
     cusp_exponents = {2 * i + 3 * j for i in range(10) for j in range(10)}
     assert 1 not in cusp_exponents
 
-    print("[4/9] Depth-1 vs Depth-2 transition verified: 12*binom(x,4) & CuspRing vs 24 | Delta^4 in Z[X]")
+    print("[4/10] Depth-1 vs Depth-2 transition verified: 12*binom(x,4) & CuspRing vs 24 | Delta^4 in Z[X]")
 
 
 def verify_minimal_exponents() -> None:
@@ -510,9 +513,51 @@ def verify_achievement_5_variational_and_subseq_gap() -> None:
     assert ratio_x2 < 0.85  # Bounded at scale sqrt(X_2) while non-polynomial as series continues
 
     print(
-        f"[5/9] Variational & subsequence gap verified: C_*(2)={c2_opt:.6f} < 6.67, "
+        f"[5/10] Variational & subsequence gap verified: C_*(2)={c2_opt:.6f} < 6.67, "
         f"C_*(4)={c4_opt:.6f}"
     )
+
+
+def verify_three_gaps() -> None:
+    """Replay the lifted gap and both coefficient shifts on signed integers."""
+    def v3(x):
+        assert x
+        v = 0
+        while x % 3 == 0:
+            v += 1
+            x //= 3
+        return v
+
+    for n in (1, 3, 5, 9, 15, 27):
+        for x in range(-18, 19):
+            assert (x**n - x) % 3 == 0
+            for y in range(-18, x):
+                if x % 3 and (x-y) % 3 == 0:
+                    assert v3(x**n - y**n) == v3(x-y) + v3(n)
+
+    counts = [0, 0, 0]
+    seen = {}
+    for a in range(-80, 81):
+        for b in range(-80, 81):
+            bucket = seen.setdefault(a**3 + 3*b**3, [])
+            for c, d in bucket:
+                if math.gcd(math.gcd(a, b), math.gcd(c, d)) != 1:
+                    continue
+                assert (a-c) % 3 == 0 and a != c and b != d
+                if a % 3 == 0:
+                    k = v3(math.gcd(a, c))
+                    assert v3(d-b) >= 3*k - 1 - v3(3)
+                    counts[0] += 1
+                elif b % 3 == d % 3 == 0:
+                    k = v3(math.gcd(b, d))
+                    assert v3(a-c) >= 3*k + 1 - v3(3)
+                    counts[1] += 1
+                else:
+                    assert v3(a-c) == 1 + v3(d-b)
+                    counts[2] += 1
+            bucket.append((a, b))
+    assert counts == [216, 62, 156]
+    print(f"Three-adic gap checks passed for {sum(counts)} primitive cubic collisions.")
 
 
 def verify_achievement_6_lcm_erh_and_decoder() -> None:
@@ -591,7 +636,7 @@ def verify_achievement_6_lcm_erh_and_decoder() -> None:
         assert round(dq) == int_weight[q]
 
     print(
-        f"[6/9] All-a>=1 LCM RH verified for k=1..{k_max}, 0.71% phase gap ({rel_gap*100:.2f}%), "
+        f"[6/10] All-a>=1 LCM RH verified for k=1..{k_max}, 0.71% phase gap ({rel_gap*100:.2f}%), "
         f"& 3-sample decoder"
     )
 
@@ -658,7 +703,7 @@ def verify_achievement_7_carlson_griffiths() -> None:
         log_c = math.exp(target_m)
         assert math.log(1.0 + log_c) > target_m
 
-    print("[7/9] Carlson-Griffiths uniform [0, 1) puncture bound vs unweighted divergence verified")
+    print("[7/10] Carlson-Griffiths uniform [0, 1) puncture bound vs unweighted divergence verified")
 
 
 def poly_gcd_rat(p: list[Fraction], q: list[Fraction]) -> list[Fraction]:
@@ -753,7 +798,7 @@ def verify_achievement_8_cauchy_mirimanoff_and_cubic() -> None:
         assert y_pt**3 == 27 * x_pt * z_pt * (x_pt + y_pt + z_pt)
         assert x_pt * y_pt * z_pt * (x_pt + y_pt + z_pt) != 0
 
-    print("[8/9] Cauchy-Mirimanoff exact flag equality, Cartan slack >= 2N, & rational cubic verified")
+    print("[8/10] Cauchy-Mirimanoff exact flag equality, Cartan slack >= 2N, & rational cubic verified")
 
 
 def verify_artin_factors() -> None:
@@ -762,10 +807,13 @@ def verify_artin_factors() -> None:
         dimension = sum(cycles)
         for q in (2, 3, 4, 5, 7, 9, 11, 13):
             for sign in (-1, 1):
-                z = Fraction(sign, q**2)
-                det = math.prod(1 - z**m for m in cycles)
-                if det == 0 or abs(det - 1) > (2**dimension - 1) * abs(z):
-                    raise AssertionError((cycles, z, det))
+                majorant = Fraction(2**dimension - 1, q**2)
+                for exponent in (2, 3, 5, 8):
+                    z = Fraction(sign, q**exponent)
+                    det = math.prod(1 - z**m for m in cycles)
+                    pointwise = (2**dimension - 1) * abs(z)
+                    if det == 0 or not abs(det - 1) <= pointwise <= majorant:
+                        raise AssertionError((cycles, z, det))
     print("Artin determinant bounds verified on permutation cycles.")
 
 
@@ -782,6 +830,28 @@ def verify_kummer_ratios() -> None:
                 if 2 * i % 8 == 2 * j % 8:
                     assert (i - j) % 4 == 0
     print("Kummer ratio descent checked over F9/F3")
+
+
+def verify_kummer_ramification() -> None:
+    # At equal residues the difference-of-powers factor is the derivative.
+    # Test the two excluded cases too, including a zero residue with exponent 1.
+    for p in (2, 3, 5, 7, 11, 13):
+        for ell in range(1, 21):
+            for u in range(p):
+                v = u + p
+                factor = sum(u**j * v**(ell - 1 - j) for j in range(ell))
+                assert (v - u) * factor == v**ell - u**ell
+                assert factor % p == ell * u**(ell - 1) % p
+                assert (factor % p != 0) == (ell % p != 0 and (u != 0 or ell == 1))
+
+    # Bounding the added factors needs only the input gap, even for composite ell.
+    for ell in range(1, 33):
+        loss = (ell + 1) * ell**ell * ell
+        budget = ell**2 + 2 * ell
+        assert loss <= 2**budget
+        for d in range(17):
+            assert 7 * ((d + 1) * ell + 4)**4 - 7 * (d * ell + 4)**4 >= budget
+    print("Kummer local cancellation and tower gap verified")
 
 
 def verify_field_count_reductions() -> None:
@@ -872,14 +942,14 @@ def verify_docs_lean_declarations() -> None:
         for name, ln in missing:
             print(
                 f"FAIL: docs/ACHIEVEMENTS.md:{ln}: cited Lean declaration `{name}` "
-                f"not found in ArithmeticJets.lean or Achievements.lean",
+                f"not found in the Lean sources",
                 file=sys.stderr,
             )
         raise SystemExit(1)
 
     unique_cited = sorted({name for name, _ in cited_decls})
     print(
-        f"[9/9] Documentation-to-Lean sync verified: all {len(unique_cited)} unique Lean "
+        f"[10/10] Documentation-to-Lean sync verified: all {len(unique_cited)} unique Lean "
         f"declarations cited in docs/ACHIEVEMENTS.md exist in Lean sources."
     )
 
@@ -915,17 +985,21 @@ def main() -> int:
     verify_achievement_4_depth1_vs_depth2()
     verify_minimal_exponents()
     verify_achievement_5_variational_and_subseq_gap()
+    verify_three_gaps()
     verify_achievement_6_lcm_erh_and_decoder()
     verify_proportional_centers()
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
     verify_artin_factors()
     verify_kummer_ratios()
+    verify_kummer_ramification()
     verify_field_count_reductions()
+    verify_rank_two()
+    verify_skolem()
     verify_skolem_algorithms()
     verify_docs_lean_declarations()
     verify_issue2_simultaneous_minima()
-    print("OK: all 8 major achievements, documentation-to-Lean sync, and Issue #2 checks passed.")
+    print("OK: all documented achievements, documentation-to-Lean sync, and Issue #2 checks passed.")
     return 0
 
 
