@@ -190,7 +190,7 @@ python3 scripts/verify_achievements.py
 python3 scripts/check_tex_sync.py
 python3 scripts/verify_certificates.py
 
-# 5. Recompile the LaTeX manuscript cleanly from source
+# 5. Recompile the LaTeX manuscript from source (local only: CI does not build PDFs)
 mkdir -p /tmp/texbuild
 pdflatex -interaction=nonstopmode -halt-on-error -output-directory /tmp/texbuild ArithmeticJetTheory.tex
 pdflatex -interaction=nonstopmode -halt-on-error -output-directory /tmp/texbuild ArithmeticJetTheory.tex

@@ -156,6 +156,17 @@ Such an element descends to the fixed field of $H$. Its valuation is a multiple 
 
 ---
 
+## Zero-Loss `SzpiroConjectureSharp.OverField` and `SerreUniformityQuestion` Reductions
+
+In [SzpiroAndSerreReductions.lean](../ArithmeticJets/SzpiroAndSerreReductions.lean), exact zero-loss logical reductions are proved on the field-level Szpiro specification (`SzpiroConjectureSharp.OverField`) and the 4-way Serre Galois-image specification (`SerreUniformityQuestion.Statement`), while leaving the open Diophantine and Galois-image estimates themselves open:
+
+- **3-to-1 Zero-Loss Reduction of `SzpiroConjectureSharp.OverField`:** Over any number field $F$, `logMinDisc_le_naiveCurveHeight` proves `logMinDisc W ≤ naiveCurveHeight W` unconditionally for every Weierstrass curve $W$, and `absoluteLogHeight_jInv_le_naiveCurveHeight` proves `absoluteLogHeight (jInv W) ≤ naiveCurveHeight W` whenever `W.Δ ≠ 0` by `WeierstrassCurve.VariableChange` invariance of $`j(W) = c_4^3 / \Delta`$, denominator clearing to local integral models (`exists_model_not_divAt`), finite support of `minDiscOrd` outside bad places (`finite_support_minDiscOrd`), local valuation bounds at minimal models (`posLog_adicAbv_jInv_le_minDiscOrd`), and fiberwise grouping of $`F \to \mathbb{C}`$ into `InfinitePlace F` (`arch_sum_log_max_eq_sum_infinitePlace`). Consequently, `szpiro_three_iff_generalised` and `overField_iff_generalised` reduce the 3-way conjunction `SzpiroFieldSharpWith C ∧ JInvariantHeightFieldSharpWith C ∧ GeneralisedSzpiroFieldSharpWith C` to `GeneralisedSzpiroFieldSharpWith C` alone with zero constant loss for every `C : ℕ → ℕ → ℕ`.
+- **4-to-3 Reduction of `SerreUniformityQuestion.Statement` & Rational Specializations:** For all degrees $d \ge 1$, `serre_threshold_lt_strong_threshold` proves $`2^{2^{2^{20}}} d^4 < 2^{2^{2^{360 d^2 + 13}}}`$; splitting on whether $p \mid \mathrm{discr}(F)$ (`SL_2` vs `GL_2`), `largeImageAbove_imp_strongUniformity` deduces `LargeImageAbove (2 ^ 2 ^ 2 ^ 20) → StrongUniformity`, so `serre_statement_iff` reduces `SerreUniformityQuestion.Statement` from four conjuncts to three (`LargeImageAbove (2 ^ 2 ^ 2 ^ 20) ∧ SerreUniformity ∧ SerreUniformityRatAbove (2 ^ 2 ^ 161)`). Specializing to $F = \mathbb{Q}$ ($d = 1$, $\mathrm{discr}(\mathbb{Q}) = 1$) yields `largeImageAbove_imp_serreUniformityRatAbove`, `strongUniformity_imp_serreUniformityRatAbove`, `serreUniformity_imp_serreUniformityRatAbove`, and the strict four-threshold hierarchy `serre_rat_threshold_hierarchy` ($`2^{2^{161}} < 2^{2^{505008}} \cdot 2^{120} < 2^{2^{2^{20}}} < 2^{2^{2^{373}}}`$).
+- **Lean 4 Kernel Declarations:** `logMinDisc_le_naiveCurveHeight`, `jInv_variableChange`, `arch_sum_log_max_eq_sum_infinitePlace`, `integralAt_c₄_and_Δ`, `exists_model_not_divAt`, `posLog_adicAbv_jInv_le_minDiscOrd`, `finite_support_minDiscOrd`, `absoluteLogHeight_jInv_le_naiveCurveHeight`, `generalisedSzpiro_imp_szpiro`, `generalisedSzpiro_imp_jInvariantHeight`, `szpiro_three_iff_generalised`, `overField_iff_generalised`, `full_imp_containsSpecialLinear`, `serre_threshold_lt_strong_threshold`, `largeImageAbove_imp_strongUniformity`, `serre_statement_iff`, `largeImageAbove_imp_serreUniformityRatAbove`, `strongUniformity_imp_serreUniformityRatAbove`, `serreUniformity_imp_serreUniformityRatAbove`, `serre_rat_threshold_hierarchy`
+- **Executable CI Verification:** [`scripts/verify_szpiro_and_serre.py`](../scripts/verify_szpiro_and_serre.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
 ## Cube classes split by an elementary abelian extension
 
 Let $L/K$ be a finite Galois extension with abelian group of exponent dividing three. Assume $K$ contains a primitive cube root of unity. Exactly $[L:K]$ classes in $K^\times/(K^\times)^3$ become cubes in $L$, including the trivial class. This is `split_classes_card` in [CubicKummer.lean](../ArithmeticJets/CubicKummer.lean).
@@ -481,6 +492,36 @@ In [ZilberPinkReductions.lean](../ArithmeticJets/ZilberPinkReductions.lean), exa
 - **Lean 4 Kernel Declarations:** `critical_line_pair_neg_at_zero`, `lcm_rh_cubic_cases_five_to_eight`, `lcm_rh_cubic_cases_one_to_eight`, `power_weighted_sum`, `square_weighted_sum`, `weighted_log_lcm`, `lcm_rh_base_cases`, `weighted_log_lcm_seven`, `squareJump_ramp`, `squareJump_affine`, `squareJump_l1_norm`, `three_error`, `three_layer_stable_recovery`
 - **Executable CI Verification:** `verify_achievement_6_lcm_erh_and_decoder` in [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 - **Manuscript Reference:** [`ArithmeticJetTheory.pdf`](../ArithmeticJetTheory.pdf) §6, Theorems 6.1(b) and 6.3
+
+---
+
+## Sharp Mordell via disc heights
+
+[The Lean reduction](../ArithmeticJets/SharpMordell.lean) proves that the full
+[Sharp Mordell statement](../ArithmeticJets/SharpMordell/Defs.lean) is equivalent
+to the conjunction of two groups of open inputs.
+
+- **Geometry** requires a finite cover by Weil families, splitting properties,
+  finiteness of bad primes, a psi height for the four-pointed line and both
+  directions of comparison between discs and Weil heights.
+- **Estimates** requires the diagonal disc inequality, the height, canonical
+  and divisor Ackermann bounds, and the point and pair inequalities over rings.
+
+For a presentation of height $w$, the comparisons give a lower bound $w-a$
+for every admissible disc bound and a witness $w+b$. This proves the infimum
+is a greatest lower bound without requiring it to be attained. A finite cover
+makes differences of psi heights uniformly bounded for fixed genus and degree.
+A splitting witness recovers the degree whenever a height is presented.
+
+The diagonal disc bound then transfers to all psi heights. For a pointed family,
+the chosen finite set contains every bad prime. Multiplying by the degree over
+the rationals converts the conductor to a sum over that set, and the tower law
+gives the normalization in the pointed inequality. Computability of every fixed
+nested bound and its domination of the specified Ackermann term are unconditional.
+The proof keeps the original unweighted mass predicates.
+
+- **Lean 4 Kernel Declarations:** `SharpMordellConjecture.statement_iff`, `disc_sandwich`, `bounded_difference`, `pointed_of_disc`, `nested_computable`, `ack_le_nested`
+- The verification suite checks the supplied definitions against a whitespace-normalized digest and tests the diagonal conversion using exact rationals.
 
 ---
 
@@ -831,6 +872,18 @@ For a threshold $B\ge 7$, set $R=\lceil\exp(C/B)\rceil$ and $T=\lceil C\rceil$, 
 The theorem `explicit_iff_box` retains the sixfold tower at 421. The four-term hypothesis remains unproved. Lean treats the real ceilings symbolically. The finite test has not been evaluated at these constants, and the bound gives no practical runtime guarantee.
 
 - **Lean 4 Kernel Declarations:** `height_budget`, `exponent_budget`, `exponent_lt_ceiling`, `eventual_injectivity`, `height_le_radius`, `injective_iff_box`, `explicit_iff_box`
+
+---
+
+## Zero-Loss Effective Mordell, Uniform Mordell Count, and Uniform Bombieri–Lang Deductions
+
+In [MordellAndLangDeductions.lean](../ArithmeticJets/MordellAndLangDeductions.lean), exact zero-loss deductions are proved across five Diophantine specifications (`EffectiveMordell`, `MordellPlaneCurves`, `UniformMordellCount`, `UniformMordellCountSharp`, and `UniformBombieriLang`), while leaving the underlying open height, rational-point, and general-type conjectures themselves open:
+
+- **Plane-Curve Effective Mordell Deductions (`effectiveMordell_imp_joint_and_planeCurves`):** Using `PlaneGenus` (`HasLargeHeight G ↔ HasModel G`) and `d = finrank ℚ K`, `statement_imp_jointStatement` and `plane_imp_mordellPlaneCurves` prove `EffectiveMordell.Statement → EffectiveMordell.JointStatement ∧ MordellPlaneCurves.Statement` with exact constant match $`(15 \delta d)^{2 \cdot 10^9 d}`$ and $`(15 \delta d)^{4 \cdot 10^{16} d}`$.
+- **Sharp-to-Effective Uniform Mordell Count (`uniformMordellCountSharp_count_imp_uniformMordellCount`):** Without assuming monotonicity of intermediate iterates, `le_jump_and_invariant` and `le_iterate_jump` prove that `jump G b = G^[G^[99] b] b` preserves the invariant `∀ x, 1 ≤ G x ∧ x ≤ G x` and dominates `G` pointwise, yielding `ack_eleven_le_degreeBound` (`ack 11 (b + 5) ≤ degreeBound b` for all $`b \in \mathbb{N}`$) and `UniformMordellCountSharp.Count → UniformMordellCount.Statement`.
+- **Uniform Bombieri–Lang Point-Counting Deduction & 3-to-2 Reduction (`lang_imp_count`, `uniformBombieriLang_statement_iff`):** For each piece $`Z \in \mathcal{Z}`$ in `Lang`, `vanishingIdeal_isPrime` proves that `Irred X Z` makes the vanishing ideal $`I(Z) \subset k[X_1, \dots, X_N]`$ prime, while `closed_subset` gives $`Z \subseteq X`$. Passing to $`L = \mathrm{Frac}(k[X_1, \dots, X_N] / I(Z))`$ and coordinate images $`\xi_i`$, $`Z \subseteq X`$ ensures $`\xi`$ annihilates $`I(X)`$, so `Count`'s general-type premise supplies `GeneralType k (adjoin k (Set.range ξ))`; `subsingleton_of_irred_not_dominates` then tests `∀ e, ¬ Dominates e Z` at $`e = N`$ ($`a_i = X_i`$, $`b = 1`$) to force `adjoin k (Set.range ξ) = ⊥`, making every coordinate constant on $`Z`$ (`Z.Subsingleton`). Covering `points K X ⊆ ⋃₀ 𝒵` then gives `(points K X).encard ≤ 𝒵.encard ≤ B`, proving `Lang → Count` unconditionally and reducing `UniformBombieriLang.Statement` from three conjuncts to `Uniform ∧ Lang`.
+- **Lean 4 Kernel Declarations:** `statement_imp_jointStatement`, `plane_imp_mordellPlaneCurves`, `effectiveMordell_imp_joint_and_planeCurves`, `ack_eleven_le_degreeBound`, `uniformMordellCountSharp_count_imp_uniformMordellCount`, `statement_imp_uniformMordellCount`, `vanishingIdeal`, `vanishingIdeal_isPrime`, `subsingleton_of_irred_not_dominates`, `lang_imp_count`, `uniformBombieriLang_statement_iff`
+- **Executable CI Verification:** [`scripts/verify_mordell_and_lang.py`](../scripts/verify_mordell_and_lang.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 
 ---
 
