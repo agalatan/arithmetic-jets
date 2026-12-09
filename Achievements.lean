@@ -37,6 +37,8 @@ public import ArithmeticJets.KummerCounting
 public import ArithmeticJets.AboveTower
 public import ArithmeticJets.QuadraticCounting
 public import ArithmeticJets.TameInertia
+public import ArithmeticJets.BogomolovMiyaokaYauAndLangSilverman
+public import ArithmeticJets.EffectiveMordellSharpDeductions
 public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.FueterSearch
 public import ArithmeticJets.FueterThreshold
