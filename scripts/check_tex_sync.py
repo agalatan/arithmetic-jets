@@ -34,7 +34,6 @@ EXTERNAL_ALLOWLIST: dict[str, str] = {
     # Alpöge `statements_only` declarations cited in §5, §7, §8
     "C.mass": "Alpöge `SharpMordellConjecture.lean` archimedean mass field",
     "DedekindConjecture": "Alpöge `DedekindConjecture.lean` statement",
-    "DedekindConjecture.Quotient": "Alpöge `DedekindConjecture.lean` quotient form",
     "Exceptional": "Alpöge `BombieriLangHeights.lean` exceptional locus predicate",
     "LevelWith": "Alpöge `BombieriLangHeights.lean` (line 311)",
     "Site.volume": "Alpöge `BombieriLangHeights.lean` (line 195)",
