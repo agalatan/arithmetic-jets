@@ -785,6 +785,36 @@ real part of each point covers the full half-plane.
 ---
 
 
+## Permutation Artin products and subfield zeta functions
+
+For a finite Galois extension $L/K$, let $M$ be any intermediate field,
+$G=\mathrm{Gal}(L/K)$ and $H=\mathrm{Gal}(L/M)$. The representation on complex
+functions on $G/H$ has the following local factor at every finite prime $v$.
+
+$$
+P_v(z)=\prod_{p\mid v} (1-z^{f(p/v)}).
+$$
+
+The primes $p$ here belong to $M$. The proof in
+[ArtinSubfield.lean](../ArithmeticJets/ArtinSubfield.lean) labels the Frobenius
+cycles on inertia orbits by these primes and uses their residue degrees as the
+cycle lengths. Thus a ramified prime contributes once, with no extra ramification
+multiplicity. At $z=(Nv)^{-s}$ each power is $(Np)^{-s}$.
+Regrouping the convergent Dedekind Euler product by contraction gives
+
+$$
+\prod_v P_v((Nv)^{-s})^{-1}=\zeta_M(s) \qquad (\Re(s)>1).
+$$
+
+This holds for every choice of local witnesses in the Artin statement.
+The proof does not assume $M/K$ is Galois. Entire continuation of the
+nontrivial irreducible Artin products remains open.
+
+- **Lean 4 Kernel Declarations:** `cycleProduct_labels`, `IsEulerFactor.subfield`, `IsEulerFactor.subfield_norm`, `primeFiber`, `dedekind_by_base`, `subfield_hasProd`, `artinProduct_subfield`
+- The [CI replay](../scripts/verify_achievements.py) compares exact partial products at $s=2$ for the Gaussian field. It computes the determinants from Frobenius and the prime norms independently from the factorization of $X^2+1$ modulo each prime through 31.
+
+---
+
 ## Frobenius cycles and primes of an intermediate field
 
 Let $L/K$ be a Galois extension of number fields, $M$ an intermediate field,

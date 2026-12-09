@@ -1414,6 +1414,33 @@ def verify_dedekind_sieve() -> None:
     print("Dedekind sieve verified at ramified, split and inert Gaussian primes.")
 
 
+def verify_subfield_product() -> None:
+    """Compare two exact partial products for Q(i)/Q at s = 2."""
+    artin = Fraction(1)
+    norms = []
+    kinds = set()
+    for p in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31):
+        # Distinct irreducible factors of X^2 + 1 label the Gaussian primes.
+        roots = [x for x in range(p) if (x*x + 1) % p == 0]
+        norms.extend([p] * len(roots) if roots else [p*p])
+        # Independently compute the determinant from the action on the two embeddings.
+        z = Fraction(1, p*p)
+        if p == 2:
+            kinds.add("ramified")
+            det = 1 - z  # inertia is transitive, leaving just the constants
+        else:
+            # Frobenius sends i to i^p, swapping the embeddings exactly when p = 3 mod 4.
+            swap = int(p % 4 == 3)
+            kinds.add("inert" if swap else "split")
+            diagonal = 1 - (1 - swap)*z
+            det = diagonal*diagonal - (swap*z)**2
+        artin /= det
+        dedekind = math.prod(Fraction(q*q, q*q - 1) for q in sorted(norms))
+        assert artin == dedekind
+    assert kinds == {"ramified", "inert", "split"}
+    print(f"Subfield Euler products agree on all 11 prefixes ({len(norms)} Gaussian primes).")
+
+
 def verify_prime_orbits(group, subgroups, generated) -> None:
     """Compare Frobenius cycles on I-orbits of G/H with H-orbits of primes G/D."""
     mul = {(a, b): tuple(a[i] for i in b) for a in group for b in group}
@@ -1509,6 +1536,7 @@ def verify_compositum_splits() -> None:
     assert len(subgroups) == 30
 
     verify_prime_orbits(group, subgroups, generated)
+    verify_subfield_product()
 
     # Each field is represented by its fixing subgroup, reversing inclusion.
     def meet(X, Y):

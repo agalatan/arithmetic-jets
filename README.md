@@ -144,6 +144,8 @@ Lean proves that [the assertion over $\mathbb Q$](docs/ACHIEVEMENTS.md#extended-
 
 ## Artin Euler products
 
+For the action on cosets of a subgroup, [the Artin product equals the zeta function of the fixed field](docs/ACHIEVEMENTS.md#permutation-artin-products-and-subfield-zeta-functions) on $\Re(s)>1$, including all ramified Euler factors.
+
 Lean proves the Euler product is holomorphic and nonzero for every finite-dimensional complex representation in the half-plane $\Re(s)>1$. [Determinant bound and proof](docs/ACHIEVEMENTS.md#artin-products-over-finite-primes) · [Lean](ArithmeticJets/ArtinHolomorphic.lean)
 
 ## Theory Roadmap (Next Analytic Formalization Targets)

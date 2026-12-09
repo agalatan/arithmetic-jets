@@ -249,6 +249,12 @@ import Achievements
 #print axioms ArithmeticJets.ArtinFactors.decomposition_residue_index
 #print axioms ArithmeticJets.ArtinFactors.card_of_double_cosets
 #print axioms ArithmeticJets.ArtinFactors.prime_fiber_card
+#print axioms ArithmeticJets.ArtinFactors.cycleProduct_labels
+#print axioms ArithmeticJets.ArtinFactors.IsEulerFactor.subfield
+#print axioms ArithmeticJets.ArtinFactors.IsEulerFactor.subfield_norm
+#print axioms ArithmeticJets.ArtinFactors.dedekind_by_base
+#print axioms ArithmeticJets.ArtinFactors.subfield_hasProd
+#print axioms ArithmeticJets.ArtinFactors.artinProduct_subfield
 
 -- Absolute convergence and nonvanishing of the Artin product
 #print axioms ArithmeticJets.ArtinFactors.det_one_sub_smul_eq_prod

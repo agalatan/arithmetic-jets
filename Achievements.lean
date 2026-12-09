@@ -49,6 +49,7 @@ public import ArithmeticJets.ArtinOrbits
 public import ArithmeticJets.ArtinHolomorphic
 public import ArithmeticJets.ArtinPrimes
 public import ArithmeticJets.ArtinDegrees
+public import ArithmeticJets.ArtinSubfield
 public import ArithmeticJets.CarlsonGriffiths.Radial
 public import ArithmeticJets.CarlsonGriffiths.Submean
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
