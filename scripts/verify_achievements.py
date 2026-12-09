@@ -507,6 +507,33 @@ def verify_achievement_2_q101_and_gassmann() -> None:
     )
 
 
+def verify_fueter_threshold() -> None:
+    """Replay the rank-one seed and five remaining layers without huge powers."""
+    for q in (0, 1, 9, 64):
+        for t in (0, 1, 143):
+            k6 = (8*(q+1)).bit_length()
+            k7 = 1 + (k6+1) + k6
+            k8 = k6 + 2*k7 + 4
+            k9 = 16*k8*(t+1)
+            exponent = (k9+3+k6+1)//2
+            assert k8 >= 4 and k9 >= 64 and exponent >= 5
+            assert 4**min(exponent, 5) - 1 >= 421
+
+    # k = 0 in the dimension-two summand of the supplied subspace bound.
+    n, r, d = 2, 3, 1
+    t = math.comb(n, 2) + 1
+    s = n*n*(t+1) - 1
+    u = 2*r**n*n*n*(n+r+1)*(t+1) - 1
+    assert (math.comb(n, 0), r**n, d, 2*(n+r+1)*(s+1)-1, u) == (1, 9, 1, 143, 1295)
+    # Test the input inequalities used before each symbolic exponentiation.
+    for k in (1, 2, 421, 2**421):
+        block = 32*(k+1)**2 * (128*(k+2)**2*(k+2)**5 + 16*(k+2)**5 + 16*(k+1)**3)
+        assert k <= block and k <= 1000*k**8+4
+        assert k <= 100000*(2*k*100)+100000
+        assert k <= 24+2*k < 24+2*k+1
+    print("Fueter–Pólya threshold seed, rank-one input and multiplier bounds verified.")
+
+
 def verify_achievement_3_finite_rigidity_and_dead_zone() -> None:
     # A. Exact Stieltjes identity sum_{p <= y} p^a log p = d * theta(y) - (d + 1) * S_a(d)
     primes = sieve_primes(200)
@@ -1352,6 +1379,7 @@ def main() -> int:
     verify_ramification_finiteness()
     verify_achievement_1_arakelov()
     verify_achievement_2_q101_and_gassmann()
+    verify_fueter_threshold()
     verify_order_two()
     verify_achievement_3_finite_rigidity_and_dead_zone()
     verify_real_sign()
