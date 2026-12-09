@@ -806,6 +806,27 @@ real part of each point covers the full half-plane.
 ---
 
 
+## Artin holomorphy implies the general Dedekind quotient
+
+[ArtinDedekind.lean](../ArithmeticJets/ArtinDedekind.lean) proves
+`ArtinHolomorphy.Statement` implies `DedekindConjecture.Quotient`.
+For every number-field extension $K/k$, there is then an entire $g$ with
+
+$$
+g(s)\zeta_k(s)=\zeta_K(s) \qquad (\Re(s)>1).
+$$
+
+For a fixed extension, it suffices to assume Artin holomorphy for the normal
+closure of $K$ over $k$. Embed $K$ in this closure over the supplied base,
+apply the intermediate-field result to the image and transport its zeta
+function along the field isomorphism. The proof uses no normality assumption
+on $K/k$. The Artin hypothesis and the separate compositum clause remain open.
+
+- **Lean 4 Kernel Declarations:** `artin_statement_iff`, `quotient_of_normal_closure`, `artin_imp_quotient`
+- The [CI replay](../scripts/verify_achievements.py) checks the two specification namespaces against their whitespace-normalized archive digests. For $X^3-2$ it compares the three coset actions in $S_3$ with the residue degrees at twelve rational primes greater than 3, covering every splitting pattern.
+
+---
+
 ## From Artin holomorphy to Dedekind quotients
 
 Assume the nontrivial irreducible Artin holomorphy assertion for a finite

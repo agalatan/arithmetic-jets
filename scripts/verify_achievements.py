@@ -1456,6 +1456,54 @@ def verify_dedekind_sieve() -> None:
     print("Dedekind sieve verified at ramified, split and inert Gaussian primes.")
 
 
+def verify_artin_dedekind() -> None:
+    """Check specification fidelity and a non-normal cubic in its S3 closure."""
+    from hashlib import sha256
+    from itertools import permutations
+
+    # Archive namespace through Statement, stopping before the theorem stub.
+    src = (ROOT / "ArithmeticJets" / "ArtinDedekind.lean").read_text(encoding="utf-8")
+    specs = {
+        "ArtinHolomorphy": "f9e7be924805dd9a34c0296f182acc35b450981aec3b97ab193ab2d01487c43f",
+        "DedekindConjecture": "56714d0e75e01ce595e59454f33c3475e7985a0b0bc519911df068c022b1630a",
+    }
+    for name, digest in specs.items():
+        start = src.index("namespace " + name)
+        end = src.index("end " + name, start)
+        assert sha256(" ".join(src[start:end].split()).encode()).hexdigest() == digest
+
+    # The roots of X^3 - 2 give three conjugate embeddings. Above p > 3 the
+    # number of linear factors determines the complete residue-degree pattern.
+    group = list(permutations(range(3)))
+    patterns = set()
+    for p in (5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43):
+        roots = sum(pow(x, 3, p) == 2 for x in range(p))
+        degrees = {0: (3,), 1: (1, 2), 3: (1, 1, 1)}[roots]
+        patterns.add(degrees)
+        q = Fraction(1, p*p)
+        local = math.prod(1 - q**f for f in degrees)
+        for sigma in group:
+            if sum(i == sigma[i] for i in range(3)) != roots:
+                continue
+            for point in range(3):
+                # Permute the cosets of each point stabilizer by left multiplication.
+                def mul(a, b):
+                    return tuple(a[i] for i in b)
+
+                stab = [g for g in group if g[point] == point]
+                cosets = sorted({tuple(sorted(mul(g, h) for h in stab)) for g in group})
+                assert len(cosets) == 3
+                image = [cosets.index(tuple(sorted(mul(sigma, g) for g in c))) for c in cosets]
+                mat = [[int(i == j) - q*int(i == image[j]) for j in range(3)]
+                       for i in range(3)]
+                det = sum(mat[0][j] *
+                          (mat[1][(j+1) % 3] * mat[2][(j+2) % 3]
+                           - mat[1][(j+2) % 3] * mat[2][(j+1) % 3]) for j in range(3))
+                assert det == local
+    assert len(patterns) == 3
+    print("Both specifications match and all three non-normal cubic splitting patterns pass.")
+
+
 def verify_artin_quotient() -> None:
     """Compare the augmentation determinant times 1-z with the full cycle product."""
     from itertools import permutations
@@ -1613,6 +1661,7 @@ def verify_compositum_splits() -> None:
     verify_prime_orbits(group, subgroups, generated)
     verify_subfield_product()
     verify_artin_quotient()
+    verify_artin_dedekind()
 
     # Each field is represented by its fixing subgroup, reversing inclusion.
     def meet(X, Y):

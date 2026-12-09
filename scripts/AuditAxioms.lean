@@ -259,6 +259,9 @@ import Achievements
 #print axioms ArithmeticJets.ArtinFactors.IsEulerFactor.trivial_line
 #print axioms ArithmeticJets.ArtinFactors.quotient_of_fixed_line
 #print axioms ArithmeticJets.ArtinFactors.subfield_quotient_of_artin
+#print axioms ArithmeticJets.ArtinFactors.artin_statement_iff
+#print axioms ArithmeticJets.ArtinFactors.quotient_of_normal_closure
+#print axioms ArithmeticJets.ArtinFactors.artin_imp_quotient
 
 -- Absolute convergence and nonvanishing of the Artin product
 #print axioms ArithmeticJets.ArtinFactors.det_one_sub_smul_eq_prod
