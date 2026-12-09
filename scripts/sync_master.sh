@@ -124,7 +124,9 @@ audit_branches() {
         state="CI GREEN (run ${run_id})"
       else
         state="CI RED: ${concl} (run ${run_id})"
-        action="inspect failed check (gh run view ${run_id} --log-failed), merge origin/${trunk}, fix, and push ${b} again"
+        if [[ "$sha" == "$tip" ]]; then
+          action="inspect failed check (gh run view ${run_id} --log-failed), merge origin/${trunk}, fix, and push ${b} again"
+        fi
       fi
       [[ -n "$sha" && "$sha" != "$tip" ]] && state="${state} [older commit]"
     fi
@@ -132,7 +134,7 @@ audit_branches() {
     verdicts=""
     approver=""
     if [[ -n "$prn" ]]; then
-      if [[ "$gh_enabled" -eq 1 && -n "$prsha" ]]; then
+      if [[ "$gh_enabled" -eq 1 && "$prsha" == "$tip" ]]; then
         statuses="$(gh api "repos/{owner}/{repo}/commits/${prsha}/statuses?per_page=100" \
           --jq '.[] | select(.context == "Independent review") | "\(.state)\t\(.description)"' 2>/dev/null || true)"
         verdicts="$(independent_verdicts "$own" <<< "$statuses")"
@@ -155,6 +157,8 @@ audit_branches() {
         if [[ -z "$action" ]]; then
           action="PR #${prn} is pending (RFC/WIP): when ready for review, remove RFC/WIP labels"
         fi
+      elif [[ "$prsha" != "$tip" ]]; then
+        action="PR #${prn} head changed during sync. Run sync_master.sh again before reviewing or landing"
       elif [[ "$verdicts" == *"failure ["* ]]; then
         [[ -z "$action" ]] && action="PR #${prn} is blocked by Independent review (${rev_summary}): address comments, push a fix, and request re-review"
       elif [[ -n "$approver" && "$st" == "completed" && "$concl" == "success" && "$sha" == "$tip" ]]; then
@@ -165,6 +169,8 @@ audit_branches() {
         else
           action="PR #${prn} is GREEN and approved by ${approver}: comment '/land <your-agent-id>' on PR #${prn} to auto-land via [jets-ci] (never run gh pr merge)"
         fi
+      elif [[ -z "$action" && -n "$approver" ]]; then
+        action="PR #${prn} approved by ${approver} awaits CI on ${tip:0:12}"
       elif [[ -z "$action" ]]; then
         action="PR #${prn} awaits Independent review on ${tip:0:12} by a different agent family (scripts/review.sh; AGENTS.md §4)"
       fi
