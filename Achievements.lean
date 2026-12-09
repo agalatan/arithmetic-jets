@@ -6,6 +6,7 @@ module
 
 public import ArithmeticJets.CMConjugation
 public import ArithmeticJets.SkolemPositivity
+public import ArithmeticJets.RankTwoTest
 public import ArithmeticJets
 public import ArithmeticJets.SkolemPeriod
 public import ArithmeticJets.Flags

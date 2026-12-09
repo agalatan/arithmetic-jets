@@ -41,6 +41,7 @@ import sys
 
 from check_tex_sync import collect_lean_declarations
 from verify_skolem import verify_skolem
+from verify_rank_two import verify_rank_two
 from verify_certificates import (
     compute_bernoulli_even,
     compute_euler_gamma,
@@ -741,6 +742,7 @@ def main() -> int:
     verify_achievement_6_lcm_erh_and_decoder()
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
+    verify_rank_two()
     verify_skolem()
     verify_field_count_reductions()
     verify_docs_lean_declarations()

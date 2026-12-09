@@ -236,6 +236,64 @@ This last result gives threshold zero only in that case.
 - **Executable verification.** [The exact replay](../scripts/verify_skolem.py) independently collects polynomial coefficients after sampling and checks 100 cases against integer determinants.
 - **Source fidelity.** The 38 definitions, including `Statement`, match the archive file with SHA-256 `f161819761171e2896a388ac30e9165dc46c8e72fcbc70c5ffc856c143c32fe7`. The proofs here are independent of the archive's placeholder theorem.
 
+### A four-sample sign threshold and an executable zero test
+
+Let $x_m=u_{Lm+r}$ and $M=\max(1,|x_0|,|x_1|,|x_2|,|x_3|)$. Suppose the sampled
+rank is at most two. The integer test above checks this by requiring $\det H_d=0$
+for $3\le d\le k$. The original order $k$ can be arbitrarily large.
+
+For the archived Skolem period $L$ and every nonempty class, Lean proves
+
+$$
+m\ge 2M+2 \quad⇒\quad
+x_m\,\mathrm{dominantPart}(\beta,Q,m,m)>0.
+$$
+
+With coefficient and initial heights bounded by $H$ and $0\le r<L$, a uniform computable
+threshold is $2\max(1,H)(1+kH)^{4L}+2$. This gives the sign-threshold conjunct for every
+order at most two. The general effective sign threshold remains open in this project.
+
+**Why four values suffice.** At exact rank two, $D=x_0x_2-x_1^2$ is a nonzero integer.
+For the two roots $a,b$ counted with multiplicity, the projected sequence
+$y_n=x_{n+1}-bx_n$ satisfies $y_{n+1}=ay_n$. Its nonzero integer span lies in
+$\mathbb Z+\mathbb Z b$, so multiplication by $a$ preserves a finitely generated
+nonzero module. Thus $a$ is integral, and likewise $b$. Cramer's rule makes
+$s=a+b$ and $p=ab$ rational, hence integers.
+
+* For a repeated root the sequence is $(A+Bn)a^n$. At any zero,
+  $n=1-x_1/(x_1-ax_0)$, so $n\le M+1$.
+* For distinct roots write $x_n=Aa^n+Bb^n$. If $|a|>|b|$, then
+  $|a|-|b|\ge1$ by the integral trace and discriminant. Put $q=|a/b|$.
+  Using $D=AB(a-b)^2$ and $ax_j-x_{j+1}=B(a-b)b^j$ for $j=0,2$ gives
+  $\sqrt{|B/A|}\le M(|a|+1)/\max(1,|b|^2)\le M(q^2-1)$.
+  The geometric-series estimate $q^{M+1}>M(q^2-1)$ gives strict dominance.
+* For equal moduli put $z=a/b$. Its trace $z+z^{-1}=s^2/p-2$ is rational.
+  If its reduced denominator is $d\ge2$, the monic trace recurrence gives
+  denominator $d^m$ for $z^m+z^{-m}$. At a zero this trace equals
+  $2-x_0^2(s^2-4p)/D$, forcing $2^m\le |D|\le2M^2$.
+  An integral trace instead lies in $\{-2,-1,0,1,2\}$ and gives $z^{12}=1$.
+  This last possibility would make two distinct sampled bases coincide on the
+  archived period, by the splitting-field degree and the totient bound.
+
+**Testing zeros on any progression.** The torsion case simply repeats its zero pattern
+every 12 steps, starting at index zero. Consequently any zero has a witness at an index
+strictly below $\max(12,2M+2)$, even when $L$ is not the archived period.
+The [Lean implementation](../ArithmeticJets/RankTwoTest.lean) works directly on
+$x_{n+2}=a x_n+b x_{n+1}$, including $a=0$. It carries two consecutive integers
+through a bounded loop. The arithmetic cost can be large because the iteration
+bound depends on the values of the samples.
+
+```lean
+-- Example.lean
+import ArithmeticJets.RankTwoTest
+#eval ArithmeticJets.RankTwo.hasZero (-1) 2 97 96  -- true, the sequence is 97 - n
+#eval ArithmeticJets.RankTwo.hasZero (-1) 2 1 2    -- false, the sequence is 1 + n
+```
+
+- **Lean 4 Kernel Declarations:** `integral_of_geometric`, `trace_denominator`, `sampled_nontorsion`, `sign_or_period`, `sign_of_count`, `sign_of_rank_two`, `threshold_computable`, `signThreshold_order_two`, `finite_zero_test`, `hasZero_correct`
+- **Executable verification.** [The integer replay](../scripts/verify_rank_two.py) checks 1,284 rank-two examples at eight consecutive indices and tests the two excluded cases.
+
+
 ---
 
 ## Reduction of ten number field bounds to two
