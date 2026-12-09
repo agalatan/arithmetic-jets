@@ -64,6 +64,22 @@ import Achievements
 #print axioms ArithmeticJets.mason_stothers
 #print axioms ArithmeticJets.polynomial_flt
 
+-- Dedekind Euler products, quotient equations and regularized zeros
+#print axioms ArithmeticJets.DedekindEuler.summable_ideal_cpow
+#print axioms ArithmeticJets.DedekindEuler.dedekind_eq_ideal_tsum
+#print axioms ArithmeticJets.DedekindEuler.ideal_sieve
+#print axioms ArithmeticJets.DedekindEuler.dedekind_ne_zero
+#print axioms ArithmeticJets.DedekindEuler.dedekind_hasProd
+#print axioms ArithmeticJets.DedekindEuler.dedekind_differentiableOn
+#print axioms ArithmeticJets.DedekindEuler.extension_iff
+#print axioms ArithmeticJets.DedekindEuler.quotient_differentiableOn
+#print axioms ArithmeticJets.DedekindEuler.compositum_differentiableOn
+#print axioms ArithmeticJets.DedekindEuler.quotient_iff
+#print axioms ArithmeticJets.DedekindEuler.compositum_iff
+#print axioms ArithmeticJets.DedekindEuler.regularized_at_one
+#print axioms ArithmeticJets.DedekindEuler.regularized_zero
+#print axioms ArithmeticJets.DedekindEuler.erh_zeros_iff
+
 -- Global Wronskian attainment for primitive integer triples
 #print axioms ArithmeticJets.wronskian_linear_combination
 #print axioms ArithmeticJets.wronskian_reflection
