@@ -778,6 +778,23 @@ def verify_proportional_centers() -> None:
                     m, r = max(abs(u), abs(w)), max(abs(v), abs(z))
                     assert r < m and m**3 < 3*r**3
     assert (5, 1, -4, 4) in hits and len(hits) == 81
+    assert sum(math.gcd(a, b, c, d) == 1 for a, b, c, d in hits) == 36
+    consecutive = 0
+    for a, b, c, d in hits:
+        assert math.gcd(a, c) == math.gcd(b, d) == math.gcd(a, b, c, d)
+        m, r = max(abs(a), abs(c)), max(abs(b), abs(d))
+        if m == r + 1:
+            consecutive += 1
+            assert math.gcd(d-b, m*r) == 1 and (d-b) % 2 == 1 and abs(d-b) >= 3
+    assert consecutive == 4
+    for n in (3, 5, 9, 15, 21, 25):
+        for p in (2, 3, 5, 7):
+            for x in range(-9, 10):
+                for step in (-p*p, -p, p, p*p):
+                    y = x + step
+                    geom = sum(x**i * y**(n-1-i) for i in range(n))
+                    assert (x-y)*geom == x**n - y**n
+                    assert (geom % p**(n-1) == 0) == (x % p == 0)
     feasible = set()
     for q in range(5, 98):
         if any(q % k == 0 for k in range(2, math.isqrt(q) + 1)):

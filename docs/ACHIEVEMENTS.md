@@ -342,6 +342,23 @@ The theorem `explicit_iff_box` retains the sixfold tower at 421. The four-term h
 
 ---
 
+## Common factors in proportional collisions
+
+Let $n\ge 3$ be odd. Suppose integers satisfy $a^n-c^n=3(d^n-b^n)$, $a-c=3(d-b)$ and $d\ne b$. Then
+
+$$
+\gcd(a,c)=\gcd(b,d).
+$$
+
+The [proof](../ArithmeticJets/FueterCoprime.lean) cancels the linear factors, leaving two equal geometric sums of degree $n-1$. In a primitive solution a prime dividing both endpoints of one pair divides the other gap. At the coefficient prime three, use the power equation modulo nine. The first sum on a divisible pair contains a factor $p^{n-1}$, whereas lifting the exponent on the other pair permits only the prime part of $n$. Thus both gcds are one. Dividing out common prime factors proves equality for arbitrary scaling.
+
+When the endpoint maxima $H$ and $D$ are consecutive, $d-b$ is relatively prime to both. Indeed, a common divisor with either maximum divides both endpoints of that pair, hence both maxima by the gcd identity. It therefore divides one. The gap is odd, so the center bound gives $|d-b|\ge 3$. This applies in particular at a prime exponent $q\ge 5$ when all four coordinates have absolute value at most $q$.
+
+- **Lean 4 Kernel Declarations:** `first_pair_prime_gap`, `proportional_geom_eq`, `common_pow_dvd_geom`, `not_pow_dvd_geom_sum`, `proportional_coprime`, `proportional_gcd_eq`, `dvd_max_of_gap`, `consecutive_gap_unit`, `consecutive_gap_odd`, `small_height_gap_odd`
+- The function `verify_proportional_centers` checks both gcds on all 81 cubic examples, including 36 primitive solutions and four with consecutive maxima. It also checks geometric-sum divisibility for odd composite exponents.
+
+---
+
 ## Proportional collisions of odd powers
 
 Suppose $a^n-c^n=3(d^n-b^n)$, $a-c=3(d-b)$ and $d\ne b$, with odd $n\ge 3$. For real coordinates the [center inequalities](../ArithmeticJets/FueterCenters.lean) give

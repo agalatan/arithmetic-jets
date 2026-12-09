@@ -441,6 +441,12 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.proportional_geom_eq
 #print axioms ArithmeticJets.FueterPolya.common_pow_dvd_geom
 #print axioms ArithmeticJets.FueterPolya.not_pow_dvd_geom_sum
+#print axioms ArithmeticJets.FueterPolya.proportional_coprime
+#print axioms ArithmeticJets.FueterPolya.proportional_gcd_eq
+#print axioms ArithmeticJets.FueterPolya.dvd_max_of_gap
+#print axioms ArithmeticJets.FueterPolya.consecutive_gap_unit
+#print axioms ArithmeticJets.FueterPolya.consecutive_gap_odd
+#print axioms ArithmeticJets.FueterPolya.small_height_gap_odd
 
 -- Uniform complex conjugation for roots of unity and number subfields
 #print axioms ArithmeticJets.CMConjugation.isCM_of_isOfFinOrder
