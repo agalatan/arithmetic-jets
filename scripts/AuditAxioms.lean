@@ -312,6 +312,20 @@ import Achievements
 #print axioms ArithmeticJets.Flags.cubic_counts_three
 #print axioms ArithmeticJets.Flags.excess_zero_iff
 
+-- Center and height inequalities for proportional collisions
+#print axioms ArithmeticJets.FueterPolya.centeredGap_even
+#print axioms ArithmeticJets.FueterPolya.centeredGap_deriv
+#print axioms ArithmeticJets.FueterPolya.centeredGap_strict
+#print axioms ArithmeticJets.FueterPolya.even_strict_center
+#print axioms ArithmeticJets.FueterPolya.even_center_mono
+#print axioms ArithmeticJets.FueterPolya.center_average
+#print axioms ArithmeticJets.FueterPolya.proportional_centers
+#print axioms ArithmeticJets.FueterPolya.proportional_separation
+#print axioms ArithmeticJets.FueterPolya.oriented_power_sum
+#print axioms ArithmeticJets.FueterPolya.proportional_dominance
+#print axioms ArithmeticJets.FueterPolya.gap_log_three
+#print axioms ArithmeticJets.FueterPolya.proportional_height
+
 -- Uniform complex conjugation for roots of unity and number subfields
 #print axioms ArithmeticJets.CMConjugation.isCM_of_isOfFinOrder
 #print axioms ArithmeticJets.CMConjugation.isCM_map

@@ -596,6 +596,38 @@ def verify_achievement_6_lcm_erh_and_decoder() -> None:
     )
 
 
+def verify_proportional_centers() -> None:
+    """Check strict convexity, the telescoping sum, and both endpoint orientations."""
+    for n in (3, 5, 7, 9, 15):
+        for t in range(1, 10):
+            def gap(x):
+                return (x+t)**n - (x-t)**n
+            for x in range(-30, 31):
+                total = gap(x-2*t) + gap(x) + gap(x+2*t)
+                assert total == (x+3*t)**n - (x-3*t)**n
+                assert gap(x) == gap(-x)
+                assert 3*gap(x) < total < 3*gap(abs(x)+2*t)
+
+    hits = set()
+    for t in range(1, 21):
+        for c in range(-60, 61):
+            a = c + 3*t
+            for b in range(-60, 61):
+                d = b + t
+                if a**3 - c**3 != 3*(d**3 - b**3):
+                    continue
+                hits.add((a, b, c, d))
+                for u, v, w, z in ((a, b, c, d), (c, d, a, b)):
+                    assert u-w == 3*(z-v)
+                    delta = abs(z+v) - abs(u+w)
+                    assert 0 < delta < 2*abs(z-v) and delta % 2 == 0
+                    assert abs(z-v) >= 2
+                    m, r = max(abs(u), abs(w)), max(abs(v), abs(z))
+                    assert r < m and m**3 < 3*r**3
+    assert (5, 1, -4, 4) in hits and len(hits) == 81
+    print("Center and height inequalities checked on 81 cubic collisions in both orientations.")
+
+
 def verify_achievement_7_carlson_griffiths() -> None:
     def f_cg_prim(eps: float) -> float:
         return 1.0 - 1.0 / (1.0 - math.log(eps))
@@ -884,6 +916,7 @@ def main() -> int:
     verify_minimal_exponents()
     verify_achievement_5_variational_and_subseq_gap()
     verify_achievement_6_lcm_erh_and_decoder()
+    verify_proportional_centers()
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
     verify_artin_factors()
