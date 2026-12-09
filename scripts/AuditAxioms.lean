@@ -331,6 +331,14 @@ import Achievements
 #print axioms ArithmeticJets.dvd_X_sub_one_pow_of_dvd_mul_and_period
 #print axioms ArithmeticJets.int_poly_natDegree_eq_zero_of_mod_p_period
 
+-- Weighted degrees on the integer lattice
+#print axioms ArithmeticJets.FueterPolya.leading_sum_nonneg
+#print axioms ArithmeticJets.FueterPolya.weighted_ray_eval
+#print axioms ArithmeticJets.FueterPolya.weighted_part_eval
+#print axioms ArithmeticJets.FueterPolya.weighted_top_nonzero
+#print axioms ArithmeticJets.FueterPolya.weighted_top_nonneg
+#print axioms ArithmeticJets.FueterPolya.lattice_weighted_even
+
 -- Comparison of the exact rational injectivity thresholds
 #print axioms FueterPolyaConjecture.kappa10_seed
 #print axioms FueterPolyaConjecture.kappa2_lower
