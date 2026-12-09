@@ -261,3 +261,22 @@ import Achievements
 #print axioms ArithmeticJets.LcmCrossings.interval_min
 #print axioms ArithmeticJets.LcmCrossings.failure_witness
 #print axioms ArithmeticJets.LcmCrossings.all_iff_crossings
+
+-- Inertia and rank loss at discriminant primes
+#print axioms ClassGroupsAndFields.CountingFields.pow_corank_dvd_det
+#print axioms ClassGroupsAndFields.CountingFields.exists_inertia_of_dvd_discr
+#print axioms ClassGroupsAndFields.CountingFields.lift_moves_embedding
+#print axioms ClassGroupsAndFields.CountingFields.exists_inertia_on_embeddings
+#print axioms ClassGroupsAndFields.CountingFields.perm_index_pos
+#print axioms ClassGroupsAndFields.CountingFields.card_image_add_perm_index_le
+#print axioms ArithmeticJets.TraceRank.rank_le_map
+#print axioms ArithmeticJets.TraceRank.gram_rank_le
+#print axioms ArithmeticJets.TraceRank.integral_trace_eq
+#print axioms ArithmeticJets.TraceRank.trace_gram
+#print axioms ArithmeticJets.TraceRank.trace_rank_le
+#print axioms ArithmeticJets.TraceRank.trace_rank_le_mod_prime
+#print axioms ClassGroupsAndFields.CountingFields.exists_index_le_discr
+
+-- Combined field-counting equivalence
+#print axioms ClassGroupsAndFields.local_index_bound
+#print axioms ClassGroupsAndFields.statement_iff_two_bounds

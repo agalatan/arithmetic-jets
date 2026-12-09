@@ -8,7 +8,7 @@ public import ArithmeticJets.CMConjugation
 public import ArithmeticJets
 public import ArithmeticJets.SkolemProblem
 public import ArithmeticJets.Flags
-public import ArithmeticJets.FieldCounts
+public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.ArtinFactors
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
