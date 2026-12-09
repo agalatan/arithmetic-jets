@@ -472,6 +472,42 @@ def verify_achievement_4_depth1_vs_depth2() -> None:
     print("[4/10] Depth-1 vs Depth-2 transition verified: 12*binom(x,4) & CuspRing vs 24 | Delta^4 in Z[X]")
 
 
+def verify_small_prime_gaps() -> None:
+    """Check all local tests nonvacuously, including the boundary prime."""
+    def valuation(x, p):
+        assert x
+        v = 0
+        while x % p == 0:
+            x //= p
+            v += 1
+        return v
+
+    for q in (5, 7, 11, 13, 17, 19, 23, 29, 31):
+        primes = [p for p in range(2, 2*q + 1)
+                  if all(p % k for k in range(2, math.isqrt(p) + 1))]
+        for p in primes:
+            assert len({pow(x, q, p) for x in range(p)}) == p
+            assert p**q > 6*q
+            for x in range(-12, 13):
+                for y in range(-12, x):
+                    if x % p or y % p:
+                        v = valuation(x-y, p)
+                        assert valuation(x**q - y**q, p) == v + int(p == q and v > 0)
+        vectors = {}
+        for gap in range(1, 2*q + 1):
+            factors = tuple(valuation(gap, p) for p in primes)
+            assert factors not in vectors
+            assert factors[primes.index(q)] == int(gap % q == 0)
+            vectors[factors] = gap
+        assert vectors[tuple(0 for _ in primes)] == 1
+        # The excluded endpoint 2q+1 need not admit injective q-th powers.
+        p = 2*q + 1
+        if all(p % k for k in range(2, math.isqrt(p) + 1)):
+            assert len({pow(x, q, p) for x in range(p)}) == 3
+            assert tuple(valuation(p, r) for r in primes) in vectors
+    print("Small-gap lifting and prime cutoff checked for nine prime exponents.")
+
+
 def verify_minimal_exponents() -> None:
     """Check that the proposed test exponents cover every odd n by divisibility."""
     for threshold in range(2, 32):
@@ -996,6 +1032,7 @@ def main() -> int:
     verify_achievement_2_q101_and_gassmann()
     verify_achievement_3_finite_rigidity_and_dead_zone()
     verify_achievement_4_depth1_vs_depth2()
+    verify_small_prime_gaps()
     verify_minimal_exponents()
     verify_achievement_5_variational_and_subseq_gap()
     verify_three_gaps()
