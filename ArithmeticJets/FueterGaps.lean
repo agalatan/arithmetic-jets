@@ -1,9 +1,6 @@
 module
 
-public import ArithmeticJets.FueterCollisions
-public import Mathlib.NumberTheory.Multiplicity
-public import Mathlib.FieldTheory.Finite.Basic
-public import Mathlib.Data.Nat.Factorization.Basic
+public import ArithmeticJets.FueterGapFactors
 
 /-!
 # Proportional small gaps for prime exponents
@@ -17,44 +14,31 @@ prime multiplicities, even at q. The gaps need not bound the coordinates.
 
 namespace ArithmeticJets.FueterPolya
 
+/-- The order of a small prime field's unit group is coprime to the exponent. -/
+theorem small_prime_coprime {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hq5 : 5 ≤ q)
+    (hpl : p < 2 * q + 1) : q.Coprime (p - 1) := by
+  apply hq.coprime_iff_not_dvd.mpr
+  rintro ⟨k, hk⟩
+  have hk2 : k < 2 := by
+    by_contra! h
+    have := Nat.mul_le_mul_left q h
+    omega
+  have hp2 := hp.two_le
+  have hk1 : k = 1 := by
+    by_contra h
+    have : k = 0 := by omega
+    rw [this, mul_zero] at hk
+    omega
+  rw [hk1, mul_one] at hk
+  have ha := hp.eq_two_or_odd
+  have hb := hq.eq_two_or_odd
+  omega
+
 /-- Below 2q + 1, every prime field has injective q-th powers. -/
 theorem small_prime_gap {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hq5 : 5 ≤ q)
     (hpl : p < 2 * q + 1) (x y : ℤ) :
     (p : ℤ) ∣ x ^ q - y ^ q ↔ (p : ℤ) ∣ x - y := by
-  have hc : q.Coprime (p - 1) := by
-    apply hq.coprime_iff_not_dvd.mpr
-    rintro ⟨k, hk⟩
-    have hk2 : k < 2 := by
-      by_contra! h
-      have := Nat.mul_le_mul_left q h
-      omega
-    have hp2 := hp.two_le
-    have hk1 : k = 1 := by
-      by_contra h
-      have : k = 0 := by omega
-      rw [this, mul_zero] at hk
-      omega
-    rw [hk1, mul_one] at hk
-    have ha := hp.eq_two_or_odd
-    have hb := hq.eq_two_or_odd
-    omega
-  have : Fact p.Prime := ⟨hp⟩
-  rw [← ZMod.intCast_eq_intCast_iff_dvd_sub, ← ZMod.intCast_eq_intCast_iff_dvd_sub,
-    Int.cast_pow, Int.cast_pow]
-  refine ⟨fun h ↦ ?_, fun h ↦ congrArg (· ^ q) h⟩
-  by_cases hx : (x : ZMod p) = 0
-  · rw [hx, zero_pow hq.ne_zero] at h
-    exact (eq_zero_of_pow_eq_zero h).trans hx.symm
-  have hd : ((y : ZMod p) / x) ^ q = 1 := by
-    rw [div_pow, h, div_self (pow_ne_zero _ hx)]
-  have he := orderOf_dvd_of_pow_eq_one hd
-  have hn : (y : ZMod p) / x ≠ 0 := by
-    intro hz
-    rw [hz, zero_pow hq.ne_zero] at hd
-    exact zero_ne_one hd
-  exact (div_eq_one_iff_eq hx).mp (orderOf_eq_one_iff.mp
-    (Nat.eq_one_of_dvd_coprimes hc he (ZMod.orderOf_dvd_card_sub_one hn)))
-
+  exact coprime_prime_gap hp hq (small_prime_coprime hp hq hq5 hpl) x y
 
 /-- Primes below a strict common upper bound determine two positive integers. -/
 theorem gap_eq_of_small_factors {x y B : ℕ} (hx : 0 < x) (hy : 0 < y)
@@ -83,12 +67,7 @@ theorem small_gap_lift {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hq5 : 5 ≤ q)
     (hpl : p < 2 * q + 1) (hpq : p ≠ q) {x y : ℤ}
     (hu : ¬ ((p : ℤ) ∣ x ∧ (p : ℤ) ∣ y)) :
     emultiplicity (p : ℤ) (x ^ q - y ^ q) = emultiplicity (p : ℤ) (x - y) := by
-  by_cases hd : (p : ℤ) ∣ x - y
-  · have hx : ¬ (p : ℤ) ∣ x := fun h ↦ hu ⟨h, (dvd_sub_right h).mp hd⟩
-    exact emultiplicity_pow_sub_pow_of_prime (Nat.prime_iff_prime_int.mp hp) hd hx
-      (fun h ↦ hpq ((Nat.prime_dvd_prime_iff_eq hp hq).mp (Int.natCast_dvd_natCast.mp h)))
-  rw [emultiplicity_eq_zero.mpr hd,
-    emultiplicity_eq_zero.mpr (mt (small_prime_gap hp hq hq5 hpl x y).mp hd)]
+  exact coprime_gap_lift hp hq (small_prime_coprime hp hq hq5 hpl) hpq hu
 
 /-- A common prime in the other pair would make this weighted gap too large. -/
 theorem small_gap_unit {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hq5 : 5 ≤ q)
@@ -125,42 +104,13 @@ theorem normalized_gap_valuation {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hq5 
     (hx0 : x ≠ 0) (hy0 : d - b ≠ 0)
     (hxs : x.natAbs < 2 * q + 1) (hys : (d - b).natAbs < 2 * q + 1) :
     emultiplicity (p : ℤ) x = emultiplicity (p : ℤ) (d - b) := by
-  have hpi := Nat.prime_iff_prime_int.mp hp
-  by_cases hpq : p = q
-  · subst p
-    have h3 : ¬ (q : ℤ) ∣ 3 := fun h ↦ by
-      have := Int.le_abs_of_dvd (by norm_num : (3 : ℤ) ≠ 0) h
-      norm_num at this
-      omega
-    have hiff := small_prime_gap hq hq hq5 hpl a c
-    rw [he, hx, hpi.dvd_mul, hpi.dvd_mul, or_iff_right h3, or_iff_right h3,
-      small_prime_gap hq hq hq5 hpl d b] at hiff
-    by_cases hd : (q : ℤ) ∣ x
-    · rw [gap_at_exponent hq5 hx0 hxs hd, gap_at_exponent hq5 hy0 hys (hiff.mpr hd)]
-    rw [emultiplicity_eq_zero.mpr hd, emultiplicity_eq_zero.mpr (mt hiff.mp hd)]
-  have he' : 1 * (a ^ q - c ^ q) = 3 * (d ^ q - b ^ q) := by simpa
-  have hs : |1 * (a - c)| ≤ 3 * (2 * (q : ℤ)) := by
-    rw [one_mul, hx, abs_eq_max_neg]
+  have hl : 3 * (2 * (q : ℤ)) < (2 : ℤ) ^ q := by
+    exact_mod_cast small_power_bound Nat.prime_two hq5
+  apply exponential_gap_valuation hp hq hq5 (small_prime_coprime hp hq hq5 hpl) he hx hprim hx0 hy0
+  · rw [abs_eq_max_neg]
     omega
-  have ht : |3 * (d - b)| ≤ 3 * (2 * (q : ℤ)) := by
-    rw [abs_eq_max_neg]
-    omega
-  have hl : ¬ ((p : ℤ) ∣ a ∧ (p : ℤ) ∣ c) := by
-    intro hac
-    have hu : ¬ ((p : ℤ) ∣ d ∧ (p : ℤ) ∣ b) :=
-      fun h ↦ hprim ⟨hac.1, h.2, hac.2, h.1⟩
-    exact small_gap_unit hp hq hq5 hpl hpq he'.symm (by omega) ht hu hac
-  have hr := small_gap_unit hp hq hq5 hpl hpq he' (by omega) hs hl
-  have hv := small_gap_lift hp hq hq5 hpl hpq hl
-  rw [he, hx, emultiplicity_mul hpi, emultiplicity_mul hpi,
-    small_gap_lift hp hq hq5 hpl hpq hr] at hv
-  have hf : FiniteMultiplicity p (3 : ℕ) :=
-    Nat.finiteMultiplicity_iff.mpr ⟨hp.ne_one, by norm_num⟩
-  have hf' : emultiplicity (p : ℤ) 3 ≠ ⊤ := by
-    rw [← Int.emultiplicity_natAbs]
-    exact finiteMultiplicity_iff_emultiplicity_ne_top.mp hf
-  exact le_antisymm ((ENat.add_le_add_iff_left hf').mp hv.ge)
-    ((ENat.add_le_add_iff_left hf').mp hv.le)
+  rw [abs_eq_max_neg]
+  omega
 
 /-- Normalizing the first gap by three leaves only primes below the cutoff. -/
 theorem primitive_small_gaps {q : ℕ} (hq : q.Prime) (hq5 : 5 ≤ q) {a b c d : ℤ}
