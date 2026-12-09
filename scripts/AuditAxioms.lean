@@ -199,6 +199,22 @@ import Achievements
 #print axioms ArithmeticJets.Achievements.lcm_rh_cubic_cases_five_to_eight
 #print axioms ArithmeticJets.Achievements.lcm_rh_cubic_cases_one_to_eight
 
+-- Rational collisions of odd powers
+#print axioms ArithmeticJets.FueterPolya.power_gap
+#print axioms ArithmeticJets.FueterPolya.power_span
+#print axioms ArithmeticJets.FueterPolya.collision_gap
+#print axioms ArithmeticJets.FueterPolya.exponent_le_log
+#print axioms ArithmeticJets.FueterPolya.collision_size
+#print axioms ArithmeticJets.FueterPolya.pow_ne_three
+#print axioms ArithmeticJets.FueterPolya.eq_zero_of_pow_eq_three_mul_pow
+#print axioms ArithmeticJets.FueterPolya.offLines_iff_first
+#print axioms ArithmeticJets.FueterPolya.offLines_iff_ne
+#print axioms ArithmeticJets.FueterPolya.injective_iff_no_offLines
+#print axioms ArithmeticJets.FueterPolya.primitive_coordinates
+#print axioms ArithmeticJets.FueterPolya.offLines_height
+#print axioms ArithmeticJets.FueterPolya.injective_iff_height_bound
+#print axioms FueterPolyaExplicit.statement_iff_height_bound
+
 -- Local flag costs and path inequalities
 #print axioms ArithmeticJets.Flags.weight_multiples
 #print axioms ArithmeticJets.Flags.weight_scaled
