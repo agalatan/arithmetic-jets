@@ -660,6 +660,41 @@ def verify_field_count_reductions() -> None:
     print("Field-counting examples passed for tower inputs and radical cutoffs")
 
 
+def verify_skolem_algorithms() -> None:
+    """Check the two coefficient conventions and the strict periodicity cutoff."""
+    def orbit(coefficients, initial, count):
+        order = len(coefficients)
+        window = (initial + [0] * order)[:order]
+        values = []
+        for _ in range(count):
+            if not window:
+                return [0] * count
+            values.append(window[0])
+            nxt = sum(c * x for c, x in zip(coefficients, reversed(window)))
+            window = window[1:] + [nxt]
+        return values
+
+    # In the positivity encoding [2, -1] acts from oldest to newest.
+    expected = [1, 3]
+    for _ in range(10):
+        expected.append(2 * expected[-2] - expected[-1])
+    assert orbit([-1, 2], [1, 3], 12) == expected
+    assert orbit([], [5], 4) == [0] * 4
+    assert orbit([0, 1], [4], 6) == [4, 0, 4, 0, 4, 0]
+    assert orbit([0, 1], [4, 0, 8], 6) == [4, 0, 4, 0, 4, 0]
+
+    # The zero at the cutoff belongs to the finite list. The final index of the next period is a zero.
+    cutoff, period = 2, 3
+    values = orbit([0, 0, 1, 0], [9, 1, 0, 2], 30)
+    isolated = [k for k in range(cutoff + 1) if values[k] == 0]
+    starts = [k for k in range(cutoff + 1, cutoff + period + 1) if values[k] == 0]
+    assert isolated == [2] and starts == [5]
+    for k, value in enumerate(values):
+        covered = k in isolated or any(k >= s and k % period == s % period for s in starts)
+        assert covered == (value == 0)
+    print("Skolem coefficient order, list padding and progression boundaries verified")
+
+
 def verify_docs_lean_declarations() -> None:
     if not ACHIEVEMENTS_DOC.is_file():
         raise FileNotFoundError(f"missing documentation file: {ACHIEVEMENTS_DOC}")
@@ -705,6 +740,7 @@ def verify_docs_lean_declarations() -> None:
 
 
 def main() -> int:
+    verify_skolem_algorithms()
     verify_achievement_1_arakelov()
     verify_achievement_2_q101_and_gassmann()
     verify_achievement_3_finite_rigidity_and_dead_zone()

@@ -17,6 +17,26 @@ This document records the **8 major mathematical achievements** proved across ou
 
 ---
 
+## Effective Skolem algorithms
+
+For integer linear recurrences, the seven assertions of `SkolemProblem.lean` are equivalent
+to two explicit estimates. The first requires periodicity of the zero set strictly after
+the stated cutoff. The second requires both the eventual and finite sign tests for simple
+recurrences. These estimates remain open.
+
+The proof evaluates integer states by primitive recursion, padding a short initial list
+with zeros. The two list encodings use opposite coefficient orders. Reversing the
+coefficients identifies their sequences on equal-length inputs. For a cutoff $B$ and
+period $L$, record all zeros through $B$ and start one progression at each zero among
+$B+1,\ldots,B+L$. The first-zero bound itself costs no extra period. Linear dependence
+among $N+1$ states spaced $L$ steps apart extends a zero progression backwards whenever
+its preceding index is at least $NL$. This also works for singular transitions.
+
+- **Lean 4 Kernel Declarations:** `skolemStatement_iff`, `zeroTable_spec`, `primrec_recSeqList`, `listRecurrence_eq_recSeqList`, `positivityDecision_of_finite`, `orbit_zero_backstep`
+- The CI replay checks coefficient order, padding and the strict cutoff in [the achievement suite](../scripts/verify_achievements.py). The [Lean reduction](../ArithmeticJets/SkolemProblem.lean) proves the equivalence for all inputs.
+
+---
+
 ## 1. Arakelov / Bost–Harder–Narasimhan Characterization of Jet Transition Heights & Two-Species Volume Cancellation
 
 - **Context & Problem Solved:** Earlier treatments introduced the polynomial-jet transition heights $`T_j = (N I_j)^{1/n} V_{j-1, N} / V_{j, N}`$ and $`U_j = Q_j (\sqrt{\lvert\Delta_K\rvert}\, N I_j)^{1/n}`$ as ad-hoc combinatorial thresholds governing lattice counts $`C_{\mathcal{L}}(N, H)`$. We identify these transitions intrinsically in Arakelov geometry as the successive Bost–Harder–Narasimhan slopes of the filtered adelic jet bundle $`\overline{\mathcal{P}_{\le 2d}}`$, explaining simultaneously why the transition piece is piecewise-linear with slopes $0, n, 2n, \ldots$ and why comparing two congruence species cancels all archimedean Newton volumes identically.
