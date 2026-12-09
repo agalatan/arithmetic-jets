@@ -24,6 +24,7 @@ This document records the mathematics machine-checked in Lean 4 (`v4.36.0` / Mat
 | **[Simultaneous jet minima](#simultaneous-jet-minima-and-the-weighted-lcm-sum)** | Block covolume $`\exp S(t)`$, uniform $\zeta$-free cubic bound, target for $1 \le t \le 25$ | `SimultaneousMinima` | `joint_newton_covolume_eq_weighted_lcm`, `zeta_free_weighted_lcm_cubic_lower_exact`, `lcm_rh_target_one_to_twentyFive` | `verify_issue2_simultaneous_minima` |
 | **[Global Wronskian](#global-wronskian-attainment-and-a-three-site-abc-criterion)** | Global jet with Wronskian `divRadical (a*b*c)`, exact three-site abc criterion | `GlobalWronskian`, `RationalAbc` | `integer_global_attainment`, `fits_iff`, `naturalInequalityAt_iff` | — |
 | **[Odd-power collisions](#rational-collisions-of-odd-powers)** | Collisions of $a^n + 3b^n$ need height $H > n/2$ | `FueterCollisions` | `collision_size`, `statement_iff_height_bound` | `verify_fueter_collisions` |
+| **[Odd exponents](#which-odd-exponents-need-an-injectivity-proof)** | Injectivity of $x^n + 3y^n$ for all odd $n \ge B$ reduces to odd primes and minimal composites below $B^2$ | `FueterExponents` | `separates_of_dvd`, `minimal_exponents`, `tower_threshold` | `verify_minimal_exponents` |
 | **[Field counting](#reduction-of-ten-number-field-bounds-to-two)** | Ten field-counting bounds reduced to two estimates | `FieldCounts`, `FieldCountReduction` | `statement_iff`, `statement_iff_two_bounds` | `verify_field_count_reductions` |
 | **[Local indices](#local-indices-at-discriminant-primes)** | Permutation index between $1$ and $v_p(D)$ at every $p \mid D$ | `LocalIndex` | `exists_index_le_discr`, `trace_rank_le_mod_prime` | `verify_discriminant_rank_loss` |
 | **[Kummer fibers](#class-group-torsion-in-a-fixed-extension)** | At most $\ell^{[L:K]}$ realized torsion classes | `KummerFibers` | `card_realizedClasses_le`, `torsion_le_of_cover` | `verify_kummer_ratios` |
@@ -218,6 +219,16 @@ $$
 This rules out all collisions with $2H \le n$. For the exact sixfold tower threshold in `FueterPolyaExplicit`, it remains to prove an upper bound $2H \le n$ for every such off-line solution, or otherwise exclude the large-height case. The finite checks in `verify_fueter_collisions` include primitive cubic collisions and all 3,721 inputs in $[-30,30]^2$ at $n=61$.
 
 - **Lean 4 Kernel Declarations:** `power_gap`, `collision_gap`, `exponent_le_log`, `collision_size`, `injective_iff_no_offLines`, `primitive_coordinates`, `offLines_height`, `statement_iff_height_bound`
+
+---
+
+## Which odd exponents need an injectivity proof?
+
+For $B\ge 2$, injectivity of $x^n+3y^n$ on rational pairs for all odd $n\ge B$ is equivalent to checking the odd primes in range and the odd composites $B\le n<B^2$ whose proper divisors are all below $B$. For example, when $B=10$, the exponent $15$ needs checking but $33$ follows from $11$.
+
+If $n=mk$ is odd, first raise both coordinates to the power $k$, then apply the map at exponent $m$. Both steps preserve injectivity if the map at $m$ is injective. Consequently a least failing exponent has no proper divisor in range. If composite, it is the product of two proper divisors, giving the strict upper bound. [The proof](../ArithmeticJets/FueterExponents.lean) treats the sixfold tower threshold and the strict rational threshold without any height hypothesis. Proving injectivity at the remaining exponents is open. The function `verify_minimal_exponents` checks the divisor reduction on small intervals.
+
+- **Lean 4 Kernel Declarations:** `separates_of_dvd`, `minimal_exponents`, `strict_threshold`, `tower_threshold`
 
 ---
 
