@@ -130,6 +130,41 @@ def verify_fueter_collisions() -> None:
     print(f"Fueter–Pólya height checks passed, including {cubic} primitive cubic collisions.")
 
 
+def verify_difference_search() -> None:
+    """Compare the triangular gap test with full signed images and exponent filters."""
+    def gaps(n, r):
+        return {x**n - y**n for x in range(1, r+1) for y in range(-x, x)}
+
+    for n in range(3, 32, 2):
+        for r in range(21):
+            side = range(-r, r+1)
+            delta = gaps(n, r)
+            assert len(delta) <= r*(r+1)
+            assert delta == {x**n - y**n for x in side for y in side if y < x}
+            image = {x**n + 3*y**n for x in side for y in side}
+            assert delta.isdisjoint(3*t for t in delta) == (len(image) == len(side)**2)
+    assert gaps(3, 2).isdisjoint(3*t for t in gaps(3, 2))
+    assert {9, 27} <= gaps(3, 3)  # 2^3 - (-1)^3 and 3^3 - 0^3
+
+    def selected(b, n):
+        ds = [d for d in range(1, n) if n % d == 0]
+        return ds == [1] or (n < b*b and max(ds) < b)
+
+    for b in range(7, 25):
+        for n in range(b, 401):
+            if n % 2:
+                assert selected(b, n) == all(n % d for d in range(b, n))
+    # A decreasing sample radius. The strict inner cutoff omits n=15 and
+    # the outer cutoff omits 17 even when radius 9 would permit it.
+    def retained(t, radius):
+        return [n for n in range(7, t) if n % 2 and selected(7, n) and n < 2*radius(n)]
+
+    assert retained(17, lambda n: 21-n) == [7, 9, 11, 13]
+    assert retained(17, lambda n: 9) == [7, 9, 11, 13, 15]
+    assert retained(18, lambda n: 9) == [7, 9, 11, 13, 15, 17]
+    print("Reflected power gaps agree with all 315 signed grids and both strict cutoffs.")
+
+
 def verify_above_tower() -> None:
     # Use small inputs for the exact fourfold iteration so both endpoints are executable.
     for seed, cutoff in ((0, 16), (1, 65536)):
@@ -1679,6 +1714,7 @@ def verify_issue2_simultaneous_minima() -> None:
 def main() -> int:
     verify_fueter_lines()
     verify_fueter_collisions()
+    verify_difference_search()
     verify_above_tower()
     verify_quadratic_counts()
     verify_inertia_generation()

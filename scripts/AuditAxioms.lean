@@ -670,6 +670,7 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.offLines_iff_ne
 #print axioms ArithmeticJets.FueterPolya.injective_iff_no_offLines
 #print axioms ArithmeticJets.FueterPolya.primitive_coordinates
+#print axioms ArithmeticJets.FueterPolya.offLines_integer_collision
 #print axioms ArithmeticJets.FueterPolya.offLines_height
 #print axioms ArithmeticJets.FueterPolya.injective_iff_height_bound
 #print axioms FueterPolyaExplicit.statement_iff_height_bound
@@ -683,6 +684,14 @@ import Achievements
 
 -- Reflected differences and individual search radii
 #print axioms ArithmeticJets.FueterPolya.mem_positiveGaps
+#print axioms ArithmeticJets.FueterPolya.positiveGaps_card_le
+#print axioms ArithmeticJets.FueterPolya.gapTest_iff
+#print axioms ArithmeticJets.FueterPolya.exceptional_box_failure
+#print axioms ArithmeticJets.FueterPolya.separates_gapTest
+#print axioms ArithmeticJets.FueterPolya.exceptional_not_gapTest
+#print axioms ArithmeticJets.FueterPolya.separates_iff_gapTests
+#print axioms ArithmeticJets.FueterPolya.injective_iff_differenceSearch
+#print axioms ArithmeticJets.FueterPolya.explicit_iff_differenceSearch
 
 -- Local flag costs and path inequalities
 #print axioms ArithmeticJets.Flags.weight_multiples
