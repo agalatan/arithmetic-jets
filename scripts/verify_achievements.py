@@ -57,6 +57,30 @@ ACHIEVEMENTS_DOC = ROOT / "docs" / "ACHIEVEMENTS.md"
 SIMULTANEOUS_MINIMA_TEX = ROOT / "docs" / "SimultaneousMinima.tex"
 
 
+def verify_fueter_collisions() -> None:
+    """Check all repeated values on signed grids, including primitive cubic examples."""
+    cubic = 0
+    for n in (3, 5, 7, 11, 61):
+        seen = {}
+        for a in range(-30, 31):
+            for b in range(-30, 31):
+                value = a**n + 3*b**n
+                for c, d in seen.setdefault(value, []):
+                    terms = (a**n, 3*b**n, -c**n, -3*d**n)
+                    assert all(terms[i] + terms[j] for i in range(4) for j in range(i))
+                    g = math.gcd(math.gcd(a, b), math.gcd(c, d))
+                    height = max(map(abs, (a, b, c, d))) // g
+                    assert height**n <= 7*(height - 1)**n
+                    assert n < 2*height
+                    if n == 3 and g == 1:
+                        cubic += 1
+                seen[value].append((a, b))
+        if n == 61:
+            assert len(seen) == 61**2
+    assert cubic > 0
+    print(f"Fueter–Pólya height checks passed, including {cubic} primitive cubic collisions.")
+
+
 def verify_discriminant_rank_loss() -> None:
     """Check tame and wild examples by computing the image of the trace matrix modulo p."""
     from itertools import product
@@ -773,6 +797,7 @@ def verify_issue2_simultaneous_minima() -> None:
 
 
 def main() -> int:
+    verify_fueter_collisions()
     verify_discriminant_rank_loss()
     verify_achievement_1_arakelov()
     verify_achievement_2_q101_and_gassmann()
