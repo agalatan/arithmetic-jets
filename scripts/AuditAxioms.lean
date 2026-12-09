@@ -118,6 +118,14 @@ import Achievements
 #print axioms ArithmeticJets.ArtinFactors.hasProd_artin
 #print axioms ArithmeticJets.ArtinFactors.artin_hasProd_iff
 
+-- Holomorphy on the half-plane of absolute convergence
+#print axioms ArithmeticJets.ArtinFactors.differentiableOn_tprod_of_summable
+#print axioms ArithmeticJets.ArtinFactors.IsEulerFactor.differentiable
+#print axioms ArithmeticJets.ArtinFactors.IsEulerFactor.differentiable_cpow
+#print axioms ArithmeticJets.ArtinFactors.factor_bound_on_halfPlane
+#print axioms ArithmeticJets.ArtinFactors.differentiableOn_artinProduct
+#print axioms ArithmeticJets.ArtinFactors.artin_condition_iff
+
 -- Section 6: Global All-`ℤ` Localized de Weger Certificates and Exact Optimality
 #print axioms ArithmeticJets.deWegerRes_bounds
 #print axioms ArithmeticJets.twentyThree_dvd_deWegerNum
@@ -274,6 +282,15 @@ import Achievements
 #print axioms ArithmeticJets.Achievements.three_fifths_lt_log_two
 #print axioms ArithmeticJets.Achievements.lcm_rh_cubic_cases_five_to_eight
 #print axioms ArithmeticJets.Achievements.lcm_rh_cubic_cases_one_to_eight
+
+-- Lifting collisions at three
+#print axioms ArithmeticJets.FueterPolya.odd_pow_mod_three
+#print axioms ArithmeticJets.FueterPolya.three_dvd_pow_gap
+#print axioms ArithmeticJets.FueterPolya.three_gap_descent
+#print axioms ArithmeticJets.FueterPolya.first_pair_descent
+#print axioms ArithmeticJets.FueterPolya.second_pair_descent
+#print axioms ArithmeticJets.FueterPolya.three_collision_size
+#print axioms ArithmeticJets.FueterPolya.three_gap_shift
 
 -- Rational collisions of odd powers
 #print axioms ArithmeticJets.FueterPolya.power_gap
