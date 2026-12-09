@@ -280,6 +280,28 @@ quotient of $Z$ at $1+it$. This is impossible. At $t=0$ the residue is nonzero.
 
 ---
 
+## Zero multiplicities in Dedekind quotients
+
+Suppose each field in an equation has an entire function $Z_F$ agreeing with
+$(s-1)\zeta_F(s)$ for $\Re(s)>1$. Write $m_F(s)$ for the order of its zero at
+$s$, with order zero at a nonzero value. The [division criterion](../ArithmeticJets/DedekindOrders.lean)
+gives the following equivalences.
+
+- The quotient equation for $K/k$ has an entire solution exactly when $m_k(s)\le m_K(s)$ for every $\Re(s)<1$.
+- For $L=KM$ and $k=K\cap M$, the compositum equation has an entire solution exactly when $m_K(s)+m_M(s)\le m_L(s)+m_k(s)$ for every $\Re(s)<1$.
+
+The identity theorem extends the regularized product equation to the plane.
+Conversely, the inequalities rule out every pole of the meromorphic ratio.
+Its analytic extension supplies the witness, including at common zeros where
+pointwise division can give the wrong value. Nonvanishing on $\Re(s)\ge 1$
+removes that region from both tests. The existence of the regularizations and
+the number-field multiplicity inequalities remain open in this development.
+
+- **Lean 4 Kernel Declarations:** `regularized_division_iff`, `zero_left`, `quotient_orders_iff`, `compositum_orders_iff`
+- The [CI replay](../scripts/verify_achievements.py) compares order sums with exact polynomial division for products with two possible roots and repeated factors.
+
+---
+
 ## 6. All $a \ge 1$ Ideal-LCM Equivalences of ERH, $0.71\%$ Critical-Line Phase Alignment, & 3-Sample Decoder
 
 - **Context & Problem Solved:** Corollary 4.5 of `Jet-spectra.tex` proved an LCM criterion for the Riemann Hypothesis only under the heavy restriction $a \ge 16$. By analyzing the exact remainder signs $`(x + c_0)t^{-2} \ge 0`$ and $-(1 - t^{-2})\log(1 - t^{-2}) \ge 0$ and machine-verifying finite base cases in Lean 4, we eliminate $a \ge 16$ completely down to **every integer $a \ge 1$** (including $a = 1$), extend the equivalence to Dedekind ideal LCMs $`\mathfrak{L}_K(j)`$ for $`\mathrm{ERH}(\zeta_K)`$, upgrade the unconditional positive oscillation at $t = 7$ to $+0.04238522 > +0.0412$, and discover the $0.71\%$ coherent phase alignment of all critical-line zeros at $x = 0$.

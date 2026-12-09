@@ -34,6 +34,7 @@ public import ArithmeticJets.FueterSearch
 public import ArithmeticJets.FueterCenters
 public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.SimultaneousMinima
+public import ArithmeticJets.DedekindOrders
 public import ArithmeticJets.ArtinHolomorphic
 public import ArithmeticJets.CarlsonGriffiths.Radial
 public import ArithmeticJets.CarlsonGriffiths.Submean

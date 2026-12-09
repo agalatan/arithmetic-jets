@@ -1079,6 +1079,36 @@ def verify_explicit_hermite() -> None:
     print("Explicit Hermite count checked on coefficient boxes and binary exponents.")
 
 
+def verify_quotient_orders() -> None:
+    """Compare two local order inequalities with global monic polynomial division."""
+    from itertools import product
+
+    def polynomial(orders):
+        coeffs = [1]
+        for root, order in zip((-2, 0), orders):
+            for _ in range(order):
+                coeffs = [u - root*v for u, v in zip([0] + coeffs, coeffs + [0])]
+        return coeffs
+
+    def divides(den, num):
+        rem = num[:]
+        while len(rem) >= len(den):
+            lead = rem[-1]
+            for i, c in enumerate(reversed(den), 1):
+                rem[-i] -= lead*c
+            if rem.pop() != 0:
+                raise AssertionError('Expected a monic divisor')
+        return not any(rem)
+
+    pairs = list(product(range(3), repeat=2))
+    for a, b, c, d in product(pairs, repeat=4):
+        den = tuple(x+y for x, y in zip(a, b))
+        num = tuple(x+y for x, y in zip(c, d))
+        expected = all(x <= y for x, y in zip(den, num))
+        if divides(polynomial(den), polynomial(num)) != expected:
+            raise AssertionError((a, b, c, d))
+
+
 def verify_artin_factors() -> None:
     """A permutation cycle of length m contributes 1 - z**m to the determinant."""
     for cycles in ((), (1,), (2,), (1, 1, 1), (2, 3), (1, 3, 5)):
@@ -1342,6 +1372,7 @@ def main() -> int:
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
     verify_explicit_hermite()
+    verify_quotient_orders()
     verify_artin_factors()
     verify_dedekind_sieve()
     verify_three_point_bound()
