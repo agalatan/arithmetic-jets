@@ -36,6 +36,18 @@ import Achievements
 #print axioms ClassGroupsAndFields.statement_iff
 #print axioms ClassGroupsAndFields.statement_iff_of_local_index
 
+-- Quadratic fields with prescribed ramification
+#print axioms ClassGroupsAndFields.CountingFields.exists_quadratic_generator
+#print axioms ClassGroupsAndFields.CountingFields.exists_signed_squarefree
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.one_le_five
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.small_support_le_five
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.quadratic_support_bound
+#print axioms ClassGroupsAndFields.CountingFields.adjoin_eq_of_square_factor
+#print axioms ClassGroupsAndFields.CountingFields.quadratic_count
+#print axioms ClassGroupsAndFields.CountingFields.low_degree_count
+#print axioms ClassGroupsAndFields.CountingFields.unramified_of_degree_le_two
+#print axioms ClassGroupsAndFields.unramified_iff_degree_ge_three
+
 -- Section 1: Abstract Arithmetic Jets, Product Laws, and Three-Site Interpolation
 #print axioms ArithmeticJets.IsJet.dvd_apply
 #print axioms ArithmeticJets.wronskian_dvd_branches
@@ -105,6 +117,16 @@ import Achievements
 #print axioms ArithmeticJets.DedekindEuler.regularized_at_one
 #print axioms ArithmeticJets.DedekindEuler.regularized_zero
 #print axioms ArithmeticJets.DedekindEuler.erh_zeros_iff
+
+-- Nonvanishing of the regularization on the boundary
+#print axioms ArithmeticJets.DedekindEuler.phase_log_nonneg
+#print axioms ArithmeticJets.DedekindEuler.phase_product_bound
+#print axioms ArithmeticJets.DedekindEuler.norm_factor_bound
+#print axioms ArithmeticJets.DedekindEuler.three_point_bound
+#print axioms ArithmeticJets.DedekindEuler.shifted_bound
+#print axioms ArithmeticJets.DedekindEuler.boundary_ne_zero
+#print axioms ArithmeticJets.DedekindEuler.erh_open_strip_iff
+#print axioms ArithmeticJets.DedekindEuler.erh_statement_iff
 
 -- Global Wronskian attainment for primitive integer triples
 #print axioms ArithmeticJets.wronskian_linear_combination
@@ -418,6 +440,22 @@ import Achievements
 #print axioms ArithmeticJets.Flags.cubic_counts_three
 #print axioms ArithmeticJets.Flags.excess_zero_iff
 
+-- Center and height inequalities for proportional collisions
+#print axioms ArithmeticJets.FueterPolya.centeredGap_even
+#print axioms ArithmeticJets.FueterPolya.centeredGap_deriv
+#print axioms ArithmeticJets.FueterPolya.centeredGap_strict
+#print axioms ArithmeticJets.FueterPolya.even_strict_center
+#print axioms ArithmeticJets.FueterPolya.even_center_mono
+#print axioms ArithmeticJets.FueterPolya.center_average
+#print axioms ArithmeticJets.FueterPolya.proportional_centers
+#print axioms ArithmeticJets.FueterPolya.proportional_separation
+#print axioms ArithmeticJets.FueterPolya.oriented_power_sum
+#print axioms ArithmeticJets.FueterPolya.proportional_dominance
+#print axioms ArithmeticJets.FueterPolya.gap_log_three
+#print axioms ArithmeticJets.FueterPolya.proportional_height
+#print axioms ArithmeticJets.FueterPolya.prime_collision_height
+#print axioms ArithmeticJets.FueterPolya.consecutive_maxima
+
 -- Uniform complex conjugation for roots of unity and number subfields
 #print axioms ArithmeticJets.CMConjugation.isCM_of_isOfFinOrder
 #print axioms ArithmeticJets.CMConjugation.isCM_map
@@ -433,6 +471,52 @@ import Achievements
 #print axioms ArithmeticJets.LcmCrossings.interval_min
 #print axioms ArithmeticJets.LcmCrossings.failure_witness
 #print axioms ArithmeticJets.LcmCrossings.all_iff_crossings
+
+-- Theory Roadmap #1: Hankel rank bootstrap, mod-p period collapse, and 0.4832 matrix certificate
+#print axioms ArithmeticJets.HankelRigidity.fwdDiff_apply
+#print axioms ArithmeticJets.HankelRigidity.fwdDiff_iterate_add
+#print axioms ArithmeticJets.HankelRigidity.fwdDiff_iterate_const_mul
+#print axioms ArithmeticJets.HankelRigidity.fwdDiff_iterate_sum
+#print axioms ArithmeticJets.HankelRigidity.fwdDiff_choose_succ
+#print axioms ArithmeticJets.HankelRigidity.fwdDiff_iterate_choose_of_lt
+#print axioms ArithmeticJets.HankelRigidity.newton_forward_expansion
+#print axioms ArithmeticJets.HankelRigidity.fwdDiff_iterate_congr
+#print axioms ArithmeticJets.HankelRigidity.fwdDiff_iterate_eq_zero_of_window
+#print axioms ArithmeticJets.HankelRigidity.finite_poly_iff
+#print axioms ArithmeticJets.HankelRigidity.shiftEval_add
+#print axioms ArithmeticJets.HankelRigidity.shiftEval_monomial
+#print axioms ArithmeticJets.HankelRigidity.shiftEval_one
+#print axioms ArithmeticJets.HankelRigidity.shiftEval_X
+#print axioms ArithmeticJets.HankelRigidity.shiftEval_neg
+#print axioms ArithmeticJets.HankelRigidity.shiftEval_sub
+#print axioms ArithmeticJets.HankelRigidity.shiftEval_mul
+#print axioms ArithmeticJets.HankelRigidity.shiftEval_X_sub_one_pow
+#print axioms ArithmeticJets.HankelRigidity.shiftEval_X_pow_sub_one
+#print axioms ArithmeticJets.HankelRigidity.map_shiftEval
+#print axioms ArithmeticJets.HankelRigidity.shiftEval_eq_zero_of_support
+#print axioms ArithmeticJets.HankelRigidity.period_collapse
+#print axioms ArithmeticJets.HankelRigidity.period_collapse_full_window
+#print axioms ArithmeticJets.HankelRigidity.fwdDiff_iterate_eq_signed_sum
+#print axioms ArithmeticJets.HankelRigidity.binomDiffMatrix_det
+#print axioms ArithmeticJets.HankelRigidity.binomDiffMatrix_mul_hankel_last
+#print axioms ArithmeticJets.HankelRigidity.hankel_det_eq_zero_of_fwdDiff_zero
+#print axioms ArithmeticJets.HankelRigidity.hankel_minor_dvd
+#print axioms ArithmeticJets.HankelRigidity.prod_primes_dvd_of_forall_dvd
+#print axioms ArithmeticJets.HankelRigidity.crt_rigidity
+#print axioms ArithmeticJets.HankelRigidity.lambda_mat_two_gt
+
+-- Theory Roadmap #2: Minkowski theta profiles, GL_n(Z) spectrum invariance, and Arakelov step
+#print axioms ArithmeticJets.MinkowskiTheta.thetaProfile_sub_eq_filtered
+#print axioms ArithmeticJets.MinkowskiTheta.thetaProfile_ne_zero_of_nonempty
+#print axioms ArithmeticJets.MinkowskiTheta.theta_profile_unique
+#print axioms ArithmeticJets.MinkowskiTheta.theta_eventually_ne_of_ne
+#print axioms ArithmeticJets.MinkowskiTheta.theta_separation_witness
+#print axioms ArithmeticJets.MinkowskiTheta.glVecEquiv_apply
+#print axioms ArithmeticJets.MinkowskiTheta.mulVec_glIntToReal
+#print axioms ArithmeticJets.MinkowskiTheta.sq_length_spectrum_gl_invariant
+#print axioms ArithmeticJets.MinkowskiTheta.trunc_theta_gl_invariant
+#print axioms ArithmeticJets.MinkowskiTheta.arakelov_theta_covolume_step
+#print axioms ArithmeticJets.MinkowskiTheta.arakelov_cumul_covolume_step
 
 -- Integer tests for global and eventual nonnegativity
 #print axioms ArithmeticJets.OrderTwo.roots_test
@@ -632,6 +716,14 @@ import Achievements
 #print axioms ArithmeticJets.TraceRank.trace_rank_le
 #print axioms ArithmeticJets.TraceRank.trace_rank_le_mod_prime
 #print axioms ClassGroupsAndFields.CountingFields.exists_index_le_discr
+
+-- From fixed discriminants to prescribed ramification
+#print axioms ClassGroupsAndFields.CountingFields.exists_discriminant_patterns
+#print axioms ClassGroupsAndFields.CountingFields.prime_support_bound
+#print axioms ClassGroupsAndFields.CountingFields.discr_rpow_le
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.tower_square_step
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.transfer_cost
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.unramified_of_multiplicity
 
 -- Discriminant upper bounds and finiteness with prescribed ramification
 #print axioms ClassGroupsAndFields.CountingFields.cancel_small_factor

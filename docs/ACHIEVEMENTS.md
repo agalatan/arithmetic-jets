@@ -18,6 +18,16 @@ This document records the main mathematical results in the manuscript and topic 
 
 ---
 
+## From fixed discriminants to prescribed ramification
+
+[DiscriminantTransfer.lean](../ArithmeticJets/DiscriminantTransfer.lean) proves a sufficient condition for the prescribed-ramification estimate. Write $T_5$ for five iterations of $x \mapsto 2^x$. Suppose the number of subfields of degree $d$ with absolute discriminant $D>0$ is at most $`T_5(2^{(d+4)^4}(h+1)^6) D^{1/(h+1)}`$ for all natural $d,h$. Then the count with ramification supported on $m>0$ is at most $`T_5(2^{7(d+4)^4}(g+1)^6) m^{1/(g+1)}`$. The fixed-discriminant hypothesis has a smaller constant than the original multiplicity conjecture and remains open.
+
+Set $B=2d^2$ and $h+1=2(B+1)(g+1)$. Each prime dividing $m$ allows at most $B+1$ discriminant exponents, and $D \le m^B$. Thus each fiber uses at most half the available exponent of $m$. Primes at least $N=(B+1)^{2(g+1)}$ pay for their exponent choices from the other half. Smaller primes contribute at most $(B+1)^N$. A strict increase in the tower input absorbs this factor along with the change in precision.
+
+The proof uses `exists_discriminant_patterns`, `prime_support_bound`, `discr_rpow_le`, `tower_square_step`, `transfer_cost` and `unramified_of_multiplicity`. The [verification suite](../scripts/verify_achievements.py) checks empty and repeated prime support, the prime cutoff and the strict gap in tower inputs using integer arithmetic.
+
+---
+
 ## Finiteness for prescribed ramification in every degree
 
 Let $K$ have degree $d$ and absolute discriminant $D$. For every prime $p$, the [trace argument](../ArithmeticJets/RamificationFinite.lean) gives $v_p(D)\le 2d^2$. Thus if every prime dividing $D$ divides a fixed positive integer $m$, then $D\mid m^{2d^2}$. Hermite’s theorem gives finiteness of the set of such subfields of $\overline{\mathbb Q}$ in each degree.
@@ -53,6 +63,19 @@ Consequently, a lower bound $a$ on every positive index implies $\mathrm{rad}(D)
 
 - **Lean 4 Kernel Declarations:** `exists_index_le_discr`, `exists_inertia_on_embeddings`, `card_image_add_perm_index_le`, `trace_rank_le_mod_prime`, `pow_corank_dvd_det`
 - The [verification suite](../scripts/verify_achievements.py) checks the rank loss on integral trace matrices for quadratic and cubic fields.
+
+---
+
+## Counting quadratic fields by ramification
+
+For $m\ge 1$, at most $2\cdot 2^{\omega(m)}$ quadratic subfields of $\overline{\mathbb Q}$ ramify only at primes dividing $m$, where $\omega(m)$ counts distinct prime factors. The [Lean proof](../ArithmeticJets/QuadraticCounting.lean) works with the actual subfields inside the fixed algebraic closure.
+
+For an integral basis $b_0,b_1$, the element $b_0\mathrm{Tr}(b_1)-b_1\mathrm{Tr}(b_0)$ has opposite nonzero images under the two embeddings. Its square is the signed discriminant, so it generates the field. Removing square factors leaves a sign and a subset of the primes dividing $m$. The two choices of square root generate the same field.
+
+For any $g\ge 0$, each prime $p\ge 2^{g+1}$ contributes a factor $2\le p^{1/(g+1)}$. The five-exponential constant covers the sign and every smaller prime. Degrees zero and one contribute at most one field for each fixed degree. Thus the original prescribed-ramification estimate holds through degree two, and only degrees at least three remain.
+
+- **Lean declarations** include `exists_quadratic_generator`, `exists_signed_squarefree`, `quadratic_count`, `quadratic_support_bound`, `unramified_of_degree_le_two` and `unramified_iff_degree_ge_three`.
+- The [verification suite](../scripts/verify_achievements.py) checks signed quadratic discriminants, including negative values and powers of two, and the large-prime cutoff.
 
 ---
 
@@ -202,6 +225,31 @@ critical-line assertion remain open here.
 
 ---
 
+## No zeros on the right boundary of the critical strip
+
+Suppose an entire function $Z$ agrees with $(s-1)\zeta_K(s)$ for $\Re(s)>1$.
+Then $Z$ has no zero on $\Re(s)=1$. This reduces the zero condition in the
+extended Riemann hypothesis to $0<\Re(s)<1$. The existence of such an extension
+and the location of zeros inside the strip remain open here.
+
+For $x>1$ and real $t$, the [local factor estimate](../ArithmeticJets/DedekindPhase.lean)
+and the Euler product give
+
+$$
+1\le \left|\zeta_K(x)^3\zeta_K(x+it)^4\zeta_K(x+2it)\right|.
+$$
+
+Each term in the real logarithm of the local product is a nonnegative multiple
+of $(1+\cos(n\theta))^2$. If $Z(1+it)=0$ for $t\ne0$, set $x=1+u$.
+After clearing the shifts, the left side tends to $2|t|^5$ while the right side
+contains $u$ times bounded factors, including the fourth power of the difference
+quotient of $Z$ at $1+it$. This is impossible. At $t=0$ the residue is nonzero.
+
+- **Lean 4 Kernel Declarations:** `phase_log_nonneg`, `norm_factor_bound`, `three_point_bound`, `shifted_bound`, `boundary_ne_zero`, `erh_open_strip_iff`, `erh_statement_iff`
+- The [boundary proof](../ArithmeticJets/DedekindBoundary.lean) works over all number fields. The [CI replay](../scripts/verify_achievements.py) checks the squared local inequality at rational points of the unit circle.
+
+---
+
 ## 6. All $a \ge 1$ Ideal-LCM Equivalences of ERH, $0.71\%$ Critical-Line Phase Alignment, & 3-Sample Decoder
 
 - **Context & Problem Solved:** Corollary 4.5 of `Jet-spectra.tex` proved an LCM criterion for the Riemann Hypothesis only under the heavy restriction $a \ge 16$. By analyzing the exact remainder signs $`(x + c_0)t^{-2} \ge 0`$ and $-(1 - t^{-2})\log(1 - t^{-2}) \ge 0$ and machine-verifying finite base cases in Lean 4, we eliminate $a \ge 16$ completely down to **every integer $a \ge 1$** (including $a = 1$), extend the equivalence to Dedekind ideal LCMs $`\mathfrak{L}_K(j)`$ for $`\mathrm{ERH}(\zeta_K)`$, upgrade the unconditional positive oscillation at $t = 7$ to $+0.04238522 > +0.0412$, and discover the $0.71\%$ coherent phase alignment of all critical-line zeros at $x = 0$.
@@ -306,6 +354,23 @@ Thus it suffices to prove the no-bijection assertion for polynomials passing eve
 
 ---
 
+## Theory Roadmap: Hankel rigidity (§4)
+
+- **Context:** Finite polynomial rigidity on $\{0, \ldots, N\}$ reduces to the vanishing of $\Delta^r f$ on an overlap window, and periodicity modulo $p$ forces that vanishing modulo every good prime $p \nmid B(1)$.
+- **Theorem:** In [`ArithmeticJets/HankelRigidity.lean`](../ArithmeticJets/HankelRigidity.lean), $\Delta^r f = 0$ on $\{x : x + r \le N\}$ if and only if $f$ agrees on $\{0, \ldots, N\}$ with its Newton polynomial of degree $< r$. Whenever $Q(E) f = 0$ with $Q = (X - 1)^r B \in \mathbb{Z}[X]$ and $p \mid (f(y + p^k) - f(y))$ with $p \nmid B(1)$, monic-reduced Bézout lifting proves $p \mid \Delta^r f(x)$ under the sufficient overlap condition $x + r + \deg B + p^k \le N + 1$ (and across all $x + r \le N$ via periodic extension modulo $p$ whenever $r + \deg B + p^k \le N + 1$), and $p$ divides every contiguous $(r+1)\times(r+1)$ Hankel minor supported there; combining primes $S$ with $\lvert \Delta^r f \rvert < \prod_{p \in S} p$ on $\{0, \ldots, N'\}$ forces polynomiality of degree $< r$ on $\{0, \ldots, N'\}$. At the rational parameter $`s_0 = \frac{1056}{1369}`$ (where $`1 - \frac{s_0}{2} = (\frac{29}{37})^2`$), the $2\times 2$ split-block matrix recurrence objective satisfies $`\Phi_{\mathrm{mat}}(s_0) > 0.483213 > \frac{\sqrt{2}}{3}`$. *(Open: coupling with centered Jensen bounds and projected $2\times 2$ covolume estimates for the full finite rigidity theorem at constant $0.4832$.)*
+- **Lean 4 Kernel Declarations:** `newton_forward_expansion`, `finite_poly_iff`, `period_collapse`, `period_collapse_full_window`, `hankel_minor_dvd`, `crt_rigidity`, `lambda_mat_two_gt`
+- **Executable CI Verification:** [`scripts/verify_hankel_and_theta.py`](../scripts/verify_hankel_and_theta.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
+## Theory Roadmap: Minkowski theta profiles (§6.1)
+
+- **Theorem:** In [`ArithmeticJets/MinkowskiTheta.lean`](../ArithmeticJets/MinkowskiTheta.lean), two finite Gaussian profiles $`\sum_{\ell \in S} w(\ell) e^{-\pi t \ell}`$ with nonzero weights that agree for all sufficiently large $`t \ge T_0`$ have identical squared-length supports and weights; distinct spectra differ for all $t$ above an explicit real cutoff $`T_{\mathrm{sep}}`$ (illustrated on $\{1, \sqrt{2}\}$ vs. $\{1, \sqrt{3}\}$). Under $G \mapsto G U$ with $`U \in \mathrm{GL}_n(\mathbb{Z})`$, Euclidean squared-length shells and truncated Gaussian sums are invariant (contrasting with the $10\times$ $\ell^\infty$ jump in $\mathbb{Q}(\sqrt{101})$), the cumulative norm-product Arakelov covolume step $`\frac{1}{n}\log(C_j / C_{j-1})`$ equals the Bost–Harder–Narasimhan log-transition height $\log T_j$ identically, and the single-modulus ratio records the explicit $-\frac{1}{n}\log M_{j-1}$ shift. *(Open: exhibiting an explicit arithmetically equivalent field pair with distinct trace-form squared-length spectra.)*
+- **Lean 4 Kernel Declarations:** `thetaProfile_ne_zero_of_nonempty`, `theta_profile_unique`, `theta_eventually_ne_of_ne`, `theta_separation_witness`, `sq_length_spectrum_gl_invariant`, `trunc_theta_gl_invariant`, `arakelov_theta_covolume_step`, `arakelov_cumul_covolume_step`
+- **Executable CI Verification:** [`scripts/verify_hankel_and_theta.py`](../scripts/verify_hankel_and_theta.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
 ## Rational collisions of odd powers
 
 For odd $n \ge 3$, consider $a^n+3b^n=c^n+3d^n$ over $\mathbb{Q}$. A collision of distinct inputs is exactly a solution with no vanishing two-term subsum after moving all terms to the left. Indeed, odd powers are injective, and a nonzero mixed cancellation would make $3$ a rational $n$-th power.
@@ -329,6 +394,27 @@ For a threshold $B\ge 7$, set $R=\lceil\exp(C/B)\rceil$ and $T=\lceil C\rceil$, 
 The theorem `explicit_iff_box` retains the sixfold tower at 421. The four-term hypothesis remains unproved. Lean treats the real ceilings symbolically. The finite test has not been evaluated at these constants, and the bound gives no practical runtime guarantee.
 
 - **Lean 4 Kernel Declarations:** `height_budget`, `exponent_budget`, `exponent_lt_ceiling`, `eventual_injectivity`, `height_le_radius`, `injective_iff_box`, `explicit_iff_box`
+
+---
+
+## Proportional collisions of odd powers
+
+Suppose $a^n-c^n=3(d^n-b^n)$, $a-c=3(d-b)$ and $d\ne b$, with odd $n\ge 3$. For real coordinates the [center inequalities](../ArithmeticJets/FueterCenters.lean) give
+
+$$
+0<|d+b|-|a+c|<2|d-b|.
+$$
+
+For $t>0$, the function $f(x)=(x+t)^n-(x-t)^n$ is even and strictly convex. Its second derivative is positive because $n-2$ is odd. Split the longer interval into thirds. The power equation equates the average of three values of $f$ to the value at the doubled center of the shorter interval, using $t=|d-b|$ and doubling all endpoints. This average lies strictly between the central value and the value at the furthest of the three centers.
+
+For integer coordinates the center difference is even, so $|d-b|\ge 2$. Put $H=\max(|a|,|c|)$ and $D=\max(|b|,|d|)$. The same center inequalities imply $D<H$ and $H^n<3D^n$, hence $n<H\log 3$. Indeed, orient the pairs so that $d>b$, then write the two power differences as $H^n+u^n$ and $D^n+v^n$. The residual endpoints $u=3t-H$ and $v=t-D$ satisfy both $u>v$ and $u>3v$, so $u^n>3v^n$ for either sign of $v$.
+
+Combining this estimate with the nonproportional bound gives $q<\max(H,D)\log 3$ for every nontrivial integer collision at a prime exponent $q\ge 5$. If $\max(H,D)\le q$, the collision must be proportional and $H=D+1$. Indeed, a gap of at least two would imply $(H/D)^q\ge 1+2q/D\ge 3$ by Bernoulli's inequality.
+
+These conditions restrict the proportional case without excluding it. For instance, $(a,b,c,d)=(5,1,-4,4)$ gives a cubic collision.
+
+- **Lean 4 Kernel Declarations:** `centeredGap_even`, `centeredGap_deriv`, `centeredGap_strict`, `even_strict_center`, `even_center_mono`, `center_average`, `proportional_centers`, `proportional_separation`, `oriented_power_sum`, `proportional_dominance`, `gap_log_three`, `proportional_height`, `prime_collision_height`, `consecutive_maxima`
+- The function `verify_proportional_centers` checks the three-term inequality for five exponents and the endpoint bounds on 81 signed cubic examples in both orientations. It also checks the consecutive maxima implication for primes from 5 through 97.
 
 ---
 
