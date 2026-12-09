@@ -459,6 +459,14 @@ import Achievements
 #print axioms ArithmeticJets.Achievements.lcm_rh_cubic_cases_five_to_eight
 #print axioms ArithmeticJets.Achievements.lcm_rh_cubic_cases_one_to_eight
 
+-- Quadratics on the full integer lattice
+#print axioms ArithmeticJets.FueterPolya.anisotropic_prime
+#print axioms ArithmeticJets.FueterPolya.anisotropic_square_dvd
+#print axioms ArithmeticJets.FueterPolya.missing_norm_progression
+#print axioms ArithmeticJets.FueterPolya.nonneg_quad_coeff
+#print axioms ArithmeticJets.FueterPolya.integer_quad_collision
+#print axioms ArithmeticJets.FueterPolya.integer_quadratic_form
+
 -- Lifting collisions at three
 #print axioms ArithmeticJets.FueterPolya.odd_pow_mod_three
 #print axioms ArithmeticJets.FueterPolya.three_dvd_pow_gap
