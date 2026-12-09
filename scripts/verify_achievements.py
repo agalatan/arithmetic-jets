@@ -56,6 +56,7 @@ from verify_real_sign import verify_real_sign
 from verify_real_spectrum import verify_real_spectrum
 import verify_simultaneous_minima
 from verify_smoothed_lcm import verify_smoothed_lcm
+from verify_kernel_deficit import verify_kernel_deficit
 from verify_certificates import (
     compute_bernoulli_even,
     compute_euler_gamma,
@@ -821,6 +822,48 @@ def verify_fueter_values() -> None:
     print("Diagonal valuation obstruction checked for 12 prime and degree combinations.")
 
 
+def verify_weighted_degrees() -> None:
+    """Group weighted rays independently and check the extreme terms of sums of squares."""
+    def value(poly, x, y):
+        return sum(c*x**i*y**j for (i, j), c in poly.items())
+
+    def degree(poly, u, v):
+        return max((u*i + v*j for i, j in poly), default=0)
+
+    def squares(forms):
+        out = {}
+        for form in forms:
+            for (i, j), a in form.items():
+                for (k, l), b in form.items():
+                    key = (i+k, j+l)
+                    out[key] = out.get(key, 0) + a*b
+        return {key: c for key, c in out.items() if c}
+
+    for poly in ({}, {(0, 0): 7}, squares([{(1, 0): 1, (0, 1): -1}]),
+                 squares([{(2, 0): 2, (0, 3): -1, (0, 0): 1}, {(1, 1): 3}])):
+        for u in range(5):
+            for v in range(5):
+                d = degree(poly, u, v)
+                assert d % 2 == 0
+                top = {k: c for k, c in poly.items() if u*k[0] + v*k[1] == d}
+                if len(top) == 1:
+                    ((i, j), coeff), = top.items()
+                    assert coeff > 0 and i % 2 == j % 2 == 0
+                for x in range(-2, 3):
+                    for y in range(-2, 3):
+                        lead = value(top, x, y)
+                        assert lead >= 0
+                        for t in (-3, 0, 2):
+                            ray = sum(c*x**i*y**j*t**(u*i+v*j)
+                                      for (i, j), c in poly.items())
+                            assert ray == value(poly, x*t**u, y*t**v)
+                assert not poly or any(value(top, x, y) for x in (-1, 1) for y in (-1, 1))
+
+    example = {(6, 0): 1, (5, 2): 1, (0, 8): 1}
+    assert [degree(example, *w) for w in ((1, 1), (1, 0), (0, 1), (3, 2))] == [8, 6, 8, 19]
+    assert value(example, (-2)**3, (-2)**2) < 0 < value(example, 2**3, 2**2)
+
+
 def verify_dyadic_endpoints() -> None:
     """Check all odd endpoint ratios in the prime boxes through 1000."""
     survivors = []
@@ -848,6 +891,32 @@ def verify_dyadic_endpoints() -> None:
         if 2*q*q < modulus:
             assert len(ratios) <= 1
     assert survivors == [(5, -1, 5), (11, 7, 5)]
+
+
+def verify_fueter_infinity() -> None:
+    """Replay the boundary argument for quartics with and without a diagonal zero."""
+    for b in range(13):
+        box = {(x, y) for x in range(-b, b + 1) for y in range(-b, b + 1)}
+        bound = (2*b + 1)**2
+        assert len(box) == bound
+        preimages = {(n, n) for n in range(bound + 1)}
+        outside = preimages - box
+        assert outside and len(preimages) > len(box)
+        for x, y in outside:
+            r = max(abs(x), abs(y))
+            n = x**4 - y**4 + x
+            assert r >= b + 1 and 0 <= n <= bound
+            assert 0 <= Fraction(n, r**4) <= Fraction(4, r)
+    for x in range(-8, 9):
+        for y in range(-8, 9):
+            r = max(abs(x), abs(y))
+            if r == 0:
+                continue
+            u, v, t = Fraction(x, r), Fraction(y, r), Fraction(1, r)
+            assert max(abs(u), abs(v)) == 1
+            assert u**4 + v**4 >= 1
+            assert (u**4 - v**4 == 0) == (abs(x) == abs(y))
+            assert u**4 - v**4 + u*t**3 == Fraction(x**4 - y**4 + x, r**4)
 
 
 def verify_minimal_exponents() -> None:
@@ -1350,6 +1419,37 @@ def verify_rational_zeta_factor() -> None:
     print("Rational zeta factor checked on Gaussian ideal norms through 400.")
 
 
+def verify_artin_transport() -> None:
+    """Transport inertia orbit sums in the permutation representation of S4."""
+    from itertools import permutations
+
+    def mul(g, h):
+        return tuple(g[i] for i in h)
+
+    def act(g, orbit):
+        return frozenset(g[i] for i in orbit)
+
+    def orbits(a):
+        return {frozenset((i, a[i])) for i in range(4)}
+
+    a = (1, 0, 3, 2)
+    checks = swaps = 0
+    for g in permutations(range(4)):
+        inv = tuple(g.index(i) for i in range(4))
+        b = mul(mul(g, a), inv)
+        assert {act(g, o) for o in orbits(a)} == orbits(b)
+        for f in permutations(range(4)):
+            if mul(f, a) != mul(a, f):
+                continue
+            lift = mul(mul(g, f), inv)
+            for h in (lift, mul(b, lift)):
+                for o in orbits(a):
+                    assert act(h, act(g, o)) == act(g, act(f, o))
+                    checks += 1
+                    swaps += int(act(f, o) != o)
+    assert (checks, swaps) == (768, 384)
+
+
 def verify_artin_factors() -> None:
     """A permutation cycle of length m contributes 1 - z**m to the determinant."""
     for cycles in ((), (1,), (2,), (1, 1, 1), (2, 3), (1, 3, 5)):
@@ -1821,7 +1921,9 @@ def main() -> int:
     verify_achievement_4_depth1_vs_depth2()
     verify_small_prime_gaps()
     verify_fueter_values()
+    verify_weighted_degrees()
     verify_dyadic_endpoints()
+    verify_fueter_infinity()
     verify_minimal_exponents()
     verify_achievement_5_variational_and_subseq_gap()
     verify_three_gaps()
@@ -1835,6 +1937,7 @@ def main() -> int:
     verify_explicit_hermite()
     verify_rational_zeta_factor()
     verify_artin_factors()
+    verify_artin_transport()
     verify_difference_height()
     verify_maximal_subfields()
     verify_dedekind_sieve()
@@ -1858,6 +1961,7 @@ def main() -> int:
     verify_docs_lean_declarations()
     verify_issue2_simultaneous_minima()
     verify_smoothed_lcm()
+    verify_kernel_deficit()
     if verify_hankel_and_theta.main() != 0:
         raise SystemExit(1)
     print("OK: all documented achievements, documentation-to-Lean sync, and Issue #2 checks passed.")
