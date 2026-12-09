@@ -78,6 +78,70 @@ ACHIEVEMENTS_DOC = ROOT / "docs" / "ACHIEVEMENTS.md"
 SIMULTANEOUS_MINIMA_TEX = ROOT / "docs" / "SimultaneousMinima.tex"
 
 
+def verify_rational_cubics() -> None:
+    """Construct exact collisions using five Hessian probes and at most three shifts."""
+    from itertools import product
+
+    cases = set()
+    for a, b, c, d, e, f, g, h, i in product((-1, 0, 1), repeat=9):
+        def top(x, y):
+            return a*x**3 + b*x*x*y + c*x*y*y + d*y**3
+
+        def value(x, y):
+            return top(x, y) + e*x*x + f*x*y + g*y*y + h*x + i*y + 7
+
+        for x, y in ((0, 0), (1, 0), (-1, 0), (0, 1), (1, 1)):
+            E, F, G = 3*a*x+b*y+e, 2*b*x+2*c*y+f, c*x+3*d*y+g
+            H = 3*a*x*x + 2*b*x*y + c*y*y + 2*e*x + f*y + h
+            I = b*x*x + 2*c*x*y + 3*d*y*y + f*x + 2*g*y + i
+            if 4*E*G != F*F:
+                u, v = (-I, H) if H else (1, 0)
+                assert H*u + I*v == 0
+                break
+        else:
+            assert 3*a*c == b*b and 9*a*d == b*c
+            u, v = (-b, 3*a) if a else (1, 0)
+            assert top(u, v) == 0
+            cases.add("singular")
+
+        def point(t):
+            return x + u*t, y + v*t
+
+        L, Q, C = H*u + I*v, E*u*u + F*u*v + G*v*v, top(u, v)
+        if not C:
+            if Q:
+                t = Fraction(-L, 2*Q)
+                p, q = point(t+1), point(t-1)
+                cases.add("quadratic")
+            elif L:
+                p = (x-v, y+u)
+                q = point(Fraction(value(*p)-value(x, y), L))
+                cases.add("affine")
+            else:
+                p, q = point(0), point(1)
+                cases.add("constant")
+        elif Q:
+            p, q = point(0), point(Fraction(-Q, C))
+            cases.add("tangent")
+        else:
+            r, s = (1, 0) if 2*E*u + F*v else (0, 1)
+            A = (2*E*u+F*v)*r + (F*u+2*G*v)*s
+            assert A
+            for k in (1, -1, 2):
+                B = top(k*r+u, k*s+v) - top(k*r, k*s)
+                if B:
+                    t = Fraction(-k*A, B)
+                    p = (x + k*r*t, y + k*s*t)
+                    q = (p[0] + u*t, p[1] + v*t)
+                    break
+            else:
+                raise AssertionError("all three translated cubic differences vanished")
+            cases.add("shift")
+        assert p != q and value(*p) == value(*q)
+    assert cases == {"singular", "quadratic", "affine", "constant", "tangent", "shift"}
+    print("Constructed rational collisions for 19,683 binary polynomials of degree at most three.")
+
+
 def verify_fueter_lines() -> None:
     """Check all three low-degree cases on diagonal restrictions of quintics."""
     coeffs = [Fraction(i, 3) for i in range(-4, 5)]
@@ -2132,6 +2196,7 @@ def verify_issue2_simultaneous_minima() -> None:
 
 
 def main() -> int:
+    verify_rational_cubics()
     verify_fueter_lines()
     verify_fueter_collisions()
     verify_above_tower()
