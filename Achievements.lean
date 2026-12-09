@@ -6,6 +6,7 @@ module
 
 public import ArithmeticJets.KummerFibers
 public import ArithmeticJets.FueterExponents
+public import ArithmeticJets.DedekindQuotient
 public import ArithmeticJets.CMConjugation
 public import ArithmeticJets.SkolemPositivity
 public import ArithmeticJets.RankTwoTest
@@ -21,8 +22,11 @@ public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.ArtinHolomorphic
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import ArithmeticJets.RamificationFinite
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import ArithmeticJets.RationalAbc
+public import ArithmeticJets.PluricanonicalCapacity
+public import ArithmeticJets.MellinLandau
 
 /-!
 # Flagship Proven Achievements in Arithmetic Jet Theory

@@ -81,6 +81,22 @@ import Achievements
 #print axioms ArithmeticJets.mason_stothers
 #print axioms ArithmeticJets.polynomial_flt
 
+-- Dedekind Euler products, quotient equations and regularized zeros
+#print axioms ArithmeticJets.DedekindEuler.summable_ideal_cpow
+#print axioms ArithmeticJets.DedekindEuler.dedekind_eq_ideal_tsum
+#print axioms ArithmeticJets.DedekindEuler.ideal_sieve
+#print axioms ArithmeticJets.DedekindEuler.dedekind_ne_zero
+#print axioms ArithmeticJets.DedekindEuler.dedekind_hasProd
+#print axioms ArithmeticJets.DedekindEuler.dedekind_differentiableOn
+#print axioms ArithmeticJets.DedekindEuler.extension_iff
+#print axioms ArithmeticJets.DedekindEuler.quotient_differentiableOn
+#print axioms ArithmeticJets.DedekindEuler.compositum_differentiableOn
+#print axioms ArithmeticJets.DedekindEuler.quotient_iff
+#print axioms ArithmeticJets.DedekindEuler.compositum_iff
+#print axioms ArithmeticJets.DedekindEuler.regularized_at_one
+#print axioms ArithmeticJets.DedekindEuler.regularized_zero
+#print axioms ArithmeticJets.DedekindEuler.erh_zeros_iff
+
 -- Global Wronskian attainment for primitive integer triples
 #print axioms ArithmeticJets.wronskian_linear_combination
 #print axioms ArithmeticJets.wronskian_reflection
@@ -555,6 +571,65 @@ import Achievements
 #print axioms ArithmeticJets.TraceRank.trace_rank_le_mod_prime
 #print axioms ClassGroupsAndFields.CountingFields.exists_index_le_discr
 
+-- Discriminant upper bounds and finiteness with prescribed ramification
+#print axioms ClassGroupsAndFields.CountingFields.cancel_small_factor
+#print axioms ArithmeticJets.Newton.dvd_mul_esymm
+#print axioms ArithmeticJets.Newton.dvd_pow_of_dvd_esymm
+#print axioms ArithmeticJets.Newton.dvd_pow_of_power_sums
+#print axioms ArithmeticJets.TraceRank.dvd_of_embedding_pow
+#print axioms ArithmeticJets.TraceRank.trace_matrix_dvd_of_power_sums
+#print axioms ClassGroupsAndFields.CountingFields.det_factorization_le_of_mulVec
+#print axioms ClassGroupsAndFields.CountingFields.valuation_discr_le
+#print axioms ClassGroupsAndFields.CountingFields.discr_dvd_of_support
+#print axioms ClassGroupsAndFields.CountingFields.finite_of_ramification_support
+#print axioms ClassGroupsAndFields.unramified_iff_card
+#print axioms ClassGroupsAndFields.unramified_iff_squarefree_card
+
 -- Combined field-counting equivalence
 #print axioms ClassGroupsAndFields.local_index_bound
 #print axioms ClassGroupsAndFields.statement_iff_two_bounds
+
+-- Theory Roadmap #3: SNC Polydisk & Conditional Adelic Pluricanonical Capacity
+#print axioms ArithmeticJets.PluricanonicalCapacity.unweightedPoleRadial_one
+#print axioms ArithmeticJets.PluricanonicalCapacity.singleLogRadial_one
+#print axioms ArithmeticJets.PluricanonicalCapacity.cgRadial_one
+#print axioms ArithmeticJets.PluricanonicalCapacity.cgRadial_bounds
+#print axioms ArithmeticJets.PluricanonicalCapacity.cgRadial_pos_iff
+#print axioms ArithmeticJets.PluricanonicalCapacity.singleLogRadial_pos_iff
+#print axioms ArithmeticJets.PluricanonicalCapacity.unweightedPoleRadial_pos_iff
+#print axioms ArithmeticJets.PluricanonicalCapacity.radial_weight_hierarchy
+#print axioms ArithmeticJets.PluricanonicalCapacity.unweightedPoleRadial_intervalIntegral
+#print axioms ArithmeticJets.PluricanonicalCapacity.singleLogRadial_intervalIntegral
+#print axioms ArithmeticJets.PluricanonicalCapacity.cgRadial_intervalIntegral
+#print axioms ArithmeticJets.PluricanonicalCapacity.prod_lt_one_of_nonneg_of_lt_one
+#print axioms ArithmeticJets.PluricanonicalCapacity.cg_polydisk_bound
+#print axioms ArithmeticJets.PluricanonicalCapacity.cg_polydisk_pos_iff
+#print axioms ArithmeticJets.PluricanonicalCapacity.cg_polydisk_integral_product
+#print axioms ArithmeticJets.PluricanonicalCapacity.singleLog_polydisk_tendsto_atTop
+#print axioms ArithmeticJets.PluricanonicalCapacity.unweightedPole_polydisk_tendsto_atTop
+#print axioms ArithmeticJets.PluricanonicalCapacity.singleLog_polydisk_unbounded
+#print axioms ArithmeticJets.PluricanonicalCapacity.finset_prod_le_prod
+#print axioms ArithmeticJets.PluricanonicalCapacity.cg_annulus_weight_bounds
+#print axioms ArithmeticJets.PluricanonicalCapacity.cg_submean_annulus_eval_le
+#print axioms ArithmeticJets.PluricanonicalCapacity.multiset_arch_sup_pos
+#print axioms ArithmeticJets.PluricanonicalCapacity.multiset_prod_arch_sandwich
+#print axioms ArithmeticJets.PluricanonicalCapacity.adelicLogCapacity_smul_eq
+#print axioms ArithmeticJets.PluricanonicalCapacity.adelicLogCapacity_sub_logHeight_bounds
+#print axioms ArithmeticJets.PluricanonicalCapacity.adelicLogCapacity_rat_puncture
+
+-- Theory Roadmap #4: Mellin–Landau Positivity, Sparse Hölder-Strip Sampling, & Bohr Means
+#print axioms ArithmeticJets.MellinLandau.rampMellinPrimitive_hasDerivAt
+#print axioms ArithmeticJets.MellinLandau.rampMellinPrimitive_tendsto_zero
+#print axioms ArithmeticJets.MellinLandau.ramp_mellin_integrableOn
+#print axioms ArithmeticJets.MellinLandau.ramp_mellin_integral
+#print axioms ArithmeticJets.MellinLandau.ramp_mellin_integral_nat
+#print axioms ArithmeticJets.MellinLandau.ramp_mellin_vonMangoldt_eq_neg_logDeriv_zeta
+#print axioms ArithmeticJets.MellinLandau.mellin_antitone
+#print axioms ArithmeticJets.MellinLandau.mellin_midpoint_log_convex
+#print axioms ArithmeticJets.MellinLandau.mellin_offaxis_le
+#print axioms ArithmeticJets.MellinLandau.sparseLogGrid_step_le
+#print axioms ArithmeticJets.MellinLandau.holder_strip_sampling
+#print axioms ArithmeticJets.MellinLandau.bohr_mean_cos
+#print axioms ArithmeticJets.MellinLandau.bohr_mean_tendsto
+#print axioms ArithmeticJets.MellinLandau.intervalIntegral_finset_sum
+#print axioms ArithmeticJets.MellinLandau.bohr_trig_poly_amplitude_error

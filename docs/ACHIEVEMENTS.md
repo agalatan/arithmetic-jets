@@ -18,6 +18,21 @@ This document records the main mathematical results in the manuscript and topic 
 
 ---
 
+## Finiteness for prescribed ramification in every degree
+
+Let $K$ have degree $d$ and absolute discriminant $D$. For every prime $p$, the [trace argument](../ArithmeticJets/RamificationFinite.lean) gives $v_p(D)\le 2d^2$. Thus if every prime dividing $D$ divides a fixed positive integer $m$, then $D\mid m^{2d^2}$. Hermite’s theorem gives finiteness of the set of such subfields of $\overline{\mathbb Q}$ in each degree.
+
+To see the local bound, suppose $p^{2d}$ divides $\mathrm{Tr}(xy)$ for every integral $y$. Taking $y=x^{k-1}$ controls the power sums of the conjugates of $x$. Newton’s identities imply divisibility of $k$ times the $k$-th elementary symmetric function by $p^{2d}$. For $1\le k\le d$, a Bézout identity removes $k$ at a cost of at most $d$ powers of $p$. Vieta’s formula then shows that $(x/p)^d$ is integral, so $x/p$ is integral.
+
+Write $A$ for the integral trace matrix and $r=v_p(D)$. Applying the resulting divisibility test repeatedly to each column of the adjugate shows that $p^{\max(r-2d,0)}$ divides every entry. Taking determinants in $\mathrm{adj}(A)A=\det(A)I$ gives $d\max(r-2d,0)+r\le dr$, hence the bound.
+
+The quantitative inequality remains open in general. It suffices to prove it for squarefree $m$, since replacing $m$ by its radical preserves the set of fields and can only decrease the right side.
+
+- **Lean declarations** include `cancel_small_factor`, `dvd_pow_of_power_sums`, `trace_matrix_dvd_of_power_sums`, `det_factorization_le_of_mulVec`, `valuation_discr_le`, `discr_dvd_of_support`, `finite_of_ramification_support` and `unramified_iff_squarefree_card`.
+- The [verification suite](../scripts/verify_achievements.py) checks Newton’s identity and the integer cancellation bound at small primes, including primes dividing the coefficient index.
+
+---
+
 ## Local indices at discriminant primes
 
 Let $D$ be the absolute discriminant of a number field $K$. For every prime $p$ dividing $D$, [the local index theorem](../ArithmeticJets/LocalIndex.lean) gives an automorphism of the algebraic closure whose action on the embeddings of $K$ has index between $1$ and $v_p(D)$, inclusive. The index sums $n-1$ over cycles of length $n$.
@@ -136,6 +151,31 @@ If $n=mk$ is odd, first raise both coordinates to the power $k$, then apply the 
 - **Lean 4 Kernel Declarations:** `nearCritObj`, `variational_k4_min`, `variational_k2_min`
 - **Executable CI Verification:** `verify_achievement_5_variational_and_subseq_gap` in [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 - **Manuscript Reference:** [`ArithmeticJetTheory.pdf`](../ArithmeticJetTheory.pdf) §4, Theorems 4.1(b) and 4.3
+
+---
+
+## Dedekind zeta and its quotients
+
+For every number field $K$ and $\Re(s)>1$, Lean proves
+
+$$
+\zeta_K(s)=\prod_{\mathfrak p}(1-(N\mathfrak p)^{-s})^{-1}\ne 0.
+$$
+
+The [proof](../ArithmeticJets/DedekindEuler.lean) groups ideals by norm and then removes
+multiples of each prime ideal in a finite set. Every nonunit ideal eventually disappears.
+Dominated convergence gives a limit of one for the sieved sum. This proves nonvanishing
+before any division by the zeta function.
+
+Both $\zeta_K/\zeta_k$ and $\zeta_{KM}\zeta_{K\cap M}/(\zeta_K\zeta_M)$ are holomorphic
+on this half-plane. The [quotient equations](../ArithmeticJets/DedekindQuotient.lean)
+are equivalent to entire continuation of the respective ratios. Any continuous extension of
+$(s-1)\zeta_K(s)$ takes the nonzero residue at one. Thus its positive-real-part zeros
+need only be tested in $0<\Re(s)\le 1$ with $s\ne 1$. Entire continuation and the
+critical-line assertion remain open here.
+
+- **Lean 4 Kernel Declarations:** `ideal_sieve`, `dedekind_hasProd`, `dedekind_ne_zero`, `quotient_differentiableOn`, `compositum_differentiableOn`, `quotient_iff`, `compositum_iff`, `regularized_at_one`, `erh_zeros_iff`
+- The [CI replay](../scripts/verify_achievements.py) compares Gaussian ideal counts through norm 225 after removing a ramified prime, each prime over 5, and the inert prime over 3.
 
 ---
 
@@ -440,3 +480,26 @@ its preceding index is at least $NL$. This also works for singular transitions.
 
 - **Lean 4 Kernel Declarations:** `skolemStatement_iff`, `zeroTable_spec`, `primrec_recSeqList`, `listRecurrence_eq_recSeqList`, `positivityDecision_of_finite`, `orbit_zero_backstep`
 - The CI replay checks coefficient order, padding and the strict cutoff in [the achievement suite](../scripts/verify_achievements.py). The [Lean reduction](../ArithmeticJets/SkolemProblem.lean) proves the equivalence for all inputs.
+
+---
+
+## Theory Roadmap Pillar #3: SNC Polydisk Radial Regimes & Conditional Adelic Pluricanonical Capacity (§7)
+
+In [PluricanonicalCapacity.lean](../ArithmeticJets/PluricanonicalCapacity.lean), the three logarithmic radial weight regimes at a full order $m$ boundary pole after angular integration — exponent $0$ (truly unweighted pole density $`\int_r^1 \frac{dt}{t} = -\log r`$), exponent $1$ (borderline single-logarithmic weight $`\int_r^1 \frac{dt}{t(1 - \log t)} = \log(1 - \log r)`$), and exponent $2$ (Carlson–Griffiths Poincaré weight $`c(r) = \int_r^1 \frac{dt}{t(1 - \log t)^2} = 1 - \frac{1}{1 - \log r}`$) — are compared across arbitrary codimension $s$ simple-normal-crossings polydisks $(0, 1]^s$ and coupled conditionally to `Height.logHeight`:
+
+- **Three-Weight Hierarchy & Filter Divergence on $(0, 1]^s$:** Pointwise on $(0, 1]$, $`0 \le c(r) \le \log(1 - \log r) \le -\log r`$ (e.g. $\frac{3}{4}$, $\log 4$, and $3$ at $r = e^{-3}$). Across all $s \ge 1$ and $`r \in (0, 1]^s`$, $`0 \le \prod_{j=1}^s c(r_j) < 1`$ with $`\prod_{j=1}^s c(r_j) > 0 \iff \forall j,\, r_j < 1`$ ($c(1) = 0$). By contrast, holding $`r_j \in (0, 1)`$ fixed for $`j \ne j_0`$ and sending $`r_{j_0} \to 0^+`$ (`nhdsWithin 0 (Set.Ioi 0)`) sends both $`\prod_{j=1}^s \log(1 - \log r_j)`$ and $`\prod_{j=1}^s (-\log r_j)`$ to `Filter.atTop`.
+- **Conditional Annulus Submean & Conditional Adelic `Height.logHeight` Comparison:** On any compact away-from-boundary annulus $`[r_{\min}, r_{\max}]^s \subset (0, 1]^s`$, the multi-divisor Poincaré weight lies between $`(1 - \log r_{\min})^{-2s}`$ and $`(1 - \log r_{\max})^{-2s}`$, yielding `cg_submean_annulus_eval_le` *assuming* a submean inequality on the annulus. Over any field $K$ carrying `Height.AdmissibleAbsValues K`, `adelicLogCapacity_smul_eq` proves projective scale-invariance for homogeneous archimedean families $`B_{\mathrm{arch}}`$, and `adelicLogCapacity_sub_logHeight_bounds` / `adelicLogCapacity_rat_puncture` prove the *conditional* height bound: *assuming* $`c_1 \sup_i v(x_i) \le B_{\mathrm{arch}, v}(x) \le c_2 \sup_i v(x_i)`$ at the supplied tuple $x$ (such as $[1 : c]$ on $\mathbb{P}^1(\mathbb{Q})$), `adelicLogCapacity` differs from `Height.logHeight` by at most $`(\#\mathrm{archAbsVal})\max(\lvert\log c_1\rvert, \lvert\log c_2\rvert)`$. Constructing one geometric pluricanonical section-supremum model satisfying those bounds with constants fixed uniformly across all points and tensor powers $m$ remains open.
+- **Lean 4 Kernel Declarations:** `unweightedPoleRadial`, `singleLogRadial`, `cgRadial`, `radial_weight_hierarchy`, `unweightedPoleRadial_intervalIntegral`, `singleLogRadial_intervalIntegral`, `cgRadial_intervalIntegral`, `cg_polydisk_bound`, `cg_polydisk_pos_iff`, `cg_polydisk_integral_product`, `singleLog_polydisk_tendsto_atTop`, `unweightedPole_polydisk_tendsto_atTop`, `singleLog_polydisk_unbounded`, `cg_annulus_weight_bounds`, `cg_submean_annulus_eval_le`, `adelicMulCapacity`, `adelicLogCapacity`, `adelicLogCapacity_smul_eq`, `adelicLogCapacity_sub_logHeight_bounds`, `adelicLogCapacity_rat_puncture`
+- **Executable CI Verification:** [`scripts/verify_pluricanonical_and_mellin.py`](../scripts/verify_pluricanonical_and_mellin.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
+## Theory Roadmap Pillar #4: Mellin–Landau Positivity, Sparse Hölder-Strip Sampling, & Bohr Means (§§5–6)
+
+In [MellinLandau.lean](../ArithmeticJets/MellinLandau.lean), four analytic building blocks linking the weighted LCM profile `weighted_log_lcm` to Dedekind/Riemann zeta zeros are formalized:
+
+- **Exact Mellin–LCM Ramp Transform & Zeta Link:** For all $s > 0$ and $a > 0$, $`\int_a^\infty (t^2 - a^2) t^{-s - 3}\,dt = \frac{2}{s(s + 2)} a^{-s}`$, and for $s > 1$ summing termwise against the von Mangoldt function recovers $`\sum_{n \ge 0} \Lambda(n)\int_n^\infty (t^2 - n^2)t^{-s - 3}\,dt = \frac{2}{s(s + 2)}\bigl(-\frac{\zeta'(s)}{\zeta(s)}\bigr)`$ in $\mathbb{C}$.
+- **Landau Positivity on the Domain of Integrability:** For any nonnegative kernel $F \ge 0$, wherever the respective Bochner integrals converge (`IntegrableOn`), the `[1, ∞)`-supported Mellin integral $`\sigma \mapsto \int_1^\infty F(t)t^{-\sigma}\,dt`$ is nonincreasing, the half-line Mellin integral $`M(\sigma) = \int_0^\infty F(t)t^{-\sigma}\,dt`$ satisfies midpoint log-convexity $`M((\sigma_1 + \sigma_2)/2)^2 \le M(\sigma_1)M(\sigma_2)`$, and off-axis cosine oscillations satisfy $`\lvert\int_0^\infty F(t)t^{-\sigma}\cos(\tau\log t)\,dt\rvert \le M(\sigma)`$.
+- **Local Sparse Hölder-Strip Sampling & Bohr Orthogonality:** Along $`x_k = \frac{A}{2}\log k`$ ($A > 0, k \ge 1$), local Hölder control $`\lvert Z(x + h) - Z(x)\rvert \le C e^{b x}\sqrt{h}`$ restricted to $`x \ge 0`$ and $`0 \le h \le A / 2`$ forces $`\lvert Z(x) - Z(x_k)\rvert \le C\sqrt{A/2}\,e^{(b - 1/A)x_k}`$ on $`[x_k, x_{k+1}]`$ (strictly positive exponent gain $1/A > 0$). Symmetric Bohr cosine means $`\frac{1}{2T}\int_{-T}^T \cos(\delta x)\,dx`$ equal $1$ at $\delta = 0$ and $\frac{\sin(\delta T)}{\delta T}$ ($`\le \frac{1}{T\lvert\delta\rvert} \to 0`$) for $\delta \ne 0$, extracting individual critical-line trigonometric amplitudes with explicit $O(1/T)$ error.
+- **Lean 4 Kernel Declarations:** `rampMellinPrimitive`, `rampMellinPrimitive_hasDerivAt`, `ramp_mellin_integrableOn`, `ramp_mellin_integral`, `ramp_mellin_integral_nat`, `ramp_mellin_vonMangoldt_eq_neg_logDeriv_zeta`, `mellinIciOne`, `mellinIoiZero`, `mellin_antitone`, `mellin_midpoint_log_convex`, `mellin_offaxis_le`, `sparseLogGrid`, `sparseLogGrid_step_le`, `holder_strip_sampling`, `bohrMean`, `bohr_mean_cos`, `bohr_mean_tendsto`, `bohr_trig_poly_amplitude_error`
+- **Executable CI Verification:** [`scripts/verify_pluricanonical_and_mellin.py`](../scripts/verify_pluricanonical_and_mellin.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
