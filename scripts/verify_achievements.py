@@ -45,6 +45,7 @@ import re
 import sys
 
 from verify_order_two import verify_order_two
+from verify_zilber_pink import main as verify_zilber_pink_main
 from verify_skolem import verify_skolem
 from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
@@ -942,6 +943,38 @@ def verify_achievement_6_lcm_erh_and_decoder() -> None:
     )
 
 
+def verify_center_lift() -> None:
+    """Check the central remainder and lift against local solutions with both gap signs."""
+    for n in range(1, 21):
+        for z in range(-9, 10):
+            for h in range(-9, 10):
+                rem = (z+h)**n - (z-h)**n - 2*n*h*z**(n-1)
+                assert rem % h**3 == 0 if h else rem == 0
+
+    for n in (5, 11, 17, 23, 35):
+        for c in range(9):
+            for b in range(9):
+                for k in range(9):
+                    residual = (c+3*k)**n - c**n - 3*((b+k)**n - b**n)
+                    if residual % 9 == 0:
+                        assert k % 3 == 0
+        for gap in (3, 9, 27):
+            modulus = gap**2
+            # One full residue system for M, starting high enough for both maxima.
+            for sign in (-1, 1):
+                hits = []
+                for m in range(2*gap, 2*gap + modulus):
+                    a, c = sign*m, sign*(m-3*gap)
+                    d, b = sign*(m-1), sign*(m-1-gap)
+                    assert max(abs(a), abs(c)) == 1 + max(abs(b), abs(d)) == m
+                    residual = a**n - c**n - 3*(d**n - b**n)
+                    if residual % (3*gap*modulus) == 0:
+                        assert (2*m - 2*gap - 1) % modulus == 0
+                        assert modulus + 2*gap + 1 <= 2*m
+                        hits.append(m)
+                assert hits == [gap + (modulus + 1)//2]
+
+
 def verify_proportional_centers() -> None:
     """Check strict convexity, the telescoping sum, and both endpoint orientations."""
     for n in (3, 5, 7, 9, 15):
@@ -1256,6 +1289,50 @@ def verify_difference_height() -> None:
         assert max(height(differences(t)) for t in product(quad, repeat=3)) == 2 * p
 
 
+def verify_maximal_subfields() -> None:
+    """Check norm transport and the cover reduction on a non-chain lattice."""
+    from itertools import combinations, permutations
+
+    # In Z[i] take one generator per ideal up to units, including the zero ideal.
+    # Conjugation of a+bi has canonical representative b+ai when b is positive.
+    ideals = {(a, b) for a in range(1, 21) for b in range(21)
+              if a*a + b*b <= 400} | {(0, 0)}
+    image = {(b, a) if b else (a, b) for a, b in ideals}
+    if image != ideals or (1, 2) not in image or (2, 1) not in image:
+        raise AssertionError("Gaussian conjugation lost an ideal")
+    for a, b in ideals:
+        c, d = (b, a) if b else (a, b)
+        if c*c + d*d != a*a + b*b:
+            raise AssertionError("Ideal norm changed")
+
+    # Reverse inclusions of subgroups model intermediate fields via Galois theory.
+    # A4 has maximal subgroups of composite index, so prime steps would miss covers.
+    one = tuple(range(4))
+    group = [p for p in permutations(one)
+             if sum(p[i] > p[j] for i, j in combinations(one, 2)) % 2 == 0]
+    subgroups = []
+    for order in (1, 2, 3, 4, 6, 12):
+        for rest in combinations(group[1:], order - 1):
+            h = frozenset((one, *rest))
+            if all(tuple(p[i] for i in q) in h for p in h for q in h):
+                subgroups.append(h)
+    if len(subgroups) != 10:
+        raise AssertionError("Incorrect A4 subgroup count")
+    pairs = {(h, k) for h in subgroups for k in subgroups if k <= h}
+    covers = {(h, k) for h, k in pairs if k < h and not any(k < j < h for j in subgroups)}
+    if sum(len(h) == 4 * len(k) for h, k in covers) != 4:
+        raise AssertionError("Missing composite-index maximal inclusions")
+    reached = covers | {(h, h) for h in subgroups}
+    while True:
+        step = {(h, k) for h, j in reached for m, k in covers if j == m}
+        if step <= reached:
+            break
+        reached |= step
+    if reached != pairs:
+        raise AssertionError("Cover chains do not recover all inclusions")
+    print("Gaussian norm transport and all A4 subgroup intervals verified.")
+
+
 def verify_dedekind_sieve() -> None:
     """Compare norm coefficients with direct sieving of Gaussian integers up to units."""
     limit = 225
@@ -1279,6 +1356,76 @@ def verify_dedekind_sieve() -> None:
         if coeffs != direct:
             raise AssertionError(f"Incorrect Gaussian sieve at norm {q}")
     print("Dedekind sieve verified at ramified, split and inert Gaussian primes.")
+
+
+def verify_compositum_splits() -> None:
+    """Check all ordered compositum cuts in the reversed subgroup lattice of S₄."""
+    from collections import Counter
+    from functools import lru_cache
+    from itertools import permutations
+
+    identity = tuple(range(4))
+    group = list(permutations(identity))
+
+    @lru_cache(maxsize=None)
+    def generated(generators):
+        # In a finite group, repeated right multiplication also reaches inverses.
+        seen = {identity}
+        todo = [identity]
+        while todo:
+            p = todo.pop()
+            for q in generators:
+                pq = tuple(p[i] for i in q)
+                if pq not in seen:
+                    seen.add(pq)
+                    todo.append(pq)
+        return frozenset(seen)
+
+    trivial = frozenset({identity})
+    subgroups = {trivial}
+    pending = [trivial]
+    while pending:
+        H = pending.pop()
+        for g in group:
+            if g not in H:
+                K = generated(H | {g})
+                if K not in subgroups:
+                    subgroups.add(K)
+                    pending.append(K)
+    assert len(subgroups) == 30
+
+    # Each field is represented by its fixing subgroup, reversing inclusion.
+    def meet(X, Y):
+        return generated(X | Y)
+
+    def join(X, Y):
+        return X & Y
+
+    def ratio(X, Y):
+        exponents = Counter((join(X, Y), meet(X, Y)))
+        exponents.subtract((X, Y))  # Keep negative exponents and multiplicities.
+        return exponents
+
+    cuts = strict = 0
+    for A in subgroups:
+        for B in subgroups:
+            D, L = meet(A, B), join(A, B)
+            for C in subgroups:
+                T = join(B, C)
+                if not (A <= C < D and L < T):  # D < C ≤ A and T < L in fields
+                    continue
+                U = meet(A, T)
+                assert join(U, B) == T and meet(U, B) == D
+                assert join(A, T) == L and U < D and L < T
+                assert U <= C
+                balance = ratio(A, B)
+                balance.subtract(ratio(U, B))
+                balance.subtract(ratio(A, T))
+                assert not any(balance.values())
+                cuts += 1
+                strict += int(U < C)  # C < U in fields
+    assert (cuts, strict) == (584, 24)
+    print(f"Compositum splits in S₄ verified for {cuts} cuts, including {strict} with C < U.")
 
 
 def verify_three_point_bound() -> None:
@@ -1513,6 +1660,7 @@ def main() -> int:
     verify_discriminant_transfer()
     verify_ramification_finiteness()
     verify_achievement_1_arakelov()
+    verify_zilber_pink_main()
     verify_achievement_2_q101_and_gassmann()
     verify_fueter_threshold()
     verify_order_two()
@@ -1527,7 +1675,7 @@ def main() -> int:
     verify_achievement_5_variational_and_subseq_gap()
     verify_three_gaps()
     verify_achievement_6_lcm_erh_and_decoder()
-    verify_lcm_crossings_cofinal_main()
+    verify_center_lift()
     verify_proportional_centers()
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
@@ -1536,9 +1684,12 @@ def main() -> int:
     verify_rational_zeta_factor()
     verify_artin_factors()
     verify_difference_height()
+    verify_maximal_subfields()
     verify_dedekind_sieve()
+    verify_compositum_splits()
     verify_three_point_bound()
     verify_tame_inertia()
+    verify_lcm_crossings_cofinal_main()
     verify_kummer_ratios()
     verify_two_group_count()
     verify_kummer_ramification()

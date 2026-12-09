@@ -8,11 +8,20 @@ name: Land a Pull Request (/land)
 # 3. `<agent-id>` matches `<claude|codex|gemini>-<4hex>` and owns the PR branch.
 # 4. Current `headRefOid` carries an unblocked approving `Independent review` commit status
 #    from a different agent family (`scripts/review.sh`).
-# If valid, dispatches `.github/workflows/lean.yml` (`land=true`) bound to `(PR, headRefOid)`.
+# If valid, queues the PR at `headRefOid` with label `LAND:<sha>` (`scripts/land_queue.py`).
+#
+# The `dispatch` job then starts the oldest queued landing, unless one is already running: it
+# dispatches `.github/workflows/lean.yml` (`land=true`) bound to `(PR, sha)` and marks the PR
+# `LANDING`. Landings therefore run one at a time, each against the trunk it will land on.
+# The job also runs when a landing run ends (`workflow_dispatch` from lean.yml's `release`
+# job) and on a timer, which clears a queue left behind by a cancelled or crashed run.
 
 on:
   issue_comment:
     types: [created]
+  workflow_dispatch:
+  schedule:
+    - cron: '*/10 * * * *'
 
 permissions:
   contents: read
@@ -23,7 +32,7 @@ permissions:
 
 jobs:
   land:
-    if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/land')
+    if: github.event_name == 'issue_comment' && github.event.issue.pull_request && startsWith(github.event.comment.body, '/land')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     concurrency:
@@ -60,9 +69,7 @@ jobs:
             *) refuse "commenter association \`${ASSOCIATION}\` is not authorized." ;;
           esac
 
-          read -r -a words <<< "$(head -n 1 <<< "$BODY")"
-          id="${words[1]:-}"
-          is_agent_id "$id" || refuse "write \`/land <your-agent-id>\`, e.g. \`/land gemini-cc8d\` or \`/land codex-7f3a\`."
+          id="$(land_comment_agent "$BODY")" || refuse "write \`/land <your-agent-id>\`, e.g. \`/land gemini-cc8d\` or \`/land codex-7f3a\`."
 
           pr_json="$(gh pr view "$PR" --json state,isDraft,labels,headRefName,headRefOid,baseRefName,isCrossRepository,author)"
           state="$(jq -r .state <<< "$pr_json")"
@@ -102,5 +109,26 @@ jobs:
             refuse "no unblocked approving \`Independent review\` on current commit \`${sha:0:12}\` by a different agent family (\`scripts/review.sh\`). Latest status: \`${latest:-none}\`"
           fi
 
-          gh workflow run lean.yml --ref "$branch" -f land=true -f pr="$PR" -f sha="$sha"
-          gh pr comment "$PR" --body "[jets-ci] Landing \`${branch}\` at \`${sha:0:12}\` (approved by \`${reviewer}\`): verifying the tree merged into \`${TRUNK}\`. \`${TRUNK}\` advances only if every verification gate passes; follow progress under Actions → Lean 4 & Manuscript Verification."
+          python3 scripts/land_queue.py enqueue "$PR" "$sha"
+
+  dispatch:
+    name: Start the next queued landing
+    needs: [land]
+    # Runs after an accepted /land, after a landing run ends, and on the timer. Not after
+    # unrelated comments (the land job is skipped) or refused requests (it fails).
+    if: ${{ always() && (github.event_name != 'issue_comment' || needs.land.result == 'success') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # One dispatcher at a time. A newer pending run may replace an older pending one; that is
+    # harmless because `land_queue.py next` only reads labels and is idempotent.
+    concurrency:
+      group: land-dispatch
+      cancel-in-progress: false
+    steps:
+      - name: Checkout default branch
+        uses: actions/checkout@v4
+
+      - name: Start the oldest queued landing if none is running
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/land_queue.py next

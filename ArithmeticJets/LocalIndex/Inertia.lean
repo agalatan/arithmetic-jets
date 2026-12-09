@@ -87,8 +87,7 @@ theorem exists_inertia_on_embeddings (K : Type) [Field K] [NumberField K]
   have he : RingOfIntegers.mapRingHom
       ((τ.liftNormal Ω).toAlgHom.comp ((normalClosure.algHomEquiv ℚ K Ω) ψ)).toRingHom x =
       algebraMap (𝓞 L) (𝓞 Ω) (τ • a) := by
-    apply RingOfIntegers.ext
-    exact τ.liftNormal_commutes Ω (ψ x)
+    exact RingOfIntegers.ext (τ.liftNormal_commutes Ω (ψ x))
   rw [he]
   exact hm
 
