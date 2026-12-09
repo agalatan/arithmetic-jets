@@ -65,6 +65,7 @@ public import ArithmeticJets.AdelicTransitionHeights
 public import ArithmeticJets.EffectiveFaltingsAndCosets
 public import ArithmeticJets.VojtaAndSectorBridges
 public import ArithmeticJets.LogFormsDivisorial
+public import ArithmeticJets.LogarithmicJetSmithDefects
 public import ArithmeticJets.KummerCounting
 public import ArithmeticJets.RamificationSmithArtin
 public import ArithmeticJets.AboveTower

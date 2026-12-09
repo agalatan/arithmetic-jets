@@ -2729,6 +2729,11 @@ def main() -> int:
     if verify_integral_conformal_radius_main() != 0:
         raise SystemExit(1)
     verify_kummer_ratios()
+    from verify_logarithmic_jet_smith_defects import (
+        main as verify_logarithmic_jet_smith_defects_main,
+    )
+    if verify_logarithmic_jet_smith_defects_main() != 0:
+        raise SystemExit(1)
     verify_two_group_count()
     verify_kummer_ramification()
     verify_faltings_and_vojta_main()
