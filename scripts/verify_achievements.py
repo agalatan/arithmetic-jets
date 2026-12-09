@@ -2714,6 +2714,9 @@ def main() -> int:
     if verify_frobenius_filtration_and_lifts_main() != 0:
         raise SystemExit(1)
     verify_tame_inertia()
+    from verify_two_prime_exact_minima import main as verify_two_prime_exact_minima_main
+    if verify_two_prime_exact_minima_main() != 0:
+        raise SystemExit(1)
     verify_cubic_kummer()
     verify_lcm_crossings_cofinal_main()
     from verify_integral_conformal_radius import main as verify_integral_conformal_radius_main
