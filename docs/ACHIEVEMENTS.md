@@ -969,6 +969,18 @@ Proving the conditions on the right remains open in this development.
 
 ---
 
+## Multi-Point Vandermonde Evaluation Indices, Binomial Superfactorial Determinants, and Jacobi Bialternants
+
+- **Module:** [`ArithmeticJets/MultiPointVandermondeJets.lean`](../ArithmeticJets/MultiPointVandermondeJets.lean) (`57` `sorry`-free propositions: `46` theorems and `11` lemmas).
+- **What Is Proved:**
+  1. **Exact $n$-Point Monomial Subring Index:** For any pairwise-distinct tuple $`x : \mathrm{Fin}\ n \to \mathbb{Z}`$ (`Function.Injective x`), the Newton evaluation vectors $`k \mapsto \prod_{i < j} (x_k - x_i)`$ form a lower-triangular free $\mathbb{Z}$-basis of `Subring.closure {x}`, proving the exact sublattice index $`[\mathbb{Z}^n : \mathbb{Z}[x]] = \prod_{i < k} |x_k - x_i| = |\det V(x)|`$ via a self-contained inductive lower-triangular index bijection (`lowerTriangular_vecSpanSubgroup_index`, `subring_closure_toAddSubgroup_eq_newtonSpan`, `monomialSubring_index_eq_vandermonde`, `monomialSubring_index_eq_natAbs_det_vandermonde`).
+  2. **Binomial Vandermonde Determinant, Superfactorial Divisibility, and $`\mathrm{Int}_{n-1}(\mathbb{Z})`$ Evaluation Index:** For every tuple $`x : \mathrm{Fin}\ n \to \mathbb{Z}`$, $`\det_{k, j < n}(\binom{x_k}{j}) \cdot \prod_{j < n} j! = \det V(x)`$ (`binomVandermonde_det_mul_superfactorial`, `binomVandermonde_transpose_det_mul_superfactorial`), yielding universal superfactorial divisibility $`(\prod_{j < n} j!) \mid \det V(x)`$ (`superfactorial_dvd_vandermonde_det`). Together with Pólya's binomial basis characterization of $`\mathrm{Int}_{m-1}(\mathbb{Z})`$ (`isIntValuedPoly_iff_mem_binom_span`), this proves for injective $`x : \mathrm{Fin}\ n \to \mathbb{Z}`$ the exact relative index $`[\mathrm{ev}_x(\mathrm{Int}_{n-1}(\mathbb{Z})) : \mathbb{Z}[x]] = \prod_{j < n} j!`$ (`monomial_relIndex_intValuedEvalSubgroup`), the absolute index $`[\mathbb{Z}^n : \mathrm{ev}_x(\mathrm{Int}_{n-1}(\mathbb{Z}))] = (\prod_{i < k} |x_k - x_i|) / (\prod_{j < n} j!)`$ (`intValuedEvalSubgroup_index`), and for $n \ge 1$ the consecutive-interval surjectivity characterization $`\mathrm{ev}_x(\mathrm{Int}_{n-1}(\mathbb{Z})) = \mathbb{Z}^n \iff \exists a \in \mathbb{Z},\ \mathrm{range}(x) = [a, a + n) \cap \mathbb{Z}`$ (`intValuedEvalSubgroup_eq_top_iff_consecutive`).
+  3. **Multi-Point Wronskian, Jacobi Bialternant Identity, and $`\mathrm{Int}_d(\mathbb{Z})`$ Wronskian GCD Bounds:** Replacing the top column of $V(x)$ ($`x : \mathrm{Fin}\ (n + 1) \to \mathbb{Z}`$) by $`i \mapsto f(x_i)`$ annihilates all polynomials of degree $< n$ (`multiWronskian_vanish_of_lt`, `multiWronskian_poly_eq_zero_of_degree_lt`), satisfies Jacobi's bialternant identity $`W_{n+1}(x; t \mapsto t^j) = \det V(x) \cdot h_{j-n}(x)`$ for all $j \ge n$ (`multiWronskian_jacobi_bialternant`), specializes at $n = 2$, $x = (0, a, c)$ to $(c - a) f(0) - W(f; a, c)$ (`multiWronskian_threePoint_eq`, `multiWronskian_threePoint_of_map_zero`), and satisfies the universal $`\mathrm{Int}_d(\mathbb{Z})`$ GCD divisibility lower bounds $`|\det V(x)| / \gcd(|\det V(x)|, \mathrm{lcm}_{n \le j \le d} j!) \mid \mathrm{multiWronskianGcd}(x, d)`$ and $`|\det V(x)| / \gcd(|\det V(x)|, (\prod_{r < n} r!) \cdot \mathrm{lcm}_{n \le j \le d} j!) \mid \mathrm{binomMultiWronskianGcd}(x, d)`$ (`vandermonde_div_gcd_dvd_multiWronskianGcd`, `vandermonde_div_superfac_gcd_dvd_binomMultiWronskianGcd`).
+- **Lean 4 Kernel Declarations:** `lowerTriangular_vecSpanSubgroup_index`, `subring_closure_toAddSubgroup_eq_newtonSpan`, `monomialSubring_index_eq_vandermonde`, `monomialSubring_index_eq_natAbs_det_vandermonde`, `binomVandermonde_det_mul_superfactorial`, `superfactorial_dvd_vandermonde_det`, `isIntValuedPoly_iff_mem_binom_span`, `monomial_relIndex_intValuedEvalSubgroup`, `intValuedEvalSubgroup_index`, `intValuedEvalSubgroup_eq_top_iff_consecutive`, `multiWronskian_vanish_of_lt`, `multiWronskian_jacobi_bialternant`, `multiWronskian_threePoint_eq`, `multiWronskian_eq_superfactorial_mul_binomMultiWronskian`, `vandermonde_div_gcd_dvd_multiWronskianGcd`, `vandermonde_div_superfac_gcd_dvd_binomMultiWronskianGcd`
+- **Executable CI Verification:** [`scripts/verify_multipoint_vandermonde_jets.py`](../scripts/verify_multipoint_vandermonde_jets.py) (invoked from [`scripts/verify_achievements.py`](../scripts/verify_achievements.py))
+
+---
+
 ## Rational marks from the divisor estimate
 
 The [marked-height implication](../ArithmeticJets/SharpMordell/MarkHeight.lean)
@@ -1630,6 +1642,53 @@ Euler product to an entire function. This continuation remains open.
 
 ---
 
+## Ramification Smith exponents, group-forgetting inverse reconstruction, and Plancherel Artin conductors
+
+For any finite group $G$ equipped with an antitone subgroup filtration
+$G \ge G_0 \ge G_1 \ge \cdots \ge G_L = \{1\}$ (`RamificationChain G`),
+[RamificationSmithArtin.lean](../ArithmeticJets/RamificationSmithArtin.lean) constructs by
+inductive coset interleaving an ordering $\sigma : \mathrm{Fin}\,|G| \simeq G$ satisfying
+$\#\{j < k : \sigma(j)^{-1}\sigma(k) \in G_i\} = \lfloor k / [G : G_i]\rfloor$ for every
+$0 \le i < L$ and $0 \le k < |G|$. In any such ordering, the ultrametric depth sum
+$\sum_{j < k} \#\{i < L : \sigma(j)^{-1}\sigma(k) \in G_i\}$ equals the $k$-th ramification
+Smith exponent $s_k = \sum_{i < L} \lfloor k / [G : G_i]\rfloor$. These Smith exponents satisfy
+Hilbert's discriminant identity $2\sum_{k < |G|} s_k = |G|\sum_{i < L} (|G_i| - 1)$, the exact
+step-difference formula $s_k - s_{k-1} = \#\{i < L : [G : G_i] \mid k\}$ for $k \ge 1$, and the
+group-forgetting inverse reconstruction formula
+$$|G_m| = 1 + \#\{1 \le k < |G| : m + 1 \le s_k - s_{k-1}\}$$
+for every $m \in \mathbb{N}$ (recovering $|G_m| = 1$ for $m \ge L$). Over any commutative ring $R$,
+every lower-triangular matrix whose column $j$ diagonal entry is $u_j \pi^{s_j}$ ($u_j \in R^\times$)
+and whose strict lower-triangular column $j$ entries are divisible by $\pi^{s_j}$ admits a
+lower-unitriangular left multiplier $E$ with $\det E = 1$ and `IsUnit E` such that
+$E M = \mathrm{diag}(u_0 \pi^{s_0}, \ldots, u_{n-1}\pi^{s_{n-1}})$.
+
+When each $G_i \le G$ is a normal subgroup, the $G_i$-fixed subspace $V^{G_i}$ of any
+finite-dimensional $k$-representation $\rho : G \to \mathrm{GL}(V)$ is $G$-invariant. After
+identifying `IsIrreducibleRep` with `IsSimpleModule (MonoidAlgebra k G) ρ.asModule`, every
+irreducible representation satisfies $\dim_k V^{G_i} \in \{0, \dim_k V\}$, quantizing the normalized
+local Artin conductor $a(\rho)/\dim_k V$ to the Herbrand upper-numbering slope
+$\varphi(c(\rho)) = \sum_{i < c(\rho)} |G_i| / |G_0|$ at the conductor jump index
+$c(\rho) = \#\{i < L : \rho|_{G_i} \ne \mathrm{id}\}$. Relative to a `PlancherelCatalog G k`
+(packaging a finite index type of irreducible $k$-representations that satisfies the normal-quotient
+dimension-square identity $\sum_{N \le \ker \rho_a} (\dim_k V_a)^2 = [G : N]$ for every normal
+subgroup $N \le G$), the Plancherel cumulative mass at $\varphi(m)$ equals $1 / |G_m|$ for
+$0 \le m \le L$, the jump atom mass at $\varphi(m)$ equals $1/|G_m| - 1/|G_{m-1}|$ for $1 \le m \le L$
+(and $1/|G_0|$ at $\varphi(0) = 0$), and any two normal chains of equal ambient group order with
+equal Smith exponents have identical Plancherel cumulative distribution and probability mass functions
+across all $x \in \mathbb{Q}$, even when the chain lengths differ or the groups are non-isomorphic.
+Constructively instantiating `PlancherelCatalog (DihedralGroup 4) ℂ` and
+`PlancherelCatalog (QuaternionGroup 2) ℂ` (four one-dimensional Klein characters plus the faithful
+two-dimensional complex representation in each case), the module proves
+$\neg\,\mathrm{Nonempty}(\mathrm{DihedralGroup}\,4 \simeq^\ast \mathrm{QuaternionGroup}\,2)$ while
+proving that their normal center filtrations share the exact Smith-exponent tuple
+$[0, 1, 2, 3, 5, 6, 7, 8]$ and identical Plancherel conductor atoms
+$\{0 \mapsto 1/8,\; 1 \mapsto 3/8,\; 5/4 \mapsto 1/2\}$.
+
+- **Lean 4 Kernel Declarations:** `exists_cosetBalanced_ordering`, `smithExp_eq_ultrametric_sum`, `two_mul_sum_smithExp_eq_hilbert`, `smithExp_sub_pred_eq_card_dvd`, `card_sub_eq_inverse_smithExp`, `exists_unimodular_row_diag`, `exists_unimodular_newton_diag`, `fixedSubspace_invariant_of_normal`, `isIrreducibleRep_iff_isSimpleModule`, `irred_fixedSubspace_finrank_eq`, `artinConductor_div_dim_eq_herbrandSlope`, `plancherel_cdf_at_herbrandSlope`, `plancherel_pmf_at_herbrandSlope`, `plancherel_hilbert_mean`, `plancherel_dist_eq_of_smithExp_eq`, `not_nonempty_dihedral4_mulEquiv_quaternion2`, `d4_q8_isospectral_smith_and_plancherel`
+- The standalone [verification suite](../scripts/verify_ramification_smith_artin.py) checks all 72 `#print axioms` entries in `scripts/AuditAxioms.lean` (`== 1` each), coset-balanced orderings and inverse $|G_m|$ reconstruction across 8 finite-group filtrations ($C_8$, $C_2^3$, $S_3$ full and partial inertia, $D_4$, $Q_8$ length 2 and padded length 3, and $S_4$), unimodular Newton matrix diagonalization over $\mathbb{Z}$, Wedderburn quotient completeness across all 19 normal subgroups of $D_4$, $Q_8$, $S_3$, and $S_4$, and $D_4$ vs $Q_8$ Plancherel agreement across 41 rational thresholds.
+
+---
+
 
 ## Frobenius cycles and primes of an intermediate field
 
@@ -1683,6 +1742,23 @@ Frobenius restriction along this equivalence.
 
 - **Lean 4 Kernel Declarations:** `det_single`, `det_by_orbits`, `det_perm_action`, `det_cycle_product`, `det_orbit_action`, `IsEulerFactor.permutation`
 - The [CI replay](../scripts/verify_achievements.py) compares restricted determinants with cycle products for every cyclic inertia generator and normalizing permutation on up to five letters.
+
+---
+
+## Three-site `Ext^1` jet obstructions, sub-quadratic local domains, and `depth R >= 2` interpolation
+
+Section 3 of `Jet-extensions` characterizes when pairwise difference congruences force polynomial interpolation over Noetherian local integral domains in [DepthTwoInterpolation.lean](../ArithmeticJets/DepthTwoInterpolation.lean):
+
+1. **Three-Site Fractional-Colon / `Hom` Obstruction Module (Proposition 3.1):** Over any integral domain $R$ with nonzero $a, b, a + b$, the quotient of compatible pairs `(u, v)` ($a \mid u$, $(a + b) \mid v$, $b \mid (v - u)$) modulo quadratic Newton evaluations $(as, (a + b)s + (a + b)bw)$ is canonically $R$-linearly isomorphic via $`(u, v) \mapsto ((a + b)u - av) / (ab(a + b))`$ modulo $R$ to $(R : (a, b)) / R$ (`compatQuotEquivColonQuot`). Identifying $`\mathrm{Hom}_R((a, b), R) \simeq (R : (a, b))`$ via $h \mapsto h(a)/a$ (`homPairEquivColon`) maps the restriction of $`\mathrm{Hom}_R(R, R)`$ onto $R$ (`map_homPairEquivColon_range_restrict`), giving the connecting-map cokernel isomorphism `compatQuotEquivExtOneCokernel` and vanishing (`Subsingleton`) if and only if multiplication by $a$ is injective on $R / bR$ (`subsingleton_compatQuot_iff`, `subsingleton_extOneCokernel_iff`).
+2. **Sub-Quadratic Noetherian Local Domain Counterexample $`R = (\mathbb{Q} + (X, Y)^2)_{(X, Y)^2}`$ (Proposition 3.2):** The $\mathbb{Q}$-subalgebra of $\mathbb{Q}[X, Y]$ with vanishing degree $1$ coefficients is generated by the seven monomials of degrees $2$ and $3$ (`subQuadSubalgebra_eq_adjoin`), hence Noetherian. Localizing at the origin maximal ideal yields a positive-dimensional Noetherian local domain `SubQuadLocalRing` of Mathlib $\mathrm{Ext}$-depth $< 2$ (`localRingDepth_subQuadLocalRing_lt_two`) with $X \notin R$ (`varX_notMem_range_subQuadToFrac`) and $X \mathfrak{m} \subseteq R$ (`exists_subQuadLocal_eq_varX_mul`). Inside $R$, the elements $a = X^2$, $b = Y^2$, and $c = X^2 + Y^2$ share no common nonunit divisors in pairs (`subQuad_pairwise_isRelPrime`), yet the piecewise congruence-preserving jet $D(t) = Xt^2$ ($t \in \mathfrak{m}$), $0$ ($t \notin \mathfrak{m}$) satisfies `IsJet id` (`subQuadJet_isJet`) while $abc \nmid (c D(a) - a D(c)) = -abc X$ (`subQuad_not_abc_dvd_wronskian`, `subQuad_not_poly_interpolable`).
+3. **Noetherian Local Domain $\mathrm{depth}\, R \ge 2$ Multivariate Interpolation & Exceptional Prime Removal (Theorem 3.3 & Corollary 3.4):** For any positive-dimensional Noetherian local domain $(R, \mathfrak{m})$ ($\mathfrak{m} \ne 0$), `depth_two_interpolation_equivalences` proves the equivalence of:
+   - Mathlib $\mathrm{Ext}$-depth `2 <= IsLocalRing.depth (ModuleCat.of R R)` (`two_le_localRingDepth_iff_hasDepthAtLeastTwo`), elementary colon depth `HasDepthAtLeastTwo R`, and existence of a length $2$ `RingTheory.Sequence.IsRegular` sequence in $\mathfrak{m}$ (`hasDepthAtLeastTwo_iff_hasRegularSequenceTwo`, `hasRegularSequenceTwo_iff_exists_isRegular_pair`);
+   - Finite-subset polynomial interpolation (`IsLocallyMvPolynomial`) by `MvPolynomial (Fin r) R` for every congruence-preserving map $R^r \to R$ in every finite arity $r \in \mathbb{N}$ (`hasDepthAtLeastTwo_imp_locallyMvPolynomial`), proved by establishing integrality of all rectangular-grid mixed divided differences (`mixedDivDiff_mem_range_of_hasDepthAtLeastTwo`) via associated-prime avoidance, perturbations modulo $\mathfrak{m}^\ell$, and Krull intersection (`dvd_of_eventually_mod_maximalIdeal_pow`), followed by inductive Tensor Newton grid interpolation (`exists_mvPolynomial_on_grid_of_subgrid_integral`);
+   - Universal unary three-site Wronskian divisibility $ab(a + b) \mid ((a + b) D(a) - a D(a + b))$ for every `IsJet id` map $D : R \to R$ (`locallyMvPolynomial_imp_unaryThreeSiteWronskianLaw`, `unaryThreeSiteWronskianLaw_imp_hasDepthAtLeastTwo`).
+   Furthermore, excluding any finite set of nonmaximal prime ideals from the allowed coordinate differences in separate-coordinate divisibility tests leaves the class of congruence-preserving maps unchanged without any continuity assumption (`isCoordCongruencePreserving_of_away_from_primes`, `isMultivariateCongruencePreserving_of_away_from_primes`, `isLocallyMvPolynomial_of_away_from_primes_and_depth_two`).
+
+- **Lean 4 Kernel Declarations:** `CompatTriple`, `PolyTriple`, `ColonSubmodule`, `PrincipalColonSubmodule`, `compatQuotEquivColonQuot`, `homPairEquivColon`, `extOneCokernelEquivColonQuot`, `compatQuotEquivExtOneCokernel`, `subsingleton_compatQuot_iff`, `subsingleton_extOneCokernel_iff`, `SubQuadSubalgebra`, `subQuadSubalgebra_eq_adjoin`, `SubQuadLocalRing`, `varX_notMem_range_subQuadToFrac`, `exists_subQuadLocal_eq_varX_mul`, `subQuad_pairwise_isRelPrime`, `subQuadJet`, `subQuadJet_isJet`, `subQuad_wronskian_eq_neg_abc_mul_X`, `subQuad_not_abc_dvd_wronskian`, `subQuad_not_poly_interpolable`, `HasDepthAtLeastTwo`, `HasRegularSequenceTwo`, `hasDepthAtLeastTwo_iff_hasRegularSequenceTwo`, `two_le_localRingDepth_iff_hasDepthAtLeastTwo`, `localRingDepth_subQuadLocalRing_lt_two`, `isMultivariateCongruencePreserving_iff_isCoordCongruencePreserving`, `mixedDivDiff_mul_sub_eq_sub_erase`, `mixedDivDiff_mem_range_of_hasDepthAtLeastTwo`, `hasDepthAtLeastTwo_imp_locallyMvPolynomial`, `depth_two_interpolation_equivalences`, `isCoordCongruencePreserving_of_away_from_primes`, `isLocallyMvPolynomial_of_away_from_primes_and_depth_two`
+- The [standalone replay](../scripts/verify_depth_two_interpolation.py) verifies the $\mathbb{Q}[t^2, t^3]$ fractional-colon obstruction, the $7$-generator span and Wronskian failure on $`(\mathbb{Q} + (X, Y)^2)_{(X, Y)^2}`$, rectangular-grid divided-difference recursions and perturbation congruences modulo $(X, Y)^\ell$ in arities $r = 2, 3$, sharpness of $`\ell_0 = 2`$ prime avoidance when excluding $(X) \cup (Y) \cup (X - Y)$, and $100\%$ `#print axioms` coverage.
 
 ---
 
@@ -1987,6 +2063,67 @@ Let $q$ count the index-two subgroups of a finite 2-group $G$. Then $G$ has a ge
 [TwoGroupCount.lean](../ArithmeticJets/TwoGroupCount.lean) starts with a minimal generating set. Omitting one element leaves a subgroup contained in a maximal subgroup of index two. Its sign character distinguishes the omitted generator from all the others. Products over distinct subsets give distinct characters, and each nontrivial character is determined by its kernel. The second bound labels the cosets so that the identity coset has label zero. The permutations of the generators determine the stabilizer of zero, recovering the subgroup even when it is not normal.
 
 The proof uses `exists_separating_generators`, `pow_card_le_characters`, `card_characters_le`, `index_count_of_generators`, `exists_generators_card_le` and `index_count_le`. The [verification suite](../scripts/verify_achievements.py) enumerates all subgroups of three groups of order eight and of the trivial group.
+
+---
+
+## Sharp rigidity for square periods
+
+Let $f:\mathbb N\to\mathbb Z$ satisfy $p\mid f(n+p^2)-f(n)$ for every prime $p$ and every $n\ge0$.
+Then
+
+$$
+\limsup_{n\to\infty}\frac{\log(1+|f(n)|)}{\sqrt n}<1
+\quad\implies\quad
+f(n)=P(n)\text{ for all }n\ge0\text{ and some }P\in\mathbb Q[X].
+$$
+
+At equality there are continuum many nonpolynomial solutions, even with a limit.
+This proves the global square-period case of §4 over the integers. Only the first congruence at each prime is used. The finite-window threshold is a separate problem.
+
+**A recurrence with polynomial coefficients.**
+In [PrimorialRecurrence.lean](../ArithmeticJets/PrimorialRecurrence.lean), put
+$M(x)=\prod_{p^2\le x}p$. The prime number theorem gives $\log M(x)\sim\sqrt x$.
+Choose $0\le c<1$ and $B\ge0$ with $|f(n)|\le\exp(B+c\sqrt n)$.
+Set $\delta=(1-c)/5$, fix $K\delta>2$ with integral $K$, and take
+$D=K^2$, $N=K(L+1)$ and $A=\lfloor\exp(\delta\sqrt N)\rfloor$ for sufficiently large $L$.
+
+Use $D$ rows of $L+1$ coefficients from $[0,A]\cap\mathbb Z$ to form
+$G_0=0$ and $G_{i+1}(n)=nG_i(n)+P_i(E)f(n)$, where $E$ is forward shift and $\deg P_i\le L$.
+There are more arrays than the $M(N)^N$ possible residue vectors of the first $N$ outputs.
+Subtract two colliding arrays. The resulting $P_i$ are not all zero. With $x=\max(N,n)$,
+
+$$
+|G_D(n)|\le x^{2D}(L+1)A\max_{0\le j\le L}|f(n+j)|
+\le \exp((c+4\delta)\sqrt x)<M(x).
+$$
+
+Thus the first $N$ outputs vanish. Every $G_i$ inherits the congruences, so all primes $p\le\sqrt n$ divide the next output by comparison with the earlier zero at $n-p^2$. Induction gives $G_D=0$ everywhere.
+
+**A fixed recurrence by commuting shifts.**
+[ShiftContraction.lean](../ArithmeticJets/ShiftContraction.lean) takes the first nonzero row $Q$ and a common bound $R$ for the degrees and coefficient sums in absolute value of all rows and $XQ'$.
+Write $T=4R+4$. The identity
+
+$$
+[Q(E)^m,n]=m(EQ'(E))Q(E)^{m-1}
+$$
+
+gives $2^m|Q(E)^mf(n)|\le H$ when $Tm\le n$, $n+Rm\le U$ and $|f|\le H$ on $[0,U]$.
+Induct on $m$, working backwards from $G_D=0$ through the Horner identities at each step.
+On $[Tm,2Tm]$ take $U=(2T+R)m$. Subexponential growth permits $H=2^m-1$ for large $m$.
+Integrality forces vanishing. To extend every interval one place to the right, apply the next power at the new index minus $\deg Q$. All terms except the leading one already vanish. Repeating this step makes a fixed power annihilate a tail.
+
+A shift absorbs the finite prefix. Factor the annihilator as $(X-1)^r B_0$ with $B_0(1)\ne0$.
+For arbitrarily large primes avoiding $B_0(1)$, period collapse gives $p\mid\Delta^rf(n)$.
+Hence $\Delta^rf=0$ over the integers, and Newton interpolation concludes the proof.
+
+**Equality.**
+[SquareEndpoint.lean](../ArithmeticJets/SquareEndpoint.lean) enumerates rational polynomials $P_n$.
+At step $n$ solve the required congruences for the least residue modulo $M(n)$.
+One freely chosen bit selects either the first two or the next two positive translates.
+At least one avoids $P_n(n)$. This diagonal construction recovers each bit from the value at its own index, and $M(n)\le f(n)<5M(n)$ gives the asserted limit.
+
+The main declarations are `square_limsup_rigidity`, `sharp_square_rigidity`, `horner_contraction`, `widen_windows`, `fixed_recurrence` and `square_endpoint`.
+The [integer replay](../scripts/verify_sharp_rigidity.py) checks commutators, prefix divisors and the endpoint choices.
 
 ---
 

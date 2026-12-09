@@ -72,6 +72,7 @@ from verify_pole_gaps import verify_pole_gaps
 from verify_pole_generators import verify_pole_generators
 import verify_simultaneous_minima
 from verify_smoothed_lcm import verify_smoothed_lcm
+from verify_sharp_rigidity import verify_sharp_rigidity
 from verify_square_jet_modulus import verify_square_jet_modulus
 from verify_kernel_deficit import verify_kernel_deficit
 from verify_certificates import (
@@ -2650,6 +2651,9 @@ def main() -> int:
     verify_pole_gaps()
     verify_pole_generators()
     verify_achievement_4_depth1_vs_depth2()
+    from verify_depth_two_interpolation import main as verify_depth_two_interpolation_main
+    if verify_depth_two_interpolation_main() != 0:
+        raise SystemExit(1)
     verify_small_prime_gaps()
     verify_dyadic_prime_boxes()
     verify_fueter_values()
@@ -2686,6 +2690,9 @@ def main() -> int:
     verify_quotient_orders()
     verify_artin_factors()
     verify_artin_orbits()
+    from verify_ramification_smith_artin import main as verify_ramification_smith_artin_main
+    if verify_ramification_smith_artin_main() != 0:
+        raise SystemExit(1)
     verify_artin_transport()
     from verify_adelic_transition_heights import main as verify_adelic_transition_heights_main
     if verify_adelic_transition_heights_main() != 0:
@@ -2720,6 +2727,8 @@ def main() -> int:
     verify_two_group_count()
     verify_kummer_ramification()
     verify_faltings_and_vojta_main()
+    from verify_multipoint_vandermonde_jets import main as verify_multipoint_vandermonde_jets_main
+    verify_multipoint_vandermonde_jets_main()
     verify_field_count_reductions()
     from verify_continuous_frobenius_nogo import main as verify_continuous_frobenius_nogo_main
     verify_continuous_frobenius_nogo_main()
@@ -2745,6 +2754,7 @@ def main() -> int:
     verify_docs_lean_declarations()
     verify_issue2_simultaneous_minima()
     verify_smoothed_lcm()
+    verify_sharp_rigidity()
     verify_square_jet_modulus()
     verify_kernel_deficit()
     if verify_hankel_and_theta.main() != 0:
