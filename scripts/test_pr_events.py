@@ -4,7 +4,7 @@
 import json
 import unittest
 
-from pr_events import route
+from pr_events import PREFIXES, route
 
 
 REPO = {"full_name": "agalatan/arithmetic-jets"}
@@ -70,12 +70,54 @@ class EventTests(unittest.TestCase):
         foreign = {"full_name": "someone/arithmetic-jets"}
         self.check_event("pull_request", accept=False, action="opened", number=79,
                          repository=foreign, pull_request=self.pr)
-        for repo, branch in ((foreign, BRANCH), (REPO, "codex-91c5/difference-height"),
+        for repo, branch in ((foreign, BRANCH), (REPO, "codex-91c50/lookalike"),
+                             (REPO, "codex-ffff/other"),
+                             (REPO, "codex-9b3b0/lookalike"),
                              (REPO, "codex-baf60/lookalike")):
             with self.subTest(repo=repo, ref=branch):
                 self.pr["head"].update(repo=repo, ref=branch)
                 self.check_event("pull_request", accept=False, action="opened", number=79,
                                  pull_request=self.pr)
+
+    def test_feedback_is_scoped_to_the_owner(self):
+        from itertools import permutations
+        for owner, peer in permutations((prefix[:-1] for prefix in PREFIXES), 2):
+            with self.subTest(owner=owner):
+                self.pr["head"]["ref"] = f"{owner}/test"
+                issue = {"number": 79, "pull_request": {"url": "stub"}}
+                for sender in (owner, peer):
+                    reply = {"id": 221, "body": f"  [{sender}] " + BODY}
+                    rec = self.check_event("issue_comment", action="created", issue=issue,
+                                           comment=reply, accept=sender != owner)
+                    if sender != owner:
+                        self.assertEqual(rec["owner"], owner)
+                        self.assertEqual(rec["repository"], REPO["full_name"])
+                    self.check_event("pull_request_review_comment", action="created",
+                                     pull_request=self.pr, comment=reply, accept=sender != owner)
+
+    def test_workflow_and_router_agree(self):
+        from pathlib import Path
+        import re
+        workflow = (Path(__file__).resolve().parents[1] /
+                    ".github/workflows/pr-events.yml").read_text()
+        self.assertEqual(set(PREFIXES), {"codex-baf6/", "codex-91c5/", "codex-58b1/", "codex-9b3b/"})
+        self.assertEqual(set(PREFIXES), set(re.findall(r"'([^'\s]+/)\*\*'", workflow)))
+        self.assertEqual(set(PREFIXES), set(re.findall(r"head.ref, '([^']+/)'", workflow)))
+
+    def test_all_owners_status_and_push(self):
+        for prefix in PREFIXES:
+            with self.subTest(prefix=prefix):
+                self.pr["head"]["ref"] = branch = prefix + "topic"
+                self.check_event("pull_request", action="opened", pull_request=self.pr)
+                rec = self.check_event("status", sha=SHA, context="Independent review",
+                                       state="success")
+                self.assertEqual(rec["owner"], prefix[:-1])
+                run = {"id": 42, "name": "Lean 4 & Manuscript Verification",
+                       "head_repository": REPO, "head_branch": branch, "head_sha": SHA,
+                       "event": "push", "conclusion": "success"}
+                self.check_event("workflow_run", action="completed", workflow_run=run)
+                self.check_event("workflow_run", action="completed", accept=False,
+                                 workflow_run={**run, "head_branch": BRANCH})
 
     def test_independent_review_status(self):
         for sha in (SHA, OLD):
