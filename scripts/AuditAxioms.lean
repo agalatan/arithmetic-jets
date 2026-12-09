@@ -967,6 +967,57 @@ import Achievements
 #print axioms ArithmeticJets.RankTwo.hasZero_iff
 #print axioms ArithmeticJets.RankTwo.hasZero_correct
 
+-- Deficit series and quantitative Möbius rigidity for the signed quadratic kernels
+#print axioms ArithmeticJets.Kernel.theta_errors
+#print axioms ArithmeticJets.Kernel.theta_block
+#print axioms ArithmeticJets.Kernel.count_block
+#print axioms ArithmeticJets.Kernel.primeWeight_scale
+#print axioms ArithmeticJets.Kernel.reciprocal_cubes
+#print axioms ArithmeticJets.Kernel.sum_divisor_bound
+#print axioms ArithmeticJets.Kernel.inversion_bound
+#print axioms ArithmeticJets.Kernel.gap_at_one
+#print axioms ArithmeticJets.Kernel.deficit_series
+#print axioms ArithmeticJets.Kernel.prime_budget
+#print axioms ArithmeticJets.Kernel.prime_deficit
+#print axioms ArithmeticJets.Kernel.block_budget
+#print axioms ArithmeticJets.Kernel.prime_tail_deficit
+#print axioms ArithmeticJets.Kernel.mass_ramp
+#print axioms ArithmeticJets.Kernel.rampSum_pad
+#print axioms ArithmeticJets.Kernel.mass_rampSum
+#print axioms ArithmeticJets.Kernel.sum_ramp_formula
+#print axioms ArithmeticJets.Kernel.mass_rampSum_mul
+#print axioms ArithmeticJets.Kernel.mass_ramp_limit
+#print axioms ArithmeticJets.Kernel.mass_rampSum_limit
+#print axioms ArithmeticJets.Kernel.mass_gap_limit
+#print axioms ArithmeticJets.Kernel.knotWeight_eq
+#print axioms ArithmeticJets.Kernel.sum_knots_le_mass
+#print axioms ArithmeticJets.Kernel.mass_gap
+#print axioms ArithmeticJets.Kernel.mass_add_endpoint
+#print axioms ArithmeticJets.Kernel.hasSum_knots
+#print axioms ArithmeticJets.Kernel.divisor_variation
+#print axioms ArithmeticJets.Kernel.moebius_rigidity
+#print axioms ArithmeticJets.Kernel.missing_squarefree
+#print axioms ArithmeticJets.Kernel.cardinal_deficit
+#print axioms ArithmeticJets.Kernel.cardinal_height
+#print axioms ArithmeticJets.Kernel.slope_rampSum
+#print axioms ArithmeticJets.Kernel.slope_gap
+#print axioms ArithmeticJets.Kernel.sum_floor_jump
+#print axioms ArithmeticJets.Kernel.slope_gap_jump
+#print axioms ArithmeticJets.Kernel.slope_gap_one
+#print axioms ArithmeticJets.Kernel.slope_gap_prime
+#print axioms ArithmeticJets.Kernel.gap_two
+#print axioms ArithmeticJets.Kernel.sum_primeWeight_le
+#print axioms ArithmeticJets.Kernel.prime_charge
+#print axioms ArithmeticJets.Kernel.charge_two
+#print axioms ArithmeticJets.Kernel.coeff_one_le
+#print axioms ArithmeticJets.Kernel.positive_charge
+#print axioms ArithmeticJets.Kernel.odd_square_budget
+#print axioms ArithmeticJets.Kernel.squarefree_count
+#print axioms ArithmeticJets.Kernel.knotMass_nonneg
+#print axioms ArithmeticJets.Kernel.gap_of_knotMass
+#print axioms ArithmeticJets.Kernel.variation_eq
+#print axioms ArithmeticJets.Kernel.local_variation
+
 -- Signed quadratic kernels for the weighted LCM
 #print axioms ArithmeticJets.Smoothed.shape_deriv
 #print axioms ArithmeticJets.Smoothed.slope_antitone
