@@ -86,7 +86,7 @@ Run `node scripts/lcm_crossings.js` to check the bound through ten million. The 
 
 ## Artin Euler products
 
-Lean proves convergence to a nonzero value for every finite-dimensional complex representation in the half-plane $\Re(s)>1$. [Determinant bound and proof](docs/ACHIEVEMENTS.md#artin-products-over-finite-primes) · [Lean](ArithmeticJets/ArtinProduct.lean)
+Lean proves the Euler product is holomorphic and nonzero for every finite-dimensional complex representation in the half-plane $\Re(s)>1$. [Determinant bound and proof](docs/ACHIEVEMENTS.md#artin-products-over-finite-primes) · [Lean](ArithmeticJets/ArtinHolomorphic.lean)
 
 ## Theory Roadmap (Next Analytic Formalization Targets)
 

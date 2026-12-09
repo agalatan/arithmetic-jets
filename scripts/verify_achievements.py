@@ -78,6 +78,21 @@ def verify_fueter_collisions() -> None:
         if n == 61:
             assert len(seen) == 61**2
     assert cubic > 0
+    # Small stand-ins for the two independent strict cutoffs in boxTest.
+    def box_test(lower, radius, ceiling):
+        odds = [n for n in range(lower, min(2*radius, ceiling)) if n % 2]
+        side = range(-radius, radius+1)
+        for n in odds:
+            values = {a**n + 3*b**n for a in side for b in side}
+            if len(values) != len(side)**2:
+                return odds, False
+        return odds, True
+
+    assert box_test(3, 30, 3) == ([], True)
+    assert box_test(3, 30, 4) == ([3], False)
+    assert box_test(7, 5, 20) == ([7, 9], True)
+    assert box_test(7, 3, 20) == ([], True)
+    assert box_test(7, 5, 9) == ([7], True)
     print(f"Fueter–Pólya height checks passed, including {cubic} primitive cubic collisions.")
 
 
@@ -461,6 +476,21 @@ def verify_achievement_4_depth1_vs_depth2() -> None:
     print("[4/9] Depth-1 vs Depth-2 transition verified: 12*binom(x,4) & CuspRing vs 24 | Delta^4 in Z[X]")
 
 
+def verify_minimal_exponents() -> None:
+    """Check that the proposed test exponents cover every odd n by divisibility."""
+    for threshold in range(2, 32):
+        minimal = []
+        for n in range(threshold, 2*threshold**2 + 1):
+            if n % 2 == 0:
+                continue
+            divisors = [d for d in range(1, n) if n % d == 0]
+            if len(divisors) == 1 or (n < threshold**2 and max(divisors) < threshold):
+                minimal.append(n)
+            assert any(n % d == 0 for d in minimal)
+        if threshold == 10:
+            assert 15 in minimal and 11 in minimal and 33 not in minimal
+
+
 def verify_achievement_5_variational_and_subseq_gap() -> None:
     def phi(k_ord: int, x: float) -> float:
         return 2.0 * x + (8.0 * x) / (k_ord * (x * x - 1.0))
@@ -509,6 +539,48 @@ def verify_achievement_5_variational_and_subseq_gap() -> None:
         f"[5/9] Variational & subsequence gap verified: C_*(2)={c2_opt:.6f} < 6.67, "
         f"C_*(4)={c4_opt:.6f}"
     )
+
+
+def verify_three_gaps() -> None:
+    """Replay the lifted gap and both coefficient shifts on signed integers."""
+    def v3(x):
+        assert x
+        v = 0
+        while x % 3 == 0:
+            v += 1
+            x //= 3
+        return v
+
+    for n in (1, 3, 5, 9, 15, 27):
+        for x in range(-18, 19):
+            assert (x**n - x) % 3 == 0
+            for y in range(-18, x):
+                if x % 3 and (x-y) % 3 == 0:
+                    assert v3(x**n - y**n) == v3(x-y) + v3(n)
+
+    counts = [0, 0, 0]
+    seen = {}
+    for a in range(-80, 81):
+        for b in range(-80, 81):
+            bucket = seen.setdefault(a**3 + 3*b**3, [])
+            for c, d in bucket:
+                if math.gcd(math.gcd(a, b), math.gcd(c, d)) != 1:
+                    continue
+                assert (a-c) % 3 == 0 and a != c and b != d
+                if a % 3 == 0:
+                    k = v3(math.gcd(a, c))
+                    assert v3(d-b) >= 3*k - 1 - v3(3)
+                    counts[0] += 1
+                elif b % 3 == d % 3 == 0:
+                    k = v3(math.gcd(b, d))
+                    assert v3(a-c) >= 3*k + 1 - v3(3)
+                    counts[1] += 1
+                else:
+                    assert v3(a-c) == 1 + v3(d-b)
+                    counts[2] += 1
+            bucket.append((a, b))
+    assert counts == [216, 62, 156]
+    print(f"Three-adic gap checks passed for {sum(counts)} primitive cubic collisions.")
 
 
 def verify_achievement_6_lcm_erh_and_decoder() -> None:
@@ -726,10 +798,13 @@ def verify_artin_factors() -> None:
         dimension = sum(cycles)
         for q in (2, 3, 4, 5, 7, 9, 11, 13):
             for sign in (-1, 1):
-                z = Fraction(sign, q**2)
-                det = math.prod(1 - z**m for m in cycles)
-                if det == 0 or abs(det - 1) > (2**dimension - 1) * abs(z):
-                    raise AssertionError((cycles, z, det))
+                majorant = Fraction(2**dimension - 1, q**2)
+                for exponent in (2, 3, 5, 8):
+                    z = Fraction(sign, q**exponent)
+                    det = math.prod(1 - z**m for m in cycles)
+                    pointwise = (2**dimension - 1) * abs(z)
+                    if det == 0 or not abs(det - 1) <= pointwise <= majorant:
+                        raise AssertionError((cycles, z, det))
     print("Artin determinant bounds verified on permutation cycles.")
 
 
@@ -878,7 +953,9 @@ def main() -> int:
     verify_achievement_2_q101_and_gassmann()
     verify_achievement_3_finite_rigidity_and_dead_zone()
     verify_achievement_4_depth1_vs_depth2()
+    verify_minimal_exponents()
     verify_achievement_5_variational_and_subseq_gap()
+    verify_three_gaps()
     verify_achievement_6_lcm_erh_and_decoder()
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()

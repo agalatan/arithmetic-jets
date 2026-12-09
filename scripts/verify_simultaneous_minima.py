@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import math
 import sys
+from fractions import Fraction
 
 FAILURES: list[str] = []
 
@@ -158,6 +159,69 @@ def psi30(z: int, n: int) -> int:
     return z // n + z // (30 * n) - z // (2 * n) - z // (3 * n) - z // (5 * n)
 
 
+def p76_norm_bounds() -> tuple[Fraction, Fraction, int]:
+    """Enclose the degree-76 sup norm by exact Bernstein subdivision on t=4x(1-x)."""
+    # Q(t) = 4^34 P(x) = t^25 (1-t)^4 (4-5t)^4 (8-9t) (16-44t+29t²)^2.
+    coeff = [0] * 25 + [1]
+    for factor in [[1, -1]] * 4 + [[4, -5]] * 4 + [[8, -9]] + [[16, -44, 29]] * 2:
+        out = [0] * (len(coeff) + len(factor) - 1)
+        for i, a in enumerate(coeff):
+            for j, b in enumerate(factor):
+                out[i + j] += a * b
+        coeff = out
+    n = len(coeff) - 1
+    # t^i has degree-n Bernstein coefficients binom(j,i)/binom(n,i).
+    bern = [sum(Fraction(coeff[i] * math.comb(j, i), math.comb(n, i))
+                for i in range(j + 1)) for j in range(n + 1)]
+    upper = Fraction(198206296289, 10**39)
+    stack = [(bern, 0)]
+    leaves = 0
+    while stack:
+        row, depth = stack.pop()
+        if max(map(abs, row)) <= upper * 4**34:
+            leaves += 1
+            continue
+        if depth >= 40:
+            raise ArithmeticError("P_76 norm bound not certified")
+        # de Casteljau at 1/2. Keep both halves, including their common endpoint.
+        left, right = [row[0]], [row[-1]]
+        while len(row) > 1:
+            row = [(a + b) / 2 for a, b in zip(row, row[1:])]
+            left.append(row[0])
+            right.append(row[-1])
+        stack.extend([(left, depth + 1), (right[::-1], depth + 1)])
+
+    u = Fraction(240830829259, 10**12)
+    lower = abs(u**25 * (1 - 4*u)**4 * (1 - 5*u)**4 * (2 - 9*u) * (29*u*u - 11*u + 1)**2)
+    v = 4 * u
+    if abs(sum(a * v**i for i, a in enumerate(coeff))) != 4**34 * lower:
+        raise ArithmeticError("P_76 change of variable failed at the witness")
+    if not 0 < lower <= upper:
+        raise ArithmeticError("P_76 witness outside the norm enclosure")
+    return lower, upper, leaves
+
+
+def verify_p76() -> None:
+    """Certify both endpoints without floating point or a logarithm oracle."""
+    lower, upper, leaves = p76_norm_bounds()
+    check(leaves == 23, "P_76 subdivision count in the manuscript")
+    lo_text, hi_text = "0.839319005277", "0.839319005278"
+    lo, hi = Fraction(lo_text), Fraction(hi_text)
+
+    def exp_sum(rate: Fraction) -> Fraction:
+        x = 76 * rate / 64
+        if not 0 < x < 1:
+            raise ValueError("the exponential tail estimate requires 0 < x < 1")
+        return sum(x**j / math.factorial(j) for j in range(21))
+
+    # From term 21 on the successive ratios are at most 1/22.
+    tail = Fraction(22, 21 * math.factorial(21))
+    check(upper * (exp_sum(lo) + tail)**64 < 1, "P_76 lower rate endpoint")
+    check(lower * exp_sum(hi)**64 > 1, "P_76 upper rate endpoint")
+    print(f"  Aparicio P_76: {lo_text} < rate < "
+          f"{hi_text} ({leaves} Bernstein intervals)")
+
+
 def checkbox_two() -> None:
     print("=== Checkbox 2: zeta-free lower bounds ===")
 
@@ -225,29 +289,10 @@ def checkbox_two() -> None:
     # (i) 1D integer-polynomial integrals int_0^1 P(x)^(2k) dx in L(2kd+1)^(-1) Z_{>=1}
     #     are capped by -log t_Z([0,1]) < 0.865 < c30, since the integer Chebyshev
     #     constant satisfies t_Z([0,1]) > 0.4213 (Pritsker, Flammang); the explicit
-    #     degree-76 integer polynomial P_76 below realises the rate 0.8393;
+    #     degree-76 integer polynomial P_76 has rate between 0.839319005277 and 0.839319005278;
     # (ii) shifted Hilbert/Gram determinants det(1/(A+i+j+1)) give at most ~0.4962 t^3
     #      in single-step form.
-    def aparicio_p76(x: float) -> float:
-        u = x * (1.0 - x)
-        return (
-            (u ** 25)
-            * ((2.0 * x - 1.0) ** 8)
-            * ((5.0 * x * x - 5.0 * x + 1.0) ** 4)
-            * (9.0 * x * x - 9.0 * x + 2.0)
-            * ((29.0 * u * u - 11.0 * u + 1.0) ** 2)
-        )
-
-    # Rigorous lower bound on the rate: P_76 is symmetric about 1/2, and Markov's inequality
-    # |P'| <= 2 * 76^2 * ||P|| on [0, 1] gives ||P|| <= grid_max / (1 - 76^2 * h) for mesh h.
-    mesh = 500_000
-    h_step = 0.5 / mesh
-    p76_grid = max(abs(aparicio_p76(i * h_step)) for i in range(mesh + 1))
-    p76_sup_upper = p76_grid / (1.0 - 76 * 76 * h_step)
-    p76_rate = -math.log(p76_sup_upper) / 76.0
-    check(0.839 < p76_rate < C30, "1D integer-polynomial Aparicio P_76 rate (Markov-certified)")
-    print(f"  1D integer-poly barrier (Aparicio deg 76): certified rate >= {p76_rate:.6f}, "
-          f"cubic = {2 * p76_rate / 3:.6f} < (2/3) c30")
+    verify_p76()
 
     n = 300
     best = 0.0
