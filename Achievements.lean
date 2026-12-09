@@ -6,6 +6,7 @@ module
 
 public import ArithmeticJets.KummerFibers
 public import ArithmeticJets.FueterGaps
+public import ArithmeticJets.FueterValues
 public import ArithmeticJets.FueterExponents
 public import ArithmeticJets.DedekindQuotient
 public import ArithmeticJets.CMConjugation
