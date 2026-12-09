@@ -210,6 +210,21 @@ absolute convergence. The nonvanishing of each determinant permits inversion.
 
 ---
 
+## How divisibility by three constrains a collision
+
+Consider a primitive integer solution of $a^n-c^n=3(d^n-b^n)$ with odd $n$, distinct input pairs and largest absolute coordinate $H$. Write $v=v_3(n)$. Odd powers preserve every residue class modulo three, so $a$ and $c$ agree modulo three. [FueterThree.lean](../ArithmeticJets/FueterThree.lean) gives three cases.
+
+- If $3^k$ divides both $a$ and $c$, with $k\ge 1$, then $3^{kn-1-v}$ divides $d-b$.
+- If $3^k$ divides both $b$ and $d$, with $k\ge 1$, then $3^{kn+1-v}$ divides $a-c$.
+- Otherwise $v_3(a-c)=1+v_3(d-b)$, even when three divides the exponent.
+
+In the first two cases, primitivity prevents the other pair from sharing a factor of three. Lifting the exponent on that pair removes exactly $v$ powers from the divisibility bound. Since both differences are nonzero and have absolute value at most $2H$, these cases require $3^{n-1-v}\le 2H$. This strengthens the size obstruction on those residue classes. It leaves large solutions and the third case open.
+
+- **Lean 4 Kernel Declarations:** `odd_pow_mod_three`, `three_dvd_pow_gap`, `three_gap_descent`, `first_pair_descent`, `second_pair_descent`, `three_collision_size`, `three_gap_shift`
+- The verification suite checks all three cases on primitive cubic collisions and tests the lifting identity for several odd exponents.
+
+---
+
 ## Rational collisions of odd powers
 
 For odd $n \ge 3$, consider $a^n+3b^n=c^n+3d^n$ over $\mathbb{Q}$. A collision of distinct inputs is exactly a solution with no vanishing two-term subsum after moving all terms to the left. Indeed, odd powers are injective, and a nonzero mixed cancellation would make $3$ a rational $n$-th power.

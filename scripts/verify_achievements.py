@@ -516,6 +516,48 @@ def verify_achievement_5_variational_and_subseq_gap() -> None:
     )
 
 
+def verify_three_gaps() -> None:
+    """Replay the lifted gap and both coefficient shifts on signed integers."""
+    def v3(x):
+        assert x
+        v = 0
+        while x % 3 == 0:
+            v += 1
+            x //= 3
+        return v
+
+    for n in (1, 3, 5, 9, 15, 27):
+        for x in range(-18, 19):
+            assert (x**n - x) % 3 == 0
+            for y in range(-18, x):
+                if x % 3 and (x-y) % 3 == 0:
+                    assert v3(x**n - y**n) == v3(x-y) + v3(n)
+
+    counts = [0, 0, 0]
+    seen = {}
+    for a in range(-80, 81):
+        for b in range(-80, 81):
+            bucket = seen.setdefault(a**3 + 3*b**3, [])
+            for c, d in bucket:
+                if math.gcd(math.gcd(a, b), math.gcd(c, d)) != 1:
+                    continue
+                assert (a-c) % 3 == 0 and a != c and b != d
+                if a % 3 == 0:
+                    k = v3(math.gcd(a, c))
+                    assert v3(d-b) >= 3*k - 1 - v3(3)
+                    counts[0] += 1
+                elif b % 3 == d % 3 == 0:
+                    k = v3(math.gcd(b, d))
+                    assert v3(a-c) >= 3*k + 1 - v3(3)
+                    counts[1] += 1
+                else:
+                    assert v3(a-c) == 1 + v3(d-b)
+                    counts[2] += 1
+            bucket.append((a, b))
+    assert counts == [216, 62, 156]
+    print(f"Three-adic gap checks passed for {sum(counts)} primitive cubic collisions.")
+
+
 def verify_achievement_6_lcm_erh_and_decoder() -> None:
     # A. Verify clean & shifted all-k RH LCM inequalities across 1 <= k <= 5000
     k_max = 5000
@@ -884,6 +926,7 @@ def main() -> int:
     verify_achievement_4_depth1_vs_depth2()
     verify_minimal_exponents()
     verify_achievement_5_variational_and_subseq_gap()
+    verify_three_gaps()
     verify_achievement_6_lcm_erh_and_decoder()
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()

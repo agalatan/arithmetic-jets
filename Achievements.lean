@@ -9,6 +9,7 @@ public import ArithmeticJets.FueterExponents
 public import ArithmeticJets.CMConjugation
 public import ArithmeticJets
 public import ArithmeticJets.SkolemProblem
+public import ArithmeticJets.FueterThree
 public import ArithmeticJets.Flags
 public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.FueterSearch
