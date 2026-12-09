@@ -280,6 +280,139 @@ quotient of $Z$ at $1+it$. This is impossible. At $t=0$ the residue is nonzero.
 
 ---
 
+## Direct quadratic kernels for the weighted LCM
+
+For [issue #2](https://github.com/agalatan/arithmetic-jets/issues/2) put
+$`S(t)=\sum_{1\le j<t}(2j+1)\log \mathrm{lcm}(1,\ldots,j)`$.
+[Lean proves](../ArithmeticJets/SmoothedLcm.lean) both bounds for integers in the indicated ranges.
+
+$$
+S(t)\ge\frac{33}{50}t^3-\frac{1301}{400}t^2\quad(t\ge16),
+\qquad S(t)>\frac23t^3-t^2\sqrt t\quad(1\le t\le21513).
+$$
+
+The second conclusion uses the previous small cases below 16. For the remaining interval it suffices to check
+$`t-(t/150+1301/400)^2>0`$ at the two endpoints by concavity.
+At 21514 this comparison fails. That says nothing about failure of the LCM inequality itself.
+
+### Impose the bound after summation
+
+Take signed weights $a_d$ for $1\le d\le D$ and $Q>0$, with $\sum_d a_d/d=0$.
+Let $`K(v)=\sum_{1\le j\le v}(1-j^2/v^2)`$ for $v>0$.
+The certificate requires only
+
+$$
+G(y)=\sum_d a_d K(y/d)\le Q(1-y^{-2})\qquad(y\ge1).
+$$
+
+For the [Lean certificate](../ArithmeticJets/SmoothedKernel.lean), $Q=1200$, $D=16$ and $a_d=d z_d$, with
+
+$$
+z=(1200,-600,-400,0,-240,147,-87,-34,0,43,-6,-15,-51,15,57,-29).
+$$
+
+At seven, $\sum_d a_d\lfloor 7/d\rfloor=1473>1200$.
+Thus the step-function test in [the earlier construction](SimultaneousMinima.tex) would discard this certificate. The earlier cubic coefficient was $0.620606\ldots$.
+
+The [integer check](../ArithmeticJets/SmoothedFloor.lean) covers $1\le n\le192$ by kernel reduction. For $n\ge d$, putting $r=n-d\lfloor n/d\rfloor$ gives
+
+$$
+6d\left(n^2 K(n/d)-\frac{2n^3}{3d}+\frac{n^2}{2}\right)
+=-d^2n+r(d-r)(6n+d-2r).
+$$
+
+The absolute value on the right is at most $d^2n$ since $r(d-r)\le d^2/4$.
+Consequently the tail from $N\ge D$ follows whenever
+$`M=Q+\frac12\sum_d a_d\ge0`$ and $`\sum_d |a_d|d/6+Q\le MN`$.
+Here $\sum_d a_d=-2277$ and $\sum_d |a_d|d=63925$, so $N=193$ works.
+Between consecutive integer knots the slack multiplied by $y^2$ is affine in $y^2$.
+New terms vanish at the right endpoint, giving [all intermediate scales](../ArithmeticJets/SmoothedScale.lean).
+
+### From the certificate to the cubic
+
+Apply the certificate at $y=t/u$, multiply by $t^2\Lambda(u)$ and sum over $1\le u\le t$.
+The [divisor transform](../ArithmeticJets/SmoothedTransform.lean) uses $`\sum_{u\mid m}\Lambda(u)=\log m`$ to give
+
+$$
+Q S(t)\ge t^2\sum_d a_d W(t/d),\qquad
+W(x)=\sum_{1\le m\le x}(1-m^2/x^2)\log m.
+$$
+
+For $x\ge1$, the summand $f(u)=(1-u^2/x^2)\log u$ is concave on $[1,x]$ and vanishes at both ends.
+On each cell $[a,b]$ of length at most one the secant bounds the integral from below.
+Integrating the two endpoint tangents on their respective half-cells bounds the excess over the trapezoid by
+$`(b-a)^2(f'(a)-f'(b))/8`$.
+These [errors telescope](../ArithmeticJets/SmoothedTrapezoid.lean).
+With $\theta=x-\lfloor x\rfloor$, the sum exceeds the composite trapezoid by
+$`(1-\theta)f(\lfloor x\rfloor)/2\le\theta(1-\theta)/2`$, using $\log x/x\le1/2$.
+The integral is $`x(2\log x/3-8/9)+1-1/(9x^2)`$ and the derivative drop is $`1-1/x^2+2\log x/x`$.
+This proves the [uniform estimate](../ArithmeticJets/SmoothedError.lean)
+
+$$
+\frac34\le W(x)-x\left(\frac23\log x-\frac89\right)\le\frac98.
+$$
+
+The reciprocal moment cancels both common cubic terms. Center the interval at $15/16$ to obtain, for every integer $t\ge D$,
+
+$$
+S(t)\ge At^3-Bt^2,\qquad
+A=-\frac{2}{3Q}\sum_d\frac{a_d}{d}\log d,\qquad
+B=\frac{3\sum_d|a_d|-15\sum_d a_d}{16Q}.
+$$
+
+Here $\sum_d|a_d|=9431$. Factoring the log moment into six prime logs and bounding them by rational Taylor estimates gives $A\ge33/50$ in Lean.
+
+### Larger certificates and verification
+
+The [exact Python replay](../scripts/verify_smoothed_lcm.py) checks the small certificate independently and two [larger integer vectors](../scripts/smoothed_lcm.txt). In each block the first integer is $Q$, followed by $z_1,\ldots,z_D$. It accumulates the jumps $\sum_{d\mid n}a_d$ and their second moments, then uses the same tail inequality. Rational enclosures for the logarithms come from 16 terms of the series for twice the inverse hyperbolic tangent with a geometric tail after reduction to $[1,2]$.
+
+| Support limit | Tail from | Lower bound for $A$ | Upper bound for $B$ | Strict target interval |
+|---:|---:|---:|---:|---:|
+| 16 | 193 | 0.66 | 3.2525 | 16 to 21,513 |
+| 60 | 2,988 | 0.66366 | 10 | 200 to 100,000 |
+| 880 | 382,959 | 0.666029 | 187 | 50,000 to 1,825,000 |
+
+Each cubic bound holds for every integer $t\ge D$. The last two rows are exact rational certificates outside Lean. Their overlapping intervals give a second proof through 1,825,000 together with the small cases. The earlier [crossing scan](LcmCrossings.tex) reaches ten million by a different method.
+
+To search, maximize $A$ subject to the integer knot constraints and the reciprocal moment, adding violated knots after each solve. Round $a_d/d$ on a common grid, restore the moment at index one and increase $Q$ as needed. Only the resulting integers enter verification. No solver or floating-point comparisons are needed in CI.
+
+- **Lean 4 Kernel Declarations:** `smoothed_lcm_target`, `smoothed_lcm_lower`, `sqrt_margin`, `weighted_log_lcm_cubic`, `weighted_log_lcm_lower`, `sum_log_by_multiples`, `weighted_log_uniform`, `shape_sum_error`, `trapezoid_sum`, `trapezoid_cell`, `kernel_dilated`, `kernel_endpoint`, `prefix_verified`, `checkRamps_sound`, `step_overshoot`, `weight_moments`, `log_margin`, `ramp_scale`, `ramp_tail`, `ramp_error`
+- Run `python3 scripts/verify_smoothed_lcm.py` or the [achievement suite](../scripts/verify_achievements.py).
+
+### Why one fixed kernel cannot finish the argument
+
+The following additional obstruction is a written proof. Write $H(y)=y^2-1-y^2G(y)/Q\ge0$. Then
+
+$$
+\frac23-A=\int_1^\infty H(y)y^{-4}\,dy
+=\sum_{n\ge2}\frac{4H(n)}{(n^2-1)(4n^2-1)}.
+$$
+
+Indeed $K(v)=2v/3+O(1)$ by monotone rectangles. Integrate first to a common cutoff $R\ge D$.
+After substituting $v=y/d$, the integral from 1 to $R$ of each $K(y/d)y^{-2}$ equals
+$`d^{-1}((2/3)\log(R/d)+C+O(d/R))`$ with the same $C$.
+The zero reciprocal moment cancels the divergent part and $C$.
+For the series, interpolate $H$ linearly in $y^2$ on each unit interval.
+The function supported on $[n-1,n+1]$ with knot values $0,1,0$ has integral against $y^{-4}$ equal to the displayed coefficient, by integrating its two affine pieces. All terms are nonnegative and $H(1)=0$.
+
+In fact let $b=a_1/Q\le1$. For any prime $p>\max(D,2)$ the slope in $y^2$ drops by $b$ at $p$.
+Since both adjacent knot values are nonnegative,
+$`b\le H(p)(1/(2p-1)+1/(2p+1))`$.
+The knot at two contributes $4(1-b)/15$ since $H(2)=3(1-b)$.
+Using $`\sum_{n\ge3}1/(n(n^2-1))=1/12`$ now gives
+
+$$
+\frac23-A\ge\sum_{p>\max(D,2),\ p\ \mathrm{prime}}\frac{1}{p(p^2-1)}>0.
+$$
+
+The open step is to construct a family whose deficit and quadratic loss work together.
+For example, on every large block $T\le t\le4T$, it would suffice to find $D\le T$ with
+$`2/3-A\le1/(4\sqrt T)`$ and $`B<\sqrt T/2`$.
+This would make $`(2/3-A)t+B<\sqrt t`$ throughout the block. The finite certificates supply no such uniform construction.
+
+
+---
+
 ## 7. Carlson–Griffiths / Poincaré Pluricanonical Capacity: Eliminating the Puncture Loss
 
 - **Context & Problem Solved:** Unweighted archimedean $L^{2/m}$ mass constraints $`\int_{X_v(\mathbb{C})} \lvert\omega_v\rvert^{2/m} \le 1`$ (as in Alpöge's `HasUnitMass` / `C.mass` specification) force logarithmic pluricanonical forms into $`H^0(X_v, m(K_X + D) - D)`$, incurring a $-\frac{1}{2}\log\log c$ deficit as $P = 1/c \to D$ on $\mathbb{P}^1 \setminus \{0, 1, \infty\}$ because the radial integral $`\int_\varepsilon^1 \frac{dr}{r(1 - \log r)} = \log(1 - \log\varepsilon)`$ diverges as $\varepsilon = 1/c \to 0^+$. Introducing the Carlson–Griffiths / Poincaré log-singular weight $`\prod_{i=1}^r (1 - \log\lVert s_i\rVert)^{-2}`$ makes the critical radial primitive bounded by $1$ uniformly across all $c \ge 1$, recovering $`h_{K_X + D}(P) + O(1)`$ with zero puncture loss.
