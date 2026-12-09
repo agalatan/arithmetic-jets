@@ -1,0 +1,288 @@
+% docs/TheoryRoadmap.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs}
+\usepackage[a4paper,margin=26mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{xcolor,fancyhdr}
+\definecolor{blue}{HTML}{145980}
+\definecolor{deep}{HTML}{142F44}
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue,pdftitle={Theory roadmap: four formal pillars}]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\LARGE\sffamily\bfseries\color{deep}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\normalfont\large\sffamily\bfseries\color{blue}}{\thesubsection}{.6em}{}
+\newtheoremstyle{result}{9pt}{7pt}{\itshape}{}{\color{deep}\bfseries}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{blue} Theory roadmap}
+\fancyhead[R]{\small\sffamily\color{blue} Research note \quad / \quad December 2026}
+\fancyfoot[R]{\sffamily\small\color{deep}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{1.05em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2.5em}
+\raggedbottom
+\widowpenalty=10000\clubpenalty=10000
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\N}{\mathbb N}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do.}
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\newcommand{\route}[2]{\par\medskip\noindent{\sffamily\bfseries\color{blue}#1}\quad #2\par}
+\newcommand{\leanref}[1]{\par\noindent{\small\sffamily\color{blue}Lean:}\ {\small #1}\par}
+\begin{document}
+\noindent{\huge\sffamily\bfseries\color{deep} Theory roadmap: four formal pillars\par}
+\medskip
+\noindent A companion to the four roadmap items of \file{README.md}
+and Sections~4--7 of \emph{Arithmetic Jet Theory}. All four pillars are
+now formalized, in the modules \file{HankelRigidity},
+\file{MinkowskiTheta}, \file{PluricanonicalCapacity} and
+\file{MellinLandau} under \file{ArithmeticJets/}. The first pillar is extended by \file{FiniteRigidityBootstrap}. For each pillar this note
+states exactly what the Lean declarations prove, gives the short
+mathematical argument, and records what is still missing.
+
+\route{Scope.}{The formalized statements are elementary. The deep
+endpoints of the roadmap are \emph{not} claimed: the full $0.4832$
+finite rigidity theorem, separation of arithmetically equivalent fields
+by theta series, capacity estimates on projective varieties, and the
+analytic converse of $\mathrm{ERH}(\zeta_K)$. Each section ends with
+what is open.}
+
+\section{Hankel rigidity}\label{tr:hankel}
+
+Write $\Delta f(x)=f(x+1)-f(x)$, let $E$ be the shift, and let
+$\mathrm{newtonPoly}(f,r)(x)=\sum_{j<r}\Delta^jf(0)\binom xj$.
+
+\begin{proposition}[Finite polynomiality]\label{tr:poly}
+For $f:\N\to\Z$ and $r,N\in\N$, $\Delta^rf(x)=0$ for all $x+r\le N$
+if and only if $f(x)=\mathrm{newtonPoly}(f,r)(x)$ for all $x\le N$.
+\end{proposition}
+\begin{proof}
+Newton's forward formula $f(x)=\sum_{j\le x}\Delta^jf(0)\binom xj$
+holds for every $x$. If $\Delta^rf$ vanishes on the window then so do
+the $\Delta^jf(0)$ with $r\le j\le N$. Conversely
+$\Delta^r\binom xj=\binom x{j-r}$ vanishes for $j<r$.
+\end{proof}
+\leanref{\lean{newton_forward_expansion}, \lean{finite_poly_iff}}
+
+\begin{proposition}[Period collapse modulo $p$]\label{tr:collapse}
+Let $Q=(X-1)^rB\in\Z[X]$ with $Q(E)f(y)=0$ whenever
+$y+r+\deg B\le N$, suppose $p\mid f(y+p^k)-f(y)$ whenever $y+p^k\le N$,
+and suppose $p\nmid B(1)$. If $r+\deg B+p^k\le N+1$, then
+$p\mid\Delta^rf(x)$ for every $x+r\le N$. If
+$x_0+2r+\deg B+p^k\le N+1$, then $p$ divides the determinant of the
+contiguous $(r+1)\times(r+1)$ Hankel matrix $(f(x_0+i+j))_{i,j\le r}$.
+\end{proposition}
+\begin{proof}
+Over $\F_p$ the sequence is killed by $\bar Q$ and by
+$X^{p^k}-1=(X-1)^{p^k}$. Since $\bar B(1)\ne0$, a B\'ezout identity
+for the monic-reduced factors transfers the annihilation by $(X-1)^r$
+to the overlap window. Periodic extension modulo $p$ propagates it to
+the whole window. A sequence killed by $(E-1)^r$ modulo $p$ has Hankel
+matrices of rank at most $r$ over $\F_p$.
+\end{proof}
+\leanref{\lean{period_collapse}, \lean{period_collapse_full_window},
+\lean{hankel_minor_dvd}}
+
+\begin{corollary}[CRT and archimedean rigidity]\label{tr:crt}
+Let $S$ be a finite set of primes with $p\nmid B(1)$, with mod-$p$
+periods $p^{k_p}$ as above, and with $N'+\deg B+p^{k_p}\le N+1$ for
+$p\in S$. If $|\Delta^rf(x)|<\prod_{p\in S}p$ for all $x+r\le N'$, then
+$\Delta^rf$ vanishes there, every contiguous $(r+1)\times(r+1)$ Hankel
+determinant starting at $x_0+2r\le N'$ vanishes, and
+$f=\mathrm{newtonPoly}(f,r)$ on $\{0,\ldots,N'\}$.
+\end{corollary}
+\leanref{\lean{crt_rigidity}}
+
+\begin{proposition}[Matrix recurrence constant]\label{tr:lambda}
+With $V_2(s)=\frac{2}{3s}\bigl(1+2^{-1/2}-2(1-s/2)^{3/2}\bigr)$, the
+value at $s_0=1056/1369\in(2/3,1)$ satisfies
+$V_2(s_0)/\sqrt{1+s_0}>0.483213>\sqrt2/3$.
+\end{proposition}
+\begin{proof}
+$1-s_0/2=(29/37)^2$, so $(1-s_0/2)^{3/2}=(29/37)^3$ is rational. Rational
+enclosures $1.4142135<\sqrt2<1.414214$ and
+$\sqrt{1+s_0}<492442891/370000000$ give the bound. The supremum over
+$(2/3,1)$ is $0.4832138\ldots$, attained near $s=0.77235$, so the
+certificate margin is below $10^{-6}$.
+\end{proof}
+\leanref{\lean{lambda_mat_two_gt}}
+
+\begin{theorem}[Rigidity bootstrap]\label{tr:bootstrap}
+Let $k\ge1$ and let $f:\N\to\Z$ satisfy $p\mid f(n+p^k)-f(n)$ for every
+prime $p$ and every $n$. If $\log(1+|f(n)|)\le\varepsilon\,n^{1/(k(k+1))}$
+for every $\varepsilon>0$ and all large $n$, then $f$ agrees on $\N$ with a
+polynomial in $\Q[X]$. Explicit finite-window versions hold with
+$P_0\ge5184$, $L=2P_0^{k+1}$ and $P_1=60P_0^{k+1}$.
+\end{theorem}
+\begin{proof}[Sketch]
+Box pigeonhole on $\{0,\ldots,A\}^{L+1}$ gives a short integer
+recurrence $Q$ of small $\ell^1$ norm. Writing $Q=(X-1)^rB$, the Hasse
+derivative gives $0<|B(1)|\le2^{\deg Q}\|Q\|_1$, so few primes divide
+$B(1)$. The bound $2^{\lfloor P/6\rfloor}<\prod_{p\le P}p$ for $P\ge5184$
+then feeds Corollary~\ref{tr:crt}.
+\end{proof}
+\leanref{\lean{pigeonhole_int_recurrence}, \lean{stripped_eval_one_abs_le},
+\lean{finite_interval_polynomial_rigidity}, \lean{global_subexponential_polynomial_rigidity}}
+
+\route{Still missing.}{The exponent $1/(k(k+1))$ in
+Theorem~\ref{tr:bootstrap} is weaker than the sharp threshold of
+Section~4 of the manuscript. The coupling with centered Jensen bounds and
+the projected $2\times2$ covolume estimate, which would give the full
+finite rigidity theorem at constant $0.4832$, is also open.}
+
+\section{Minkowski theta profiles}\label{tr:theta}
+
+For a finite set $S\subset\R$ of squared lengths and weights $w$, put
+$\Theta_{S,w}(t)=\sum_{\ell\in S}w(\ell)e^{-\pi t\ell}$.
+
+\begin{proposition}[Laplace uniqueness]\label{tr:laplace}
+If all weights are nonzero and $\Theta_{S_1,w_1}(t)=\Theta_{S_2,w_2}(t)$
+for all $t\ge T_0$, then $S_1=S_2$ and $w_1=w_2$ on $S_1$. If the data
+differ, the profiles differ for all $t$ beyond an explicit real cutoff.
+\end{proposition}
+\begin{proof}
+Subtract and let $\ell$ be the smallest exponent with nonzero net weight
+$w$. Then $e^{\pi t\ell}(\Theta_1-\Theta_2)(t)\to w$ as $t\to\infty$,
+and the remaining terms are bounded by an explicit exponential.
+\end{proof}
+\leanref{\lean{thetaProfile_ne_zero_of_nonempty}, \lean{theta_profile_unique},
+\lean{theta_eventually_ne_of_ne}, \lean{theta_separation_witness}}
+
+\begin{proposition}[Basis invariance]\label{tr:basis}
+For $G\in M_n(\R)$ and $U\in\mathrm{GL}_n(\Z)$, the lattices $G\Z^n$ and
+$GU\Z^n$ coincide, $U$ maps the shell $\{|GUv|^2\le R\}$ bijectively
+onto $\{|Gw|^2\le R\}$, and every truncated theta sum is unchanged.
+\end{proposition}
+\leanref{\lean{sq_length_spectrum_gl_invariant}, \lean{trunc_theta_gl_invariant}}
+
+By contrast, the sup norm is not orthogonally invariant. In
+$\Q(\sqrt{101})$, for a proper ideal lattice $I_r$ whose valuation at
+the prime above $101$ is odd, the first $\ell^\infty$ minimum is $1$ in
+one integral basis and $10$ in a unimodularly equivalent one
+(Achievement~2 of \file{docs/ACHIEVEMENTS.md}). The full ring of
+integers has coefficient lattice $\Z^2$ and minimum $1$ in either
+basis. With the cumulative covolumes $C_j=\bigl(\prod_{i\le j}M_i\bigr)/V_j^{\,n}$
+one has
+$\frac1n\log(C_j/C_{j-1})=\log\bigl(M_j^{1/n}V_{j-1}/V_j\bigr)$, which
+is the logarithm of the transition height of Section~6.1 of the
+manuscript.
+\leanref{\lean{arakelov_cumul_covolume_step}}
+
+\route{Still missing.}{An explicit pair of arithmetically equivalent
+fields whose trace-form lattices have different squared-length spectra.
+Proposition~\ref{tr:laplace} would then separate their theta series.}
+
+\section{Pluricanonical capacity on polydisks}\label{tr:cg}
+
+For $0<r\le1$ compare the radial primitives of the weights
+$(1-\log t)^{-p}\,dt/t$ for $p=0,1,2$:
+$-\log r$, $\log(1-\log r)$, and the Carlson--Griffiths value
+$c(r)=1-1/(1-\log r)$.
+
+\begin{proposition}[Weight hierarchy and polydisk bounds]\label{tr:poly-cg}
+For $0<r\le1$, $0\le c(r)\le\log(1-\log r)\le-\log r$. For every $s\ge1$
+and $r\in(0,1]^s$,
+\[
+  0\le\prod_{j=1}^sc(r_j)<1,
+\]
+with $\prod_jc(r_j)>0$ if and only if $r_j<1$ for all $j$. If $r_j<1$ is
+fixed for $j\ne j_0$, then both $\prod_j\log(1-\log r_j)$ and
+$\prod_j(-\log r_j)$ tend to $+\infty$ as $r_{j_0}\to0^+$.
+\end{proposition}
+\begin{proof}
+$1-\log r\ge1$ gives $0\le c(r)<1$, with $c(1)=0$. The other two
+primitives are positive for $r<1$ and tend to $+\infty$ at $0$.
+\end{proof}
+\leanref{\lean{radial_weight_hierarchy}, \lean{cg_polydisk_bound},
+\lean{cg_polydisk_pos_iff}, \lean{singleLog_polydisk_tendsto_atTop},
+\lean{unweightedPole_polydisk_tendsto_atTop}}
+
+Two further statements are proved with explicit hypotheses. On a compact
+annulus, if $u\cdot\mathrm{vol}\le\mathrm{mass}$ (the submean inequality)
+and the weighted Carlson--Griffiths mass satisfies
+$\mathrm{mass}\cdot(1-\log r_{\min})^{-2s}\le1$, then
+$u\le(1-\log r_{\min})^{2s}/\mathrm{vol}$. The submean inequality alone
+does not bound the mass: $r_{\min}=\mathrm{vol}=1$, $u=\mathrm{mass}=2$
+satisfies it. For $[1:c]$ the adelic capacity differs
+from $\log c$ by at most the logarithms of the supplied archimedean
+comparison constants. Uniformity of those constants is not proved.
+\leanref{\lean{cg_submean_annulus_eval_le}, \lean{adelicLogCapacity_rat_puncture}}
+
+\route{Still missing.}{Poisson averaging over SNC polydisk covers of a
+projective $n$-fold, and uniform archimedean comparison constants. The
+Carlson--Griffiths metric differs from a smooth one pointwise by an
+unbounded term, so any uniform statement concerns averaged quantities.}
+
+\section{Mellin--Landau positivity}\label{tr:mellin}
+
+\begin{proposition}[Ramp transform]\label{tr:ramp}
+For real $s>0$ and $a>0$,
+$\int_a^\infty(t^2-a^2)\,t^{-s-3}\,dt=\frac{2}{s(s+2)}\,a^{-s}$. For real
+$s>1$,
+\[
+  \sum_{n\ge1}\Lambda(n)\int_n^\infty(t^2-n^2)\,t^{-s-3}\,dt
+  =\frac{2}{s(s+2)}\Bigl(-\frac{\zeta'}{\zeta}(s)\Bigr).
+\]
+\end{proposition}
+\begin{proof}
+A primitive is $-t^{-s}/s+a^2t^{-s-2}/(s+2)$. The series converges and
+can be summed termwise for $s>1$.
+\end{proof}
+\leanref{\lean{ramp_mellin_integral}, \lean{ramp_mellin_vonMangoldt_eq_neg_logDeriv_zeta}}
+
+Since $S(t)=\sum_{n<t}\Lambda(n)(t^2-n^2)$
+(\file{docs/SimultaneousMinima.tex}), this is the Mellin transform of
+the weighted LCM sum.
+
+\begin{proposition}[Landau positivity]\label{tr:landau}
+Let $F\ge0$. Wherever the integrals converge:
+$\sigma\mapsto\int_1^\infty F(t)t^{-\sigma}dt$ is nonincreasing; the
+integral $M(\sigma)=\int_0^\infty F(t)t^{-\sigma}dt$ satisfies
+$M(\frac{\sigma_1+\sigma_2}2)^2\le M(\sigma_1)M(\sigma_2)$; and
+$\bigl|\int_0^\infty F(t)t^{-\sigma}\cos(\tau\log t)\,dt\bigr|\le M(\sigma)$.
+\end{proposition}
+\begin{proof}
+On $[1,\infty)$, $t^{-\sigma}$ is nonincreasing in $\sigma$. The middle
+inequality is Cauchy--Schwarz. The last bound is the triangle inequality.
+\end{proof}
+\leanref{\lean{mellin_antitone}, \lean{mellin_midpoint_log_convex}, \lean{mellin_offaxis_le}}
+
+\begin{proposition}[Sparse sampling in a H\"older strip]\label{tr:holder}
+Suppose $|Z(x+h)-Z(x)|\le Ce^{bx}\sqrt h$ whenever $x\ge0$ and
+$0\le h\le A/2$, with $A>0$. Let $x_k=\frac A2\log k$ for $k\ge1$. Then
+for $x\in[x_k,x_{k+1}]$,
+$|Z(x)-Z(x_k)|\le C\sqrt{A/2}\;e^{(b-1/A)x_k}$.
+\end{proposition}
+\begin{proof}
+$x_{k+1}-x_k=\frac A2\log(1+1/k)\le\frac A{2k}=\frac A2e^{-2x_k/A}\le\frac A2$.
+Apply the hypothesis at $x_k\ge0$ with $h=x-x_k$.
+\end{proof}
+\leanref{\lean{sparseLogGrid_step_le}, \lean{holder_strip_sampling}}
+
+\begin{proposition}[Bohr mean values]\label{tr:bohr}
+For real $\delta$ and $T>0$, $\frac1{2T}\int_{-T}^T\cos(\delta x)\,dx$
+is $1$ if $\delta=0$ and $\sin(\delta T)/(\delta T)$ otherwise, of
+absolute value at most $1/(T|\delta|)$. For a finite cosine polynomial
+$\sum_ia_i\cos(\omega_ix)$ with distinct positive frequencies,
+$\frac1T\int_{-T}^T\bigl(\sum_ia_i\cos(\omega_ix)\bigr)\cos(\omega_{i_0}x)\,dx$
+recovers $a_{i_0}$ with an explicit $O(1/T)$ error. The factor $1/T$
+rather than $1/(2T)$ compensates for the mean $\frac12$ of
+$\cos^2$.
+\end{proposition}
+\leanref{\lean{bohr_mean_cos}, \lean{bohr_mean_tendsto}, \lean{bohr_trig_poly_amplitude_error}}
+
+\route{Still missing.}{Landau's theorem itself (a Dirichlet integral
+with nonnegative kernel is singular at its real abscissa), applied to
+$S(t)-\frac23t^3+Ct^{5/2}$. That step would give the converse direction
+from the target to RH, and similarly for $\zeta_K$.}
+
+\end{document}
