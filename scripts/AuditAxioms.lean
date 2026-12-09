@@ -472,6 +472,26 @@ import Achievements
 #print axioms ArithmeticJets.MinkowskiTheta.arakelov_theta_covolume_step
 #print axioms ArithmeticJets.MinkowskiTheta.arakelov_cumul_covolume_step
 
+-- Integer tests for global and eventual nonnegativity
+#print axioms ArithmeticJets.OrderTwo.roots_test
+#print axioms ArithmeticJets.OrderTwo.nonreal_test
+#print axioms ArithmeticJets.OrderTwo.parity_all
+#print axioms ArithmeticJets.OrderTwo.parity_late
+#print axioms ArithmeticJets.OrderTwo.parity_roots
+#print axioms ArithmeticJets.OrderTwo.int_neg_primrec
+#print axioms ArithmeticJets.OrderTwo.int_sub_primrec
+#print axioms ArithmeticJets.OrderTwo.int_le_primrec
+#print axioms ArithmeticJets.OrderTwo.surd_primrec
+#print axioms ArithmeticJets.OrderTwo.lane_primrec
+#print axioms ArithmeticJets.OrderTwo.test_primrec
+#print axioms ArithmeticJets.OrderTwo.algorithm_primrec
+#print axioms ArithmeticJets.OrderTwo.surd_correct
+#print axioms ArithmeticJets.OrderTwo.lane_correct
+#print axioms ArithmeticJets.OrderTwo.positivityOrderTwo_of_test
+#print axioms ArithmeticJets.OrderTwo.lane_test
+#print axioms ArithmeticJets.OrderTwo.test_correct
+#print axioms ArithmeticJets.OrderTwo.positivityOrderTwo
+
 -- SkolemWave
 #print axioms ArithmeticJets.Skolem.wave_difference
 #print axioms ArithmeticJets.Skolem.wave_order

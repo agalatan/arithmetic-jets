@@ -382,6 +382,55 @@ positivity on tame inputs. The equivalence alone supplies none of those algorith
 | 9 and 10 | Apply the simple-dominant procedures from conjunct 6 to the list recurrences covered by conjunct 8. |
 | 3 and 5 | These are precisely the two remaining obligations. |
 
+### Integer decisions for global and eventual nonnegativity
+
+The [order-two theorem](../ArithmeticJets/OrderTwoPositivity.lean) specializes the archived
+`PositivityOrderFive` by changing only the length bound from five to two. For equal-length
+coefficient and initial lists with nonzero constant characteristic coefficient, it gives
+two primitive recursive Boolean tests. They decide whether all terms are nonnegative and
+whether all sufficiently late terms are nonnegative. Orders three through five remain open
+in this formalization.
+
+Write $x_{n+2}=a x_n+b x_{n+1}$ with $a\ne0$. At negative discriminant $b^2+4a<0$,
+only the zero solution qualifies. Otherwise a nonnegative tail would have to be strictly
+positive, since a zero preceded by a positive term forces a negative successor.
+The ratios $r_n=x_{n+1}/x_n$ would decrease by
+
+$$
+r_n-r_{n+1}=\frac{(r_n-b/2)^2-(b^2+4a)/4}{r_n}.
+$$
+
+The first ratio of the positive tail bounds all later denominators from above. This gives
+a fixed positive decrement, impossible for an infinite sequence of positive ratios.
+
+For real roots, test each parity $y_n=x_{2n+j}$ separately. Put $t=b^2+2a$,
+$D=t^2-4a^2$ and let $A\ge B>0$ be the two roots of $X^2-tX+a^2$.
+Writing $w=y_1-B y_0$, the normalized increments are
+
+$$
+\frac{y_{n+1}}{B^{n+1}}-\frac{y_n}{B^n}
+=\frac{w}{B}\left(\frac AB\right)^n.
+$$
+
+Thus global nonnegativity on this parity is equivalent to $y_0\ge0$ and $w\ge0$.
+Eventual nonnegativity holds exactly when this global test passes or $w>0$.
+This also covers $A=B$. The program determines the sign of
+$2w=2y_1-t y_0+y_0\sqrt D$ by comparing signs before squaring.
+It uses a fixed number of integer operations, with no search over indices.
+
+```lean
+-- Example.lean
+import ArithmeticJets.OrderTwoPositivity
+open ArithmeticJets.OrderTwo
+
+#eval algorithm false ([-1, 2], [-3, -2])  -- false, x n = n - 3
+#eval algorithm true  ([-1, 2], [-3, -2])  -- true
+```
+
+- **Lean 4 Kernel Declarations:** `roots_test`, `nonreal_test`, `parity_roots`, `surd_correct`, `algorithm_primrec`, `test_correct`, `positivityOrderTwo`
+- **Verification.** [The integer replay](../scripts/verify_order_two.py) checks 7,644 recurrences and four special cases, including sign changes after $10^{100}$ steps. The finite comparisons are regression tests. The infinite conclusions follow from the Lean proofs.
+
+
 ### Computing the multiplicity without finding roots
 
 Let $u$ be an integer recurrence of order $k$ whose characteristic polynomial has nonzero
