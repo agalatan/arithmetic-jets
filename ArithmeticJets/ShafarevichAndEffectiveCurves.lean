@@ -763,11 +763,12 @@ theorem finite_bivariate_of_totalDegree_and_height_le
   have : Finite S := Finite.of_injective Φ hΦ_inj
   exact Set.toFinite S
 
-/-- Effective-to-qualitative Shafarevich plane-model finiteness for bounded genus
+/-- Effective-to-qualitative Shafarevich plane-curve presentation finiteness for bounded genus
 `2 ≤ C.genus ≤ g`: `SmallModel A` implies the existence of a finite set `𝒯` of irreducible
 bivariate polynomials over `F` of total degree `≤ 8 * g - 8` such that every smooth proper
 geometrically integral curve `C` over `F` with `2 ≤ C.genus ≤ g` and good reduction outside `S`
-has function field `C.field` birational over `F` to the vanishing locus of some `G ∈ 𝒯`. -/
+admits generating coordinates `z : Fin 2 → C.field` (`adjoin F (Set.range z) = ⊤`) annihilating
+some `G ∈ 𝒯` (`aeval z G = 0`). -/
 theorem qualitative_shafarevich_of_smallModel {A : ℕ → ℕ} (hSmall : SmallModel A)
     (F : Type) [Field F] [NumberField F] (S : Finset (HeightOneSpectrum (𝓞 F))) (g : ℕ) :
     ∃ 𝒯 : Set (MvPolynomial (Fin 2) F),
@@ -825,9 +826,9 @@ theorem qualitative_shafarevich_fixed_genus_of_smallModel {A : ℕ → ℕ} (hSm
   rw [hgen] at hdeg hht
   exact ⟨G, ⟨hirr, hdeg, hht⟩, z, hadj, haeval⟩
 
-/-- Top-level deduction from `EffectiveShafarevich.Statement` to qualitative Shafarevich birational
-plane-model finiteness for curves of bounded genus `2 ≤ C.genus ≤ g` with good reduction outside
-`S`. -/
+/-- Top-level deduction from `EffectiveShafarevich.Statement` to qualitative Shafarevich plane-curve
+presentation finiteness (`adjoin F (Set.range z) = ⊤ ∧ aeval z G = 0` for some `G ∈ 𝒯`) for curves
+of bounded genus `2 ≤ C.genus ≤ g` with good reduction outside `S`. -/
 theorem qualitative_shafarevich_of_statement (hStmt : Statement)
     (F : Type) [Field F] [NumberField F] (S : Finset (HeightOneSpectrum (𝓞 F))) (g : ℕ) :
     ∃ 𝒯 : Set (MvPolynomial (Fin 2) F),

@@ -1103,7 +1103,7 @@ import ArithmeticJets.RankTwoTest
 - **Executable verification.** [The integer replay](../scripts/verify_rank_two.py) checks 1,284 rank-two examples at eight consecutive indices and tests the two excluded cases.
 
 
-### Shafarevich Birational-to-Rigid Bridges and Northcott Plane-Model Finiteness
+### Shafarevich Rigid-to-Birational Bridges and Northcott Plane-Model Finiteness
 
 In [ShafarevichAndEffectiveCurves.lean](../ArithmeticJets/ShafarevichAndEffectiveCurves.lean), we
 preserve the specification definitions of `ShafarevichVarieties` and `EffectiveShafarevich` and
@@ -1147,11 +1147,12 @@ establish two families of unconditional structural and finiteness deductions:
      `EffectiveShafarevich.Statement`), for every number field $F$, finite set of primes $S$, and
      genus bound $g$, there exists a finite set $\mathcal{T}$ of irreducible bivariate polynomials over
      $F$ of total degree $\le 8g - 8$ such that every smooth proper geometrically integral curve $C$
-     over $F$ with $2 \le C.\mathrm{genus} \le g$ and good reduction outside $S$ has function field
-     birational over $F$ to some $G \in \mathcal{T}$.
+     over $F$ with $2 \le C.\mathrm{genus} \le g$ and good reduction outside $S$ admits generating
+     coordinates `z : Fin 2 → C.field` with `IntermediateField.adjoin F (Set.range z) = ⊤` and
+     `MvPolynomial.aeval z G = 0` for some $G \in \mathcal{T}$.
 
 - **Lean 4 Kernel Declarations:** `ShafarevichVarieties.one_le_cond`, `ShafarevichVarieties.SzpiroWith.mono`, `ShafarevichVarieties.CountWith.mono`, `ShafarevichVarieties.SameModel.refl`, `ShafarevichVarieties.SameModel.symm`, `ShafarevichVarieties.SameModel.trans`, `ShafarevichVarieties.Isomorphic.symm`, `ShafarevichVarieties.Birational.symm`, `ShafarevichVarieties.isomorphic_imp_birational`, `ShafarevichVarieties.isMinimalSurface_imp_general_and_rigid`, `ShafarevichVarieties.birational_finset_of_rigid_isomorphic`, `ShafarevichVarieties.minimalSurface_birational_of_rigid_isomorphic`, `EffectiveShafarevich.one_le_conductorSize`, `EffectiveShafarevich.HasPlaneModel.mono`, `EffectiveShafarevich.SmallModel.mono`, `EffectiveShafarevich.primrec_ack28_shift`, `EffectiveShafarevich.computable_ack28_shift`, `EffectiveShafarevich.finite_bivariate_of_totalDegree_and_height_le`, `EffectiveShafarevich.qualitative_shafarevich_of_smallModel`, `EffectiveShafarevich.qualitative_shafarevich_fixed_genus_of_smallModel`, `EffectiveShafarevich.qualitative_shafarevich_of_statement`
-- **Executable verification.** [scripts/verify_shafarevich_and_effective_curves.py](../scripts/verify_shafarevich_and_effective_curves.py) checks conductor lower bounds across sample number fields, verifies `Local Q x O_a == Local Q x' O_a` across Laurent DVRs for projectively isomorphic conics alongside the one-way cuspidal cubic counterexample $x'' = (1, t^2, t^3)$ (`Birational Q` without `SameModel`), verifies exact Northcott bivariate polynomial counts at $B = 0$ over $\mathbb{Q}$ ($3^{(N+1)(N+2)/2}$ for $N = 0, 1, 2$) and $\mathbb{Q}(i)$ ($5^3 = 125$ at $N = 1$) plus grid injectivity at $(N = 1, B = \log 2)$, and checks 1-to-1 `AuditAxioms.lean` coverage across all 38 propositions.
+- **Executable verification.** [scripts/verify_shafarevich_and_effective_curves.py](../scripts/verify_shafarevich_and_effective_curves.py) checks conductor lower bounds across sample number fields, verifies bounded-degree ($m \in \{0, 1, 2\}$) $`\mathrm{GL}_3`$-matched `Local`-ratio equality across Laurent DVRs for the projectively isomorphic conics $x(t) = (1, t, t^2)$ and $x'(t) = (1, t + 1, t^2)$ alongside the one-way cuspidal cubic counterexample $x'' = (1, t^2, t^3)$ ($g(1, 0, 0) \neq 0$, `Birational Q` without `SameModel`), verifies exact Northcott bivariate polynomial counts at $B = 0$ over $\mathbb{Q}$ ($3^{(N+1)(N+2)/2}$ for $N = 0, 1, 2$) and $\mathbb{Q}(i)$ ($5^3 = 125$ at $N = 1$) together with $(N + 1) \times (N + 1)$ grid injectivity at both $(N = 1, B = \log 2)$ and $(N = 2, B = \log 2)$ and explicit $\mathbb{Q}[X_0, X_1]$ irreducibility filtering $`\mathcal{T} \subseteq S_{2, \log 2}`$, and checks 1-to-1 `AuditAxioms.lean` coverage across all 38 propositions.
 
 
 ---

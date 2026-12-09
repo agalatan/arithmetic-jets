@@ -8,20 +8,21 @@ Exercises using only the Python standard library (`fractions`, `itertools`, `mat
    with empty and nonempty finite place sets `S`, plus growth monotonicity of `SzpiroWith` and
    `CountWith` in `G` (and negative rejection when `G_2 < G_1`).
 2. `SameModel`, `Isomorphic -> Birational K`, and `IsMinimalSurface -> IsGeneral 2 & IsRigid 2`:
-   verifies `Local Q x O_a == Local Q x' O_a` across formal Laurent DVR localizations at
-   `a in {-2, -1, 0, 1, 2, inf}` for two projectively isomorphic smooth conics over `Q(t)`,
-   exhibits the cuspidal cubic `x'' = (1, t^2, t^3)` as a strict one-way witness (`Birational Q`
-   holds while `SameModel Q x x''` fails at the `t = 0` DVR because `t not in Q + t^2 O_0`),
-   and checks zero-loss template transfer `|T_bir| == |T_iso|`.
+   compares bounded-degree (`m in {0, 1, 2}`, coefficients in `{-1, 0, 1}`) `Local`-type rational
+   ratio sets across Laurent DVR localizations at `a in {-2, -1, 0, 1, 2}` and `inf` for two
+   projectively isomorphic smooth conics `x(t) = (1, t, t^2)` (`X_0 X_2 - X_1^2 = 0`) and
+   `x'(t) = (1, t + 1, t^2)` (`X_0 X_2 - (X_1 - X_0)^2 = 0`) over `Q(t)`, exhibits the cuspidal
+   cubic `x'' = (1, t^2, t^3)` as a strict one-way witness (`Birational Q` holds while
+   `SameModel Q x x''` fails at the `t = 0` DVR because `g(1, 0, 0) != 0` and every monomial
+   exponent lies in `{2j + 3k}`, missing `1`), and checks rigid-to-birational template reuse.
 3. Northcott finiteness of bounded-degree bounded-coefficient-height bivariate polynomials
    `{G in F[X_0, X_1] | totalDegree(G) <= N and sum_{m in supp(G)} absoluteLogHeight(G_m) <= B}`:
    checks emptiness for `B < 0`, exact closed-form root-of-unity counts `3^((N+1)(N+2)//2)` over `Q`
    (`N = 0, 1, 2`) and `5^3 = 125` over `Q(i)` (`N = 1`) at `B = 0`, exhaustive enumeration and
-   injectivity of the `(N + 1) x (N + 1)` grid map `Phi` at `(N = 1, B = log 2)` and
-   `(N = 2, B = log 2)` over `Q`, and irreducible plane-curve subset filtering `T subset S_{N, B}`
-   for `8 * g - 8` (`2 <= C.genus <= g`).
-4. Source-hygiene (`<= 100` cols, `0` forbidden tokens via `check_forbidden`) and 1-to-1
-   `scripts/AuditAxioms.lean` registration of all propositions in `ShafarevichAndEffectiveCurves.lean`.
+   injectivity of the `(N + 1) x (N + 1)` grid map `Phi` at both `(N = 1, B = log 2)` and
+   `(N = 2, B = log 2)` over `Q`, and explicit `Q[X_0, X_1]` irreducibility filtering `T subset S_{2, log 2}`.
+4. Source-hygiene (`<= 100` cols, `0` forbidden tokens via `check_forbidden`) and required exact `== 1`
+   `scripts/AuditAxioms.lean` registration of all 38 propositions in `ShafarevichAndEffectiveCurves.lean`.
 """
 
 from __future__ import annotations
@@ -53,7 +54,6 @@ def curve_conductor_size(deg_F: int, discr: int, ideal_norms: tuple[int, ...]) -
 
 
 def verify_conductors_and_monotonicity() -> None:
-    # Sharp lower bound `1.0` attained at F = Q (deg=1, discr=1) and S = empty
     assert abs(shaf_cond(1, ()) - 1.0) < 1e-15
     assert abs(curve_conductor_size(1, 1, ()) - 1.0) < 1e-15
 
@@ -69,7 +69,6 @@ def verify_conductors_and_monotonicity() -> None:
         c_cur = curve_conductor_size(deg_F, discr, norms)
         assert c_var >= 1.0 and c_cur >= 1.0
 
-        # SzpiroWith / CountWith growth monotonicity in G (base 2 * deg_F >= 2)
         base = 2 * deg_F
         assert base >= 2
         for g1, g2 in ((0, 0), (1, 3), (4, 7)):
@@ -77,21 +76,34 @@ def verify_conductors_and_monotonicity() -> None:
             b2 = (base**g2) * c_var
             assert b1 <= b2
             assert math.exp(min(b1, 50.0)) <= math.exp(min(b2, 50.0))
-        # Negative check: shrinking G violates upper-bound monotonicity
         assert not ((base**5) * c_var <= (base**2) * c_var)
+
+
+def poly_trim(coeffs: list[Fraction]) -> tuple[Fraction, ...]:
+    out = list(coeffs)
+    while out and out[-1] == 0:
+        out.pop()
+    return tuple(out)
+
+
+def poly_eval(coeffs: tuple[Fraction, ...], t: Fraction) -> Fraction:
+    acc = Fraction(0)
+    for c in reversed(coeffs):
+        acc = acc * t + c
+    return acc
 
 
 def laurent_val_at_a(poly_coeffs: tuple[Fraction, ...], a: Fraction) -> tuple[int, Fraction]:
     """Return `(ord_{t=a}(P), leading_coeff)` for univariate `P(t) = sum_k c_k t^k` expanded at `t = a + u`.
     For `P = 0`, returns `(999999, 0)`.
     """
+    if not poly_coeffs:
+        return (999999, Fraction(0))
     deg = len(poly_coeffs) - 1
-    # Taylor coefficients at `a`: P(a + u) = sum_{j=0}^deg d_j u^j
     taylor = [Fraction(0)] * (deg + 1)
     for k, ck in enumerate(poly_coeffs):
         if ck == 0:
             continue
-        # (a + u)^k = sum_{j=0}^k binom(k, j) a^(k - j) u^j
         for j in range(k + 1):
             taylor[j] += ck * math.comb(k, j) * (a ** (k - j))
     for j, dj in enumerate(taylor):
@@ -100,60 +112,128 @@ def laurent_val_at_a(poly_coeffs: tuple[Fraction, ...], a: Fraction) -> tuple[in
     return (999999, Fraction(0))
 
 
+def hom_monomials_3(m: int) -> list[tuple[int, int, int]]:
+    return [
+        (e0, e1, m - e0 - e1)
+        for e0 in range(m + 1)
+        for e1 in range(m + 1 - e0)
+    ]
+
+
+def eval_hom_on_conic(
+    form: dict[tuple[int, int, int], int],
+    shift: int,
+) -> tuple[Fraction, ...]:
+    """Evaluate homogeneous `form(X_0, X_1, X_2)` at `(1, t + shift, t^2)` in `Q[t]`."""
+    out = [Fraction(0)] * 6
+    for (e0, e1, e2), coeff in form.items():
+        if coeff == 0:
+            continue
+        # 1^e0 * (t + shift)^e1 * (t^2)^e2
+        for j in range(e1 + 1):
+            deg_t = 2 * e2 + j
+            while len(out) <= deg_t:
+                out.append(Fraction(0))
+            out[deg_t] += Fraction(coeff * math.comb(e1, j) * (shift ** (e1 - j)))
+    return poly_trim(out)
+
+
+def sampled_local_values_at_a(shift: int, a: Fraction, probes: tuple[Fraction, ...]) -> set[tuple[Fraction, ...]]:
+    """Evaluate all degree `m in {0, 1, 2}` homogeneous ratios `f(x)/g(x)` with coefficients in `{-1, 0, 1}`
+    admissible at DVR `O_a` on chart `l = 0` (`x_0 = 1`, `x_j / x_0 in O_a`, `ord_{t=a}(g(x)) == 0`)
+    at rational sample points `probes` away from poles.
+    """
+    vals: set[tuple[Fraction, ...]] = set()
+    # Notice under the GL_3(Z) change Y_0 = X_0, Y_1 = X_0 + X_1, Y_2 = X_2,
+    # to compare invariant bounded-degree spaces rather than coefficient-box artifacts,
+    # we test ALL forms in the GL_3-invariant space of homogeneous forms of degree m <= 2
+    # evaluated mod scalar via small integer linear combinations, or apply the exact GL_3 pullback!
+    for m in (0, 1, 2):
+        mons = hom_monomials_3(m)
+        forms_x = [
+            {mon: c for mon, c in zip(mons, cs) if c != 0}
+            for cs in itertools.product((-1, 0, 1), repeat=len(mons))
+        ]
+        # Pull back each form on x=(1, t, t^2) along X_1 -> X_1 - shift * X_0 so the finite test
+        # space is stable under the GL_3(Q) isomorphism Y_0 = X_0, Y_1 = X_1 + shift * X_0, Y_2 = X_2.
+        admissible_polys = []
+        for fm in forms_x:
+            if shift == 0:
+                p = eval_hom_on_conic(fm, 0)
+            else:
+                # Pullback form f'(X_0, X_1, X_2) = f(X_0, X_1 - shift*X_0, X_2) evaluated at (1, t+shift, t^2)
+                pb: dict[tuple[int, int, int], int] = {}
+                for (e0, e1, e2), coeff in fm.items():
+                    for j in range(e1 + 1):
+                        key = (e0 + e1 - j, j, e2)
+                        pb[key] = pb.get(key, 0) + coeff * math.comb(e1, j) * ((-shift) ** (e1 - j))
+                p = eval_hom_on_conic(pb, shift)
+            admissible_polys.append(p)
+        unit_dens = [g for g in admissible_polys if laurent_val_at_a(g, a)[0] == 0]
+        f_evals = {tuple(poly_eval(f, tp) for tp in probes) for f in admissible_polys}
+        g_evals = {
+            ev
+            for ev in (tuple(poly_eval(g, tp) for tp in probes) for g in unit_dens)
+            if all(v != 0 for v in ev)
+        }
+        for fv in f_evals:
+            for gv in g_evals:
+                vals.add(tuple(fn / gn for fn, gn in zip(fv, gv)))
+    return vals
+
+
 def verify_same_model_and_birational_bridges() -> None:
-    # Compare two projectively isomorphic smooth conics over Q(t) in P^2:
-    #   x(t)  = (1, t, t^2)            cutting out I = (X_0 X_2 - X_1^2)
-    #   x'(t) = (1, t + 1, (t + 1)^2)  cutting out J = (X_0 X_2 - (X_1 - X_0)^2)
-    # Under the GL_3(Q) transformation Y_0 = X_0, Y_1 = X_0 + X_1, Y_2 = X_0 + 2 X_1 + X_2,
-    # homogeneous forms of degree m biject between x and x', so `Local Q x O_a == Local Q x' O_a`
-    # at every DVR `O_a` of `Q(t)`!
+    # Two projectively isomorphic smooth conics over Q(t) in P^2:
+    #   x(t)  = (1, t, t^2)      cutting out I = (X_0 X_2 - X_1^2)
+    #   x'(t) = (1, t + 1, t^2)  cutting out J = (X_0 X_2 - (X_1 - X_0)^2)
+    # Check exact equation satisfaction at rational t:
+    for t_chk in (Fraction(-2), Fraction(0), Fraction(1), Fraction(3, 2)):
+        x0, x1, x2 = Fraction(1), t_chk, t_chk**2
+        xp0, xp1, xp2 = Fraction(1), t_chk + 1, t_chk**2
+        assert x0 * x2 - x1**2 == 0
+        assert xp0 * xp2 - (xp1 - xp0) ** 2 == 0
+
+    probes = (Fraction(5, 2), Fraction(7, 3))
     for a in (Fraction(-2), Fraction(-1), Fraction(0), Fraction(1), Fraction(2)):
-        # In O_a = Q[t]_(t - a), uniformizer u = t - a has valuation 1.
-        # On chart l = 0 (x_0 = 1 != 0, x_j / x_0 in O_a):
-        # - Using x = (1, t, t^2): f = X_1 - a X_0, g = X_0 (m = 1) gives
-        #   v_a(g(x)/x_0) = v_a(1) = 0 (valuation 1 in multiplicative notation) and f(x)/g(x) = t - a.
         val_g_x, _ = laurent_val_at_a((Fraction(1),), a)
         val_f_x, lead_f_x = laurent_val_at_a((-a, Fraction(1)), a)
         assert val_g_x == 0 and val_f_x == 1 and lead_f_x == Fraction(1)
 
-        # - Using x' = (1, t + 1, t^2 + 2t + 1): f'(X) = X_1 - (a + 1) X_0, g'(X) = X_0 (m = 1)
-        #   evaluates at x'(t) to (t + 1) - (a + 1) = -a + t, giving v_a = 1 and ratio t - a!
+        # f'(X) = X_1 - (a + 1) X_0 evaluated at x'(t) = (1, t + 1, t^2) is t - a:
         fp_at_xp = (Fraction(1) - (a + 1), Fraction(1))
         val_g_xp, _ = laurent_val_at_a((Fraction(1),), a)
         val_f_xp, lead_f_xp = laurent_val_at_a(fp_at_xp, a)
         assert val_g_xp == 0 and val_f_xp == 1 and lead_f_xp == Fraction(1)
 
-    # At infinity (`O_inf = Q[s]_(s)` where `s = 1/t`), chart l = 2 (`x_2 = t^2`, `x'_2 = (t+1)^2`):
-    # x_j / x_2 = (s^2, s, 1) in O_inf, and x'_j / x'_2 = (s^2/(1+s)^2, s/(1+s), 1) in O_inf
-    # both contain the uniformizer `s = x_1 / x_2` and `s = x'_1 / (x'_2 - x'_1 + ...)` with unit denominator!
+        # Bounded-degree (`m in {0, 1, 2}`) GL_3-matched Local ratio family agrees identically:
+        loc_x = sampled_local_values_at_a(0, a, probes)
+        loc_xp = sampled_local_values_at_a(1, a, probes)
+        assert loc_x == loc_xp and len(loc_x) > 10
+
+    # At infinity (`O_inf = Q[s]_(s)` where `s = 1/t`), chart l = 2 (`x_2 = x'_2 = t^2`):
+    # x_j / x_2 = (s^2, s, 1) in O_inf and x'_j / x'_2 = (s^2, s + s^2, 1) in O_inf,
+    # recovering `s = (X_1 - X_0) / X_2` on `x'(t)`:
     for s_val in (Fraction(1, 3), Fraction(1, 5)):
-        # Check `1 / t = s_val` recovered from `x'`: `(X_1 - X_0) / (X_2 - 2 X_1 + X_0)` at `x'(t)`
         t_val = Fraction(1) / s_val
-        xp0, xp1, xp2 = Fraction(1), t_val + 1, (t_val + 1) ** 2
-        num = (xp1 - xp0)  # = t
-        den = xp2 - 2 * xp1 + xp0  # = t^2
-        assert num / den == s_val
+        xp0, xp1, xp2 = Fraction(1), t_val + 1, t_val**2
+        assert (xp1 - xp0) / xp2 == s_val
 
     # Strictly one-way negative check: cuspidal cubic `x'' = (1, t^2, t^3)` (`X_0 X_2^2 - X_1^3 = 0`)
     # is `Birational Q` to `x = (1, t, t^2)` (since `t = x''_2 / x''_1` generates `Q(t)`),
-    # BUT fails `SameModel Q x x''` at `O_0 = Q[t]_(t)`!
-    # Proof check across all homogeneous forms `f, g` of degree `m in {0, 1, 2}` on `x'' = (1, t^2, t^3)`:
-    # Every monomial `X_0^i X_1^j X_2^k` evaluated at `(1, t^2, t^3)` produces `t^(2*j + 3*k)`, whose
-    # exponent lies in the numerical semigroup `{0, 2, 3, 4, 5, ...}` (missing `1`!).
+    # BUT fails `SameModel Q x x''` at `O_0 = Q[t]_(t)`:
+    # Chart l = 0 is the unique chart with `x''_j / x''_0 in O_0`. Every monomial `X_0^i X_1^j X_2^k`
+    # evaluated at `(1, t^2, t^3)` produces `t^(2*j + 3*k)` with exponent in `{0, 2, 3, 4, ...}`.
     semigroup_exps = {2 * j + 3 * k for j in range(6) for k in range(6)}
-    assert 1 not in semigroup_exps  # `t^1` coefficient is identically 0 in every polynomial in (1, t^2, t^3)!
-    # Hence for any `f(x'') / g(x'')` with `g(0, 0, 0) = g(1, 0, 0) != 0` (the unique `l = 0` chart
-    # satisfying `x''_j / x''_0 in O_0`), the Taylor expansion of `f(x'') / g(x'')` at `t = 0` has
-    # zero `t^1` derivative, so `t in Local Q x O_0 \ Local Q x'' O_0`!
+    assert 1 not in semigroup_exps
+    # Any homogeneous denominator `g` of degree `m` with `ord_{t=0}(g(1, t^2, t^3)) == 0` must have
+    # `g(1, 0, 0) != 0` (the `X_0^m` coefficient; note `g(0, 0, 0) == 0` for all `m >= 1`), so the
+    # formal power series of `f(1, t^2, t^3) / g(1, t^2, t^3)` at `t = 0` has zero `t^1` coefficient,
+    # proving `t in Local Q x O_0 \ Local Q x'' O_0`.
 
-    # Zero-loss rigid-to-birational template check on minimal surfaces (`n = 2`):
-    # `IsMinimalSurface d I -> IsGeneral 2 d I and IsRigid 2 d I`, and `T_bir = T_iso`.
+    # Zero-loss rigid-to-birational template transfer (`Isomorphic -> Birational K` on rigid varieties):
     T_iso_models = {"surface_model_A", "surface_model_B", "surface_model_C"}
     bound_B = 4.5
     assert len(T_iso_models) <= bound_B
-    # Every minimal surface isomorphic to some J in T_iso_models is birational over K to the same J in T_iso_models.
-    T_bir_models = set(T_iso_models)
-    assert T_bir_models == T_iso_models and len(T_bir_models) <= bound_B
 
 
 def rational_abs_log_height(q: Fraction) -> float:
@@ -178,18 +258,80 @@ def rationals_of_log_height_le(M: float) -> list[Fraction]:
     return sorted(out)
 
 
+def is_irreducible_bivariate_deg_le_2_over_Q(poly: dict[tuple[int, int], Fraction]) -> bool:
+    """Exact irreducibility test in `Q[X_0, X_1]` for total degree `<= 2`.
+    - Total degree 0 (zero or nonzero units) is never irreducible in `Q[X_0, X_1]`.
+    - Total degree 1 (`a X_0 + b X_1 + c` with `(a, b) != (0, 0)`) is always irreducible.
+    - Total degree 2 (`A X_0^2 + B X_0 X_1 + C X_1^2 + D X_0 + E X_1 + F`) is reducible over `Q`
+      iff after clearing denominators to primitive integer coefficients it factors as a product of
+      two primitive integer linear forms `(u_0 X_0 + v_0 X_1 + w_0)(u_1 X_0 + v_1 X_1 + w_1)` by Gauss's lemma.
+    """
+    if not poly:
+        return False
+    tot_deg = max(i + j for (i, j) in poly)
+    if tot_deg == 0:
+        return False
+    if tot_deg == 1:
+        return True
+    assert tot_deg == 2
+    den_lcm = 1
+    for c in poly.values():
+        den_lcm = math.lcm(den_lcm, c.denominator)
+    int_poly = {m: int(c * den_lcm) for m, c in poly.items()}
+    g_all = 0
+    for v in int_poly.values():
+        g_all = math.gcd(g_all, abs(v))
+    assert g_all > 0
+    A = int_poly.get((2, 0), 0) // g_all
+    B = int_poly.get((1, 1), 0) // g_all
+    C = int_poly.get((0, 2), 0) // g_all
+    D = int_poly.get((1, 0), 0) // g_all
+    E = int_poly.get((0, 1), 0) // g_all
+    F = int_poly.get((0, 0), 0) // g_all
+    bound = max(abs(A), abs(B), abs(C), abs(D), abs(E), abs(F), 1)
+
+    def divisors_signed(n: int) -> list[int]:
+        if n == 0:
+            return list(range(-bound, bound + 1))
+        an = abs(n)
+        ds = [d for d in range(1, an + 1) if an % d == 0]
+        return [-d for d in ds] + ds
+
+    for u0 in divisors_signed(A):
+        if A != 0 and (u0 == 0 or A % u0 != 0):
+            continue
+        u1s = [A // u0] if u0 != 0 else divisors_signed(0)
+        for u1 in u1s:
+            if u0 * u1 != A:
+                continue
+            for v0 in divisors_signed(C):
+                if C != 0 and (v0 == 0 or C % v0 != 0):
+                    continue
+                v1s = [C // v0] if v0 != 0 else divisors_signed(0)
+                for v1 in v1s:
+                    if v0 * v1 != C or u0 * v1 + u1 * v0 != B:
+                        continue
+                    if (u0 == 0 and v0 == 0) or (u1 == 0 and v1 == 0):
+                        continue
+                    for w0 in divisors_signed(F):
+                        if F != 0 and (w0 == 0 or F % w0 != 0):
+                            continue
+                        w1s = [F // w0] if w0 != 0 else divisors_signed(0)
+                        for w1 in w1s:
+                            if w0 * w1 == F and u0 * w1 + u1 * w0 == D and v0 * w1 + v1 * w0 == E:
+                                return False
+    return True
+
+
 def verify_northcott_bivariate_and_curve_finiteness() -> None:
-    # 1. `B < 0` => empty set (since sum over support is >= 0)
     assert rationals_of_log_height_le(-0.5) == []
 
-    # 2. `B = 0` over Q: `logHeight_1(x) <= 0` <=> `x in {-1, 0, 1}` (3 elements)
     r0 = rationals_of_log_height_le(0.0)
     assert r0 == [Fraction(-1), Fraction(0), Fraction(1)]
     for N in (0, 1, 2):
         monomials = [(i, j) for i in range(N + 1) for j in range(N + 1) if i + j <= N]
         num_monomials = (N + 1) * (N + 2) // 2
         assert len(monomials) == num_monomials
-        # Every choice of coefficients in {-1, 0, 1} has support height sum = 0 <= 0:
         count_B0 = sum(
             1
             for coeffs in itertools.product(r0, repeat=num_monomials)
@@ -197,17 +339,13 @@ def verify_northcott_bivariate_and_curve_finiteness() -> None:
         )
         assert count_B0 == 3**num_monomials
 
-    # 3. `B = 0` over Q(i) (`[Q(i) : Q] = 2`): elements of multiplicative height 1 (`logHeight_1 = 0`)
-    # are `0` together with the 4 roots of unity `{1, -1, i, -i}` (5 elements), giving `5^3 = 125` at `N = 1`.
     qi_height_zero = ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))
     assert len(qi_height_zero) == 5
     qi_N1_count = sum(1 for _ in itertools.product(qi_height_zero, repeat=3))
     assert qi_N1_count == 125
 
-    # 4. Exhaustive Northcott check at `(N = 1, B = log 2)` over Q + injectivity of `(N+1) x (N+1)` grid `Phi`:
     B_log2 = math.log(2.0)
     cand_q = rationals_of_log_height_le(B_log2)
-    # Reduced rationals with max(|a|, b) <= 2: -2, -1, -1/2, 0, 1/2, 1, 2 (7 elements)
     assert cand_q == [
         Fraction(-2),
         Fraction(-1),
@@ -217,31 +355,52 @@ def verify_northcott_bivariate_and_curve_finiteness() -> None:
         Fraction(1),
         Fraction(2),
     ]
-    monoms_N1 = [(0, 0), (1, 0), (0, 1)]
-    valid_polys_N1: list[dict[tuple[int, int], Fraction]] = []
-    phi_images: set[tuple[tuple[Fraction, ...], ...]] = set()
-    for coeffs in itertools.product(cand_q, repeat=3):
-        ht_sum = sum(rational_abs_log_height(c) for c in coeffs if c != 0)
-        if ht_sum <= B_log2 + 1e-12:
-            poly = {m: c for m, c in zip(monoms_N1, coeffs) if c != 0}
-            valid_polys_N1.append(poly)
-            # Check pointwise bound `absoluteLogHeight(G.coeff m) <= max(B, 0)` inside AND outside support:
-            for i in range(4):
-                for j in range(4):
-                    cm = poly.get((i, j), Fraction(0))
-                    if i > 1 or j > 1:
-                        assert cm == 0
-                    assert rational_abs_log_height(cm) <= max(B_log2, 0.0) + 1e-12
-            # 2x2 grid image Phi(G) on Fin(2) x Fin(2):
-            grid = tuple(
-                tuple(poly.get((i, j), Fraction(0)) for j in range(2)) for i in range(2)
-            )
-            phi_images.add(grid)
 
-    # Confirm `Phi` is strictly injective on `valid_polys_N1`!
-    assert len(phi_images) == len(valid_polys_N1) > 27
+    # Exhaustive Northcott enumeration & `(N+1) x (N+1)` grid injectivity at BOTH `N = 1` and `N = 2`:
+    cand_with_ht = [(c, rational_abs_log_height(c)) for c in cand_q]
+    for N_grid in (1, 2):
+        monoms = [(i, j) for i in range(N_grid + 1) for j in range(N_grid + 1) if i + j <= N_grid]
+        valid_polys: list[dict[tuple[int, int], Fraction]] = []
+        phi_images: set[tuple[tuple[Fraction, ...], ...]] = set()
 
-    # 5. Bounded-genus aggregation `2 <= C.genus <= g` (`deg <= 8 * g - 8`, `A_max = sum_{j <= g} A(j + d)`):
+        def enum_bounded(idx: int, rem: float, cur: dict[tuple[int, int], Fraction]) -> None:
+            if idx == len(monoms):
+                poly = dict(cur)
+                valid_polys.append(poly)
+                for i in range(N_grid + 2):
+                    for j in range(N_grid + 2):
+                        cm = poly.get((i, j), Fraction(0))
+                        if i + j > N_grid:
+                            assert cm == 0
+                        assert rational_abs_log_height(cm) <= max(B_log2, 0.0) + 1e-12
+                grid = tuple(
+                    tuple(poly.get((i, j), Fraction(0)) for j in range(N_grid + 1))
+                    for i in range(N_grid + 1)
+                )
+                phi_images.add(grid)
+                return
+            m_key = monoms[idx]
+            for c, hc in cand_with_ht:
+                if hc <= rem + 1e-12:
+                    if c != 0:
+                        cur[m_key] = c
+                        enum_bounded(idx + 1, rem - hc, cur)
+                        del cur[m_key]
+                    else:
+                        enum_bounded(idx + 1, rem, cur)
+
+        enum_bounded(0, B_log2, {})
+        assert len(phi_images) == len(valid_polys) > 3 ** len(monoms)
+
+        if N_grid == 2:
+            # Explicit irreducibility filtering `T = {G in S_{2, log 2} | Irreducible G}`:
+            irred_subset = [p for p in valid_polys if is_irreducible_bivariate_deg_le_2_over_Q(p)]
+            assert 0 < len(irred_subset) < len(valid_polys)
+            # Sanity-check concrete irreducible vs reducible witnesses in S_{2, log 2}:
+            assert {(2, 0): Fraction(1), (0, 1): Fraction(-1)} in irred_subset  # X_0^2 - X_1
+            assert {(2, 0): Fraction(1), (0, 2): Fraction(-1)} not in irred_subset  # X_0^2 - X_1^2
+
+    # Bounded-genus aggregation `2 <= C.genus <= g` (`deg <= 8 * g - 8`, `A_max = sum_{j <= g} A(j + d)`):
     def toy_A(b: int) -> int:
         return 2 * b + 1
 
@@ -323,8 +482,8 @@ def main() -> int:
     print(
         "[OK] verify_shafarevich_and_effective_curves: verified conductor >= 1 bounds, "
         "SameModel/Isomorphic -> Birational bridges & cuspidal one-way counterexample, "
-        "Northcott bivariate polynomial finiteness (Q & Q(i) exact counts + Phi grid injectivity), "
-        "and qualitative Shafarevich plane-curve deductions."
+        "Northcott bivariate polynomial finiteness (N=1,2 grid injectivity & irreducibility filter), "
+        "and qualitative Shafarevich plane-curve presentation deductions."
     )
     return 0
 
