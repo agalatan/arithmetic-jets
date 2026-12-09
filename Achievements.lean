@@ -7,9 +7,8 @@ module
 public import ArithmeticJets.CMConjugation
 public import ArithmeticJets
 public import ArithmeticJets.Flags
-public import ArithmeticJets.FieldCounts
+public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.LcmCrossings
-public import ArithmeticJets.LocalIndex
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 

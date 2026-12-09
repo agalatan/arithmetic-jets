@@ -225,3 +225,7 @@ import Achievements
 #print axioms ArithmeticJets.TraceRank.trace_rank_le
 #print axioms ArithmeticJets.TraceRank.trace_rank_le_mod_prime
 #print axioms ClassGroupsAndFields.CountingFields.exists_index_le_discr
+
+-- Combined field-counting equivalence
+#print axioms ClassGroupsAndFields.local_index_bound
+#print axioms ClassGroupsAndFields.statement_iff_two_bounds
