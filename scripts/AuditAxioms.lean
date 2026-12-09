@@ -338,6 +338,7 @@ import Achievements
 #print axioms ArithmeticJets.HankelRigidity.map_shiftEval
 #print axioms ArithmeticJets.HankelRigidity.shiftEval_eq_zero_of_support
 #print axioms ArithmeticJets.HankelRigidity.period_collapse
+#print axioms ArithmeticJets.HankelRigidity.period_collapse_full_window
 #print axioms ArithmeticJets.HankelRigidity.fwdDiff_iterate_eq_signed_sum
 #print axioms ArithmeticJets.HankelRigidity.binomDiffMatrix_det
 #print axioms ArithmeticJets.HankelRigidity.binomDiffMatrix_mul_hankel_last
@@ -358,6 +359,7 @@ import Achievements
 #print axioms ArithmeticJets.MinkowskiTheta.sq_length_spectrum_gl_invariant
 #print axioms ArithmeticJets.MinkowskiTheta.trunc_theta_gl_invariant
 #print axioms ArithmeticJets.MinkowskiTheta.arakelov_theta_covolume_step
+#print axioms ArithmeticJets.MinkowskiTheta.arakelov_cumul_covolume_step
 
 -- Simultaneous jet minima, Zeta-free binomial-LCM bounds, and prime-power jump verification
 #print axioms ArithmeticJets.SimultaneousMinima.evenBlock_card

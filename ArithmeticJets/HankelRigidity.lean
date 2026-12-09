@@ -16,15 +16,18 @@ This module formalizes Theory Roadmap Pillar #1 (`README.md`, `ArithmeticJetTheo
 1. **Finite-Interval Polynomiality (`finite_poly_iff`)**: Iterated forward differences
    `fwdDiff^[r] f` vanish on `{x : x + r ≤ N}` if and only if `f` agrees on `{0, ..., N}` with its
    degree-`< r` Newton polynomial `∑ j ∈ range r, fwdDiff^[j] f 0 * binom(x, j)`.
-2. **Mod-`p` Annihilator Splitting & Period Collapse (`period_collapse`, `hankel_minor_dvd`)**:
+2. **Mod-`p` Annihilator Splitting & Period Collapse (`period_collapse`,
+   `period_collapse_full_window`, `hankel_minor_dvd`)**:
    Whenever `(X - 1)^r * B` annihilates `f` and `f(y + p^k) ≡ f(y) (mod p)` on `{0, ..., N}` with
    `¬ (p : ℤ) ∣ B.eval 1`, monic-reduced Bézout lifting in `(ZMod p)[X]` proves
-   `(p : ℤ) ∣ fwdDiff^[r] f x` on the sharp Sylvester overlap window
-   `x + r + B.natDegree + p^k ≤ N + 1`, and `(p : ℤ)` divides every `(r+1)×(r+1)` Hankel minor
-   supported there.
+   `(p : ℤ) ∣ fwdDiff^[r] f x` under the sufficient overlap condition
+   `x + r + B.natDegree + p^k ≤ N + 1` (and by periodic extension modulo `p` across the entire
+   available grid `x + r ≤ N` whenever `r + B.natDegree + p^k ≤ N + 1`), and `(p : ℤ)` divides
+   every contiguous `(r+1)×(r+1)` Hankel minor supported there.
 3. **CRT + Archimedean Rigidity Bootstrap (`crt_rigidity`)**: Combining distinct primes `p ∈ S`
-   with `|fwdDiff^[r] f x| < ∏ p ∈ S, p` forces `fwdDiff^[r] f = 0`, vanishing of all `(r+1)×(r+1)`
-   Hankel minors, and exact agreement with the degree-`< r` Newton polynomial.
+   with `|fwdDiff^[r] f x| < ∏ p ∈ S, p` forces `fwdDiff^[r] f = 0`, vanishing of all contiguous
+   `(r+1)×(r+1)` Hankel minors, and exact agreement with the degree-`< r` Newton polynomial on
+   `{0, ..., N'}`.
 4. **Certified `2×2` Split-Block Matrix Recurrence Threshold (`lambda_mat_two_gt`)**: Rational
    enclosure at `s₀ = 1056 / 1369` (`1 - s₀ / 2 = (29 / 37)^2`) certifying
    `matRecurrenceObj s₀ > 483213 / 1000000 > √2 / 3`.
@@ -322,8 +325,8 @@ lemma shiftEval_eq_zero_of_support {R : Type*} [CommRing R] (P : R[X]) (g : ℕ 
 
 /-- **Mod-`p` Annihilator Splitting & Period Collapse (Roadmap #1, Prop. 1.2a):**
 If `(X - 1)^r * B` annihilates `f` and `f(y + p^k) ≡ f(y) (mod p)` on `{0, ..., N}` with
-`¬ (p : ℤ) ∣ B.eval 1`, then `(p : ℤ) ∣ fwdDiff^[r] f x` throughout the exact overlap window
-`x + r + B.natDegree + p^k ≤ N + 1`. -/
+`¬ (p : ℤ) ∣ B.eval 1`, then `(p : ℤ) ∣ fwdDiff^[r] f x` whenever the sufficient overlap bound
+`x + r + B.natDegree + p^k ≤ N + 1` holds. -/
 theorem period_collapse {f : ℕ → ℤ} {B : ℤ[X]} {r p k N : ℕ} [Fact p.Prime]
     (hrec : ∀ y, y + r + B.natDegree ≤ N → shiftEval ((X - 1 : ℤ[X]) ^ r * B) f y = 0)
     (hper : ∀ y, y + p ^ k ≤ N → (p : ℤ) ∣ (f (y + p ^ k) - f y))
@@ -450,6 +453,153 @@ theorem period_collapse {f : ℕ → ℤ} {B : ℤ[X]} {r p k N : ℕ} [Fact p.P
   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
   exact hmap_r.trans hgp_zero
 
+/-- **Full-Grid Periodic Propagation Modulo `p`:**
+Once the window length satisfies `r + B.natDegree + p^k ≤ N + 1`, extending the first `p^k`
+residues periodically modulo `p` propagates `(p : ℤ) ∣ fwdDiff^[r] f x` across the entire grid
+`x + r ≤ N`. -/
+theorem period_collapse_full_window {f : ℕ → ℤ} {B : ℤ[X]} {r p k N : ℕ} [Fact p.Prime]
+    (hrec : ∀ y, y + r + B.natDegree ≤ N → shiftEval ((X - 1 : ℤ[X]) ^ r * B) f y = 0)
+    (hper : ∀ y, y + p ^ k ≤ N → (p : ℤ) ∣ (f (y + p ^ k) - f y))
+    (hB1 : ¬ (p : ℤ) ∣ B.eval 1)
+    (hlen : r + B.natDegree + p ^ k ≤ N + 1) :
+    ∀ x, x + r ≤ N → (p : ℤ) ∣ fwdDiff^[r] f x := by
+  let q : ℕ := p ^ k
+  have hq_pos : 0 < q := pow_pos (Fact.out : p.Prime).pos k
+  let fext : ℕ → ℤ := fun y ↦ f (y % q)
+  have hext_mod : ∀ y ≤ N, (p : ℤ) ∣ (f y - fext y) := by
+    intro y
+    induction y using Nat.strong_induction_on with
+    | ind y ih =>
+      intro hy
+      by_cases hyq : y < q
+      · dsimp [fext]
+        rw [Nat.mod_eq_of_lt hyq, sub_self]
+        exact dvd_zero _
+      · have hqy : q ≤ y := by omega
+        have hstep : (p : ℤ) ∣ (f ((y - q) + q) - f (y - q)) := hper (y - q) (by omega)
+        rw [Nat.sub_add_cancel hqy] at hstep
+        have hprev : (p : ℤ) ∣ (f (y - q) - fext (y - q)) := ih (y - q) (by omega) (by omega)
+        have hmod_eq : fext y = fext (y - q) := by
+          dsimp [fext]
+          have h1 : y = (y - q) + q := by omega
+          conv_lhs => rw [h1, Nat.add_mod_right]
+        rw [hmod_eq]
+        have hsum := dvd_add hstep hprev
+        have hsub : f y - f (y - q) + (f (y - q) - fext (y - q)) = f y - fext (y - q) := by ring
+        rwa [hsub] at hsum
+  let φ : ℤ →+* ZMod p := Int.castRingHom (ZMod p)
+  have hext_cast : ∀ y ≤ N, φ (f y) = φ (fext y) := by
+    intro y hy
+    have h0 : φ (f y - fext y) = 0 :=
+      (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr (hext_mod y hy)
+    rw [map_sub, sub_eq_zero] at h0
+    exact h0
+  have hper_diff : ∀ (m z : ℕ), fwdDiff^[m] (fun y ↦ φ (fext y)) (z + q) =
+      fwdDiff^[m] (fun y ↦ φ (fext y)) z := by
+    intro m
+    induction m with
+    | zero =>
+      intro z
+      simp [fext, Nat.add_mod_right]
+    | succ m ih =>
+      intro z
+      rw [Function.iterate_succ_apply', fwdDiff_apply, fwdDiff_apply]
+      have hpos : z + q + 1 = (z + 1) + q := by omega
+      rw [hpos, ih (z + 1), ih z]
+  let fp_ext : ℕ → ZMod p := fun y ↦ φ (fext y)
+  let Bp : (ZMod p)[X] := B.map φ
+  let Pper : (ZMod p)[X] := X ^ q - 1
+  let gp_ext : ℕ → ZMod p := shiftEval ((X - 1 : (ZMod p)[X]) ^ r) fp_ext
+  have hBp1 : Bp.eval 1 ≠ 0 := by
+    have heq : ∀ P : ℤ[X],
+        Polynomial.eval (1 : ZMod p) (P.map φ) = φ (Polynomial.eval (1 : ℤ) P) := by
+      intro P
+      induction P using Polynomial.induction_on' with
+      | add P₁ P₂ h₁ h₂ => simp [h₁, h₂]
+      | monomial m a => simp
+    let ev1 : ℤ := Polynomial.eval (1 : ℤ) B
+    dsimp [Bp]
+    rw [heq B]
+    change (ev1 : ZMod p) ≠ 0
+    rwa [Ne, ZMod.intCast_zmod_eq_zero_iff_dvd]
+  obtain ⟨U, V, hbez⟩ :=
+    ArithmeticJets.isCoprime_X_pow_char_pow_sub_one_of_eval_one_ne_zero k hBp1
+  have hB_ext_zero : ∀ z : ℕ, shiftEval Bp gp_ext z = 0 := by
+    intro z
+    have hq_per : shiftEval Bp gp_ext z = shiftEval Bp gp_ext (z % q) := by
+      have hmul1 : shiftEval Bp gp_ext z =
+          shiftEval (((X - 1 : ℤ[X]) ^ r * B).map φ) fp_ext z := by
+        dsimp [gp_ext, Bp]
+        rw [← congrFun (shiftEval_mul (B.map φ) ((X - 1 : (ZMod p)[X]) ^ r) fp_ext) z,
+          mul_comm (B.map φ)]
+        simp [Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_sub]
+      have hmul2 : shiftEval Bp gp_ext (z % q) =
+          shiftEval (((X - 1 : ℤ[X]) ^ r * B).map φ) fp_ext (z % q) := by
+        dsimp [gp_ext, Bp]
+        rw [← congrFun (shiftEval_mul (B.map φ) ((X - 1 : (ZMod p)[X]) ^ r) fp_ext) (z % q),
+          mul_comm (B.map φ)]
+        simp [Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_sub]
+      rw [hmul1, hmul2]
+      unfold shiftEval Polynomial.sum
+      apply sum_congr rfl
+      intro i _
+      dsimp [fp_ext, fext]
+      rw [Nat.mod_add_mod z q i]
+    rw [hq_per]
+    have hzq_lt : z % q < q := Nat.mod_lt z hq_pos
+    have hmul : shiftEval Bp gp_ext (z % q) =
+        shiftEval (((X - 1 : ℤ[X]) ^ r * B).map φ) (fun y ↦ φ (f y)) (z % q) := by
+      have h1 : shiftEval Bp gp_ext (z % q) =
+          shiftEval (((X - 1 : ℤ[X]) ^ r * B).map φ) fp_ext (z % q) := by
+        dsimp [gp_ext, Bp]
+        rw [← congrFun (shiftEval_mul (B.map φ) ((X - 1 : (ZMod p)[X]) ^ r) fp_ext) (z % q),
+          mul_comm (B.map φ)]
+        simp [Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_sub]
+      rw [h1]
+      unfold shiftEval Polynomial.sum
+      apply sum_congr rfl
+      intro i hi
+      have hi_le : i ≤ r + B.natDegree := by
+        refine (Polynomial.le_natDegree_of_mem_supp i hi).trans ?_
+        refine Polynomial.natDegree_map_le.trans ?_
+        refine (Polynomial.natDegree_mul_le).trans ?_
+        have hd1 : ((X - 1 : ℤ[X]) ^ r).natDegree ≤ r :=
+          Polynomial.natDegree_pow_le.trans (by
+            have hsub : (X - 1 : ℤ[X]).natDegree ≤ 1 :=
+              (Polynomial.natDegree_sub_le _ _).trans (by simp)
+            nlinarith)
+        omega
+      dsimp [fp_ext]
+      rw [hext_cast (z % q + i) (by omega)]
+    rw [hmul, ← map_shiftEval φ ((X - 1 : ℤ[X]) ^ r * B) f (z % q),
+      hrec (z % q) (by omega), map_zero]
+  have hP_ext_zero : ∀ z : ℕ, shiftEval Pper gp_ext z = 0 := by
+    intro z
+    rw [shiftEval_X_pow_sub_one]
+    dsimp [gp_ext]
+    rw [congrFun (shiftEval_X_sub_one_pow r fp_ext) (z + q),
+      congrFun (shiftEval_X_sub_one_pow r fp_ext) z]
+    exact sub_eq_zero.mpr (hper_diff r z)
+  intro x hx
+  have hgp0 : gp_ext x = 0 := by
+    have h1 := congrFun (shiftEval_one gp_ext) x
+    rw [← h1, ← show U * Bp + V * Pper = 1 from hbez,
+      congrFun (shiftEval_add (U * Bp) (V * Pper) gp_ext) x]
+    change shiftEval (U * Bp) gp_ext x + shiftEval (V * Pper) gp_ext x = 0
+    rw [congrFun (shiftEval_mul U Bp gp_ext) x, congrFun (shiftEval_mul V Pper gp_ext) x,
+      shiftEval_eq_zero_of_support U _ x (fun i _ ↦ hB_ext_zero (x + i)),
+      shiftEval_eq_zero_of_support V _ x (fun j _ ↦ hP_ext_zero (x + j)), add_zero]
+  have hcong : fwdDiff^[r] (fun y ↦ φ (f y)) x = gp_ext x := by
+    dsimp [gp_ext]
+    rw [congrFun (shiftEval_X_sub_one_pow r fp_ext) x]
+    exact fwdDiff_iterate_congr r x (fun y _ hy2 ↦ hext_cast y (by omega))
+  have hmap : φ (fwdDiff^[r] f x) = fwdDiff^[r] (fun y ↦ φ (f y)) x := by
+    rw [← congrFun (shiftEval_X_sub_one_pow r f) x,
+      ← congrFun (shiftEval_X_sub_one_pow r (fun y ↦ φ (f y))) x, map_shiftEval]
+    simp [Polynomial.map_pow, Polynomial.map_sub]
+  rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+  exact hmap.trans (hcong.trans hgp0)
+
 /-! ## Section 3: `(r + 1) × (r + 1)` Hankel Minor Divisibility & CRT + Archimedean Rigidity -/
 
 /-- `m × m` Hankel matrix `(f(x₀ + i + j))_{0 ≤ i, j < m}` rooted at `x₀`. -/
@@ -556,8 +706,8 @@ lemma hankel_det_eq_zero_of_fwdDiff_zero {R : Type*} [CommRing R] (f : ℕ → R
   exact hprod
 
 /-- **Mod-`p` Hankel Minor Divisibility (Roadmap #1, Prop. 1.2b):**
-Under the hypotheses of `period_collapse`, `(p : ℤ)` divides every `(r + 1) × (r + 1)` Hankel
-minor `(hankelMatrix f x₀ (r + 1)).det` supported in the overlap window
+Under the hypotheses of `period_collapse`, `(p : ℤ)` divides every contiguous `(r + 1) × (r + 1)`
+Hankel minor `(hankelMatrix f x₀ (r + 1)).det` supported in the overlap window
 `x₀ + 2 * r + B.natDegree + p^k ≤ N + 1`. -/
 theorem hankel_minor_dvd {f : ℕ → ℤ} {B : ℤ[X]} {r p k N x₀ : ℕ} [Fact p.Prime]
     (hrec : ∀ y, y + r + B.natDegree ≤ N → shiftEval ((X - 1 : ℤ[X]) ^ r * B) f y = 0)

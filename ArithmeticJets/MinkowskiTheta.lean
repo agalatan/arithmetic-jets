@@ -21,16 +21,19 @@ This module formalizes Theory Roadmap Pillar #2 (`README.md`, `ArithmeticJetTheo
 2. **Effective Asymptotic Separation & Nonrational Witness (`theta_eventually_ne_of_ne`,
    `theta_separation_witness`)**:
    Any two profiles with distinct nonzero-weighted spectra differ strictly at every `t` above an
-   explicit algebraic threshold `T_sep`, illustrated unconditionally on the nonrational squared
+   explicit real threshold `T_sep`, illustrated unconditionally on the nonrational squared
    lengths `{1, √2}` vs. `{1, √3}`.
 3. **Unimodular `GL_n(ℤ)` Basis-Invariance (`sq_length_spectrum_gl_invariant`,
    `trunc_theta_gl_invariant`)**:
    Right-multiplying a lattice generator matrix `G` by `U ∈ GL_n(ℤ)` induces a bijection on `ℤ^n`
    preserving Euclidean squared lengths, sublevel shells, and every truncated Gaussian theta sum
    (contrasting with the `10×` `ℓ^∞` basis jump of `ℚ(√101)`).
-4. **Arakelov Covolume–Slope Coupling (`arakelov_theta_covolume_step`)**:
-   Connects the Poisson-theta covolume ratio `(M_j / V_j^n) / (M_{j-1} / V_{j-1}^n)` directly to the
-   Arakelov Bost–Harder–Narasimhan transition height `T_j = M_j^(1/n) * (V_{j-1} / V_j)`.
+4. **Arakelov Covolume–Slope Coupling (`arakelov_theta_covolume_step`,
+   `arakelov_cumul_covolume_step`)**:
+   Connects both the single-level ratio `(M_j / V_j^n) / (M_{j-1} / V_{j-1}^n)` (with its explicit
+   `- (1 / n) log M_{j-1}` shift) and the cumulative norm-product covolume ratio
+   `((∏_{m=1}^j M_m) / V_j^n) / ((∏_{m=1}^{j-1} M_m) / V_{j-1}^n)` (with exact equality `log T_j`)
+   to the Arakelov Bost–Harder–Narasimhan transition height `T_j = M_j^(1/n) * (V_{j-1} / V_j)`.
 -/
 
 @[expose] public section
@@ -87,7 +90,7 @@ lemma thetaProfile_sub_eq_filtered (S₁ S₂ : Finset ℝ) (w₁ w₂ : ℝ →
   rw [hd0, zero_mul]
 
 /-- Explicit effective nonvanishing threshold: any nonempty finite Gaussian profile with nonzero
-weights is strictly nonzero for every `t` above an explicit algebraic cutoff. -/
+weights is strictly nonzero for every `t` above an explicit real cutoff. -/
 theorem thetaProfile_ne_zero_of_nonempty {U : Finset ℝ} (hU : U.Nonempty) {g : ℝ → ℝ}
     (hg : ∀ ℓ ∈ U, g ℓ ≠ 0) :
     ∃ T_sep : ℝ, ∀ t ≥ T_sep, thetaProfile U g t ≠ 0 := by
@@ -393,14 +396,15 @@ theorem trunc_theta_gl_invariant {n : ℕ} (G : Matrix (Fin n) (Fin n) ℝ)
 
 /-! ## Section 3: Coupling Poisson-Theta Covolume Ratios to Arakelov Bost–HN Slopes -/
 
-/-- Arakelov lattice covolume `C_j = M_j / V_j^n` combining finite-place ideal norm `M_j` with the
+/-- Single-level lattice covolume `C_j = M_j / V_j^n` combining a single modulus `M_j` with the
 `n`-dimensional archimedean volume `V_j^n`. -/
 noncomputable def arakelovCovolume (n : ℕ) (V M : ℕ → ℝ) (j : ℕ) : ℝ :=
   M j / (V j) ^ n
 
-/-- **Arakelov Covolume–Slope Identity:**
+/-- **Single-Level Covolume Step Identity:**
 For `n > 0` and positive volumes/norms, `(1 / n) * log (C_j / C_{j-1})` equals the logarithmic
-Arakelov Bost–Harder–Narasimhan transition height `log (M_j^(1/n) * (V_{j-1} / V_j))`. -/
+transition height `log (M_j^(1/n) * (V_{j-1} / V_j))` minus the single-modulus shift
+`(1 / n) * log M_{j-1}`. -/
 theorem arakelov_theta_covolume_step {n j : ℕ} {V M : ℕ → ℝ} (hn : 0 < n)
     (hVj1 : 0 < V (j - 1)) (hVj : 0 < V j) (hMj1 : 0 < M (j - 1)) (hMj : 0 < M j) :
     (1 / (n : ℝ)) * Real.log (arakelovCovolume n V M j / arakelovCovolume n V M (j - 1)) =
@@ -419,5 +423,46 @@ theorem arakelov_theta_covolume_step {n j : ℕ} {V M : ℕ → ℝ} (hn : 0 < n
     Real.log_mul hrpow.ne' hVdiv.ne', Real.log_rpow hMj, Real.log_div hVj1.ne' hVj.ne']
   field_simp
   ring
+
+/-- Cumulative Arakelov filtered-bundle covolume `C_j = (∏_{m=1}^j M_m) / V_j^n` matching
+`Achievements.arakelovDegree` (`deg_Ar(P_≤j) = n log V_j - ∑_{m=1}^j log M_m = -log C_j`). -/
+noncomputable def arakelovCumulCovolume (n : ℕ) (V M : ℕ → ℝ) (j : ℕ) : ℝ :=
+  (∏ m ∈ Icc 1 j, M m) / (V j) ^ n
+
+/-- **Exact Cumulative Arakelov Covolume–Slope Identity:**
+Using the cumulative product of finite-place ideal norms `∏_{m=1}^j M_m`, the normalized log-ratio
+`(1 / n) * log (C_j / C_{j-1})` equals `log T_j = log (M_j^(1/n) * (V_{j-1} / V_j))` identically. -/
+theorem arakelov_cumul_covolume_step {n j : ℕ} {V M : ℕ → ℝ} (hn : 0 < n) (hj : 0 < j)
+    (hVj1 : 0 < V (j - 1)) (hVj : 0 < V j) (hM : ∀ m ∈ Icc 1 j, 0 < M m) :
+    (1 / (n : ℝ)) *
+        Real.log (arakelovCumulCovolume n V M j / arakelovCumulCovolume n V M (j - 1)) =
+      Real.log ((M j) ^ (1 / (n : ℝ)) * (V (j - 1) / V j)) := by
+  have hn_ne : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
+  cases j with
+  | zero => omega
+  | succ k =>
+    simp only [Nat.add_sub_cancel] at hVj1 ⊢
+    unfold arakelovCumulCovolume
+    have hIcc : Icc 1 (k + 1) = insert (k + 1) (Icc 1 k) := by
+      ext m
+      simp only [mem_Icc, mem_insert]
+      omega
+    have hnot : k + 1 ∉ Icc 1 k := by simp
+    have hMk1 : 0 < M (k + 1) := hM (k + 1) (mem_Icc.mpr ⟨by omega, le_refl _⟩)
+    have hprod_k : 0 < ∏ m ∈ Icc 1 k, M m :=
+      prod_pos fun m hm ↦ hM m (mem_Icc.mpr ⟨(mem_Icc.mp hm).1, (mem_Icc.mp hm).2.trans (by omega)⟩)
+    have hprod_k1 : 0 < ∏ m ∈ Icc 1 (k + 1), M m := prod_pos hM
+    have hVk_pow : 0 < (V k) ^ n := pow_pos hVj1 n
+    have hVk1_pow : 0 < (V (k + 1)) ^ n := pow_pos hVj n
+    have hC1 : 0 < (∏ m ∈ Icc 1 (k + 1), M m) / (V (k + 1)) ^ n := div_pos hprod_k1 hVk1_pow
+    have hC0 : 0 < (∏ m ∈ Icc 1 k, M m) / (V k) ^ n := div_pos hprod_k hVk_pow
+    have hrpow : 0 < (M (k + 1)) ^ (1 / (n : ℝ)) := Real.rpow_pos_of_pos hMk1 _
+    have hVdiv : 0 < V k / V (k + 1) := div_pos hVj1 hVj
+    rw [Real.log_div hC1.ne' hC0.ne', Real.log_div hprod_k1.ne' hVk1_pow.ne',
+      Real.log_div hprod_k.ne' hVk_pow.ne', hIcc, prod_insert hnot,
+      Real.log_mul hMk1.ne' hprod_k.ne', Real.log_pow, Real.log_pow,
+      Real.log_mul hrpow.ne' hVdiv.ne', Real.log_rpow hMk1, Real.log_div hVj1.ne' hVj.ne']
+    field_simp
+    ring
 
 end ArithmeticJets.MinkowskiTheta

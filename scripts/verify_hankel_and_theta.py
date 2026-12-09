@@ -137,17 +137,15 @@ def verify_hankel_rigidity() -> None:
         pk = p ** k_map[p]
         for y in range(n_max - pk + 1):
             check((f_para[y + pk] - f_para[y]) % p == 0, f"mod-{p} period {pk} at y={y}")
-        # Sharp overlap window: x + r + deg(B) + p^k <= n_max + 1
-        for x in range(n_max + 2 - (r + 2 + pk)):
-            check(fwd_diff_iter(f_para, r, x) % p == 0, f"period_collapse p={p} x={x}")
+        # Sufficient overlap window (and full grid x + r <= n_max since r + deg B + p^k <= n_max + 1):
+        for x in range(n_max - r + 1):
+            check(fwd_diff_iter(f_para, r, x) % p == 0, f"period_collapse_full_window p={p} x={x}")
         for x0 in range(n_max + 2 - (2 * r + 2 + pk)):
             h_mat = [[f_para[x0 + i + j] for j in range(r + 1)] for i in range(r + 1)]
             check(det_int(h_mat) % p == 0, f"hankel_minor_dvd p={p} x0={x0}")
 
-    # Test 2 (CRT + archimedean rigidity): when |Delta^r f| < prod_s = 70 on N' = 25
-    # (here add prime 11, 13, ... or test clean polynomial where |Delta^r f| = 0 < 70 vs
-    # verify NO nonzero parasitic multiple c * prod_s * Delta^r(g_B) can have |Delta^r f| < 70
-    # because gcd(Delta^3 g_B(0), ...) != 0; at x=0, Delta^3 g_B(0) = g_B(3)-3g_B(2)+3g_B(1)-g_B(0) != 0):
+    # Test 2 (CRT + archimedean rigidity): when |Delta^r f| < prod_s = 70 on N' = 30
+    # (verify no nonzero parasitic multiple c * prod_s * Delta^r(g_B) has |Delta^r f(0)| < 70):
     d3_gb0 = fwd_diff_iter(gb, 3, 0)
     check(d3_gb0 != 0 and abs(prod_s * d3_gb0) >= prod_s, "parasitic mode exceeds CRT archimedean bound")
     # Any sequence satisfying the recurrence + mod-{2,5,7} periods + |Delta^3 f(x)| < 70 on x + 3 <= 30
@@ -245,7 +243,7 @@ def verify_minkowski_theta() -> None:
         check(abs(sum_g - sum_gu) < 1e-11, f"trunc_theta_gl_invariant at t={t}")
     print("  sq_length_spectrum_gl_invariant & trunc_theta_gl_invariant verified under SL_2(Z) [[101,10],[10,1]]: OK")
 
-    # (2c) Arakelov covolume-to-slope step identity:
+    # (2c) Single-level and cumulative Arakelov covolume-to-slope step identities:
     for n_deg in (1, 2, 3, 7):
         v_prev, v_cur = 18.4, 3.7
         m_prev, m_cur = 12.0, 180.0
@@ -255,7 +253,12 @@ def verify_minkowski_theta() -> None:
         t_j = (m_cur ** (1.0 / n_deg)) * (v_prev / v_cur)
         rhs = math.log(t_j) - (1.0 / n_deg) * math.log(m_prev)
         check(abs(lhs - rhs) < 1e-12, f"arakelov_theta_covolume_step n={n_deg}")
-    print("  arakelov_theta_covolume_step verified across degrees n in {1, 2, 3, 7}: OK")
+        # Cumulative norm product C_cum,prev = m_prev / v_prev^n, C_cum,cur = (m_prev * m_cur) / v_cur^n:
+        ccum_prev = m_prev / (v_prev ** n_deg)
+        ccum_cur = (m_prev * m_cur) / (v_cur ** n_deg)
+        lhs_cum = (1.0 / n_deg) * math.log(ccum_cur / ccum_prev)
+        check(abs(lhs_cum - math.log(t_j)) < 1e-12, f"arakelov_cumul_covolume_step n={n_deg}")
+    print("  arakelov_theta_covolume_step & arakelov_cumul_covolume_step verified across n in {1, 2, 3, 7}: OK")
 
 
 def main() -> int:
