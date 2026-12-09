@@ -189,7 +189,7 @@ This rules out all collisions with $2H \le n$. For the exact sixfold tower thres
 
 For a threshold $B\ge 7$, set $R=\lceil\exp(C/B)\rceil$ and $T=\lceil C\rceil$, using natural-number ceilings. Only odd exponents $B\le n<\min(2R,T)$ and integer quadruples in $[-R,R]^4$ need testing. For each equality of the two power sums, the test asks whether the first coordinates agree. Oddness then gives equality of the second coordinates. The reverse implication uses the primitive representative of a rational collision.
 
-The theorem `explicit_iff_box` retains the sixfold tower at 421. The four-term hypothesis remains unproved. The finite test has not been evaluated at these constants, and the bound gives no practical runtime guarantee.
+The theorem `explicit_iff_box` retains the sixfold tower at 421. The four-term hypothesis remains unproved. Lean treats the real ceilings symbolically. The finite test has not been evaluated at these constants, and the bound gives no practical runtime guarantee.
 
 - **Lean 4 Kernel Declarations:** `height_budget`, `exponent_budget`, `exponent_lt_ceiling`, `eventual_injectivity`, `height_le_radius`, `injective_iff_box`, `explicit_iff_box`
 
