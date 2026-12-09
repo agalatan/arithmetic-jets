@@ -28,6 +28,7 @@ This document records the mathematics machine-checked in Lean 4 (`v4.36.0` / Mat
 | **[Local indices](#local-indices-at-discriminant-primes)** | Permutation index between $1$ and $v_p(D)$ at every $p \mid D$ | `LocalIndex` | `exists_index_le_discr`, `trace_rank_le_mod_prime` | `verify_discriminant_rank_loss` |
 | **[Kummer fibers](#class-group-torsion-in-a-fixed-extension)** | At most $\ell^{[L:K]}$ realized torsion classes | `KummerFibers` | `card_realizedClasses_le`, `torsion_le_of_cover` | `verify_kummer_ratios` |
 | **[Artin factors](#local-artin-euler-factors)** | Local Euler factor on inertia invariants at every finite place | `ArtinFactors` | `map_inertiaInvariants`, `exists_eulerFactor` | — |
+| **[Artin products](#artin-products-over-finite-primes)** | Reciprocal Artin Euler product converges to a nonzero value for $\Re(s) > 1$ | `ArtinProduct`, `ArtinDeterminant`, `PrimeIdealWeights` | `det_estimate_of_pow_eq_one`, `hasProd_artin`, `artin_hasProd_iff` | `verify_artin_factors` |
 | **[CM conjugation](#uniform-complex-conjugation)** | Uniform complex conjugate for roots of unity and totally real or CM subfields | `CMConjugation` | `isCM_of_isOfFinOrder`, `isCM_map`, `cmFieldProperties` | — |
 | **[Explicit bounds](#computability-of-explicit-bounds)** | Skolem and Szpiro constants are primitive recursive | `ExplicitBounds`, `SkolemPeriod` | `computable_skolemExplicit`, `computable_szpiroFieldSharpConst`, `skolemBound_explicit_of_periodic` | — |
 | **[Skolem algorithms](#effective-skolem-algorithms)** | Seven Skolem assertions reduced to two estimates | `SkolemProblem` and companions | `skolemStatement_iff`, `zeroTable_spec` | `verify_skolem_algorithms` |
@@ -262,6 +263,25 @@ A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsio
 For a Galois extension of number fields and a complex representation of its Galois group, [ArtinFactors.lean](../ArithmeticJets/ArtinFactors.lean) shows that an arithmetic Frobenius at a prime above any finite place stabilizes that prime, hence normalizes inertia and acts on the inertia-fixed subspace. The determinant of $1 - z\,\mathrm{Frob}$ on this subspace is a local Euler factor at every finite place, ramified places included. This proves the local existence clause of the Artin holomorphy statement.
 
 - **Lean 4 Kernel Declarations:** `map_inertiaInvariants`, `exists_eulerFactor`
+
+---
+
+## Artin products over finite primes
+
+For any finite-dimensional complex representation and any choice of its local Artin
+factors, the reciprocal Euler product converges to a nonzero value when $\Re(s)>1$.
+This includes ramified primes and the case where inertia has no fixed vectors.
+Entire continuation for the nontrivial irreducible representations remains open.
+
+The restricted Frobenius has finite order. Its characteristic roots have modulus one,
+so a determinant in dimension at most $d$ satisfies
+$|\det(1-zA)-1|\le (2^d-1)|z|$ for $|z|<1$.
+The nonzero Dedekind zeta residue gives summability of the ideal weights in this
+half-plane. Restricting to primes and taking $z=(N\mathfrak p)^{-s}$ proves
+absolute convergence. The nonvanishing of each determinant permits inversion.
+
+- **Lean 4 Kernel Declarations:** `det_estimate_of_pow_eq_one`, `summable_prime_norm`, `summable_factor_sub_one`, `hasProd_artin`, `artin_hasProd_iff`
+- The [Lean proof](../ArithmeticJets/ArtinProduct.lean) treats every representation. The [CI replay](../scripts/verify_achievements.py) checks permutation actions by exact rational arithmetic.
 
 ---
 
