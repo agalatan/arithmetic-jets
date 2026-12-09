@@ -1,8 +1,10 @@
 # Major Mathematical Achievements Proven in `arithmetic-jets`
 
-This document records the **8 major mathematical achievements** proved across our unified synthesis ([`ArithmeticJetTheory.pdf`](../ArithmeticJetTheory.pdf) · [`ArithmeticJetTheory.tex`](../ArithmeticJetTheory.tex)), formally verified in Lean 4 (`v4.36.0` / Mathlib `v4.36.0`) in [`Achievements.lean`](../Achievements.lean) and [`ArithmeticJets.lean`](../ArithmeticJets.lean) without `sorry`, custom axioms, `decide`, or `native_decide`, and executed in CI by [`scripts/verify_achievements.py`](../scripts/verify_achievements.py).
+This document records the mathematics machine-checked in Lean 4 (`v4.36.0` / Mathlib `v4.36.0`) without `sorry`, custom axioms, `decide`, or `native_decide`. Part I covers the **8 numbered achievements** of the unified synthesis ([`ArithmeticJetTheory.pdf`](../ArithmeticJetTheory.pdf) · [`ArithmeticJetTheory.tex`](../ArithmeticJetTheory.tex)), formalized in [`Achievements.lean`](../Achievements.lean) and [`ArithmeticJets.lean`](../ArithmeticJets.lean). Part II covers results proved in the submodules under [`ArithmeticJets/`](../ArithmeticJets), most of them reductions of open statements to explicitly named estimates. Both parts are exercised in CI by [`scripts/verify_achievements.py`](../scripts/verify_achievements.py), which also checks that every declaration cited here exists in the Lean sources.
 
 ## Overview Table
+
+### Part I: numbered achievements
 
 | # | Achievement | Manuscript Ref. | Lean 4 Kernel Declarations | CI Verification Function |
 |---|---|---|---|---|
@@ -15,20 +17,24 @@ This document records the **8 major mathematical achievements** proved across ou
 | **7** | Carlson–Griffiths / Poincaré pluricanonical capacity: eliminating the $-\frac{1}{2}\log\log c$ puncture loss with uniform $O(1)$ archimedean evaluation | §7, Thm. 7.2 | `cgRadialPrimitive`, `unweightedRadialPrimitive`, `cgRadialPrimitive_hasDerivAt`, `unweightedRadialPrimitive_hasDerivAt`, `carlson_griffiths_uniform_bound`, `unweighted_puncture_diverges` | `verify_achievement_7_carlson_griffiths` |
 | **8** | Smith-form & flag-truncated Cartan–Wronskian hierarchy, two-parameter Cauchy–Mirimanoff exact equality ($`\gamma_{d,N}`$), & unconditional $\mathbb{Q}$-rational points on $Y^3 = 27XZ(X+Y+Z)$ | §8, Thm. 8.1 | `exceptional_cubic_parametrization`, `exceptional_cubic_outside_boundary`, `cauchy_mirimanoff_poly_roots`, `cauchy_mirimanoff_flag_exact_and_slack`, `min_supermodular`, `flag_truncated_rearrangement_le`, `flag_truncated_le_cartan_untruncated` | `verify_achievement_8_cauchy_mirimanoff_and_cubic` |
 
+### Part II: submodule results
+
+| Section | Result | Lean module | Lean 4 Kernel Declarations | CI Verification Function |
+|---|---|---|---|---|
+| **[Simultaneous jet minima](#simultaneous-jet-minima-and-the-weighted-lcm-sum)** | Block covolume $`\exp S(t)`$, uniform $\zeta$-free cubic bound, target for $1 \le t \le 25$ | `SimultaneousMinima` | `joint_newton_covolume_eq_weighted_lcm`, `zeta_free_weighted_lcm_cubic_lower_exact`, `lcm_rh_target_one_to_twentyFive` | `verify_issue2_simultaneous_minima` |
+| **[Global Wronskian](#global-wronskian-attainment-and-a-three-site-abc-criterion)** | Global jet with Wronskian `divRadical (a*b*c)`, exact three-site abc criterion | `GlobalWronskian`, `RationalAbc` | `integer_global_attainment`, `fits_iff`, `naturalInequalityAt_iff` | — |
+| **[Odd-power collisions](#rational-collisions-of-odd-powers)** | Collisions of $a^n + 3b^n$ need height $H > n/2$ | `FueterCollisions` | `collision_size`, `statement_iff_height_bound` | `verify_fueter_collisions` |
+| **[Field counting](#reduction-of-ten-number-field-bounds-to-two)** | Ten field-counting bounds reduced to two estimates | `FieldCounts`, `FieldCountReduction` | `statement_iff`, `statement_iff_two_bounds` | `verify_field_count_reductions` |
+| **[Local indices](#local-indices-at-discriminant-primes)** | Permutation index between $1$ and $v_p(D)$ at every $p \mid D$ | `LocalIndex` | `exists_index_le_discr`, `trace_rank_le_mod_prime` | `verify_discriminant_rank_loss` |
+| **[Kummer fibers](#class-group-torsion-in-a-fixed-extension)** | At most $\ell^{[L:K]}$ realized torsion classes | `KummerFibers` | `card_realizedClasses_le`, `torsion_le_of_cover` | `verify_kummer_ratios` |
+| **[Artin factors](#local-artin-euler-factors)** | Local Euler factor on inertia invariants at every finite place | `ArtinFactors` | `map_inertiaInvariants`, `exists_eulerFactor` | — |
+| **[CM conjugation](#uniform-complex-conjugation)** | Uniform complex conjugate for roots of unity and totally real or CM subfields | `CMConjugation` | `isCM_of_isOfFinOrder`, `isCM_map`, `cmFieldProperties` | — |
+| **[Explicit bounds](#computability-of-explicit-bounds)** | Skolem and Szpiro constants are primitive recursive | `ExplicitBounds`, `SkolemPeriod` | `computable_skolemExplicit`, `computable_szpiroFieldSharpConst`, `skolemBound_explicit_of_periodic` | — |
+| **[Skolem algorithms](#effective-skolem-algorithms)** | Seven Skolem assertions reduced to two estimates | `SkolemProblem` and companions | `skolemStatement_iff`, `zeroTable_spec` | `verify_skolem_algorithms` |
+
 ---
 
-## Local indices at discriminant primes
-
-Let $D$ be the absolute discriminant of a number field $K$. For every prime $p$ dividing $D$, [the local index theorem](../ArithmeticJets/LocalIndex.lean) gives an automorphism of the algebraic closure whose action on the embeddings of $K$ has index between $1$ and $v_p(D)$, inclusive. The index sums $n-1$ over cycles of length $n$.
-
-Inertia in the normal closure moves an embedding but preserves its reduction. Each cycle therefore contributes at most one distinct row to the reduced embedding matrix. The trace matrix is its Gram matrix, so its rank drops by at least the permutation index. The integral cokernel maps onto the reduced cokernel, which contributes a factor of $p$ to the determinant for each lost dimension. This argument includes wild ramification.
-
-Consequently, a lower bound $a$ on every positive index implies $\mathrm{rad}(D)^a \le D$. The global counting estimate for prescribed ramification still needs a proof.
-
-- **Lean 4 Kernel Declarations:** `exists_index_le_discr`, `exists_inertia_on_embeddings`, `card_image_add_perm_index_le`, `trace_rank_le_mod_prime`, `pow_corank_dvd_det`
-- The [verification suite](../scripts/verify_achievements.py) checks the rank loss on integral trace matrices for quadratic and cubic fields.
-
----
+# Part I: the eight numbered achievements
 
 ## 1. Arakelov / Bost–Harder–Narasimhan Characterization of Jet Transition Heights & Two-Species Volume Cancellation
 
@@ -66,18 +72,6 @@ Consequently, a lower bound $a$ on every positive index implies $\mathrm{rad}(D)
 - **Lean 4 Kernel Declarations:** `q101_unimodular_det`, `q101_unimodular_inv`, `q101_L1_iff_mod101`, `q101_basis0_min_sup_norm_one`, `q101_basis1_min_sup_norm_ten`
 - **Executable CI Verification:** `verify_achievement_2_q101_and_gassmann` in [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 - **Manuscript Reference:** [`ArithmeticJetTheory.pdf`](../ArithmeticJetTheory.pdf) §5, Theorem 5.1(c)
-
----
-
-## Class-group torsion in a fixed extension
-
-For $\ell\ge 1$, call an ideal class realized in $L/K$ if some representative $I$ satisfies $I^\ell=(x)$ with $x=a^\ell$ for $a\in L$. Every $\ell$-torsion class is realized in an extension of degree at most $\ell$, by adjoining a root of $T^\ell-x$.
-
-[The fiber bound](../ArithmeticJets/KummerFibers.lean) gives at most $\ell^{[L:K]}$ realized classes in a fixed finite extension. For each embedding $\varphi$ over $K$, the ratio $\varphi(a)/a$ is an $\ell$-th root of unity. If two ratio lists coincide, the quotient of the chosen roots descends to $K$ by separability. Clearing denominators and cancelling equal ideal powers identifies the two classes. This works even when $L/K$ is not normal.
-
-A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsion classes. The remaining steps are to restrict the ramification of the chosen fields and count them. The [verification suite](../scripts/verify_achievements.py) checks the ratio argument over the quadratic extension of the field with three elements.
-
-- **Lean 4 Kernel Declarations:** `descend_of_embeddings`, `card_le_of_radicals`, `mk0_eq_of_kummer`, `exists_adjoin_radical`, `pow_eq_one_of_realized`, `card_realizedClasses_le`, `exists_realizing_extension`, `torsion_le_of_cover`
 
 ---
 
@@ -181,6 +175,35 @@ A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsio
 
 ---
 
+# Part II: submodule results
+
+## Simultaneous jet minima and the weighted LCM sum
+
+Let $L(j) = \mathrm{lcm}(1, \ldots, j)$ and $`S(t) = \sum_{1 \le j < t} (2j+1)\log L(j)`$. For the even-level congruences $f(x + p^{2i}) \equiv f(x)$ modulo $p^i$, the Newton modulus at $k$ is $L(\lfloor\sqrt{k}\rfloor)$. The block $[j^2, (j+1)^2)$ has $2j+1$ elements, so the Newton lattice of degree below $t^2$ has covolume exactly $\exp S(t)$. On the long grid $Y = t^8$ the binomially normalized product of the zero-prefix minima equals this covolume. On every grid $Y \ge t^2 - 1$ the unnormalized product has it as a strict lower bound, for example $8\exp S(4)$ at $t = 4$, $Y = 15$. On the minimal grid the target becomes a successive-minima inequality up to $\log((t^2-1)!)$.
+
+Without the zeta function, the divisibility of $L(m)$ by $k\binom{m}{k}$ gives $2^{m-1} \le L(m)$ and, for every $t \ge 1$,
+
+$$
+S(t) \ge \left(\frac{2}{3}t^3 - \frac{3}{2}t^2 - \frac{1}{6}t + 1\right)\log 2.
+$$
+
+The exponent-one target $S(t) > \frac{2}{3}t^3 - t^{5/2}$ is proved in the kernel for $1 \le t \le 25$. The [research note](SimultaneousMinima.pdf) adds the Chebyshev and one-sided factorial kernels (cubic coefficients $0.614195$ and $0.620606$) and explains why the remaining $t^{5/2}$ error has the strength of the Riemann hypothesis. The target for all $t$ remains open.
+
+- **Lean 4 Kernel Declarations:** `joint_newton_covolume_prod`, `joint_newton_covolume_eq_weighted_lcm`, `shortGridWitness_vandermonde_sum`, `mul_choose_dvd_lcmUpTo`, `two_pow_pred_le_lcmUpTo`, `zeta_free_weighted_lcm_cubic_lower_exact`, `log_lcmUpTo_succ_sub`, `lcm_rh_target_one_to_twentyFive`
+- **Executable CI Verification:** `verify_issue2_simultaneous_minima` runs [`scripts/verify_simultaneous_minima.py`](../scripts/verify_simultaneous_minima.py) for $1 \le t \le 10^5$ and checks the note's Lean citations.
+
+---
+
+## Global Wronskian attainment and a three-site abc criterion
+
+For coprime integers with $a + b = c$, [GlobalWronskian.lean](../ArithmeticJets/GlobalWronskian.lean) constructs a jet on all of $\mathbb{Z}$ whose Wronskian $cD(a) - aD(c)$ equals the signed core `divRadical (a*b*c)`. The negative square realizes the full product $abc$. At each prime a reflected Buium jet removes one factor, and Bézout combinations remove one copy of every distinct prime at once.
+
+[RationalAbc.lean](../ArithmeticJets/RationalAbc.lean) uses this to compute the least error with which a non-collinear global jet fits an affine function at the sites $0, a, c$. For positive coprime $a, b$ it is exactly $\mathrm{divRadical}(abc)/(2c)$. Consequently the natural-number abc inequality with any exponent increment and constant is equivalent to a uniform three-site fit bound with the same two parameters.
+
+- **Lean 4 Kernel Declarations:** `wronskian_reflection`, `integer_wronskian_product`, `integer_global_attainment`, `fits_iff`, `naturalInequalityAt_iff`
+
+---
+
 ## Rational collisions of odd powers
 
 For odd $n \ge 3$, consider $a^n+3b^n=c^n+3d^n$ over $\mathbb{Q}$. A collision of distinct inputs is exactly a solution with no vanishing two-term subsum after moving all terms to the left. Indeed, odd powers are injective, and a nonzero mixed cancellation would make $3$ a rational $n$-th power.
@@ -206,6 +229,55 @@ The conditional theorem `malle_of_local_index` assumes that for each prime $p \m
 The function `verify_field_count_reductions` in [the verification suite](../scripts/verify_achievements.py) checks finite examples of the tower comparison and radical bound.
 
 - **Lean 4 Kernel Declarations:** `statement_iff`, `five_le_six`, `multiplicity_of_unramified`, `nearlyLinear_of_discriminantMultiplicity`, `support_pow_le`, `malle_of_local_index`, `statement_iff_of_local_index`, `local_index_bound`, `statement_iff_two_bounds`
+
+---
+
+## Local indices at discriminant primes
+
+Let $D$ be the absolute discriminant of a number field $K$. For every prime $p$ dividing $D$, [the local index theorem](../ArithmeticJets/LocalIndex.lean) gives an automorphism of the algebraic closure whose action on the embeddings of $K$ has index between $1$ and $v_p(D)$, inclusive. The index sums $n-1$ over cycles of length $n$.
+
+Inertia in the normal closure moves an embedding but preserves its reduction. Each cycle therefore contributes at most one distinct row to the reduced embedding matrix. The trace matrix is its Gram matrix, so its rank drops by at least the permutation index. The integral cokernel maps onto the reduced cokernel, which contributes a factor of $p$ to the determinant for each lost dimension. This argument includes wild ramification.
+
+Consequently, a lower bound $a$ on every positive index implies $\mathrm{rad}(D)^a \le D$. The global counting estimate for prescribed ramification still needs a proof.
+
+- **Lean 4 Kernel Declarations:** `exists_index_le_discr`, `exists_inertia_on_embeddings`, `card_image_add_perm_index_le`, `trace_rank_le_mod_prime`, `pow_corank_dvd_det`
+- The [verification suite](../scripts/verify_achievements.py) checks the rank loss on integral trace matrices for quadratic and cubic fields.
+
+---
+
+## Class-group torsion in a fixed extension
+
+For $\ell\ge 1$, call an ideal class realized in $L/K$ if some representative $I$ satisfies $I^\ell=(x)$ with $x=a^\ell$ for $a\in L$. Every $\ell$-torsion class is realized in an extension of degree at most $\ell$, by adjoining a root of $T^\ell-x$.
+
+[The fiber bound](../ArithmeticJets/KummerFibers.lean) gives at most $\ell^{[L:K]}$ realized classes in a fixed finite extension. For each embedding $\varphi$ over $K$, the ratio $\varphi(a)/a$ is an $\ell$-th root of unity. If two ratio lists coincide, the quotient of the chosen roots descends to $K$ by separability. Clearing denominators and cancelling equal ideal powers identifies the two classes. This works even when $L/K$ is not normal.
+
+A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsion classes. The remaining steps are to restrict the ramification of the chosen fields and count them. The [verification suite](../scripts/verify_achievements.py) checks the ratio argument over the quadratic extension of the field with three elements.
+
+- **Lean 4 Kernel Declarations:** `descend_of_embeddings`, `card_le_of_radicals`, `mk0_eq_of_kummer`, `exists_adjoin_radical`, `pow_eq_one_of_realized`, `card_realizedClasses_le`, `exists_realizing_extension`, `torsion_le_of_cover`
+
+---
+
+## Local Artin Euler factors
+
+For a Galois extension of number fields and a complex representation of its Galois group, [ArtinFactors.lean](../ArithmeticJets/ArtinFactors.lean) shows that an arithmetic Frobenius at a prime above any finite place stabilizes that prime, hence normalizes inertia and acts on the inertia-fixed subspace. The determinant of $1 - z\,\mathrm{Frob}$ on this subspace is a local Euler factor at every finite place, ramified places included. This proves the local existence clause of the Artin holomorphy statement.
+
+- **Lean 4 Kernel Declarations:** `map_inertiaInvariants`, `exists_eulerFactor`
+
+---
+
+## Uniform complex conjugation
+
+An element $x$ of $\overline{\mathbb{Q}}$ is called CM here if one element $y$ realizes complex conjugation of $x$ under every complex embedding at once. [CMConjugation.lean](../ArithmeticJets/CMConjugation.lean) takes $y = \zeta^{-1}$ for a root of unity $\zeta$, and transports the identity or the canonical CM involution for elements of totally real or CM number subfields. Together these give the `CMFieldProperties` conjunct of the torsion statement.
+
+- **Lean 4 Kernel Declarations:** `isCM_of_isOfFinOrder`, `isCM_map`, `cmFieldProperties`
+
+---
+
+## Computability of explicit bounds
+
+[ExplicitBounds.lean](../ArithmeticJets/ExplicitBounds.lean) proves that the explicit Skolem search bound and the sharp Szpiro field constant are primitive recursive, even when the height of the exponential tower depends on the input. This concerns only the evaluation of the constants. [SkolemPeriod.lean](../ArithmeticJets/SkolemPeriod.lean) shows that a zero set periodic after a cutoff gives the explicit first-zero bound with no extra period: along a progression with period $L$, a tail of zeros of a recurrence of order $N$ extends back one step whenever the preceding index is at least $NL$, even for singular transitions. The periodicity itself remains open.
+
+- **Lean 4 Kernel Declarations:** `primrec_tower`, `computable_skolemExplicit`, `computable_szpiroFieldSharpConst`, `orbit_zero_backstep`, `skolemBound_of_periodic`, `skolemBound_explicit_of_periodic`
 
 ---
 
