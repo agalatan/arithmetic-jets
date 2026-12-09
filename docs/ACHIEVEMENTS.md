@@ -556,21 +556,38 @@ In [ZilberPinkReductions.lean](../ArithmeticJets/ZilberPinkReductions.lean), exa
 
 ## Sharp Mordell via disc heights
 
-[The Lean reduction](../ArithmeticJets/SharpMordell.lean) proves that the full
+[The strengthened reduction](../ArithmeticJets/SharpMordell/DiscBound.lean) proves that the full
 [Sharp Mordell statement](../ArithmeticJets/SharpMordell/Defs.lean) is equivalent
 to the conjunction of two groups of open inputs.
 
 - **Geometry** requires a finite cover by Weil families, splitting properties,
   finiteness of bad primes, a psi height for the four-pointed line and both
   directions of comparison between discs and Weil heights.
-- **Estimates** requires the diagonal disc inequality, the height, canonical
-  and divisor Ackermann bounds, and the point and pair inequalities over rings.
+- **Five groups of estimates** remain. These are the height, canonical and divisor
+  Ackermann bounds and the point and pair inequalities over rings.
 
 For a presentation of height $w$, the comparisons give a lower bound $w-a$
 for every admissible disc bound and a witness $w+b$. This proves the infimum
 is a greatest lower bound without requiring it to be attained. A finite cover
 makes differences of psi heights uniformly bounded for fixed genus and degree.
 A splitting witness recovers the degree whenever a height is presented.
+
+The diagonal disc bound follows from finiteness of the bad set and the height
+Ackermann bounds. For the polynomial part, a standard smooth chart is étale
+over the affine line. Its local rings are integrally closed because their maximal
+ideals are extended from principal ideals. Thus when a nonconstant monic $f$
+vanishes at a mark after evaluation at $u$, the parameter $u$ is regular there.
+The product of the minimal polynomials of its residues is divisible by $f$.
+Consequently $\deg f$ is at most the sum of the residue degrees, as required
+to apply the line estimate. The constant case has degree zero. The other part
+uses the pair estimate on precisely the bad primes.
+
+Normality also shows that if a positive power vanishes at a mark, so does the
+function itself. Hence the marked ideal in a Laurent expansion is radical and
+the polynomial cutting out the marks is squarefree. Over a perfect field this
+forces any list of roots in a linear factorization to have distinct entries.
+The rational examples check coprimality with the derivative for all eight
+subsets of marks of degrees one, two and three, including the empty subset.
 
 The diagonal disc bound then transfers to all psi heights. For a pointed family,
 the chosen finite set contains every bad prime. Multiplying by the degree over
@@ -579,7 +596,7 @@ gives the normalization in the pointed inequality. Computability of every fixed
 nested bound and its domination of the specified Ackermann term are unconditional.
 The proof keeps the original unweighted mass predicates.
 
-- **Lean 4 Kernel Declarations:** `SharpMordellConjecture.statement_iff`, `disc_sandwich`, `bounded_difference`, `pointed_of_disc`, `nested_computable`, `ack_le_nested`
+- **Lean 4 Kernel Declarations:** `statement_iff_without_disc`, `stalk_integrally_closed`, `marked_degree`, `marked_squarefree`, `marked_roots_injective`, `marked_ideal_radical`, `disc_of_heights`, `SharpMordellConjecture.statement_iff`, `disc_sandwich`, `bounded_difference`, `pointed_of_disc`, `nested_computable`, `ack_le_nested`
 - The verification suite checks the supplied definitions against a whitespace-normalized digest and tests the diagonal conversion using exact rationals.
 
 ---
