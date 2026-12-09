@@ -180,6 +180,57 @@ def verify_quadratic_counts() -> None:
     print("Signed quadratic discriminants and prime cutoffs verified")
 
 
+def verify_tame_nilpotent_counts() -> None:
+    """Check all subfields and pairs of subfields in small cyclotomic extensions."""
+    from collections import Counter
+    from itertools import combinations_with_replacement
+
+    for n, primes in ((1, ()), (9, (3,)), (21, (3, 7)), (63, (3, 7)), (105, (3, 5, 7))):
+        units = {a for a in range(n) if math.gcd(a, n) == 1}
+        # In this abelian group, multiplying cyclic subgroups gives every subgroup.
+        trivial = frozenset({1 % n})
+        fields = {trivial}
+        for a in units:
+            cyclic = {pow(a, k, n) for k in range(len(units))}
+            fields |= {frozenset(x*y % n for x in h for y in cyclic) for h in fields if a not in h}
+
+        # Inertia is the kernel of reduction modulo the prime-to-p part of n.
+        # Its image in the quotient by h has order e_p of the fixed field.
+        inertia = {}
+        for p in primes:
+            m = n
+            while m % p == 0:
+                m //= p
+            inertia[p] = {a for a in units if (a - 1) % m == 0}
+        e = {h: {p: len(i) // len(i & h) for p, i in inertia.items()} for h in fields}
+        tame = {h for h in fields if all(index % p for p, index in e[h].items())}
+        for h, k in combinations_with_replacement(fields, 2):
+            # The compositum corresponds to the intersection of fixing subgroups.
+            assert h & k in fields
+            for p in primes:
+                assert e[h][p] * e[k][p] % e[h & k][p] == 0
+            assert ((h & k) in tame) == (h in tame and k in tame)
+
+        # Count by degree for every allowed subset of the ramification support.
+        for mask in range(1 << len(primes)):
+            support = {p for j, p in enumerate(primes) if mask & (1 << j)}
+            counts = Counter(len(units) // len(h) for h in tame
+                             if all(p in support or i == 1 for p, i in e[h].items()))
+            assert all(c <= math.factorial(d)**len(support) for d, c in counts.items())
+            if not support:
+                assert counts == {1: 1}
+        counts = Counter(len(units) // len(h) for h in tame)
+        if n == 9:
+            assert e[trivial] == {3: 6} and trivial not in tame and counts == {1: 1, 2: 1}
+        if n == 21:
+            assert len(units) == 12 and e[trivial] == {3: 2, 7: 6} and trivial in tame
+        if n in (21, 63):
+            assert counts == {1: 1, 2: 3, 3: 1, 4: 1, 6: 3, 12: 1}
+        if n == 105:
+            assert counts[2] == 7
+    print("Verified tame cyclotomic subfield counts and inertia divisibility for composita.")
+
+
 def verify_inertia_generation() -> None:
     def closure(identity, generators, mul):
         seen, todo = {identity}, [identity]
@@ -1737,6 +1788,7 @@ def main() -> int:
     verify_fueter_collisions()
     verify_above_tower()
     verify_quadratic_counts()
+    verify_tame_nilpotent_counts()
     verify_inertia_generation()
     verify_discriminant_rank_loss()
     verify_discriminant_transfer()
