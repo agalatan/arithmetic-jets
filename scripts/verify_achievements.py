@@ -38,6 +38,7 @@ from __future__ import annotations
 
 from decimal import Decimal, getcontext
 from fractions import Fraction
+import cmath
 import math
 from pathlib import Path
 import re
@@ -925,6 +926,23 @@ def verify_achievement_7_carlson_griffiths() -> None:
         eps = math.exp(-log_c)
         assert abs(f_cg_prim(eps) - exact_cg) < 1e-12
         assert abs(f_unw_prim(eps) - math.log(1.0 + log_c)) < 1e-12
+
+        # Complementary mass on (0, eps), including the exact endpoint a = m.
+        assert math.isclose(simp_cg + 1 / (1 - math.log(eps)), 1.0, abs_tol=1e-9)
+
+    # Angular samples on a bidisk. The first polynomial vanishes on the torus
+    # at (1, 1), and the second has zero central value.
+    # A coarse grid overweights exact zeros for small p. The first example
+    # also has a closed form from the beta integral, independent of sampling.
+    phases = [cmath.exp(2j * math.pi * k / 256) for k in range(256)]
+    for f in (lambda z, w: 1 - z * w, lambda z, w: z + w, lambda z, w: 2 + z + w):
+        for m in (1, 2, 3, 7, 17):
+            p = 2 / m
+            mean = math.fsum(abs(f(z, w)) ** p for z in phases for w in phases) / len(phases)**2
+            assert abs(f(0, 0)) ** p <= mean + 1e-12
+            if f(0, 0) == 1:
+                exact = math.gamma(1 + p) / math.gamma(1 + p / 2) ** 2
+                assert exact >= 1 and abs(mean - exact) < 0.003
 
     # Unbounded divergence of unweighted integral
     for target_m in (5.0, 15.0, 30.0):

@@ -35,6 +35,8 @@ public import ArithmeticJets.FueterCenters
 public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.ArtinHolomorphic
+public import ArithmeticJets.CarlsonGriffiths.Radial
+public import ArithmeticJets.CarlsonGriffiths.Submean
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import ArithmeticJets.DiscriminantTransfer
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
