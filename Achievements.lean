@@ -10,6 +10,7 @@ public import ArithmeticJets.FueterGaps
 public import ArithmeticJets.FueterValues
 public import ArithmeticJets.FueterDyadic
 public import ArithmeticJets.FueterExponents
+public import ArithmeticJets.DedekindMaximal
 public import ArithmeticJets.DedekindBoundary
 public import ArithmeticJets.CMConjugation
 public import ArithmeticJets.ZilberPinkReductions

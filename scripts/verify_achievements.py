@@ -1256,6 +1256,50 @@ def verify_difference_height() -> None:
         assert max(height(differences(t)) for t in product(quad, repeat=3)) == 2 * p
 
 
+def verify_maximal_subfields() -> None:
+    """Check norm transport and the cover reduction on a non-chain lattice."""
+    from itertools import combinations, permutations
+
+    # In Z[i] take one generator per ideal up to units, including the zero ideal.
+    # Conjugation of a+bi has canonical representative b+ai when b is positive.
+    ideals = {(a, b) for a in range(1, 21) for b in range(21)
+              if a*a + b*b <= 400} | {(0, 0)}
+    image = {(b, a) if b else (a, b) for a, b in ideals}
+    if image != ideals or (1, 2) not in image or (2, 1) not in image:
+        raise AssertionError("Gaussian conjugation lost an ideal")
+    for a, b in ideals:
+        c, d = (b, a) if b else (a, b)
+        if c*c + d*d != a*a + b*b:
+            raise AssertionError("Ideal norm changed")
+
+    # Reverse inclusions of subgroups model intermediate fields via Galois theory.
+    # A4 has maximal subgroups of composite index, so prime steps would miss covers.
+    one = tuple(range(4))
+    group = [p for p in permutations(one)
+             if sum(p[i] > p[j] for i, j in combinations(one, 2)) % 2 == 0]
+    subgroups = []
+    for order in (1, 2, 3, 4, 6, 12):
+        for rest in combinations(group[1:], order - 1):
+            h = frozenset((one, *rest))
+            if all(tuple(p[i] for i in q) in h for p in h for q in h):
+                subgroups.append(h)
+    if len(subgroups) != 10:
+        raise AssertionError("Incorrect A4 subgroup count")
+    pairs = {(h, k) for h in subgroups for k in subgroups if k <= h}
+    covers = {(h, k) for h, k in pairs if k < h and not any(k < j < h for j in subgroups)}
+    if sum(len(h) == 4 * len(k) for h, k in covers) != 4:
+        raise AssertionError("Missing composite-index maximal inclusions")
+    reached = covers | {(h, h) for h in subgroups}
+    while True:
+        step = {(h, k) for h, j in reached for m, k in covers if j == m}
+        if step <= reached:
+            break
+        reached |= step
+    if reached != pairs:
+        raise AssertionError("Cover chains do not recover all inclusions")
+    print("Gaussian norm transport and all A4 subgroup intervals verified.")
+
+
 def verify_dedekind_sieve() -> None:
     """Compare norm coefficients with direct sieving of Gaussian integers up to units."""
     limit = 225
@@ -1536,6 +1580,7 @@ def main() -> int:
     verify_rational_zeta_factor()
     verify_artin_factors()
     verify_difference_height()
+    verify_maximal_subfields()
     verify_dedekind_sieve()
     verify_three_point_bound()
     verify_tame_inertia()
