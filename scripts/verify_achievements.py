@@ -51,6 +51,7 @@ from verify_root_degree import verify_root_degree
 from verify_zilber_pink import main as verify_zilber_pink_main
 from verify_skolem import verify_skolem
 from verify_finite_disc import verify_finite_disc
+import verify_bombieri_lang_sized_data
 from verify_sampled_and_sumproduct import main as verify_sampled_and_sumproduct_main
 from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
@@ -2495,6 +2496,8 @@ def main() -> int:
     verify_ideal_cube_cover()
     verify_inertia_generation()
     verify_discriminant_rank_loss()
+    if verify_bombieri_lang_sized_data.main() != 0:
+        raise SystemExit(1)
     verify_discriminant_transfer()
     verify_two_field_count()
     verify_ramification_finiteness()
