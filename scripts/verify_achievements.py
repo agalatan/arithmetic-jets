@@ -1286,6 +1286,50 @@ def verify_difference_height() -> None:
         assert max(height(differences(t)) for t in product(quad, repeat=3)) == 2 * p
 
 
+def verify_maximal_subfields() -> None:
+    """Check norm transport and the cover reduction on a non-chain lattice."""
+    from itertools import combinations, permutations
+
+    # In Z[i] take one generator per ideal up to units, including the zero ideal.
+    # Conjugation of a+bi has canonical representative b+ai when b is positive.
+    ideals = {(a, b) for a in range(1, 21) for b in range(21)
+              if a*a + b*b <= 400} | {(0, 0)}
+    image = {(b, a) if b else (a, b) for a, b in ideals}
+    if image != ideals or (1, 2) not in image or (2, 1) not in image:
+        raise AssertionError("Gaussian conjugation lost an ideal")
+    for a, b in ideals:
+        c, d = (b, a) if b else (a, b)
+        if c*c + d*d != a*a + b*b:
+            raise AssertionError("Ideal norm changed")
+
+    # Reverse inclusions of subgroups model intermediate fields via Galois theory.
+    # A4 has maximal subgroups of composite index, so prime steps would miss covers.
+    one = tuple(range(4))
+    group = [p for p in permutations(one)
+             if sum(p[i] > p[j] for i, j in combinations(one, 2)) % 2 == 0]
+    subgroups = []
+    for order in (1, 2, 3, 4, 6, 12):
+        for rest in combinations(group[1:], order - 1):
+            h = frozenset((one, *rest))
+            if all(tuple(p[i] for i in q) in h for p in h for q in h):
+                subgroups.append(h)
+    if len(subgroups) != 10:
+        raise AssertionError("Incorrect A4 subgroup count")
+    pairs = {(h, k) for h in subgroups for k in subgroups if k <= h}
+    covers = {(h, k) for h, k in pairs if k < h and not any(k < j < h for j in subgroups)}
+    if sum(len(h) == 4 * len(k) for h, k in covers) != 4:
+        raise AssertionError("Missing composite-index maximal inclusions")
+    reached = covers | {(h, h) for h in subgroups}
+    while True:
+        step = {(h, k) for h, j in reached for m, k in covers if j == m}
+        if step <= reached:
+            break
+        reached |= step
+    if reached != pairs:
+        raise AssertionError("Cover chains do not recover all inclusions")
+    print("Gaussian norm transport and all A4 subgroup intervals verified.")
+
+
 def verify_dedekind_sieve() -> None:
     """Compare norm coefficients with direct sieving of Gaussian integers up to units."""
     limit = 225
@@ -1309,6 +1353,76 @@ def verify_dedekind_sieve() -> None:
         if coeffs != direct:
             raise AssertionError(f"Incorrect Gaussian sieve at norm {q}")
     print("Dedekind sieve verified at ramified, split and inert Gaussian primes.")
+
+
+def verify_compositum_splits() -> None:
+    """Check all ordered compositum cuts in the reversed subgroup lattice of S₄."""
+    from collections import Counter
+    from functools import lru_cache
+    from itertools import permutations
+
+    identity = tuple(range(4))
+    group = list(permutations(identity))
+
+    @lru_cache(maxsize=None)
+    def generated(generators):
+        # In a finite group, repeated right multiplication also reaches inverses.
+        seen = {identity}
+        todo = [identity]
+        while todo:
+            p = todo.pop()
+            for q in generators:
+                pq = tuple(p[i] for i in q)
+                if pq not in seen:
+                    seen.add(pq)
+                    todo.append(pq)
+        return frozenset(seen)
+
+    trivial = frozenset({identity})
+    subgroups = {trivial}
+    pending = [trivial]
+    while pending:
+        H = pending.pop()
+        for g in group:
+            if g not in H:
+                K = generated(H | {g})
+                if K not in subgroups:
+                    subgroups.add(K)
+                    pending.append(K)
+    assert len(subgroups) == 30
+
+    # Each field is represented by its fixing subgroup, reversing inclusion.
+    def meet(X, Y):
+        return generated(X | Y)
+
+    def join(X, Y):
+        return X & Y
+
+    def ratio(X, Y):
+        exponents = Counter((join(X, Y), meet(X, Y)))
+        exponents.subtract((X, Y))  # Keep negative exponents and multiplicities.
+        return exponents
+
+    cuts = strict = 0
+    for A in subgroups:
+        for B in subgroups:
+            D, L = meet(A, B), join(A, B)
+            for C in subgroups:
+                T = join(B, C)
+                if not (A <= C < D and L < T):  # D < C ≤ A and T < L in fields
+                    continue
+                U = meet(A, T)
+                assert join(U, B) == T and meet(U, B) == D
+                assert join(A, T) == L and U < D and L < T
+                assert U <= C
+                balance = ratio(A, B)
+                balance.subtract(ratio(U, B))
+                balance.subtract(ratio(A, T))
+                assert not any(balance.values())
+                cuts += 1
+                strict += int(U < C)  # C < U in fields
+    assert (cuts, strict) == (584, 24)
+    print(f"Compositum splits in S₄ verified for {cuts} cuts, including {strict} with C < U.")
 
 
 def verify_three_point_bound() -> None:
@@ -1567,7 +1681,9 @@ def main() -> int:
     verify_quotient_orders()
     verify_artin_factors()
     verify_difference_height()
+    verify_maximal_subfields()
     verify_dedekind_sieve()
+    verify_compositum_splits()
     verify_three_point_bound()
     verify_tame_inertia()
     verify_kummer_ratios()

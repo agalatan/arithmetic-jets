@@ -322,6 +322,26 @@ Under `FueterPolyaExplicit.Statement`, the full rational case is therefore equiv
 
 ---
 
+## Testing Dedekind quotients on maximal subfields
+
+The [maximal subfield reduction](../ArithmeticJets/DedekindMaximal.lean) proves that the
+quotient conjecture for all extensions of number fields is equivalent to the following test.
+Take number fields $A$ and $B$ in a fixed algebraic closure of the rationals.
+Suppose $A$ is a maximal proper subfield of $B$. There must exist an entire function $g$ satisfying
+$g(s)\zeta_A(s)=\zeta_B(s)$ whenever $\Re(s)>1$. The index of such a pair can be composite.
+
+A field isomorphism transports integral ideals and preserves their norms via isomorphisms
+of the quotient rings. The Dirichlet coefficients therefore agree. Embed the larger field
+in the fixed closure and restrict the embedding to the smaller one. Every proper split of
+the resulting interval decreases the difference of the absolute degrees on both sides.
+Multiplying the two entire factors proves the induction step without dividing at any zeros.
+Existence for maximal pairs and the separate compositum conjecture remain open.
+
+- The Lean declarations are `ideal_count_eq`, `zeta_eq`, `degree_lt`, `factor_of_le` and `quotient_iff_maximal`.
+- The [CI replay](../scripts/verify_achievements.py) checks Gaussian ideal conjugation through norm 400 and recovers every subgroup interval of $A_4$ from covers, including four of index four.
+
+---
+
 ## Dedekind zeta and its quotients
 
 For every number field $K$ and $\Re(s)>1$, Lean proves
@@ -344,6 +364,38 @@ critical-line assertion remain open here.
 
 - **Lean 4 Kernel Declarations:** `ideal_sieve`, `dedekind_hasProd`, `dedekind_ne_zero`, `quotient_differentiableOn`, `compositum_differentiableOn`, `quotient_iff`, `compositum_iff`, `regularized_at_one`, `erh_zeros_iff`
 - The [CI replay](../scripts/verify_achievements.py) compares Gaussian ideal counts through norm 225 after removing a ramified prime, each prime over 5, and the inert prime over 3.
+
+---
+
+## Splitting the Dedekind compositum quotient
+
+For number fields $A,B$ in an algebraic closure of the rationals, write $D=A\cap B$
+and $L=AB$. The [compositum conjecture](../ArithmeticJets/DedekindCompositum.lean)
+asks for an entire extension of the ratio
+
+$$
+R(A,B)=\frac{\zeta_L\zeta_D}{\zeta_A\zeta_B}
+$$
+
+from the half-plane $\Re(s)>1$. It suffices to check incomparable pairs where every
+subfield of $A$ strictly above $D$ generates $L$ together with $B$, and likewise
+with $A$ and $B$ exchanged. Existence for those pairs remains open.
+
+Indeed, suppose there is a subfield $C$ of $A$ strictly above $D$ with $T=CB$ strictly
+below $L$. Put $U=A\cap T$. Then $UB=T$, $U\cap B=D$ and $AT=L$, so
+
+$$
+R(A,B)=R(U,B)R(A,T).
+$$
+
+The intermediate zeta factors cancel in the half-plane of absolute convergence.
+The product of the two entire extensions then gives the required witness everywhere.
+Both new pairs have a smaller difference between the absolute degrees of their
+compositum and intersection. Comparable pairs have ratio one. The argument allows
+$U$ to be strictly larger than $C$, which matters in a nonmodular field lattice.
+
+- The Lean proof uses `Cut`, `Ratio`, `combine`, `ratio_of_test` and `compositum_iff_test`.
+- The [CI replay](../scripts/verify_achievements.py) checks all 584 ordered choices of a pair and a cut in the reversed subgroup lattice of $S_4$. In 24 cases $U$ strictly contains $C$.
 
 ---
 
