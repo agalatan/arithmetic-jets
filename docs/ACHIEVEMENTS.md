@@ -950,6 +950,51 @@ open ArithmeticJets.OrderTwo
 - **Verification.** [The integer replay](../scripts/verify_order_two.py) checks 7,644 recurrences and four special cases, including sign changes after $10^{100}$ steps. The finite comparisons are regression tests. The infinite conclusions follow from the Lean proofs.
 
 
+### Effective Faltings Coset Bounds, Vojta Regime Reduction, and Polar Sector Cones
+
+In [EffectiveFaltingsAndCosets.lean](../ArithmeticJets/EffectiveFaltingsAndCosets.lean), we preserve
+the specification definitions of `EffectiveFaltingsCosets` and `EffectiveFaltings` and discharge the
+first two conjuncts of `EffectiveFaltingsCosets.ExplicitWith vojtaConst` unconditionally:
+
+1. **Primitive Recursiveness and Computability of `jump`-Iterates:** Closing `Primrec` under
+   exponentiation (`primrec₂_nat_pow`), bounded range sums (`primrec_sum_range_succ`), and the
+   self-iterated operator `jump G b = (G^[(G^[99]) b]) b` (`primrec_jump`) establishes
+   `primrec_vojtaConst` and `computable_jump_iter_vojtaConst`, proving
+   $\forall j \in \mathbb{N},\; \mathrm{Computable}(\mathrm{jump}^{[j]}\ \mathrm{vojtaConst})$.
+2. **Uniform Ackermann Bound via the 4-Fold Iteration Invariant:** Using $\mathrm{ack}(3, x) = 2^{x+3} - 3$
+   (`DomBy`) gives $\mathrm{baseBound}\ \mathrm{constantZero}\ \mathrm{blockSize}\ k \le (\mathrm{ack}\ 4)^{[4]}(k)$.
+   For every $m \ge 4$, $\mathrm{ack}(m+1, 0) \ge \mathrm{ack}(5, 0) = 65533 > 4 \times 99$ closes the
+   inductive step $(\forall x,\; G(x) \le (\mathrm{ack}\ m)^{[4]}(x)) \to (\forall b,\; \mathrm{jump}\ G\ b \le (\mathrm{ack}\ (m+1))^{[4]}(b))$
+   (`jump_le_ack_succ_iter4`), avoiding the $b = 0$ failure of naive single-level `ack m (b + 5)`
+   induction and proving `jump_iter_vojtaConst_le_ack`:
+   $\forall j, b \in \mathbb{N},\; (\mathrm{jump}^{[j]}\ \mathrm{vojtaConst})(b) \le (\mathrm{ack}\ (11 + j))^{[4]}(b) \le \mathrm{ack}(12 + j,\; b + 5)$.
+3. **Elimination of `AckermannBounds` and Cross-File `EffectiveFaltings` Deductions:** Proving
+   nonnegativity of `coeffHeight`, `boundaryCount` (via `finsum_nonneg` and positive prime-ideal
+   norms), and $1 + \log |\mathrm{discr}(F)|$ yields `OffCosetsWith.mono` and `CosetListWith.mono`.
+   Specializing at $j = 5$ ($12 + 5 = 17$) and $j = 6$ ($12 + 6 = 18$) proves
+   `explicitWith_imp_ackermannBounds` (`effectiveFaltingsCosets_statement_iff` eliminates
+   `AckermannBounds` from `EffectiveFaltingsCosets.Statement`), `cutOutInWeight_imp_ackermannOffCosets`,
+   and the cross-archive implications `effectiveFaltings_of_explicitWith`,
+   `effectiveFaltings_of_statement`, and `effectiveFaltings_of_ackermann_and_laws`.
+
+In [VojtaAndSectorBridges.lean](../ArithmeticJets/VojtaAndSectorBridges.lean), we preserve the
+specification definitions of `VojtaConjecture` and `PolynomialValues` and prove two reductions:
+
+1. **Unconditional `VojtaExplicitWith` to `VojtaBothDegrees` Reduction:** Packaging the proper closed
+   locus `Data.exceptionalCloseds` at cutoffs $\max(G(g), T(g + r [k : \mathbb{Q}], \lfloor \varepsilon^{-1} \rfloor_+))$
+   and $\max(G(g), T(g, \lfloor \varepsilon^{-1} \rfloor_+))$ proves `vojtaBothDegrees_of_vojtaExplicitWith`
+   for arbitrary $G$ and $T$, eliminating the second top-level conjunct of `VojtaConjecture.Statement`
+   (`vojtaConjecture_statement_iff`).
+2. **Polar Sector Characterization for Positive Slopes:** For every $\alpha > 0$,
+   `mem_sector_zero_arctan_iff` identifies $(x, y) \in \mathrm{sector}(0, \mathrm{arctan}(\alpha))$ with
+   $0 \le x$, $0 \le y$, and $y \le \alpha x$ via $r = x \sqrt{1 + (y/x)^2}$ and $\theta = \mathrm{arctan}(y/x)$.
+   Transporting lattice bijections between $\mathbb{N}^2$ cones and $\mathbb{Z}^2$ sectors proves
+   `degreeTwo_imp_sectorPacking_totalDegree` and `sectors_iff_degreeTwo_and_not_irrational`.
+
+- **Lean 4 Kernel Declarations:** `EffectiveFaltingsCosets.primrec_vojtaConst`, `EffectiveFaltingsCosets.computable_jump_iter_vojtaConst`, `EffectiveFaltingsCosets.jump_le_ack_succ_iter4`, `EffectiveFaltingsCosets.jump_iter_vojtaConst_le_ack`, `EffectiveFaltingsCosets.OffCosetsWith.mono`, `EffectiveFaltingsCosets.CosetListWith.mono`, `EffectiveFaltingsCosets.explicitWith_imp_ackermannBounds`, `EffectiveFaltingsCosets.cutOutInWeight_imp_ackermannOffCosets`, `EffectiveFaltingsCosets.effectiveFaltingsCosets_statement_iff`, `EffectiveFaltingsCosets.explicitWith_vojtaConst_iff`, `EffectiveFaltingsBridge.effectiveFaltings_of_explicitWith`, `EffectiveFaltingsBridge.effectiveFaltings_of_statement`, `EffectiveFaltingsBridge.effectiveFaltings_of_ackermann_and_laws`, `VojtaConjecture.Arithmetic.TowerBounds.vojtaBothDegrees_of_vojtaExplicitWith`, `VojtaConjecture.vojtaConjecture_statement_iff`, `PolynomialValues.mem_sector_zero_arctan_iff`, `PolynomialValues.degreeTwo_imp_sectorPacking_totalDegree`, `PolynomialValues.sectors_iff_degreeTwo_and_not_irrational`
+- **Verification.** [scripts/verify_faltings_and_vojta.py](../scripts/verify_faltings_and_vojta.py) exercises the `ack 3` closure lemmas on bounded grids, evaluates `blockSize` ($k = 0\dots 15$) and `comparisonConstantDiagonal` ($k = 0\dots 3$), checks the $b = 0$ counterexamples for $m = 3$ and single-level `ack m (b + 5)` jump induction, tests `OffCosetsWith`/`CosetListWith` monotonicity and `VojtaExplicitWith` error-term factorization, checks `sector(0, arctan alpha)` over $[-20, 20]^2$ and consecutive-slice prefix bijections of $f_m(a, b) = m a(a-1)/2 + a + b$ ($m \in \{1, 2, 3\}$, $0 \le a \le 45$), and verifies 1-to-1 `AuditAxioms.lean` coverage across all 83 propositions.
+
+
 ### Computing the multiplicity without finding roots
 
 Let $u$ be an integer recurrence of order $k$ whose characteristic polynomial has nonzero
