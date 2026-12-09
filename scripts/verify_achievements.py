@@ -47,6 +47,7 @@ import sys
 from verify_order_two import verify_order_two
 from verify_zilber_pink import main as verify_zilber_pink_main
 from verify_skolem import verify_skolem
+from verify_finite_disc import verify_finite_disc
 from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
 import verify_hankel_and_theta
@@ -1753,6 +1754,7 @@ def main() -> int:
     verify_sharp_mordell()
     verify_rank_two()
     verify_skolem()
+    verify_finite_disc()
     verify_skolem_algorithms()
     verify_pluricanonical_and_mellin_main()
     if verify_log_forms_and_bridges_main() != 0:
