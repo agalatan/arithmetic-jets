@@ -1456,6 +1456,46 @@ import Achievements
 #print axioms ArithmeticJets.ExplicitBounds.positivityDecision_of_finite
 #print axioms ArithmeticJets.ExplicitBounds.skolemStatement_iff
 
+-- ShafarevichAndEffectiveCurves (Issue #196)
+#print axioms ShafarevichVarieties.log_absNorm_nonneg
+#print axioms ShafarevichVarieties.log_abs_discr_nonneg
+#print axioms ShafarevichVarieties.one_le_cond
+#print axioms ShafarevichVarieties.cond_pos
+#print axioms ShafarevichVarieties.szpiro_iff_exists_szpiroWith
+#print axioms ShafarevichVarieties.count_iff_exists_countWith
+#print axioms ShafarevichVarieties.two_mul_finrank_pow_mono
+#print axioms ShafarevichVarieties.SzpiroWith.mono
+#print axioms ShafarevichVarieties.CountWith.mono
+#print axioms ShafarevichVarieties.SameModel.refl
+#print axioms ShafarevichVarieties.SameModel.symm
+#print axioms ShafarevichVarieties.SameModel.trans
+#print axioms ShafarevichVarieties.Isomorphic.symm
+#print axioms ShafarevichVarieties.Isomorphic.refl_of_isFunctionField
+#print axioms ShafarevichVarieties.Birational.symm
+#print axioms ShafarevichVarieties.Birational.refl_of_isFunctionField
+#print axioms ShafarevichVarieties.ideal_map_mvPolynomial_algebraMap_self
+#print axioms ShafarevichVarieties.isomorphic_imp_birational
+#print axioms ShafarevichVarieties.isMinimalSurface_imp_general_and_rigid
+#print axioms ShafarevichVarieties.birational_finset_of_rigid_isomorphic
+#print axioms ShafarevichVarieties.minimalSurface_birational_of_rigid_isomorphic
+#print axioms EffectiveShafarevich.one_le_conductorSize
+#print axioms EffectiveShafarevich.conductorSize_pos
+#print axioms EffectiveShafarevich.HasPlaneModel.mono
+#print axioms EffectiveShafarevich.SmallModel.mono
+#print axioms EffectiveShafarevich.computable_ack28_shift
+#print axioms EffectiveShafarevich.primrec_ack_section
+#print axioms EffectiveShafarevich.primrec_ack28_shift
+#print axioms EffectiveShafarevich.absoluteLogHeight_nonneg
+#print axioms EffectiveShafarevich.absoluteLogHeight_zero
+#print axioms EffectiveShafarevich.coeff_absoluteLogHeight_le_max
+#print axioms EffectiveShafarevich.coeff_logHeight₁_le_of_sum_le
+#print axioms EffectiveShafarevich.fin2_finsupp_sum_eq
+#print axioms EffectiveShafarevich.coeff_eq_zero_of_totalDegree_le
+#print axioms EffectiveShafarevich.finite_bivariate_of_totalDegree_and_height_le
+#print axioms EffectiveShafarevich.qualitative_shafarevich_of_smallModel
+#print axioms EffectiveShafarevich.qualitative_shafarevich_fixed_genus_of_smallModel
+#print axioms EffectiveShafarevich.qualitative_shafarevich_of_statement
+
 -- Section 8: Flag-Truncated Cartan–Wronskian Supermodular Rearrangement Inequality
 #print axioms ArithmeticJets.min_supermodular
 #print axioms ArithmeticJets.flag_truncated_rearrangement_le

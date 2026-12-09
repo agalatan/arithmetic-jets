@@ -2111,6 +2111,13 @@ def verify_dedekind_sieve() -> None:
     print("Dedekind sieve verified at ramified, split and inert Gaussian primes.")
 
 
+def verify_shafarevich_and_effective_curves_main() -> None:
+    import verify_shafarevich_and_effective_curves
+
+    if verify_shafarevich_and_effective_curves.main() != 0:
+        raise SystemExit(1)
+
+
 def verify_prime_orbits(group, subgroups, generated) -> None:
     """Compare Frobenius cycles on I-orbits of G/H with H-orbits of primes G/D."""
     mul = {(a, b): tuple(a[i] for i in b) for a in group for b in group}
@@ -2630,6 +2637,7 @@ def main() -> int:
     verify_zilber_pink_main()
     verify_achievement_2_q101_and_gassmann()
     verify_fueter_threshold()
+    verify_shafarevich_and_effective_curves_main()
     from verify_pasten_log_derivative_abc import main as verify_pasten_log_derivative_abc_main
     if verify_pasten_log_derivative_abc_main() != 0:
         raise SystemExit(1)

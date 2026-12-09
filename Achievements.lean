@@ -99,6 +99,7 @@ public import ArithmeticJets.TwoFieldCount
 public import ArithmeticJets.SharpMordell.Splitting
 public import ArithmeticJets.DiscriminantTransfer
 public import ArithmeticJets.SharpMordell.LineRange
+public import ArithmeticJets.ShafarevichAndEffectiveCurves
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import ArithmeticJets.SharpMordell.PairedBounds
 public import ArithmeticJets.RationalAbc
