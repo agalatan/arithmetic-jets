@@ -132,9 +132,9 @@ theorem continuous_torusAverage {s : Set E} {u : E → ℝ} {vs : List E}
     exact (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
       (μ := MeasureTheory.volume) hF 0 (2 * π)).const_smul (2 * π)⁻¹
 
-/-- Average over the distinguished boundary of the parameter polydisk, then map
-each parameter tuple to the affine space using the given directions. With dependent
-directions this image can meet the interior of the affine image of the polydisk. -/
+/-- The submean inequality averages the pullback along the affine map on the
+distinguished boundary of the parameter polydisk. With dependent directions the
+image of this boundary can meet the interior of the image of the polydisk. -/
 theorem norm_rpow_le_torusAverage {s : Set E} {f : E → ℂ} {vs : List E} {x : E} {p : ℝ}
     (hf : AnalyticOnNhd ℂ f s) (h : polydiskIn s vs x) (hp : 0 < p) :
     ‖f x‖ ^ p ≤ torusAverage (fun y ↦ ‖f y‖ ^ p) vs x := by
