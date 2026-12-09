@@ -45,6 +45,7 @@ import re
 import sys
 
 from verify_order_two import verify_order_two
+from verify_zilber_pink import main as verify_zilber_pink_main
 from verify_skolem import verify_skolem
 from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
@@ -1128,6 +1129,26 @@ def verify_achievement_8_cauchy_mirimanoff_and_cubic() -> None:
     print("[8/10] Cauchy-Mirimanoff exact flag equality, Cartan slack >= 2N, & rational cubic verified")
 
 
+def verify_common_closure() -> None:
+    def discriminant(t):
+        return t if t % 4 == 1 else 4 * t
+
+    def support(t):
+        n = abs(discriminant(t))
+        return {p for p in range(2, n + 1)
+                if n % p == 0 and all(p % q for q in range(2, math.isqrt(p) + 1))}
+
+    radicands = [a for a in range(-20, 21) if a not in (0, 1)
+                 and all(a % (q * q) for q in range(2, math.isqrt(abs(a)) + 1))]
+    assert support(1) == set() and support(-1) == {2}
+    assert support(-3) == {3} and support(6) == {2, 3}
+    for a in radicands:
+        for b in radicands:
+            c = a * b // math.gcd(a, b)**2
+            assert support(c) <= support(a) | support(b)
+    print("Checked discriminant primes for pairs of signed quadratic radicands.")
+
+
 def verify_explicit_hermite() -> None:
     from itertools import product
 
@@ -1522,6 +1543,7 @@ def main() -> int:
     verify_discriminant_transfer()
     verify_ramification_finiteness()
     verify_achievement_1_arakelov()
+    verify_zilber_pink_main()
     verify_achievement_2_q101_and_gassmann()
     verify_fueter_threshold()
     verify_order_two()
@@ -1539,6 +1561,7 @@ def main() -> int:
     verify_proportional_centers()
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
+    verify_common_closure()
     verify_explicit_hermite()
     verify_rational_zeta_factor()
     verify_quotient_orders()

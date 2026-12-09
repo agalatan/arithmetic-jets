@@ -43,6 +43,14 @@ The quantitative inequality remains open in general. It suffices to prove it for
 
 ---
 
+## Common Galois overfields with controlled ramification
+
+Every finite family of number fields inside the algebraic closure of $\mathbb Q$ lies in one finite Galois extension $E$ in which each ramified prime already ramifies in a member of the family. If the Galois groups of all the normal closures are 2-groups, the Galois group of $E$ is also a 2-group.
+
+[CommonClosure.lean](../ArithmeticJets/CommonClosure.lean) uses inertia to prove `prime_dvd_discr_normalClosure` and `prime_dvd_discr_sup`. At an unramified prime, reducing embeddings modulo a prime upstairs distinguishes the embeddings, so inertia fixes every generator. The restriction map into the product of the two Galois groups gives `isPGroup_sup`. Induction starting with $\mathbb Q$ gives `exists_common_normal_closure`. The [verification suite](../scripts/verify_achievements.py) checks the prime support of the third quadratic subfield of a biquadratic extension, including the prime $2$.
+
+---
+
 ## An explicit Hermite count in each degree
 
 [ExplicitHermite.lean](../ArithmeticJets/ExplicitHermite.lean) bounds the number of degree $d$ subfields of a fixed algebraic closure of $\mathbb{Q}$ with absolute discriminant at most $N$. Put $B=N2^d+2$ and $C=2^dB^d$. The theorem `ncard_discr_le` proves finiteness and the upper bound $d(2C+1)^{d+1}$. Conjugate subfields are counted separately.
@@ -361,6 +369,17 @@ quotient of $Z$ at $1+it$. This is impossible. At $t=0$ the residue is nonzero.
 
 - **Lean 4 Kernel Declarations:** `phase_log_nonneg`, `norm_factor_bound`, `three_point_bound`, `shifted_bound`, `boundary_ne_zero`, `erh_open_strip_iff`, `erh_statement_iff`
 - The [boundary proof](../ArithmeticJets/DedekindBoundary.lean) works over all number fields. The [CI replay](../scripts/verify_achievements.py) checks the squared local inequality at rational points of the unit circle.
+
+---
+
+## Zilber–Pink Effective-to-Qualitative and Combinatorial Habegger–Pila Reductions
+
+In [ZilberPinkReductions.lean](../ArithmeticJets/ZilberPinkReductions.lean), exact unconditional reductions are proved on `ZilberPinkConjecture` (`PureShimura`, `OptimalSubvarieties`, `MixedShimura`, `PureShimuraBounds`, `MixedShimuraBounds`, and `Statement`), while leaving the geometric well-definedness clauses and the effective Ackermann bounds themselves open:
+
+- **Effective-to-Qualitative Pure & Mixed Shimura `OptFinite` Deductions:** For every pure Shimura datum $(L, J_0, \Gamma)$ satisfying `PureShimura.Arithmetic`, `PureShimuraBounds.exists_small_and_index` constructs an explicit finite bound $`s = n + \lvert T\rvert + \sum_{i,j,k}\lvert c_{ijk}\rvert`$ proving `Small L s ∧ Index L J₀ Γ s`, so `PureShimuraBounds.effectiveBound_imp_optFinite` deduces finiteness of `{W | Optimal L J₀ Γ V W}` for every subvariety $V$ from `PureShimuraBounds.EffectiveBound`. For every mixed Shimura datum $(D, \mu_0, \Gamma)$ satisfying `MixedShimura.Arithmetic`, `MixedShimuraBounds.exists_small_and_index` combines Noetherian finite generation of $`D.u \le \mathbb{Q}^n`$ with explicit rational numerator/denominator sums `vecHeight` on $D.w$ and the generators of $D.u$ to prove `MixedShimuraBounds.Small D s ∧ Index D μ₀ Γ s`, deducing `OptimalSubvarieties.OptFinite` from `MixedShimuraBounds.EffectiveBound`.
+- **Combinatorial Habegger–Pila `OptFinite → AtypFinite` Theorem (`OptimalSubvarieties.optFinite_imp_atypFinite`, `PureShimura.optFinite_imp_atypFinite`, `zilberPink_statement_iff`):** From the existing `WellDefined` chain and special-hull clauses (`∀ S, SpecialSet S → Subvariety S`, `IsGreatest (chains X) N`, and `∀ W, Subvariety W → ∃ S, IsLeast {S | SpecialSet S ∧ W ⊆ S} S`) alone, `krullDim_strictMono` appends $Z$ to a maximal chain in $Y$ to prove that $`Y \subset Z`$ implies $`\dim Y + 1 \le \dim Z`$. Given any atypical component $W$ in $(S, V)$, `exists_optimal_superset` enlarges $W$ to a maximal-dimension subvariety $`Q \subseteq V`$ with `defect Q ≤ defect W < dim S - dim V`, and proves $Q$ is both `Optimal` in $V$ and `Atypical` in $(S, V)$ via its special hull $`\langle Q\rangle`$. Consequently, `OptFinite → AtypFinite` holds unconditionally in both `OptimalSubvarieties` and `PureShimura`, and `zilberPink_statement_iff` eliminates all four qualitative finiteness conjuncts from `ZilberPinkConjecture.Statement`.
+- **Lean 4 Kernel Declarations:** `PureShimuraBounds.exists_small_and_index`, `PureShimuraBounds.effectiveBound_imp_optFinite`, `MixedShimuraBounds.vecHeight`, `MixedShimuraBounds.exists_small_and_index`, `MixedShimuraBounds.effectiveBound_imp_optFinite`, `HabeggerPila.krullDim_strictMono`, `HabeggerPila.exists_optimal_superset`, `HabeggerPila.optFinite_imp_atypFinite`, `OptimalSubvarieties.optFinite_imp_atypFinite`, `OptimalSubvarieties.zilberPinkHolds_iff_optFinite`, `PureShimura.optFinite_imp_atypFinite`, `PureWellDefinedAll`, `MixedWellDefinedAll`, `zilberPink_statement_iff`
+- **Executable CI Verification:** [`scripts/verify_zilber_pink.py`](../scripts/verify_zilber_pink.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 
 ---
 
