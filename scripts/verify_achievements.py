@@ -49,6 +49,9 @@ from verify_zilber_pink import main as verify_zilber_pink_main
 from verify_skolem import verify_skolem
 from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
+from verify_zilber_pink_heights_and_abelian import (
+    main as verify_zilber_pink_heights_and_abelian_main,
+)
 import verify_hankel_and_theta
 from verify_pluricanonical_and_mellin import main as verify_pluricanonical_and_mellin_main
 from verify_log_forms_and_bridges import main as verify_log_forms_and_bridges_main
@@ -1703,6 +1706,8 @@ def main() -> int:
     verify_achievement_6_lcm_erh_and_decoder()
     verify_center_lift()
     verify_proportional_centers()
+    if verify_zilber_pink_heights_and_abelian_main() != 0:
+        raise SystemExit(1)
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
     verify_common_closure()

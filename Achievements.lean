@@ -18,6 +18,7 @@ public import ArithmeticJets.ZilberPinkReductions
 public import ArithmeticJets.MinkowskiTheta
 public import ArithmeticJets.OrderTwoPositivity
 public import ArithmeticJets.SkolemPositivity
+public import ArithmeticJets.ZilberPinkHeightsAndAbelianHeights
 public import ArithmeticJets.TwoGroupCount
 public import ArithmeticJets.RankTwoTest
 public import ArithmeticJets
