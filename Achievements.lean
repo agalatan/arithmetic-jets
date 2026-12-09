@@ -10,9 +10,9 @@ public import ArithmeticJets.CMConjugation
 public import ArithmeticJets
 public import ArithmeticJets.SkolemProblem
 public import ArithmeticJets.Flags
-public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.KummerCounting
-public import ArithmeticJets.FueterCollisions
+public import ArithmeticJets.FieldCountReduction
+public import ArithmeticJets.FueterSearch
 public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.ArtinProduct
