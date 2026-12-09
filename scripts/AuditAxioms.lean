@@ -39,6 +39,12 @@ import Achievements
 #print axioms UniformBombieriLang.lang_imp_count
 #print axioms UniformBombieriLang.uniformBombieriLang_statement_iff
 
+-- Ideal cubes with prescribed exceptional primes
+#print axioms ClassGroupsAndFields.CubicKummer.ideal_cube_remainder
+#print axioms ClassGroupsAndFields.CubicKummer.card_primesOver_three_le
+#print axioms ClassGroupsAndFields.CubicKummer.liesOver_three_of_mem
+#print axioms ClassGroupsAndFields.CubicKummer.ideal_cube_cover
+
 -- Generation by finite-prime inertia
 #print axioms ClassGroupsAndFields.CountingFields.ramificationIdx_eq_one_of_inertia_le
 #print axioms ClassGroupsAndFields.CountingFields.inertia_le_of_liesOver

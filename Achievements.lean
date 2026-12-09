@@ -30,6 +30,7 @@ public import ArithmeticJets.FueterLines
 public import ArithmeticJets.IntegerRootCutoff
 public import ArithmeticJets.SpectrumList
 public import ArithmeticJets.Flags
+public import ArithmeticJets.CubicIdealFactors
 public import ArithmeticJets.InertiaGeneration
 public import ArithmeticJets.ExplicitHermite
 public import ArithmeticJets.CommonClosure

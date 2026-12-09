@@ -180,6 +180,67 @@ def verify_quadratic_counts() -> None:
     print("Signed quadratic discriminants and prime cutoffs verified")
 
 
+def verify_ideal_cube_cover() -> None:
+    """Multiply ideals as integral lattices in four quadratic rings of integers."""
+    from itertools import product
+    from math import gcd
+
+    # A full lattice has basis (a, 0), (b, c), where ac is the gcd of the minors.
+    def basis(vectors):
+        index = gcd(*(x*v - u*y for x, y in vectors for u, v in vectors))
+        b = c = 0
+        for x, y in vectors:
+            if y == 0:
+                continue
+            if c == 0:
+                b, c = (x, y) if y > 0 else (-x, -y)
+                continue
+            g = gcd(c, y)
+            t = pow(y // g, -1, c // g)
+            b, c = ((g - t*y) // c)*b + t*x, g
+        assert index > 0 and index % c == 0
+        a = index // c
+        assert all(y % c == 0 and (x - b*(y // c)) % a == 0 for x, y in vectors)
+        return ((a, 0), (b % a, c))
+
+    unit = ((1, 0), (0, 1))
+    for d, expected in ((-1, 3), (-2, 9), (-5, 9), (-6, 3)):
+        def mul(i, j):
+            return basis([(x*u + d*y*v, x*v + y*u) for x, y in i for u, v in j])
+
+        def power(i, n):
+            result = unit
+            for _ in range(n):
+                result = mul(result, i)
+            return result
+
+        # The roots of X²−d modulo 3 give the degree-one primes (3, √d−r).
+        roots = [r for r in range(3) if (r*r - d) % 3 == 0]
+        three = ((3, 0), (0, 3))
+        primes = [basis([(3, 0), (-r, 1)]) for r in roots] or [three]
+        if roots:
+            assert mul(primes[0], primes[-1]) == three
+
+        def combine(exponents):
+            value = unit
+            for p, n in zip(primes, exponents):
+                value = mul(value, power(p, n))
+            return value
+
+        remainders = {combine(e) for e in product(range(3), repeat=len(primes))}
+        assert len(remainders) == expected <= 3**2
+        # Include a cube factor away from 3, with either zero or positive exponent.
+        for e in product(range(9), repeat=len(primes)):
+            rem = combine([n % 3 for n in e])
+            assert rem in remainders
+            for t in (1, 5):
+                away = ((t, 0), (0, t))
+                ideal = mul(combine(e), power(away, 3))
+                root = mul(combine([n // 3 for n in e]), away)
+                assert ideal == mul(power(root, 3), rem)
+    print("Verified ideal cube remainders at inert, split and ramified primes over three.")
+
+
 def verify_inertia_generation() -> None:
     def closure(identity, generators, mul):
         seen, todo = {identity}, [identity]
@@ -1681,6 +1742,7 @@ def main() -> int:
     verify_fueter_collisions()
     verify_above_tower()
     verify_quadratic_counts()
+    verify_ideal_cube_cover()
     verify_inertia_generation()
     verify_discriminant_rank_loss()
     verify_discriminant_transfer()
