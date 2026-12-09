@@ -510,6 +510,45 @@ def verify_small_prime_gaps() -> None:
     print("Small-gap lifting and prime cutoff checked for nine prime exponents.")
 
 
+def verify_fueter_values() -> None:
+    """Check a mixed perturbation of full allowed degree with a denominator p^2."""
+    for p in (2, 3, 5):
+        def val(q):
+            assert q
+            a, b = abs(q.numerator), q.denominator
+            v = 0
+            while a % p == 0:
+                a //= p
+                v += 1
+            while b % p == 0:
+                b //= p
+                v -= 1
+            return v
+
+        inputs = [Fraction(0)] + [s*Fraction(p)**k for s in (-1, 1) for k in range(-6, 3)]
+        for n in (3, 4, 5, 7):
+            classes = set()
+            for x in inputs:
+                for y in inputs:
+                    m = min([0] + [val(t) for t in (x, y) if t])
+                    lead = x**n + p*y**n
+                    tail = (x-y)**(n-1)/p**2 + 2*x - 3
+                    assert bool(lead) == bool(x or y)
+                    if tail:
+                        assert val(tail) >= -2 + (n-1)*m
+                    z = lead + tail
+                    if m < -3:
+                        assert z and val(z) == val(lead) <= 1 + n*m
+                        classes.add(val(z) % n)
+                    elif z:
+                        assert val(z) >= -3*n
+            assert classes == {0, 1}
+            for k in range(3, 9):
+                v = val(Fraction(1, p**(n*k + 1)))
+                assert v < -3*n and v % n not in classes
+    print("Diagonal valuation obstruction checked for 12 prime and degree combinations.")
+
+
 def verify_minimal_exponents() -> None:
     """Check that the proposed test exponents cover every odd n by divisibility."""
     for threshold in range(2, 32):
@@ -1067,6 +1106,7 @@ def main() -> int:
     verify_real_sign()
     verify_achievement_4_depth1_vs_depth2()
     verify_small_prime_gaps()
+    verify_fueter_values()
     verify_minimal_exponents()
     verify_achievement_5_variational_and_subseq_gap()
     verify_three_gaps()

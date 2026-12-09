@@ -194,6 +194,15 @@ import Achievements
 -- Proportional small gaps at prime exponents
 #print axioms ArithmeticJets.FueterPolya.inverse_class_gap
 #print axioms ArithmeticJets.FueterPolya.missing_class_below
+#print axioms ArithmeticJets.FueterPolya.padic_sum_lower_bound
+#print axioms ArithmeticJets.FueterPolya.eval_padic_lower_bound
+#print axioms ArithmeticJets.FueterPolya.diagonal_valuation
+#print axioms ArithmeticJets.FueterPolya.diagonal_eq_zero_iff
+#print axioms ArithmeticJets.FueterPolya.diagonal_lower
+#print axioms ArithmeticJets.FueterPolya.diagonal_upper
+#print axioms ArithmeticJets.FueterPolya.leading_valuation_classes
+#print axioms ArithmeticJets.FueterPolya.diagonal_not_surjective
+#print axioms ArithmeticJets.FueterPolya.diagonal_not_pairing
 #print axioms ArithmeticJets.FueterPolya.small_prime_gap
 #print axioms ArithmeticJets.FueterPolya.gap_eq_of_small_factors
 #print axioms ArithmeticJets.FueterPolya.small_power_bound
