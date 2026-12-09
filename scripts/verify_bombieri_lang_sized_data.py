@@ -3,13 +3,18 @@
 `ArithmeticJets/BombieriLangSizedData.lean`.
 
 Exercises using only the Python standard library (`fractions`, `itertools`, `math`):
-1. Two-sided `Bounded`, `polySizeThreshold`, `AlgOfSize`, and `QuotOfSize` verification across
-   explicit projective varieties (`n = 0` zero-dimensional point over `ℚ(√2)` and `n = 1`
-   Fermat-type curves `X_0^5 + θ X_1^5 - X_2^5 = 0` over genuinely irreducible quadratic
-   `θ^2 - 2 = 0`, cubic `θ^3 - 2 = 0`, and quartic `θ^4 + 1 = 0` number fields `k = ℚ(θ)`).
+1. Two-sided `Bounded`, `polySizeThreshold`, `AlgOfSize`, and full `QuotOfSize` verification
+   (degree/`ℓ^1` bounds, denominator nonvanishing in `V.functionField`, cleared quotient identity
+   in the coordinate domain `k[u_1][u_0] / (u_0^5 + θ u_1^5 - 1)`, and negative rejection of
+   zero, ideal-vanishing, and mismatched denominators/numerators) across `n = 0` over `ℚ(√2)` and
+   `n = 1` Fermat-type curves `X_0^5 + θ X_1^5 - X_2^5 = 0` over genuinely irreducible quadratic
+   `θ^2 - 2 = 0`, cubic `θ^3 - 2 = 0`, and quartic `θ^4 + 1 = 0` number fields `k = ℚ(θ)`.
 2. Exact multilinear & alternating exterior-power determinant scaling and `TensorPower` scalar
    collapse across all `(n, m)` in `{0, 1, 2, 3} x {0, 1, 2, 3, 4}` (including `n = 0` and `m = 0`).
-3. Cross-archive `OneHypersurface` / `OneHypersurfaceOver -> PointsNotDense F` specialization and
+3. Cross-archive `pointsNotDense_of_int_hypersurface` hypothesis checks (self-contained mod-3
+   universal vanishing on `X_0^2 + X_1^2 - 3 X_2^2 = 0`, bounded-box primitive-point check on
+   `X_0^3 + X_1^3 - X_2^3 = 0` with `Ψ = X_0 X_1 X_2`, and negative counterexample `[-5 : 4 : 1]`
+   rejecting `Ψ = X_0^2 - X_1 X_2` on `X_0^3 + 2 X_1^3 - 3 X_2^3 = 0`) plus
    `ProjectiveHeights.GeneralOver G -> BombieriLangWith G` height-division & monotonicity checks.
 4. Structural source-fidelity check on `ArithmeticJets/BombieriLangSizedData.lean`.
 """
@@ -124,6 +129,121 @@ def nf_pow(a: list[Fraction], e: int, minpoly: tuple[int, ...]) -> list[Fraction
     return res
 
 
+# Canonical elements of the affine curve domain R_V = k[u_1][u_0] / (u_0^5 + theta * u_1^5 - 1),
+# represented in the free k[u_1]-module basis {u_0^r * u_1^s : 0 <= r < 5, s >= 0}.
+RvElem = dict[tuple[int, int], list[Fraction]]
+
+
+def rv_add(a: RvElem, b: RvElem, minpoly: tuple[int, ...]) -> RvElem:
+    zero_k = [Fraction(0)] * (len(minpoly) - 1)
+    out: RvElem = {}
+    for key in set(a) | set(b):
+        ca = a.get(key, zero_k)
+        cb = b.get(key, zero_k)
+        s = nf_add(ca, cb, minpoly)
+        if s != zero_k:
+            out[key] = s
+    return out
+
+
+def rv_monomial(
+    coeff_k: list[Fraction], e_u0: int, e_u1: int, minpoly: tuple[int, ...]
+) -> RvElem:
+    """Reduce `coeff_k * u_0^{e_u0} * u_1^{e_u1}` modulo `u_0^5 = 1 - theta * u_1^5`."""
+    d_k = len(minpoly) - 1
+    zero_k = [Fraction(0)] * d_k
+    coeff_k = nf_mod(coeff_k, minpoly)
+    if coeff_k == zero_k:
+        return {}
+    theta_k = nf_mod([Fraction(0), Fraction(1)], minpoly)
+    neg_theta_k = [-c for c in theta_k]
+    q, r = divmod(e_u0, 5)
+    out: RvElem = {}
+    for j in range(q + 1):
+        binom_c = Fraction(math.comb(q, j))
+        factor_k = [binom_c * c for c in nf_pow(neg_theta_k, j, minpoly)]
+        term_k = nf_mul(coeff_k, factor_k, minpoly)
+        if term_k != zero_k:
+            key = (r, e_u1 + 5 * j)
+            prev = out.get(key, zero_k)
+            merged = nf_add(prev, term_k, minpoly)
+            if merged != zero_k:
+                out[key] = merged
+            elif key in out:
+                del out[key]
+    return out
+
+
+def rv_mul(a: RvElem, b: RvElem, minpoly: tuple[int, ...]) -> RvElem:
+    out: RvElem = {}
+    for (r1, s1), c1 in a.items():
+        for (r2, s2), c2 in b.items():
+            prod_k = nf_mul(c1, c2, minpoly)
+            term = rv_monomial(prod_k, r1 + r2, s1 + s2, minpoly)
+            out = rv_add(out, term, minpoly)
+    return out
+
+
+def eval_w_in_rv(poly: IntMvPoly, minpoly: tuple[int, ...]) -> RvElem:
+    """Evaluate `P(w_none, w_0, w_1, w_2)` at `w = (theta, u_0, u_1, 1)` in `R_V ⊂ V.functionField`."""
+    theta_k = nf_mod([Fraction(0), Fraction(1)], minpoly)
+    acc: RvElem = {}
+    for (e_th, e_u0, e_u1, _e_u2), coeff in poly.items():
+        if coeff == 0:
+            continue
+        coeff_k = [Fraction(coeff) * c for c in nf_pow(theta_k, e_th, minpoly)]
+        acc = rv_add(acc, rv_monomial(coeff_k, e_u0, e_u1, minpoly), minpoly)
+    return acc
+
+
+def eval_alg_in_rv(poly: IntMvPoly, y_rv: RvElem, t0_rv: RvElem, minpoly: tuple[int, ...]) -> RvElem:
+    """Evaluate `H(Y, t_0)` in `R_V` to verify `aeval (o.elim x t) H == 0`."""
+    d_k = len(minpoly) - 1
+    one_rv: RvElem = {(0, 0): [Fraction(1)] + [Fraction(0)] * (d_k - 1)}
+
+    def rv_pow(base: RvElem, exp: int) -> RvElem:
+        res = one_rv
+        cur = base
+        e = exp
+        while e > 0:
+            if e & 1:
+                res = rv_mul(res, cur, minpoly)
+            cur = rv_mul(cur, cur, minpoly)
+            e >>= 1
+        return res
+
+    acc: RvElem = {}
+    for (ey, et), coeff in poly.items():
+        if coeff == 0:
+            continue
+        c_rv: RvElem = {(0, 0): [Fraction(coeff)] + [Fraction(0)] * (d_k - 1)}
+        term = rv_mul(c_rv, rv_mul(rv_pow(y_rv, ey), rv_pow(t0_rv, et), minpoly), minpoly)
+        acc = rv_add(acc, term, minpoly)
+    return acc
+
+
+def check_quot_of_size_in_rv(
+    g: int,
+    a_poly: IntMvPoly,
+    b_poly: IntMvPoly,
+    f_num_rv: RvElem,
+    f_den_rv: RvElem,
+    minpoly: tuple[int, ...],
+) -> bool:
+    """Full 4-conjunct check of Lean's `QuotOfSize g w x` in `K = Frac(R_V) = V.functionField`:
+    `Bounded g a ∧ Bounded g b ∧ aeval w b ≠ 0 ∧ aeval w b * x = aeval w a`,
+    where `x = f_num_rv / f_den_rv` with `f_den_rv ≠ 0` in the integral domain `R_V`.
+    """
+    assert f_den_rv, "Target element denominator in R_V must be nonzero"
+    if not (is_bounded(g, a_poly) and is_bounded(g, b_poly)):
+        return False
+    a_val = eval_w_in_rv(a_poly, minpoly)
+    b_val = eval_w_in_rv(b_poly, minpoly)
+    if not b_val:
+        return False
+    return rv_mul(b_val, f_num_rv, minpoly) == rv_mul(a_val, f_den_rv, minpoly)
+
+
 def verify_sized_polynomial_models() -> None:
     # A. Two-sided sharpness of `Bounded g P` and sufficiency of `polySizeThreshold P`
     sample_polys: list[IntMvPoly] = [
@@ -201,12 +321,16 @@ def verify_sized_polynomial_models() -> None:
             assert val_h == zero_k
 
         # Canonical PluriForm coefficients on u_0^5 + theta * u_1^5 = 1:
-        # f_0 = 1 / (5 * theta * u_1^4), f_1 = u_0 / (5 * theta * u_1^4).
+        # Differentiating u_0^5 + theta * u_1^5 = 1 gives du_0 / (5 * theta * u_1^4) = -du_1 / (5 * u_0^4),
+        # and via 1 - u_0^5 = theta * u_1^5 in K = V.functionField, the target ratios are
+        #   f_0 = u_1 / (5 * (1 - u_0^5)) = 1 / (5 * theta * u_1^4),
+        #   f_1 = (u_0 * u_1) / (5 * (1 - u_0^5)) = u_0 / (5 * theta * u_1^4).
         # Using w = (theta, u_0, u_1, 1):
-        # a_0(w) = 1, b_0(w) = 5 * w_none * w_2^4; a_1(w) = w_1, b_1(w) = 5 * w_none * w_2^4!
+        # a_0(w) = 1, a_1(w) = w_0 (= u_0), b(w) = 5 * w_none * w_1^4 (= 5 * theta * u_1^4).
         a0_poly: IntMvPoly = {(0, 0, 0, 0): 1}
         a1_poly: IntMvPoly = {(0, 1, 0, 0): 1}
         b_poly: IntMvPoly = {(1, 0, 4, 0): 5}
+        b_curve_ideal: IntMvPoly = {(0, 5, 0, 0): 1, (1, 0, 5, 0): 1, (0, 0, 0, 5): -1}
         h_u0: IntMvPoly = {(1, 0): 1, (0, 1): -1}
         h_u2: IntMvPoly = {(1, 0): 1, (0, 0): -1}
 
@@ -219,9 +343,62 @@ def verify_sized_polynomial_models() -> None:
             poly_size_threshold(a0_poly),
             poly_size_threshold(a1_poly),
             poly_size_threshold(b_poly),
+            poly_size_threshold(b_curve_ideal),
         )
         for p in (h_theta, h_u0, h_u1, h_u2, a0_poly, a1_poly, b_poly):
             assert is_bounded(g0, p)
+
+        # Exact symbolic `AlgOfSize` check in R_V = k[u_1][u_0] / (u_0^5 + theta * u_1^5 - 1):
+        theta_rv: RvElem = {(0, 0): theta_k}
+        u0_rv: RvElem = {(1, 0): one_k}
+        u1_rv: RvElem = {(0, 1): one_k}
+        one_rv: RvElem = {(0, 0): one_k}
+        for h_poly, w_o_rv in (
+            (h_theta, theta_rv),
+            (h_u0, u0_rv),
+            (h_u1, u1_rv),
+            (h_u2, one_rv),
+        ):
+            assert trim_poly(h_poly)  # H != 0
+            assert is_bounded(g0, h_poly)  # Bounded g0 H
+            assert eval_alg_in_rv(h_poly, w_o_rv, u0_rv, minpoly) == {}  # aeval H == 0 in K
+
+        # Full 4-conjunct `QuotOfSize` check in K = Frac(R_V) against f_0 = u_1 / (5*(1 - u_0^5))
+        # and f_1 = (u_0 * u_1) / (5*(1 - u_0^5)), exercising both aeval w b != 0 and
+        # the cleared identity (5 * theta * u_1^4) * u_1 == 1 * 5 * (1 - u_0^5) in R_V:
+        five_k = [Fraction(5)] + [Fraction(0)] * (d_k - 1)
+        neg_five_k = [Fraction(-5)] + [Fraction(0)] * (d_k - 1)
+        f_den_rv = rv_add({(0, 0): five_k}, rv_monomial(neg_five_k, 5, 0, minpoly), minpoly)
+        f0_num_rv = u1_rv
+        f1_num_rv: RvElem = {(1, 1): one_k}
+        assert check_quot_of_size_in_rv(g0, a0_poly, b_poly, f0_num_rv, f_den_rv, minpoly)
+        assert check_quot_of_size_in_rv(g0, a1_poly, b_poly, f1_num_rv, f_den_rv, minpoly)
+
+        # Concrete specialization check at nonsingular u_1 != 0 values: b(w) = 5 * u_1^4 * theta != 0 in k
+        for u1_q in (Fraction(1, 2), Fraction(-2, 3), Fraction(3, 5), Fraction(2)):
+            b_spec_k = [5 * (u1_q**4) * c for c in theta_k]
+            assert b_spec_k != zero_k
+            # Cleared specialization identity: (5 * theta * u_1^4) * u_1 == 5 * (1 - t_0^5) in k
+            t0_pow5 = nf_add(one_k, [(-(u1_q**5)) * c for c in theta_k], minpoly)
+            lhs_k = [u1_q * c for c in b_spec_k]
+            rhs_k = [Fraction(5) * c for c in nf_add(one_k, [-c for c in t0_pow5], minpoly)]
+            assert lhs_k == rhs_k
+
+        # Negative `QuotOfSize` checks:
+        # (1) Zero polynomial denominator b_zero = {} passes Bounded g0, MUST fail aeval w b != 0:
+        b_zero: IntMvPoly = {}
+        assert is_bounded(g0, b_zero)
+        assert not check_quot_of_size_in_rv(g0, a0_poly, b_zero, f0_num_rv, f_den_rv, minpoly)
+        # (2) Nonzero integer polynomial w_0^5 + w_none * w_1^5 - w_2^5 in I(V) passes Bounded g0,
+        #     MUST fail aeval w b != 0 because it vanishes identically in V.functionField:
+        assert trim_poly(b_curve_ideal) and is_bounded(g0, b_curve_ideal)
+        assert not check_quot_of_size_in_rv(
+            g0, a0_poly, b_curve_ideal, f0_num_rv, f_den_rv, minpoly
+        )
+        # (3) Wrong numerator a_wrong = 2 has nonzero denominator b_poly, MUST fail cleared identity:
+        a_wrong: IntMvPoly = {(0, 0, 0, 0): 2}
+        assert not check_quot_of_size_in_rv(g0, a_wrong, b_poly, f0_num_rv, f_den_rv, minpoly)
+
         model_checks += 1
 
     assert model_checks == 3
@@ -234,8 +411,9 @@ def verify_sized_polynomial_models() -> None:
     assert not is_bounded(1, h_n0_u0)  # deg = 2 > 1 (two-sided check)
 
     print(
-        f"[Track 10 / 1] Sized polynomial models verified across {model_checks} irreducible number "
-        f"fields (deg 2, 3, 4), n=0 vacuity, and {two_sided_hits} two-sided Bounded thresholds."
+        f"[Track 10 / 1] AlgOfSize & 4-conjunct QuotOfSize models (with zero/ideal-vanishing "
+        f"denominator rejections) verified across {model_checks} irreducible number fields, n=0, "
+        f"and {two_sided_hits} two-sided Bounded thresholds."
     )
 
 
@@ -312,18 +490,63 @@ def verify_pluriform_one_dimensionality() -> None:
 
 
 def verify_cross_archive_deductions() -> None:
-    # A. Integer homogeneous hypersurface Psi -> G = map(Z -> k)(Psi) witness for V.PointsNotDense F
-    # Example: V = {X_0^3 + 2 X_1^3 - 3 X_2^3 = 0} subset P^2_Q, integer homogeneous form
-    # Psi(X_0, X_1, X_2) = X_0^2 - X_1 * X_2 (homogeneous of degree e = 2, Psi not in I(V)).
-    # Points on V with Psi = 0 satisfy X_0 = X_1 = X_2 (e.g. [1 : 1 : 1]), whereas [1 : -1 : ... ]
-    # shows Psi is not in (X_0^3 + 2 X_1^3 - 3 X_2^3).
-    psi: IntMvPoly = {(2, 0, 0): 1, (0, 1, 1): -1}
-    assert all(sum(exp) == 2 for exp in psi)  # IsHomogeneous 2
-    pt_on_both = (Fraction(1), Fraction(1), Fraction(1))
-    assert pt_on_both[0] ** 3 + 2 * (pt_on_both[1] ** 3) - 3 * (pt_on_both[2] ** 3) == 0
-    assert eval_mv_rat(psi, pt_on_both) == 0
-    # Over K = Q(cbrt(3)): point (cbrt(3), 0, 1) lies on V (3 + 0 - 3 = 0) while Psi = cbrt(3)^2 != 0,
-    # confirming Psi is outside the prime ideal (X_0^3 + 2 X_1^3 - 3 X_2^3)!
+    # A. `pointsNotDense_of_int_hypersurface` premise checks (universal F-point vanishing vs single point)
+    # A1. Self-contained universal vanishing witness over F = Q:
+    # V_conic = {X_0^2 + X_1^2 - 3 X_2^2 = 0} subset P^2_Q, Psi_conic(X_0, X_1, X_2) = X_2 (deg e = 1).
+    # Mod 3 check proves a^2 + b^2 == 0 (mod 3) iff a == b == 0 (mod 3), so by descent (0, 0, 0) is the
+    # ONLY rational tuple satisfying V_conic.IsPoint x, and Psi_conic(0, 0, 0) = 0 holds universally!
+    psi_conic: IntMvPoly = {(0, 0, 1): 1}
+    assert all(sum(exp) == 1 for exp in psi_conic)
+    mod3_solutions = [(a, b) for a in range(3) for b in range(3) if (a * a + b * b) % 3 == 0]
+    assert mod3_solutions == [(0, 0)]
+    assert eval_mv_rat(psi_conic, (Fraction(0), Fraction(0), Fraction(0))) == 0
+    # Non-membership Psi_conic notin I(V_conic): over Q(sqrt(3)), (sqrt(3), 0, 1) lies on V_conic
+    # while Psi_conic(sqrt(3), 0, 1) = 1 != 0:
+    minpoly_sqrt3 = (-3, 0, 1)
+    sqrt3_k = [Fraction(0), Fraction(1)]
+    v_conic_at_sqrt3 = nf_add(
+        nf_pow(sqrt3_k, 2, minpoly_sqrt3), [Fraction(-3), Fraction(0)], minpoly_sqrt3
+    )
+    assert v_conic_at_sqrt3 == [Fraction(0), Fraction(0)]
+
+    # A2. Nonempty-V(Q) curve example: Fermat cubic V_fermat = {X_0^3 + X_1^3 - X_2^3 = 0} subset P^2_Q
+    # with Psi_fermat = X_0 * X_1 * X_2 (deg e = 3). Over Q(cbrt(2)), (1, 1, cbrt(2)) lies on V_fermat
+    # with Psi_fermat = cbrt(2) != 0 (so Psi_fermat notin I(V_fermat)). Universal vanishing on V_fermat(Q)
+    # holds mathematically by Euler's n=3 Fermat theorem; here we verify all primitive integer solutions
+    # in [-20, 20]^3 \ {(0,0,0)} (exact count = 6, representing [1:0:1], [0:1:1], [1:-1:0]) satisfy Psi_fermat = 0:
+    psi_fermat: IntMvPoly = {(1, 1, 1): 1}
+    assert all(sum(exp) == 3 for exp in psi_fermat)
+    minpoly_cbrt2 = (-2, 0, 0, 1)
+    cbrt2_k = [Fraction(0), Fraction(1), Fraction(0)]
+    v_fermat_at_cbrt2 = nf_add(
+        [Fraction(2), Fraction(0), Fraction(0)],
+        [-c for c in nf_pow(cbrt2_k, 3, minpoly_cbrt2)],
+        minpoly_cbrt2,
+    )
+    assert v_fermat_at_cbrt2 == [Fraction(0), Fraction(0), Fraction(0)]
+    assert cbrt2_k != [Fraction(0), Fraction(0), Fraction(0)]  # Psi_fermat(1, 1, cbrt(2)) != 0
+    fermat_prim_hits = 0
+    for a in range(-20, 21):
+        for b in range(-20, 21):
+            c3 = a * a * a + b * b * b
+            if c3 == 0 and a == 0 and b == 0:
+                continue
+            c = round(abs(c3) ** (1.0 / 3.0)) * (1 if c3 >= 0 else -1)
+            if abs(c) <= 20 and c * c * c == c3 and math.gcd(math.gcd(abs(a), abs(b)), abs(c)) == 1:
+                assert eval_mv_rat(psi_fermat, (Fraction(a), Fraction(b), Fraction(c))) == 0
+                fermat_prim_hits += 1
+    assert fermat_prim_hits == 6
+
+    # A3. Negative counterexample check: on V_cubic = {X_0^3 + 2 X_1^3 - 3 X_2^3 = 0},
+    # Psi_bad = X_0^2 - X_1 * X_2 vanishes at the single point [1 : 1 : 1], YET fails universal
+    # vanishing on V_cubic(Q) at [-5 : 4 : 1] ((-5)^3 + 2*4^3 - 3*1^3 = 0, Psi_bad(-5, 4, 1) = 21 != 0):
+    psi_bad: IntMvPoly = {(2, 0, 0): 1, (0, 1, 1): -1}
+    pt_single = (Fraction(1), Fraction(1), Fraction(1))
+    assert pt_single[0] ** 3 + 2 * (pt_single[1] ** 3) - 3 * (pt_single[2] ** 3) == 0
+    assert eval_mv_rat(psi_bad, pt_single) == 0
+    pt_counter = (Fraction(-5), Fraction(4), Fraction(1))
+    assert pt_counter[0] ** 3 + 2 * (pt_counter[1] ** 3) - 3 * (pt_counter[2] ** 3) == 0
+    assert eval_mv_rat(psi_bad, pt_counter) == Fraction(21) != 0
 
     # B. `ProjectiveHeights.GeneralOver G -> BombieriLangWith G` height-division & monotonicity check
     # Verify: for all d >= 1, |discr F| >= 1, G_val >= 0, and ANY real h <= B = G_val * (1 + log |discr F|),
@@ -352,8 +575,9 @@ def verify_cross_archive_deductions() -> None:
     assert height_fail_hits == 4 * 5 * 3 == 60
 
     print(
-        f"[Track 10 / 3] Cross-archive hypersurface & height-division bridges verified "
-        f"({height_pass_hits} positive + {height_fail_hits} two-sided failure cases)."
+        f"[Track 10 / 3] Cross-archive hypersurface premise checks (mod-3 universal conic, "
+        f"{fermat_prim_hits} primitive Fermat points, and [-5:4:1] counterexample rejection) & "
+        f"height-division bridges ({height_pass_hits} pass + {height_fail_hits} fail) verified."
     )
 
 
