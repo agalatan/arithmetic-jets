@@ -138,6 +138,19 @@ If $n=mk$ is odd, first raise both coordinates to the power $k$, then apply the 
 
 ---
 
+## Comparing the two rational injectivity thresholds
+
+Let $T(x)=2^x$ and let $A$ be the supplied subspace constant `termsConst`. The [symbolic comparison](../ArithmeticJets/FueterThreshold.lean) proves unconditionally that applying $T$ six times to $421$ gives a number at most $A$. Thus the explicit injectivity statement implies the other statement's full rational injectivity clause at the strict threshold $24+2A$.
+
+The [numerical definitions](../ArithmeticJets/FueterConstants.lean) retain the original recurrence. In dimension two, the index-zero term of the sum in `kappa37` selects rank one. There the tenth constant is at least $4^5-1$, so the sixteenth supplies at least $2^{421}$ to the twenty-second. The block size preserves this bound. Three exponential layers in the size argument and two in the auxiliary constant give five further iterations. This avoids evaluating the tower.
+
+Under `FueterPolyaExplicit.Statement`, the full rational case is therefore equivalent to the assertion that no bivariate polynomial over the rationals is a bijection from rational pairs to the rationals. The explicit statement and this no-bijection assertion both remain open.
+
+- **Lean 4 Kernel Declarations:** `kappa10_seed`, `kappa2_lower`, `kappa22_seed`, `tower_mono`, `blockSize_lower`, `constantZero_tower`, `kappa37_lower`, `sumOfTwoBounds_lower`, `termsConst_lower`, `kappa41_tower`, `tower_le_termsConst`, `rational_injectivity_of_explicit`, `rationalCase_iff_of_explicit`
+- The function `verify_fueter_threshold` checks the dimension-two indices, rank-one seed and multiplier bounds.
+
+---
+
 ## 6. All $a \ge 1$ Ideal-LCM Equivalences of ERH, $0.71\%$ Critical-Line Phase Alignment, & 3-Sample Decoder
 
 - **Context & Problem Solved:** Corollary 4.5 of `Jet-spectra.tex` proved an LCM criterion for the Riemann Hypothesis only under the heavy restriction $a \ge 16$. By analyzing the exact remainder signs $`(x + c_0)t^{-2} \ge 0`$ and $-(1 - t^{-2})\log(1 - t^{-2}) \ge 0$ and machine-verifying finite base cases in Lean 4, we eliminate $a \ge 16$ completely down to **every integer $a \ge 1$** (including $a = 1$), extend the equivalence to Dedekind ideal LCMs $`\mathfrak{L}_K(j)`$ for $`\mathrm{ERH}(\zeta_K)`$, upgrade the unconditional positive oscillation at $t = 7$ to $+0.04238522 > +0.0412$, and discover the $0.71\%$ coherent phase alignment of all critical-line zeros at $x = 0$.

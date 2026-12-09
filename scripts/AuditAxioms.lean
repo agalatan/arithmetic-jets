@@ -162,6 +162,21 @@ import Achievements
 #print axioms ArithmeticJets.dvd_X_sub_one_pow_of_dvd_mul_and_period
 #print axioms ArithmeticJets.int_poly_natDegree_eq_zero_of_mod_p_period
 
+-- Comparison of the exact rational injectivity thresholds
+#print axioms FueterPolyaConjecture.kappa10_seed
+#print axioms FueterPolyaConjecture.kappa2_lower
+#print axioms FueterPolyaConjecture.kappa22_seed
+#print axioms FueterPolyaConjecture.tower_mono
+#print axioms FueterPolyaConjecture.blockSize_lower
+#print axioms FueterPolyaConjecture.constantZero_tower
+#print axioms FueterPolyaConjecture.kappa37_lower
+#print axioms FueterPolyaConjecture.sumOfTwoBounds_lower
+#print axioms FueterPolyaConjecture.termsConst_lower
+#print axioms FueterPolyaConjecture.kappa41_tower
+#print axioms FueterPolyaConjecture.tower_le_termsConst
+#print axioms FueterPolyaConjecture.rational_injectivity_of_explicit
+#print axioms FueterPolyaConjecture.rationalCase_iff_of_explicit
+
 -- Explicit Skolem and Szpiro constants
 #print axioms ArithmeticJets.ExplicitBounds.primrec_pow
 #print axioms ArithmeticJets.ExplicitBounds.primrec_tower
