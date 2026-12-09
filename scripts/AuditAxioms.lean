@@ -582,6 +582,64 @@ import Achievements
 #print axioms ArithmeticJets.squareJump_normLayer
 #print axioms ArithmeticJets.three_layer_stable_recovery
 
+-- TorsionAndSzpiroReductions (Issue #215)
+#print axioms TorsionConjecture.isCM_iff_cmConjugation
+#print axioms TorsionConjecture.isCM_of_isOfFinOrder
+#print axioms TorsionConjecture.isCM_of_mem_totallyReal_or_cmField
+#print axioms TorsionConjecture.cmFieldProperties_holds
+#print axioms TorsionConjecture.torsionConjecture_statement_iff
+#print axioms TorsionConjecture.TorsionPoints.arithmeticAction_refl
+#print axioms TorsionConjecture.TorsionPoints.arithmeticAction_trans
+#print axioms TorsionConjecture.TorsionPoints.arithmeticAction_baseChangePoint
+#print axioms TorsionConjecture.TorsionPoints.TorsionCM.mono
+#print axioms TorsionConjecture.TorsionPoints.bound_mono
+#print axioms TorsionConjecture.primrec_ack_section
+#print axioms TorsionConjecture.primrec₂_bound
+#print axioms TorsionConjecture.computable₂_bound
+#print axioms SzpiroConjecture.tower_eq_explicitBounds
+#print axioms SzpiroConjecture.sharpConstant_eq_explicitBounds
+#print axioms SzpiroConjecture.szpiroFieldSharpConst_eq_explicitBounds
+#print axioms SzpiroConjecture.primrec₂_tower
+#print axioms SzpiroConjecture.computable₂_tower
+#print axioms SzpiroConjecture.primrec_integerConstant
+#print axioms SzpiroConjecture.computable_integerConstant
+#print axioms SzpiroConjecture.primrec₂_sharpConstant
+#print axioms SzpiroConjecture.computable₂_sharpConstant
+#print axioms SzpiroConjecture.primrec_szpiroIndex
+#print axioms SzpiroConjecture.primrec₂_szpiroFieldSharpConst_sharp
+#print axioms SzpiroConjecture.constantComputable_holds
+#print axioms SzpiroConjecture.szpiroConjecture_statement_iff
+#print axioms SzpiroConjecture.ConductorCount.KodairaSymbol.one_le_componentCount
+#print axioms SzpiroConjecture.ConductorCount.KodairaSymbol.componentCount_eq_one_iff
+#print axioms SzpiroConjecture.ConductorCount.oggValues_le_disc_valuation
+#print axioms SzpiroConjecture.ConductorCount.conductorExponent_le_of_tateForm
+#print axioms SzpiroConjecture.ConductorCount.conductorExponent_eq_zero_of_good_tateForm
+#print axioms SzpiroConjecture.ConductorCount.conductorExponent_le_one_of_multiplicative_tateForm
+#print axioms SzpiroConjecture.Corollaries.condExp_le_two
+#print axioms SzpiroConjecture.Corollaries.condExp_eq_zero_iff
+#print axioms SzpiroConjecture.Corollaries.condExp_le_two_mul_minDiscOrd
+#print axioms SzpiroConjecture.Corollaries.log_absNorm_nonneg
+#print axioms SzpiroConjecture.Corollaries.logMinDisc_nonneg
+#print axioms SzpiroConjecture.Corollaries.logTameCond_nonneg
+#print axioms SzpiroConjecture.Corollaries.logTameCond_le_two_mul_logMinDisc
+#print axioms SzpiroConjecture.self_le_tower
+#print axioms SzpiroConjecture.tower_add
+#print axioms SzpiroConjecture.tower_mono_right
+#print axioms SzpiroConjecture.tower_mono
+#print axioms SzpiroConjecture.sharpConstant_mono
+#print axioms SzpiroConjecture.sharpConstant_le_szpiroFieldSharpConst
+#print axioms SzpiroConjecture.SzpiroFieldSharpWith.mono
+#print axioms SzpiroConjecture.primrec₂_sharpOverFieldConst
+#print axioms SzpiroConjecture.computable₂_sharpOverFieldConst
+#print axioms SzpiroConjecture.factorial_le_self_pow
+#print axioms SzpiroConjecture.four_mul_le_two_pow
+#print axioms SzpiroConjecture.sharpOverField_inner_le_tower3
+#print axioms SzpiroConjecture.sharpOverFieldConst_le_szpiroConst
+#print axioms SzpiroConjecture.szpiroFieldSharpWith_iff_sharp
+#print axioms SzpiroConjecture.overField_of_sharpFieldConst
+#print axioms SzpiroConjecture.overField_of_szpiroConjectureSharp
+#print axioms SzpiroConjecture.overField_of_generalisedSzpiroSharp
+
 -- ============================================================================
 -- Part II: Flagship Proven Achievements (`Achievements.lean`, 31 propositions)
 -- ============================================================================

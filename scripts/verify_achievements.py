@@ -1735,6 +1735,9 @@ def main() -> int:
     verify_small_prime_cost()
     verify_common_closure()
     verify_explicit_hermite()
+    from verify_torsion_and_szpiro import main as verify_torsion_and_szpiro_main
+    if verify_torsion_and_szpiro_main() != 0:
+        raise SystemExit(1)
     verify_rational_zeta_factor()
     verify_artin_factors()
     verify_difference_height()
