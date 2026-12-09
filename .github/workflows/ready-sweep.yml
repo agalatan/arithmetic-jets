@@ -1,0 +1,35 @@
+name: PR Conflict Sweep
+
+# Runs whenever trunk (`main` or `master`) advances (by push or [jets-ci] dispatch) to notify
+# any open Pull Request whose branch now conflicts with trunk (`scripts/ready_sweep.sh`).
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: ready-sweep
+  cancel-in-progress: true
+
+jobs:
+  sweep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Report open Pull Requests conflicting with trunk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/ready_sweep.sh
