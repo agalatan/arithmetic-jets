@@ -79,6 +79,10 @@ Lean reduces the seven Skolem assertions to the explicit zero-periodicity and si
 
 [The sampling supplement](docs/SampledGrowth.pdf) ([TeX](docs/SampledGrowth.tex)) gives the sharp strict-inequality gap criterion at the scale of §4 throughout the available finite rigidity range. It also treats a smaller growth scale, including the number of nonpolynomial solutions at the pointwise endpoint. The final part of §2 recovers the weighted LCM product from finite jet minima. The proofs are written arguments and the collective lower bound remains open.
 
+## Order-two positivity decisions
+
+[Two primitive recursive tests](ArithmeticJets/OrderTwoPositivity.lean) decide global and eventual nonnegativity for the archived valid lists of length at most two. The [proof and examples](docs/ACHIEVEMENTS.md#integer-decisions-for-global-and-eventual-nonnegativity) use a fixed number of integer comparisons on the even and odd subsequences. Orders three through five remain open here.
+
 ## Weighted LCM crossings
 
 [The crossing argument](docs/LcmCrossings.pdf) ([TeX](docs/LcmCrossings.tex)) reduces §6(a) at exponent one to prime powers whose LCM jump straddles the slope of the target. Any failure at $t$ yields a crossing below $64t^2$ with at least as large a deficit. [Lean](ArithmeticJets/LcmCrossings.lean) proves the finite reduction and makes the cofinal positivity hypothesis explicit. The note proves that hypothesis by elementary estimates. Positivity at all crossings remains open.

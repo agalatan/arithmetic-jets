@@ -43,6 +43,7 @@ from pathlib import Path
 import re
 import sys
 
+from verify_order_two import verify_order_two
 from verify_skolem import verify_skolem
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
 import verify_simultaneous_minima
@@ -836,6 +837,7 @@ def verify_issue2_simultaneous_minima() -> None:
 def main() -> int:
     verify_fueter_collisions()
     verify_discriminant_rank_loss()
+    verify_order_two()
     verify_achievement_1_arakelov()
     verify_achievement_2_q101_and_gassmann()
     verify_achievement_3_finite_rigidity_and_dead_zone()
