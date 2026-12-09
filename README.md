@@ -72,6 +72,10 @@ Run `node scripts/triangles.js` to check all 646,422 maximal minors in odd dimen
 
 ---
 
+## Skolem search and positivity
+
+Lean reduces the seven Skolem assertions to the explicit zero-periodicity and sign estimates. The proof constructs a finite zero-set description and implements the search in both coefficient conventions. [Proof and remaining estimates](docs/ACHIEVEMENTS.md#effective-skolem-algorithms) · [Lean](ArithmeticJets/SkolemProblem.lean)
+
 ## Sampling arithmetic jets
 
 [The sampling supplement](docs/SampledGrowth.pdf) ([TeX](docs/SampledGrowth.tex)) gives the sharp strict-inequality gap criterion at the scale of §4 throughout the available finite rigidity range. It also treats a smaller growth scale, including the number of nonpolynomial solutions at the pointwise endpoint. The final part of §2 recovers the weighted LCM product from finite jet minima. The proofs are written arguments and the collective lower bound remains open.

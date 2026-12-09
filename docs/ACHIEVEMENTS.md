@@ -215,3 +215,24 @@ The [one-bound equivalence](../ArithmeticJets/KummerCounting.lean) leaves exactl
 The function `verify_field_count_reductions` in [the verification suite](../scripts/verify_achievements.py) checks finite examples of the tower comparison and radical bound. The Kummer tests check local cancellation in residue fields and the exponent gap that absorbs the counting factors.
 
 - **Lean 4 Kernel Declarations:** `statement_iff`, `five_le_six`, `multiplicity_of_unramified`, `nearlyLinear_of_discriminantMultiplicity`, `support_pow_le`, `malle_of_local_index`, `statement_iff_of_local_index`, `local_index_bound`, `statement_iff_two_bounds`, `exists_integral_realizing_extension`, `reducedRows_injective_of_not_dvd_discr`, `exists_local_generator`, `eq_of_pow_eq_of_sub_mem`, `prime_dvd_discr_radical`, `exists_field_cover`, `five_kummer_slack`, `torsion_of_unramified`, `statement_iff_unramified`
+
+
+---
+
+## Effective Skolem algorithms
+
+For integer linear recurrences, the seven assertions of `SkolemProblem.lean` are equivalent
+to two explicit estimates. The first requires periodicity of the zero set strictly after
+the stated cutoff. The second requires both the eventual and finite sign tests for simple
+recurrences. These estimates remain open.
+
+The proof evaluates integer states by primitive recursion, padding a short initial list
+with zeros. The two list encodings use opposite coefficient orders. Reversing the
+coefficients identifies their sequences on equal-length inputs. For a cutoff $B$ and
+period $L$, record all zeros through $B$ and start one progression at each zero among
+$B+1,\ldots,B+L$. The first-zero bound itself costs no extra period. Linear dependence
+among $N+1$ states spaced $L$ steps apart extends a zero progression backwards whenever
+its preceding index is at least $NL$. This also works for singular transitions.
+
+- **Lean 4 Kernel Declarations:** `skolemStatement_iff`, `zeroTable_spec`, `primrec_recSeqList`, `listRecurrence_eq_recSeqList`, `positivityDecision_of_finite`, `orbit_zero_backstep`
+- The CI replay checks coefficient order, padding and the strict cutoff in [the achievement suite](../scripts/verify_achievements.py). The [Lean reduction](../ArithmeticJets/SkolemProblem.lean) proves the equivalence for all inputs.
