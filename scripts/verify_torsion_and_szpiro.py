@@ -87,10 +87,16 @@ def verify_cm_field_properties_and_bound() -> None:
                 assert abs(ey - ex.conjugate()) < 1e-12
 
     # 4. Negative check on non-CM cubic field K = Q(cbrt(2)):
+    #    Every Q-algebra endomorphism tau of Q(cbrt(2)) subset R maps cbrt(2) to a real cube root
+    #    of 2, so tau = id is the unique endomorphism; under complex embedding e_1(cbrt(2)) =
+    #    cbrt(2) * omega, e_1(tau(cbrt(2))) != conj(e_1(cbrt(2))), refuting both totally-real and CM.
     cbrt2 = 2.0 ** (1.0 / 3.0)
     omega = cmath.exp(2j * math.pi / 3.0)
+    real_cube_roots_of_2 = [r for r in (cbrt2, cbrt2 * omega, cbrt2 * (omega**2)) if abs(r.imag) < 1e-12]
+    assert len(real_cube_roots_of_2) == 1
     e1_theta = cbrt2 * omega
-    assert abs(e1_theta - e1_theta.conjugate()) > 1.0
+    e1_tau_theta = e1_theta  # unique endomorphism tau(cbrt(2)) = cbrt(2)
+    assert abs(e1_tau_theta - e1_theta.conjugate()) > 1.0
 
     # 5. Galois coordinate action model on S_3 permuting {1, 2, 3} over K-fixed base {0}:
     #    A GeometricPoint Spec(Algebraic) -> A corresponds on affine ring generators to an
@@ -162,10 +168,13 @@ def verify_kodaira_ogg_and_tame_conductor() -> None:
         assert m >= 1
         if m == 1:
             single_comp.append((kind, n))
-        # Ogg relation f + m = v_disc + 1 => f <= v_disc
-        for v_disc in range(m - 1, m + 6):
-            f = v_disc + 1 - m
-            assert 0 <= f <= v_disc
+        # Ogg relation f + m = v_disc + 1 with m >= 1 forces f <= v_disc (whereas m = 0 fails)
+        for v_disc in range(0, m + 6):
+            for f in range(0, v_disc + 3):
+                if f + m == v_disc + 1:
+                    assert f <= v_disc
+    # Negative witness: without m >= 1 (if m = 0), f + 0 = v_disc + 1 violates f <= v_disc:
+    assert not ((3 + 1 - 0) <= 3)
 
     assert single_comp == [("I", 0), ("I", 1), ("II", 0)]
     # Good I_0 (v_disc = 0 => f = 0) and multiplicative I_n (n >= 1, v_disc = n => f = 1 <= 1)
@@ -229,9 +238,8 @@ def verify_szpiro_tower_and_sharp_domination() -> None:
             lhs_inner_log2 = 160 * math.log2(fac_d3) + 2 * math.log2(36 * m + 42)
             assert lhs_inner_log2 < exp_budget <= x**4
 
-            if x <= 50:
-                assert (x**4) <= (1 << (4 * x))
-                assert 4 * x < (1 << x)
+            assert (x**4) <= (1 << (4 * x))
+            assert 4 * x < (1 << x)
 
             rem_levels = 100 * d + 98
             assert 3 <= rem_levels
