@@ -38,6 +38,7 @@ from __future__ import annotations
 
 from decimal import Decimal, getcontext
 from fractions import Fraction
+import cmath
 import math
 from pathlib import Path
 import re
@@ -47,9 +48,13 @@ from verify_order_two import verify_order_two
 from verify_skolem import verify_skolem
 from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
+import verify_hankel_and_theta
 from verify_pluricanonical_and_mellin import main as verify_pluricanonical_and_mellin_main
+from verify_log_forms_and_bridges import main as verify_log_forms_and_bridges_main
 from verify_real_sign import verify_real_sign
+from verify_real_spectrum import verify_real_spectrum
 import verify_simultaneous_minima
+from verify_smoothed_lcm import verify_smoothed_lcm
 from verify_certificates import (
     compute_bernoulli_even,
     compute_euler_gamma,
@@ -61,6 +66,28 @@ from verify_certificates import (
 ROOT = Path(__file__).resolve().parent.parent
 ACHIEVEMENTS_DOC = ROOT / "docs" / "ACHIEVEMENTS.md"
 SIMULTANEOUS_MINIMA_TEX = ROOT / "docs" / "SimultaneousMinima.tex"
+
+
+def verify_fueter_lines() -> None:
+    """Check all three low-degree cases on diagonal restrictions of quintics."""
+    coeffs = [Fraction(i, 3) for i in range(-4, 5)]
+    for a in coeffs:
+        for b in coeffs:
+            for c in coeffs:
+                def f(x, y):
+                    return x**5 - y**5 + a*y**2 + b*y + c
+                if a:
+                    vertex = -b / (2*a)
+                    p = (vertex + 1, vertex + 1)
+                    q = (vertex - 1, vertex - 1)
+                elif b:
+                    q = (1, 0)
+                    t = (f(*q) - c) / b
+                    p = (t, t)
+                else:
+                    p, q = (0, 0), (1, 1)
+                assert p != q and f(*p) == f(*q)
+    print("Line restrictions checked on 729 rational quintics with diagonal degree drops.")
 
 
 def verify_fueter_collisions() -> None:
@@ -102,6 +129,30 @@ def verify_fueter_collisions() -> None:
     print(f"Fueter–Pólya height checks passed, including {cubic} primitive cubic collisions.")
 
 
+def verify_above_tower() -> None:
+    # Use small inputs for the exact fourfold iteration so both endpoints are executable.
+    for seed, cutoff in ((0, 16), (1, 65536)):
+        value = seed
+        for _ in range(4):
+            value = 2**value
+        assert value == cutoff
+        for d in range(6):
+            for m in (1, cutoff - 1, cutoff, cutoff + 1):
+                covered = m <= value or d <= 2
+                assert (not covered) == (d >= 3 and m == cutoff + 1)
+
+    # Every support constraint on D is unchanged when m is replaced by its radical.
+    # Since 2**7 > 120, the seventh power covers every prime exponent in these D.
+    for m in range(1, 121):
+        primes = [p for p in range(2, m + 1)
+                  if m % p == 0 and all(p % q for q in range(2, math.isqrt(p) + 1))]
+        radical = math.prod(primes)
+        assert m % radical == 0 and 1 <= radical <= m
+        for D in range(1, 121):
+            assert (pow(m, 7, D) == 0) == (pow(radical, 7, D) == 0)
+    print("Checked the degree and tower endpoints and reduction to squarefree moduli.")
+
+
 def verify_quadratic_counts() -> None:
     primes = sieve_primes(512)
     # A signed squarefree radicand r gives discriminant r or 4r.
@@ -126,6 +177,52 @@ def verify_quadratic_counts() -> None:
             large = {p for p in primes_m if p >= 2**(g + 1)}
             assert (2**len(large))**(g + 1) <= math.prod(large) <= m
     print("Signed quadratic discriminants and prime cutoffs verified")
+
+
+def verify_inertia_generation() -> None:
+    def closure(identity, generators, mul):
+        seen, todo = {identity}, [identity]
+        while todo:
+            x = todo.pop()
+            for g in generators:
+                y = mul(x, g)
+                if y not in seen:
+                    seen.add(y)
+                    todo.append(y)
+        return seen
+
+    # In a squarefree cyclotomic field the inertia at p is the kernel of
+    # reduction modulo the conductor divided by p. Include the trivial field.
+    for primes in ((), (3,), (3, 5), (3, 5, 7)):
+        n = math.prod(primes)
+        units = {i for i in range(n) if math.gcd(i, n) == 1}
+        generators = set()
+        for p in primes:
+            inertia = {i for i in units if (i - 1) % (n // p) == 0}
+            assert len(inertia) == p - 1
+            g = next(i for i in inertia if closure(1, [i], lambda a, b: a*b % n) == inertia)
+            generators.add(g)
+        assert closure(1 % n, generators, lambda a, b: a*b % n) == units
+        assert len(generators) <= len(primes)
+
+    # A single reflection normally generates S3 but generates only order two.
+    # In D8 its normal closure is proper. Exhaust all subsets of both groups.
+    for n in (3, 4):
+        def mul(x, y):
+            return ((x[0] + (-1)**x[1] * y[0]) % n, x[1] ^ y[1])
+
+        group = [(a, b) for a in range(n) for b in range(2)]
+        inv = {x: next(y for y in group if mul(x, y) == (0, 0)) for x in group}
+        for mask in range(1 << len(group)):
+            gens = {x for i, x in enumerate(group) if mask & (1 << i)}
+            conjugates = {mul(mul(g, x), inv[g]) for x in gens for g in group}
+            size = len(closure((0, 0), gens, mul))
+            normal_size = len(closure((0, 0), conjugates, mul))
+            if gens == {(0, 1)}:
+                assert size == 2 and normal_size == (6 if n == 3 else 4)
+            if n == 4 and normal_size == 8:
+                assert size == 8
+    print("Checked cyclotomic inertia and normal generation in S3 and D8.")
 
 
 def verify_discriminant_rank_loss() -> None:
@@ -433,6 +530,33 @@ def verify_achievement_2_q101_and_gassmann() -> None:
     )
 
 
+def verify_fueter_threshold() -> None:
+    """Replay the rank-one seed and five remaining layers without huge powers."""
+    for q in (0, 1, 9, 64):
+        for t in (0, 1, 143):
+            k6 = (8*(q+1)).bit_length()
+            k7 = 1 + (k6+1) + k6
+            k8 = k6 + 2*k7 + 4
+            k9 = 16*k8*(t+1)
+            exponent = (k9+3+k6+1)//2
+            assert k8 >= 4 and k9 >= 64 and exponent >= 5
+            assert 4**min(exponent, 5) - 1 >= 421
+
+    # k = 0 in the dimension-two summand of the supplied subspace bound.
+    n, r, d = 2, 3, 1
+    t = math.comb(n, 2) + 1
+    s = n*n*(t+1) - 1
+    u = 2*r**n*n*n*(n+r+1)*(t+1) - 1
+    assert (math.comb(n, 0), r**n, d, 2*(n+r+1)*(s+1)-1, u) == (1, 9, 1, 143, 1295)
+    # Test the input inequalities used before each symbolic exponentiation.
+    for k in (1, 2, 421, 2**421):
+        block = 32*(k+1)**2 * (128*(k+2)**2*(k+2)**5 + 16*(k+2)**5 + 16*(k+1)**3)
+        assert k <= block and k <= 1000*k**8+4
+        assert k <= 100000*(2*k*100)+100000
+        assert k <= 24+2*k < 24+2*k+1
+    print("Fueter–Pólya threshold seed, rank-one input and multiplier bounds verified.")
+
+
 def verify_achievement_3_finite_rigidity_and_dead_zone() -> None:
     # A. Exact Stieltjes identity sum_{p <= y} p^a log p = d * theta(y) - (d + 1) * S_a(d)
     primes = sieve_primes(200)
@@ -559,6 +683,74 @@ def verify_small_prime_gaps() -> None:
             assert len({pow(x, q, p) for x in range(p)}) == 3
             assert tuple(valuation(p, r) for r in primes) in vectors
     print("Small-gap lifting and prime cutoff checked for nine prime exponents.")
+
+
+def verify_fueter_values() -> None:
+    """Check a mixed perturbation of full allowed degree with a denominator p^2."""
+    for p in (2, 3, 5):
+        def val(q):
+            assert q
+            a, b = abs(q.numerator), q.denominator
+            v = 0
+            while a % p == 0:
+                a //= p
+                v += 1
+            while b % p == 0:
+                b //= p
+                v -= 1
+            return v
+
+        inputs = [Fraction(0)] + [s*Fraction(p)**k for s in (-1, 1) for k in range(-6, 3)]
+        for n in (3, 4, 5, 7):
+            classes = set()
+            for x in inputs:
+                for y in inputs:
+                    m = min([0] + [val(t) for t in (x, y) if t])
+                    lead = x**n + p*y**n
+                    tail = (x-y)**(n-1)/p**2 + 2*x - 3
+                    assert bool(lead) == bool(x or y)
+                    if tail:
+                        assert val(tail) >= -2 + (n-1)*m
+                    z = lead + tail
+                    if m < -3:
+                        assert z and val(z) == val(lead) <= 1 + n*m
+                        classes.add(val(z) % n)
+                    elif z:
+                        assert val(z) >= -3*n
+            assert classes == {0, 1}
+            for k in range(3, 9):
+                v = val(Fraction(1, p**(n*k + 1)))
+                assert v < -3*n and v % n not in classes
+    print("Diagonal valuation obstruction checked for 12 prime and degree combinations.")
+
+
+def verify_dyadic_endpoints() -> None:
+    """Check all odd endpoint ratios in the prime boxes through 1000."""
+    survivors = []
+    for q in sieve_primes(1000):
+        if q < 5:
+            continue
+        modulus = 1 << q
+        # Invert q modulo phi(2^q), then check the resulting root directly.
+        root = pow(3, pow(q, -1, modulus // 2), modulus)
+        assert root % 2 == 1 and pow(root, q, modulus) == 3
+        assert 2*q < modulus
+        # Simultaneous negation lets us take s positive. The determinant
+        # congruence with (root, 1) leaves at most one r in [-q, q].
+        ratios = set()
+        for s in range(1, q + 1, 2):
+            r = (root*s + modulus//2) % modulus - modulus//2
+            if abs(r) > q:
+                continue
+            assert r % 2 == 1 and (r**q - 3*s**q) % modulus == 0
+            ratios.add(Fraction(r, s))
+            survivors.append((q, r, s))
+            for v in range(1-q, q, 2):
+                u = 3*(s + v) - r
+                assert not (max(abs(r), abs(u)) == max(s, abs(v)) + 1 <= q)
+        if 2*q*q < modulus:
+            assert len(ratios) <= 1
+    assert survivors == [(5, -1, 5), (11, 7, 5)]
 
 
 def verify_minimal_exponents() -> None:
@@ -833,6 +1025,23 @@ def verify_achievement_7_carlson_griffiths() -> None:
         assert abs(f_cg_prim(eps) - exact_cg) < 1e-12
         assert abs(f_unw_prim(eps) - math.log(1.0 + log_c)) < 1e-12
 
+        # Complementary mass on (0, eps), including the exact endpoint a = m.
+        assert math.isclose(simp_cg + 1 / (1 - math.log(eps)), 1.0, abs_tol=1e-9)
+
+    # Angular samples on a bidisk. The first polynomial vanishes on the torus
+    # at (1, 1), and the second has zero central value.
+    # A coarse grid overweights exact zeros for small p. The first example
+    # also has a closed form from the beta integral, independent of sampling.
+    phases = [cmath.exp(2j * math.pi * k / 256) for k in range(256)]
+    for f in (lambda z, w: 1 - z * w, lambda z, w: z + w, lambda z, w: 2 + z + w):
+        for m in (1, 2, 3, 7, 17):
+            p = 2 / m
+            mean = math.fsum(abs(f(z, w)) ** p for z in phases for w in phases) / len(phases)**2
+            assert abs(f(0, 0)) ** p <= mean + 1e-12
+            if f(0, 0) == 1:
+                exact = math.gamma(1 + p) / math.gamma(1 + p / 2) ** 2
+                assert exact >= 1 and abs(mean - exact) < 0.003
+
     # Unbounded divergence of unweighted integral
     for target_m in (5.0, 15.0, 30.0):
         log_c = math.exp(target_m)
@@ -966,6 +1175,25 @@ def verify_explicit_hermite() -> None:
     print("Explicit Hermite count checked on coefficient boxes and binary exponents.")
 
 
+def verify_rational_zeta_factor() -> None:
+    """Check the rational zeta factor in the Gaussian ideal series coefficient by coefficient."""
+    limit = 400
+    counts = [0] * (limit + 1)
+    # Each nonzero Gaussian ideal has a single generator with real part > 0, imaginary part >= 0.
+    for a in range(1, math.isqrt(limit) + 1):
+        for b in range(math.isqrt(limit - a*a) + 1):
+            counts[a*a + b*b] += 1
+    # Convolution with the all-ones sequence of rational ideal counts.
+    coeff = [0] * (limit + 1)
+    for d in range(1, limit + 1, 2):
+        character = 1 if d % 4 == 1 else -1
+        for n in range(d, limit + 1, d):
+            coeff[n] += character
+    if counts != coeff:
+        raise AssertionError("Gaussian zeta coefficients disagree with the rational factor")
+    print("Rational zeta factor checked on Gaussian ideal norms through 400.")
+
+
 def verify_artin_factors() -> None:
     """A permutation cycle of length m contributes 1 - z**m to the determinant."""
     for cycles in ((), (1,), (2,), (1, 1, 1), (2, 3), (1, 3, 5)):
@@ -980,6 +1208,48 @@ def verify_artin_factors() -> None:
                     if det == 0 or not abs(det - 1) <= pointwise <= majorant:
                         raise AssertionError((cycles, z, det))
     print("Artin determinant bounds verified on permutation cycles.")
+
+
+def verify_difference_height() -> None:
+    """Compare multiplicative projective heights over Q without taking logs."""
+    from itertools import product
+
+    def height(coords):
+        xs = tuple(coords)
+        den = math.lcm(*(x.denominator for x in xs))
+        nums = [abs(int(x * den)) for x in xs]
+        divisor = math.gcd(*nums)
+        return max(nums) // divisor if divisor else 1
+
+    def differences(ys):
+        return [a - b for a in ys for b in ys]
+
+    grid = (Fraction(-3, 2), Fraction(-1), Fraction(0), Fraction(1, 3), Fraction(2))
+    for n in range(5):
+        for ys in product(grid, repeat=n):
+            d = differences(ys)
+            h = height(d)
+            assert h == height(differences([Fraction(-2, 3) * y + 7 for y in ys]))
+            assert height(differences(ys[1:])) <= h
+            for base in ys:
+                centered = height(y - base for y in ys)
+                assert centered <= h <= 2 * centered
+                for second in set(ys) - {base}:
+                    triples = (height(differences((base, second, y))) for y in ys)
+                    assert h <= 2 * math.prod(triples)
+            if len(set(ys)) <= 2:
+                assert h == 1
+            if n == 3 and ys[1] != ys[0]:
+                z = (ys[2] - ys[0]) / (ys[1] - ys[0])
+                assert h == height([1, z, 1 - z])
+                assert height([1, z]) <= h
+    assert height(differences([0, 1, -1])) == 2 * height([0, 1, -1]) == 2
+
+    for p in range(2, 102):
+        q = 2 * p - 1
+        quad = (0, p, q, p * q)
+        assert height(differences(quad)) == p * q
+        assert max(height(differences(t)) for t in product(quad, repeat=3)) == 2 * p
 
 
 def verify_dedekind_sieve() -> None:
@@ -1007,6 +1277,44 @@ def verify_dedekind_sieve() -> None:
     print("Dedekind sieve verified at ramified, split and inert Gaussian primes.")
 
 
+def verify_three_point_bound() -> None:
+    """Square the local inequality and check it using rational points of the unit circle."""
+    for q in (2, 3, 5, 9, 25, 49):
+        a = Fraction(1, q**2)
+        # Real parts of (1 + it)/(1 - it), t = j/6, together with the point at infinity.
+        phases = [Fraction(36 - j*j, 36 + j*j) for j in range(25)]
+        for c in phases + [Fraction(-1)]:
+            d1 = 1 - 2*a*c + a*a
+            d2 = 1 - 2*a*(2*c*c - 1) + a*a
+            squared = (1 - a)**6 * d1**4 * d2
+            if not 0 < squared <= 1:
+                raise AssertionError((q, c, squared))
+    print("Three-point Euler inequality verified at exact rational phases.")
+
+
+def verify_tame_inertia() -> None:
+    # In Q(zeta_(p^r)), take x = zeta - 1. Modulo x^2, the coefficient
+    # of x in (1+x)^a - 1 is a, reduced in the residue field F_p.
+    for p, r in ((3, 1), (5, 1), (7, 1), (11, 1), (2, 3), (3, 2), (5, 2)):
+        n = p**r
+        units = [a for a in range(n) if a % p]
+        character = {a: math.comb(a, 1) % p for a in units}
+        assert all(character[a*b % n] == character[a]*character[b] % p
+                   for a in units for b in units)
+        kernel = [a for a in units if character[a] == 1]
+        assert len(kernel) == p**(r - 1)
+        assert sum(character[a] for a in kernel) % p == len(kernel) % p
+        if len(units) % p:
+            assert kernel == [1]
+            assert any(len({pow(a, k, n) for k in range(len(units))}) == len(units)
+                       for a in units)
+        else:
+            assert sum(character[a] for a in kernel) % p == 0
+            if n == 8:
+                assert len(units) == 4 and all(a*a % n == 1 for a in units)
+    print("Checked tame and wild inertia characters for seven cyclotomic fields.")
+
+
 def verify_kummer_ratios() -> None:
     # Nonzero elements of F9 are powers of a generator of order 8.
     # F3* has exponents 0 and 4. Frobenius sends exponent i to 3i.
@@ -1020,6 +1328,31 @@ def verify_kummer_ratios() -> None:
                 if 2 * i % 8 == 2 * j % 8:
                     assert (i - j) % 4 == 0
     print("Kummer ratio descent checked over F9/F3")
+
+
+def verify_two_group_count() -> None:
+    from collections import Counter
+
+    # Encode a rotation i and reflection bit j by i + 4*j in the dihedral group.
+    def dihedral(a, b):
+        return (a % 4 + (-1)**(a // 4) * (b % 4)) % 4 + 4 * ((a // 4) ^ (b // 4))
+
+    for size, mul, expected in (
+        (1, lambda a, b: 0, {1: 1}),
+        (8, lambda a, b: (a + b) % 8, {1: 1, 2: 1, 4: 1, 8: 1}),
+        (8, lambda a, b: a ^ b, {1: 1, 2: 7, 4: 7, 8: 1}),
+        (8, dihedral, {1: 1, 2: 3, 4: 5, 8: 1}),
+    ):
+        counts = Counter()
+        for mask in range(1, 1 << size, 2):
+            subset = {a for a in range(size) if mask & (1 << a)}
+            if all(mul(a, b) in subset for a in subset for b in subset):
+                counts[size // len(subset)] += 1
+        assert counts == expected
+        r = (counts[2] + 1).bit_length() - 1
+        assert 2**r == counts[2] + 1
+        assert all(count <= math.factorial(d)**r for d, count in counts.items())
+    print("Subgroup counts checked for the trivial group, C8, C2^3 and D8.")
 
 
 def verify_kummer_ramification() -> None:
@@ -1167,18 +1500,25 @@ def verify_issue2_simultaneous_minima() -> None:
 
 
 def main() -> int:
+    verify_fueter_lines()
     verify_fueter_collisions()
+    verify_above_tower()
     verify_quadratic_counts()
+    verify_inertia_generation()
     verify_discriminant_rank_loss()
     verify_discriminant_transfer()
     verify_ramification_finiteness()
     verify_achievement_1_arakelov()
     verify_achievement_2_q101_and_gassmann()
+    verify_fueter_threshold()
     verify_order_two()
     verify_achievement_3_finite_rigidity_and_dead_zone()
     verify_real_sign()
+    verify_real_spectrum()
     verify_achievement_4_depth1_vs_depth2()
     verify_small_prime_gaps()
+    verify_fueter_values()
+    verify_dyadic_endpoints()
     verify_minimal_exponents()
     verify_achievement_5_variational_and_subseq_gap()
     verify_three_gaps()
@@ -1187,17 +1527,27 @@ def main() -> int:
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
     verify_explicit_hermite()
+    verify_rational_zeta_factor()
     verify_artin_factors()
+    verify_difference_height()
     verify_dedekind_sieve()
+    verify_three_point_bound()
+    verify_tame_inertia()
     verify_kummer_ratios()
+    verify_two_group_count()
     verify_kummer_ramification()
     verify_field_count_reductions()
     verify_rank_two()
     verify_skolem()
     verify_skolem_algorithms()
     verify_pluricanonical_and_mellin_main()
+    if verify_log_forms_and_bridges_main() != 0:
+        raise SystemExit(1)
     verify_docs_lean_declarations()
     verify_issue2_simultaneous_minima()
+    verify_smoothed_lcm()
+    if verify_hankel_and_theta.main() != 0:
+        raise SystemExit(1)
     print("OK: all documented achievements, documentation-to-Lean sync, and Issue #2 checks passed.")
     return 0
 
