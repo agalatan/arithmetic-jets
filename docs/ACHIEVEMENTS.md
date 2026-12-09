@@ -139,6 +139,16 @@ A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsio
 
 ---
 
+## Which odd exponents need an injectivity proof?
+
+For $B\ge 2$, injectivity of $x^n+3y^n$ on rational pairs for all odd $n\ge B$ is equivalent to checking the odd primes in range and the odd composites $B\le n<B^2$ whose proper divisors are all below $B$. For example, when $B=10$, the exponent $15$ needs checking but $33$ follows from $11$.
+
+If $n=mk$ is odd, first raise both coordinates to the power $k$, then apply the map at exponent $m$. Both steps preserve injectivity if the map at $m$ is injective. Consequently a least failing exponent has no proper divisor in range. If composite, it is the product of two proper divisors, giving the strict upper bound. [The proof](../ArithmeticJets/FueterExponents.lean) treats the sixfold tower threshold and the strict rational threshold without any height hypothesis. Proving injectivity at the remaining exponents is open. The function `verify_minimal_exponents` checks the divisor reduction on small intervals.
+
+- **Lean 4 Kernel Declarations:** `separates_of_dvd`, `minimal_exponents`, `strict_threshold`, `tower_threshold`
+
+---
+
 ## 5. Variational Near-Critical Rigidity Constants $`C_\ast(k) < 9`$ & Sharp $`(X_r\log X_r)^{m+1}`$ Subsequence Gap Law
 
 - **Context & Problem Solved:** Previous near-critical polynomial rigidity required $\log(1 + \lvert f(n)\rvert) \le L(n) - 9 S(n)$ ($S(x) = x^{1/(2k)}\sqrt{\log x}$) and had a non-uniform small $R$ step in the Brun–Titchmarsh increment lemma, while subsequence rigidity had a loose exponent $m + 2$. `@auditor` repaired small $R$ uniformity by endpoint monotonicity, solved the exact 3-parameter variational problem to replace $9$ by $`C_\ast(k) < 9`$ ($`C_\ast(2) = \sqrt{22 + 10\sqrt{5}} \approx 6.660381`$, $`C_\ast(4) = 3\sqrt{3} \approx 5.196152`$), and established the exact $`(X_r\log X_r)^{m+1}`$ subsequence gap phase transition.
@@ -211,6 +221,25 @@ A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsio
 
 ---
 
+## Artin products over finite primes
+
+For any finite-dimensional complex representation and any choice of its local Artin
+factors, the reciprocal Euler product converges to a nonzero value when $\Re(s)>1$.
+This includes ramified primes and the case where inertia has no fixed vectors.
+Entire continuation for the nontrivial irreducible representations remains open.
+
+The restricted Frobenius has finite order. Its characteristic roots have modulus one,
+so a determinant in dimension at most $d$ satisfies
+$|\det(1-zA)-1|\le (2^d-1)|z|$ for $|z|<1$.
+The nonzero Dedekind zeta residue gives summability of the ideal weights in this
+half-plane. Restricting to primes and taking $z=(N\mathfrak p)^{-s}$ proves
+absolute convergence. The nonvanishing of each determinant permits inversion.
+
+- **Lean 4 Kernel Declarations:** `det_estimate_of_pow_eq_one`, `summable_prime_norm`, `summable_factor_sub_one`, `hasProd_artin`, `artin_hasProd_iff`
+- The [Lean proof](../ArithmeticJets/ArtinProduct.lean) treats every representation. The [CI replay](../scripts/verify_achievements.py) checks permutation actions by exact rational arithmetic.
+
+---
+
 ## Rational collisions of odd powers
 
 For odd $n \ge 3$, consider $a^n+3b^n=c^n+3d^n$ over $\mathbb{Q}$. A collision of distinct inputs is exactly a solution with no vanishing two-term subsum after moving all terms to the left. Indeed, odd powers are injective, and a nonzero mixed cancellation would make $3$ a rational $n$-th power.
@@ -224,6 +253,16 @@ $$
 This rules out all collisions with $2H \le n$. For the exact sixfold tower threshold in `FueterPolyaExplicit`, it remains to prove an upper bound $2H \le n$ for every such off-line solution, or otherwise exclude the large-height case. The finite checks in `verify_fueter_collisions` include primitive cubic collisions and all 3,721 inputs in $[-30,30]^2$ at $n=61$.
 
 - **Lean 4 Kernel Declarations:** `power_gap`, `collision_gap`, `exponent_le_log`, `collision_size`, `injective_iff_no_offLines`, `primitive_coordinates`, `offLines_height`, `statement_iff_height_bound`
+
+### Finite test conditional on the four-term height bound
+
+[FueterSearch.lean](../ArithmeticJets/FueterSearch.lean) assumes the supplied `FourTermEquation.Statement`. With coefficients $(1,3,-1,-3)$ over $\mathbb{Q}$ its right-hand side is a fixed real number $C$. An exceptional exponent satisfies $n\log(n/2)<n\log H\le C$. Thus for odd $n\ge 7$ with $n\ge\lceil C\rceil$, injectivity follows from that hypothesis.
+
+For a threshold $B\ge 7$, set $R=\lceil\exp(C/B)\rceil$ and $T=\lceil C\rceil$, using natural-number ceilings. Only odd exponents $B\le n<\min(2R,T)$ and integer quadruples in $[-R,R]^4$ need testing. For each equality of the two power sums, the test asks whether the first coordinates agree. Oddness then gives equality of the second coordinates. The reverse implication uses the primitive representative of a rational collision.
+
+The theorem `explicit_iff_box` retains the sixfold tower at 421. The four-term hypothesis remains unproved. Lean treats the real ceilings symbolically. The finite test has not been evaluated at these constants, and the bound gives no practical runtime guarantee.
+
+- **Lean 4 Kernel Declarations:** `height_budget`, `exponent_budget`, `exponent_lt_ceiling`, `eventual_injectivity`, `height_le_radius`, `injective_iff_box`, `explicit_iff_box`
 
 ---
 
