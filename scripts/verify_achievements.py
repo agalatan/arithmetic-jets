@@ -49,7 +49,9 @@ from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
 import verify_hankel_and_theta
 from verify_pluricanonical_and_mellin import main as verify_pluricanonical_and_mellin_main
+from verify_log_forms_and_bridges import main as verify_log_forms_and_bridges_main
 from verify_real_sign import verify_real_sign
+from verify_real_spectrum import verify_real_spectrum
 import verify_simultaneous_minima
 from verify_certificates import (
     compute_bernoulli_even,
@@ -149,6 +151,52 @@ def verify_quadratic_counts() -> None:
             large = {p for p in primes_m if p >= 2**(g + 1)}
             assert (2**len(large))**(g + 1) <= math.prod(large) <= m
     print("Signed quadratic discriminants and prime cutoffs verified")
+
+
+def verify_inertia_generation() -> None:
+    def closure(identity, generators, mul):
+        seen, todo = {identity}, [identity]
+        while todo:
+            x = todo.pop()
+            for g in generators:
+                y = mul(x, g)
+                if y not in seen:
+                    seen.add(y)
+                    todo.append(y)
+        return seen
+
+    # In a squarefree cyclotomic field the inertia at p is the kernel of
+    # reduction modulo the conductor divided by p. Include the trivial field.
+    for primes in ((), (3,), (3, 5), (3, 5, 7)):
+        n = math.prod(primes)
+        units = {i for i in range(n) if math.gcd(i, n) == 1}
+        generators = set()
+        for p in primes:
+            inertia = {i for i in units if (i - 1) % (n // p) == 0}
+            assert len(inertia) == p - 1
+            g = next(i for i in inertia if closure(1, [i], lambda a, b: a*b % n) == inertia)
+            generators.add(g)
+        assert closure(1 % n, generators, lambda a, b: a*b % n) == units
+        assert len(generators) <= len(primes)
+
+    # A single reflection normally generates S3 but generates only order two.
+    # In D8 its normal closure is proper. Exhaust all subsets of both groups.
+    for n in (3, 4):
+        def mul(x, y):
+            return ((x[0] + (-1)**x[1] * y[0]) % n, x[1] ^ y[1])
+
+        group = [(a, b) for a in range(n) for b in range(2)]
+        inv = {x: next(y for y in group if mul(x, y) == (0, 0)) for x in group}
+        for mask in range(1 << len(group)):
+            gens = {x for i, x in enumerate(group) if mask & (1 << i)}
+            conjugates = {mul(mul(g, x), inv[g]) for x in gens for g in group}
+            size = len(closure((0, 0), gens, mul))
+            normal_size = len(closure((0, 0), conjugates, mul))
+            if gens == {(0, 1)}:
+                assert size == 2 and normal_size == (6 if n == 3 else 4)
+            if n == 4 and normal_size == 8:
+                assert size == 8
+    print("Checked cyclotomic inertia and normal generation in S3 and D8.")
 
 
 def verify_discriminant_rank_loss() -> None:
@@ -582,6 +630,45 @@ def verify_small_prime_gaps() -> None:
             assert len({pow(x, q, p) for x in range(p)}) == 3
             assert tuple(valuation(p, r) for r in primes) in vectors
     print("Small-gap lifting and prime cutoff checked for nine prime exponents.")
+
+
+def verify_fueter_values() -> None:
+    """Check a mixed perturbation of full allowed degree with a denominator p^2."""
+    for p in (2, 3, 5):
+        def val(q):
+            assert q
+            a, b = abs(q.numerator), q.denominator
+            v = 0
+            while a % p == 0:
+                a //= p
+                v += 1
+            while b % p == 0:
+                b //= p
+                v -= 1
+            return v
+
+        inputs = [Fraction(0)] + [s*Fraction(p)**k for s in (-1, 1) for k in range(-6, 3)]
+        for n in (3, 4, 5, 7):
+            classes = set()
+            for x in inputs:
+                for y in inputs:
+                    m = min([0] + [val(t) for t in (x, y) if t])
+                    lead = x**n + p*y**n
+                    tail = (x-y)**(n-1)/p**2 + 2*x - 3
+                    assert bool(lead) == bool(x or y)
+                    if tail:
+                        assert val(tail) >= -2 + (n-1)*m
+                    z = lead + tail
+                    if m < -3:
+                        assert z and val(z) == val(lead) <= 1 + n*m
+                        classes.add(val(z) % n)
+                    elif z:
+                        assert val(z) >= -3*n
+            assert classes == {0, 1}
+            for k in range(3, 9):
+                v = val(Fraction(1, p**(n*k + 1)))
+                assert v < -3*n and v % n not in classes
+    print("Diagonal valuation obstruction checked for 12 prime and degree combinations.")
 
 
 def verify_minimal_exponents() -> None:
@@ -1028,6 +1115,29 @@ def verify_three_point_bound() -> None:
     print("Three-point Euler inequality verified at exact rational phases.")
 
 
+def verify_tame_inertia() -> None:
+    # In Q(zeta_(p^r)), take x = zeta - 1. Modulo x^2, the coefficient
+    # of x in (1+x)^a - 1 is a, reduced in the residue field F_p.
+    for p, r in ((3, 1), (5, 1), (7, 1), (11, 1), (2, 3), (3, 2), (5, 2)):
+        n = p**r
+        units = [a for a in range(n) if a % p]
+        character = {a: math.comb(a, 1) % p for a in units}
+        assert all(character[a*b % n] == character[a]*character[b] % p
+                   for a in units for b in units)
+        kernel = [a for a in units if character[a] == 1]
+        assert len(kernel) == p**(r - 1)
+        assert sum(character[a] for a in kernel) % p == len(kernel) % p
+        if len(units) % p:
+            assert kernel == [1]
+            assert any(len({pow(a, k, n) for k in range(len(units))}) == len(units)
+                       for a in units)
+        else:
+            assert sum(character[a] for a in kernel) % p == 0
+            if n == 8:
+                assert len(units) == 4 and all(a*a % n == 1 for a in units)
+    print("Checked tame and wild inertia characters for seven cyclotomic fields.")
+
+
 def verify_kummer_ratios() -> None:
     # Nonzero elements of F9 are powers of a generator of order 8.
     # F3* has exponents 0 and 4. Frobenius sends exponent i to 3i.
@@ -1191,6 +1301,7 @@ def main() -> int:
     verify_fueter_lines()
     verify_fueter_collisions()
     verify_quadratic_counts()
+    verify_inertia_generation()
     verify_discriminant_rank_loss()
     verify_discriminant_transfer()
     verify_ramification_finiteness()
@@ -1199,8 +1310,10 @@ def main() -> int:
     verify_order_two()
     verify_achievement_3_finite_rigidity_and_dead_zone()
     verify_real_sign()
+    verify_real_spectrum()
     verify_achievement_4_depth1_vs_depth2()
     verify_small_prime_gaps()
+    verify_fueter_values()
     verify_minimal_exponents()
     verify_achievement_5_variational_and_subseq_gap()
     verify_three_gaps()
@@ -1212,6 +1325,7 @@ def main() -> int:
     verify_artin_factors()
     verify_dedekind_sieve()
     verify_three_point_bound()
+    verify_tame_inertia()
     verify_kummer_ratios()
     verify_kummer_ramification()
     verify_field_count_reductions()
@@ -1219,6 +1333,8 @@ def main() -> int:
     verify_skolem()
     verify_skolem_algorithms()
     verify_pluricanonical_and_mellin_main()
+    if verify_log_forms_and_bridges_main() != 0:
+        raise SystemExit(1)
     verify_docs_lean_declarations()
     verify_issue2_simultaneous_minima()
     if verify_hankel_and_theta.main() != 0:
