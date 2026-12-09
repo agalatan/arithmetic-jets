@@ -45,6 +45,7 @@ import re
 import sys
 
 from verify_order_two import verify_order_two
+from verify_height_field import verify_height_field
 from verify_zilber_pink import main as verify_zilber_pink_main
 from verify_skolem import verify_skolem
 from verify_sampled_and_sumproduct import main as verify_sampled_and_sumproduct_main
@@ -1986,6 +1987,7 @@ def main() -> int:
     verify_artin_factors()
     verify_artin_transport()
     verify_difference_height()
+    verify_height_field()
     verify_maximal_subfields()
     verify_dedekind_sieve()
     verify_compositum_splits()

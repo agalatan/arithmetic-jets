@@ -64,6 +64,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import ArithmeticJets.SharpMordell.DiscBound
 public import ArithmeticJets.RationalAbc
 public import ArithmeticJets.DifferenceHeight.Anchored
+public import ArithmeticJets.DifferenceHeight.BaseChange
 public import ArithmeticJets.DifferenceHeight.Gap
 public import ArithmeticJets.SampledGrowth
 public import ArithmeticJets.ErdosSzemerediAndDedekind

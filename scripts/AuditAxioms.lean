@@ -470,6 +470,15 @@ import Achievements
 #print axioms ArithmeticJets.DifferenceHeight.quad_omit_le
 #print axioms ArithmeticJets.DifferenceHeight.quad_triple_le
 #print axioms ArithmeticJets.DifferenceHeight.unbounded_triple_gap
+#print axioms ArithmeticJets.DifferenceHeight.integral_coordinates
+#print axioms ArithmeticJets.DifferenceHeight.extend_integral_height
+#print axioms ArithmeticJets.DifferenceHeight.infinite_part_eq_prod_embeddings
+#print axioms ArithmeticJets.DifferenceHeight.infinite_part_map
+#print axioms ArithmeticJets.DifferenceHeight.finite_part_map
+#print axioms ArithmeticJets.DifferenceHeight.mulHeight_map
+#print axioms ArithmeticJets.DifferenceHeight.logHeight_map
+#print axioms ArithmeticJets.DifferenceHeight.normalized_logHeight_map
+#print axioms ArithmeticJets.DifferenceHeight.normalized_height_map
 
 -- Proportional small gaps at prime exponents
 #print axioms ArithmeticJets.FueterPolya.low_degree_surjective
