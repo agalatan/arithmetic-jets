@@ -250,6 +250,22 @@ This last result gives threshold zero only in that case.
 
 ---
 
+## Rational collisions of odd powers
+
+For odd $n \ge 3$, consider $a^n+3b^n=c^n+3d^n$ over $\mathbb{Q}$. A collision of distinct inputs is exactly a solution with no vanishing two-term subsum after moving all terms to the left. Indeed, odd powers are injective, and a nonzero mixed cancellation would make $3$ a rational $n$-th power.
+
+[FueterCollisions.lean](../ArithmeticJets/FueterCollisions.lean) clears a common denominator and divides out the gcd. For these primitive integer coordinates, let $H$ be the largest absolute coordinate. This is the multiplicative projective height. If the first coordinate pair has larger maximum, its power difference is at least $H^n-(H-1)^n$, while the weighted second difference is at most $6(H-1)^n$. Otherwise the weighted gap is at least $3(H^n-(H-1)^n)$ and the first difference is at most $2H^n$. Thus
+
+$$
+H^n \le 7(H-1)^n, \qquad n \le H\log 7 < 2H.
+$$
+
+This rules out all collisions with $2H \le n$. For the exact sixfold tower threshold in `FueterPolyaExplicit`, it remains to prove an upper bound $2H \le n$ for every such off-line solution, or otherwise exclude the large-height case. The finite checks in `verify_fueter_collisions` include primitive cubic collisions and all 3,721 inputs in $[-30,30]^2$ at $n=61$.
+
+- **Lean 4 Kernel Declarations:** `power_gap`, `collision_gap`, `exponent_le_log`, `collision_size`, `injective_iff_no_offLines`, `primitive_coordinates`, `offLines_height`, `statement_iff_height_bound`
+
+---
+
 ## Reduction of ten number field bounds to two
 
 In [FieldCounts.lean](../ArithmeticJets/FieldCounts.lean), `statement_iff` reduces the ten bounds to three estimates with five exponentials. They count fields unramified outside a prescribed set of primes, count fields subject to Malle’s index constraint, and bound class group torsion. Fixing the absolute discriminant $D$ restricts ramification to primes dividing $D$. Summing over $1 \le D \le X$ gives the nearly linear bound. The comparison `five_le_six` also covers the torsion parameter $(d+1)\ell$ when $d,\ell \le g$.
