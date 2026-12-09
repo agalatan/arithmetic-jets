@@ -28,6 +28,7 @@ public import ArithmeticJets.SkolemProblem
 public import ArithmeticJets.FueterCenterLift
 public import ArithmeticJets.FueterThree
 public import ArithmeticJets.FueterLines
+public import ArithmeticJets.FueterIntegerQuadratics
 public import ArithmeticJets.IntegerRootCutoff
 public import ArithmeticJets.SpectrumList
 public import ArithmeticJets.Flags

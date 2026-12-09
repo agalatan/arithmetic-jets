@@ -907,6 +907,28 @@ For a Galois extension of number fields and a complex representation of its Galo
 
 ---
 
+## Quadratic polynomials on the full integer lattice
+
+For every rational polynomial $f(x,y)$ of total degree at most two, the [integer-lattice theorem](../ArithmeticJets/FueterIntegerQuadratics.lean) proves both of the following claims.
+
+- The image of $\mathbb{Z}^2$ under $f$ cannot equal the nonnegative integers.
+- Two distinct integer pairs have the same value of $f$. In particular, $f$ cannot give a bijection from $\mathbb{Z}^2$ to $\mathbb{Z}$.
+
+These are the degree-two restrictions of NotOntoNat and NoIntPairing in the Fueter–Pólya problem. Higher degrees remain open here. The domain includes negative coordinates, so the results are compatible with the Cantor pairings on the first quadrant.
+
+Clear denominators and write $Q=Ax^2+Bxy+Cy^2+Dx+Ey+F$. Opposite lattice points perpendicular to $(D,E)$ give the collision. For the image claim, suppose $Q$ is nonnegative everywhere. Unless it is constant, one can arrange $A>0$ by exchanging coordinates. Restricting to $(-Bt,2At)$ gives $AKt^2+Jt+F$ with $K=4AC-B^2$ and $J=2AE-BD$. Thus $K\ge0$ and $K=0$ forces $J=0$. In the positive case,
+
+$$
+4AKQ+J^2+K(D^2-4AF)=(Ky+J)^2+K(2Ax+By+D)^2.
+$$
+
+In the rank-one case $4AQ+D^2-4AF$ is a square. Either way, covering all nonnegative multiples of a positive integer would make a form $u^2+Tv^2$ with integral $T>0$ represent an entire progression $Ln+b$ of positive integral step. Choose a prime $p$ congruent to three modulo four dividing $4L^2T-1$. Then $p$ does not divide $L$, and $T$ is a nonzero square modulo $p$. Every represented multiple of $p$ must be divisible by $p^2$. Two progression terms at indices $n$ and $n+p$ can both be divisible by $p$, but their difference $Lp$ rules out divisibility of both by $p^2$.
+
+- **Lean 4 Kernel Declarations:** `anisotropic_prime`, `anisotropic_square_dvd`, `missing_norm_progression`, `nonneg_quad_coeff`, `positive_lead_misses`, `nonnegative_quadratic_misses`, `integer_quad_collision`, `integer_quadratic_form`, `integer_quad_not_onto_nat`, `integer_quad_no_pairing`
+- The function `verify_integer_quadratics` tests the prime construction, missing progression terms, both square identities and opposite-point collisions.
+
+---
+
 ## Missing rational values for a diagonal leading form
 
 For any prime $p$, degree $n\ge 3$, and rational polynomial $F$ of total degree less than $n$, the polynomial
