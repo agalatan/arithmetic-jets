@@ -1,0 +1,311 @@
+% docs/Interpolation.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs}
+\usepackage[margin=26mm,top=26mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage{xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{15334D}
+\definecolor{accent}{HTML}{155D79}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,
+  pdftitle={Finite interpolation quotients of arithmetic jets}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Arithmetic Jet Theory}
+\fancyhead[R]{\small\sffamily\color{accent}Finite interpolation}
+\fancyfoot[L]{\small\sffamily\color{ink}ArithmeticJets.Interpolation}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\normalfont\LARGE\sffamily\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\normalfont\large\sffamily\bfseries\color{accent}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{12pt}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\val}{v_p}
+\newcommand{\jet}{H_m}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\proofs}[1]{\par\vfill{\small\color{accent}\sffamily Lean proofs\quad #1\par}}
+\newcommand{\result}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\pos}[1]{(#1)_+}
+\allowdisplaybreaks[1]
+\raggedbottom
+
+\begin{document}
+{\sffamily\bfseries\fontsize{25}{29}\selectfont\color{ink}
+Finite interpolation quotients\\of arithmetic jets\par}
+\vspace{4pt}
+{\large\color{accent}Which congruence data come from an integral polynomial?\par}
+\vspace{4pt}
+
+Let \(A\subset\Z\) be finite and \(m\ge0\) an integer. Write \(J_m(A)\) for the group
+of functions \(f:A\to\Z\) satisfying, for every prime \(p\) and \(k\ge0\),
+\[
+  x\equiv y\pmod{p^{m+k}}\quad\Longrightarrow\quad
+  f(x)\equiv f(y)\pmod{p^k}.
+\]
+An integral polynomial satisfies these conditions. To measure the obstruction
+to the converse, put
+\[
+  \jet(A)=J_m(A)\big/\{P|_A:P\in\Z[X]\}.
+\]
+At \(m=0\) this tests ordinary congruence preservation. At \(m=1\) the required
+modulus for a nonzero gap \(d\) is \(|d|/\rad(|d|)\). Constants disappear in the quotient.
+
+\subsection*{Computing the group}
+Fix a prime \(p\). For selected sites \(B\subseteq A\) and \(x\in A\setminus B\) put
+\begin{align*}
+ S_B(x)&=\sum_{b\in B}\val(x-b),&
+ L_B(x)&=\max_{b\in B}\pos{\val(x-b)-m},\\[-2pt]
+ e_B(x)&=S_B(x)-L_B(x),& \max\varnothing&=0 .
+\end{align*}
+Start with \(B=\varnothing\). Select a point minimizing \(e_B(x)\), record the
+minimum, insert \(x\) into \(B\) and repeat. Use a separate run for each prime
+dividing a difference of sites.
+
+\result{Classification}For \(n=|A|\), every run gives nondecreasing costs
+\(e_{p,0},\ldots,e_{p,n-1}\), and
+\[
+ \boxed{\displaystyle
+ \jet(A)\ \simeq\ \prod_{p}\prod_{j=0}^{n-1}\Z/p^{e_{p,j}}\Z
+ \ \simeq\ \prod_{j=0}^{n-1}\Z/d_j\Z,\qquad d_j=\prod_p p^{e_{p,j}}.}
+\]
+The second isomorphism uses the Chinese remainder theorem. The factors
+satisfy \(d_j\mid d_{j+1}\). Primes outside the specified finite set give only
+trivial factors. The empty configuration also has trivial quotient.
+
+\subsection*{Why the order alone loses information}
+At order one, two small configurations give the following exact calculation.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Sites & Nontrivial invariant factors & Group order\\
+\midrule
+\(0,1,2,8,18\) & \(2,\ 12,\ 14280\) & \(342720\)\\
+\(0,1,2,9,17\) & \(2,\ 6,\ 28560\) & \(342720\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The smallest multiplier making all data interpolable doubles in the second row.
+
+\proofs{\lean{smith}, \lean{primary_smith}, \lean{greedy_sorted}, \lean{obstruction_finite}.}
+
+\newpage
+\section{Why the Newton columns split}
+Write \(N_B(X)=\prod_{b\in B}(X-b)\). The valuation of \(N_B(x)\) is
+\(S_B(x)\). Any jet zero on \(B\) must take a value divisible by \(p^{L_B(x)}\)
+at \(x\). The difference \(e_B(x)\) is the amount of division these two tests allow.
+
+\subsection*{Congruences at two unused sites}
+Let \(x\) minimize \(e_B\) and put \(e=e_B(x)\). The function
+\(g=N_B/p^e\) takes integer values on \(A\) because \(S_B(u)\ge e\) off \(B\).
+At primes other than \(p\) its denominator is a unit. At \(p\) take any two
+distinct sites \(u,v\) with \(p^{m+k}\mid u-v\). We must show
+\[
+                 p^{e+k}\mid N_B(u)-N_B(v).
+\]
+If both terms are divisible by \(p^{e+k}\), this follows immediately.
+Otherwise interchange \(u,v\) so that \(S_B(u)<e+k\). Then \(u\notin B\) and
+\(L=L_B(u)\le S_B(u)-e<k\). For every \(b\in B\),
+\[
+ \val(u-b)\le m+L,\qquad p^{\val(u-b)}\mid v-b .
+\]
+Telescope the difference of products, changing one factor at a time.
+In the term that changes \(u-b\) into \(v-b\), the remaining factors contribute
+at least \(S_B(u)-\val(u-b)\) valuation units. The changed factor contributes
+at least \(m+k\). Thus every term is divisible to precision
+\(S_B(u)+k-L\ge e+k\). This proves \(g\in J_m(A)\).
+
+\subsection*{One cyclic summand}
+Let \(T_B\) consist of the \(p\)-primary classes admitting a representative
+zero on \(B\). The class of \(g\) belongs to \(T_B\) and \(p^e[g]=0\).
+If \(t[g]\in T_{B\cup\{x\}}\), an integral polynomial vanishing on \(B\)
+takes value \(t g(x)\) at \(x\). Successively dividing by the monic factors
+\(X-b\) shows that \(N_B(x)\mid t g(x)\). Hence \(p^e\mid t\).
+
+Conversely, let \(f\) represent a class in \(T_B\) with \(f|_B=0\).
+Some \(p^r f\) is polynomial on \(A\), so \(N_B(x)\mid p^r f(x)\).
+This supplies the part of \(g(x)\) prime to \(p\), and the jet congruences
+supply \(p^{L_B(x)}\). Thus \(g(x)\mid f(x)\). Subtracting the corresponding
+multiple of \(g\) kills the value at \(x\). We have proved
+\[
+                    T_B=\langle[g]\rangle\oplus T_{B\cup\{x\}} .
+\]
+Adding a site increases \(S_B\) by at least the increase in \(L_B\), so the
+successive minimum costs are sorted. Finally \(\prod_{x\in A}|N_{A\setminus\{x\}}(x)|\)
+clears all Lagrange denominators. Primary decomposition now proves the classification.
+\proofs{\lean{column_congruence}, \lean{normalized_jet}, \lean{pivot_exact}, \lean{pivot_divides},\\
+\lean{pivot_split}, \lean{bounded_decomposition}.}
+
+\newpage
+\section{Extension and the largest factor}
+\result{Extension}Every \(f\in J_m(A)\) extends to a function on all of \(\Z\)
+with the same congruences. In particular at order one the data are exactly
+restrictions of global jets, up to adding a constant.
+
+\subsection*{Choose one neighbour at each prime}
+To insert \(x\notin A\), for each prime \(p\) with \(L_A(x)>0\) take a site
+\(b_p\) maximizing \(\val(x-b)\) and prescribe
+\[
+                      f(x)\equiv f(b_p)\pmod{p^{L_A(x)}} .
+\]
+For \(b\in A\) both \(x-b\) and \(x-b_p\) are divisible by
+\(p^{\val(x-b)}\). The old congruences therefore ensure that the residue
+prescribed using \(b_p\) also works for \(b\). Only finitely many primes
+occur, and the Chinese remainder theorem supplies \(f(x)\).
+Iterate over an enumeration of \(\Z\) and subtract the final value at zero
+to obtain a normalized global jet when \(m=1\).
+
+\subsection*{A formula requiring no ordering}
+Write \(M_m(A)\) for the exponent of \(\jet(A)\), taking the exponent of
+the trivial group to be one. Equivalently, it is the least positive \(M\)
+such that \(Mf\) has an integral polynomial interpolant for every \(f\in J_m(A)\).
+Restriction to a subset is surjective by extension, hence
+\[
+            A\subseteq A'\quad\Longrightarrow\quad M_m(A)\mid M_m(A').
+\]
+\result{Deletion formula}For every prime \(p\),
+\[
+             \boxed{\displaystyle \val(M_m(A))
+                         =\max_{x\in A}e_{A\setminus\{x\}}(x).}
+\]
+Indeed, each cost is at most the cost of inserting the same point last, by
+monotonicity in the selected set. For the reverse inequality choose any
+\(x\), put \(B=A\setminus\{x\}\) and repeat the one-step argument of
+Section 1. Its normalized Newton column is supported on \(x\), and its class
+has order exactly \(p^{e_B(x)}\). This argument does not require the preceding
+points to have been selected greedily.
+
+\subsection*{An example with six sites}
+For \(A=\{0,1,2,4,8,16\}\) and \(m=1\), the displayed order is greedy
+at every relevant prime. The costs and the resulting factors are
+shown below, with the initial two zero columns retained.
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\(p\) & \(0\) & \(1\) & \(2\) & \(4\) & \(8\) & \(16\)\\
+\midrule
+\(2\)&0&0&1&2&4&7\\
+\(3\)&0&0&0&1&1&2\\
+\(5\)&0&0&0&0&0&1\\
+\(7\)&0&0&0&0&1&1\\
+\midrule
+\(d_j\)&1&1&2&12&336&40320\\
+\bottomrule
+\end{tabular}
+\end{center}
+\proofs{\lean{extend_integers}, \lean{global_jet_iff}, \lean{multiplier_dvd_iff},\\
+\lean{multiplier_dvd}, \lean{multiplier_val}.}
+
+\newpage
+\section{Consecutive sites give a sharp minimum}
+Let \(I_n=\{0,\ldots,n-1\}\) and set \(\ell_p(j)=\lfloor\log_p j\rfloor\)
+for \(j>0\), with \(\ell_p(0)=0\).
+
+\result{Grid formula}The increasing order is greedy at every prime and every
+order \(m\). Its costs and invariant factors are
+\[
+ e_{p,j}=\val(j!)-\pos{\ell_p(j)-m},
+ \qquad d_j=\frac{j!}{\displaystyle\prod_p p^{\pos{\ell_p(j)-m}}}.
+\]
+For instance, on \(I_6\) at order one the factors are \(1,1,2,6,12,60\).
+
+\subsection*{The binomial calculation}
+For \(u\ge j\), the Newton value is \(N_{I_j}(u)=j!\binom uj\).
+At \(u=j\) the largest gap valuation is \(\ell_p(j)\).
+Write \(L_j=\operatorname{lcm}(1,\ldots,j)\), with \(L_0=1\). For any
+\(0\le b<j\le u\),
+\[
+       u-b\ \mid\ L_j\binom uj,\qquad
+       \binom uj=\sum_{k=0}^j\binom{u-b}{k}\binom b{j-k}.
+\]
+In this sum the \(k=0\) term vanishes. For \(k>0\), use \(k\mid L_j\) and
+\(k\binom{u-b}{k}=(u-b)\binom{u-b-1}{k-1}\). It follows that
+\[
+ L_{I_j}(u)\le \pos{\ell_p(j)-m}+\val\left(\binom uj\right).
+\]
+The last summand is already present in \(S_{I_j}(u)\). Subtraction proves
+that \(j\) minimizes the cost, as asserted.
+
+\subsection*{A subgroup in every configuration}
+\result{Sharp minimum}For every \(A\subset\Z\) with \(n\le |A|<\infty\),
+there is an injective homomorphism
+\[
+                      \boxed{\jet(I_n)\ \lhook\joinrel\longrightarrow\ \jet(A).}
+\]
+Choose an interval of consecutive integers containing \(A\) and of length
+at least \(n\). Translate the grid construction to it. For each prime the
+columns \(P_j/p^{e_{p,j}}\) restrict to jets on \(A\), with \(P_j\) monic of
+degree \(j<n\). Their classes have orders dividing the specified prime powers.
+
+Suppose a combination with coefficients \(z_j\in\Z\) agrees on \(A\) with
+an integral polynomial. Reduce that polynomial modulo \(N_A\). After clearing
+denominators both sides have degree below \(|A|\), so agreement on \(A\)
+is polynomial equality. The highest nonzero term on the left has leading
+coefficient \(z_j/p^{e_{p,j}}\), which must be integral. Taking zero lifts for
+zero residues rules out every nonzero relation. Combining the primary
+embeddings gives the claim, with equality attained by \(A=I_n\).
+
+\proofs{\lean{gap_dvd_choose}, \lean{grid_smith}, \lean{monic_embedding},\\
+\lean{grid_embedding}, \lean{grid_multiplier_dvd}.}
+
+\newpage
+\section{Three sites and rational \texorpdfstring{\(abc\)}{abc}}
+Take \(x<y<z\), with \(a=y-x\), \(b=z-y\), \(c=z-x=a+b\).
+Put \(g=\gcd(a,b)\) and \(R=\rad(abc)\).
+
+\result{Three-site formula}At order one,
+\[
+                 \boxed{H_1(\{x,y,z\})\simeq
+                  \Z/\rad(g)\Z\times\Z/(gR)\Z.}
+\]
+For each prime the three gap valuations have the form \(s,s,t\) with
+\(s=\val(g)\le t\). Starting at \(x\), take a gap of smaller valuation first.
+The costs are \(0,\min(s,1),s+\min(t,1)\). Combining primes proves the formula.
+For example \(0,6,18\) gives \(\Z/6\Z\times\Z/36\Z\).
+
+\subsection*{A coordinate on the primitive quotient}
+Suppose \(g=1\) and translate the sites to \(0,a,c\).
+Write \(D(u)=f(u)-f(0)\). The isomorphism to \(\Z/R\Z\) can be taken to be
+\[
+              [f]\longmapsto
+              \frac{cD(a)-aD(c)}{abc/R}\pmod R.
+\]
+The global extension and integer Wronskian theorems give divisibility by
+\(abc/R\), and for integral polynomials the full product \(abc\) divides
+the numerator. Global attainment gives a class mapping to one. The order
+computed above makes this surjection an isomorphism.
+
+\subsection*{The remaining estimate}
+Let \(T_0(u)=u\), \(T_{h+1}(u)=2^{T_h(u)}\). In the archived rational
+\(abc\) statement of Levent Alp\"oge, the constant for \(n\in\N\) is
+\(K_n=T_3(12n+90)\) and the exponent is \(\alpha_n=1+1/(n+1)\).
+
+\result{Equivalence}The archived statement holds if and only if
+\[
+     \boxed{\displaystyle
+     \diam(A)\le K_n M_1(A)^{\alpha_n}
+     \quad\text{for all }n\ge0,\quad A\subset\Z,\quad 3\le |A|<\infty.}
+\]
+Indeed the bound on primitive triples follows by taking \(A=\{0,a,c\}\).
+Conversely take the extreme sites of \(A\) and any interior point. Apply
+the primitive bound after dividing the three gaps by \(g\). The resulting
+radical divides \(R\), and \(g\le g^{\alpha_n}\), hence
+\[
+ \diam(A)=c\le gK_nR^{\alpha_n}\le K_n(gR)^{\alpha_n}
+                              \le K_n M_1(A)^{\alpha_n}.
+\]
+The last step uses restriction to the triple. The proof works for arbitrary
+\(K\ge0\) and \(\alpha\ge1\). The uniform estimate itself remains open.
+
+\subsection*{Reproducing the examples}
+Run \texttt{python3 scripts/verify\_interpolation.py} from the repository root.
+It constructs a triangular basis of the jet lattice by simultaneous congruences,
+expresses the monomial columns in that basis and takes gcds of minors.
+This gives an independent calculation of the invariant factors on the examples.
+
+\proofs{\lean{triple_smith}, \lean{wronskian_coordinate}, \lean{abc_iff_diameter},
+\lean{alpoge_iff_diameter}.}
+\end{document}
