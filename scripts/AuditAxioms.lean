@@ -45,6 +45,10 @@ import Achievements
 #print axioms ClassGroupsAndFields.statement_iff
 #print axioms ClassGroupsAndFields.statement_iff_of_local_index
 
+-- Prescribed ramification through a fourfold tower
+#print axioms ClassGroupsAndFields.unramified_below_tower
+#print axioms ClassGroupsAndFields.statement_iff_above_tower
+
 -- Quadratic fields with prescribed ramification
 #print axioms ClassGroupsAndFields.CountingFields.exists_quadratic_generator
 #print axioms ClassGroupsAndFields.CountingFields.exists_signed_squarefree
@@ -223,6 +227,17 @@ import Achievements
 #print axioms ArithmeticJets.deWeger_two_prime_chord_lower
 
 -- Proportional small gaps at prime exponents
+#print axioms ArithmeticJets.FueterPolya.inverse_class_gap
+#print axioms ArithmeticJets.FueterPolya.missing_class_below
+#print axioms ArithmeticJets.FueterPolya.padic_sum_lower_bound
+#print axioms ArithmeticJets.FueterPolya.eval_padic_lower_bound
+#print axioms ArithmeticJets.FueterPolya.diagonal_valuation
+#print axioms ArithmeticJets.FueterPolya.diagonal_eq_zero_iff
+#print axioms ArithmeticJets.FueterPolya.diagonal_lower
+#print axioms ArithmeticJets.FueterPolya.diagonal_upper
+#print axioms ArithmeticJets.FueterPolya.leading_valuation_classes
+#print axioms ArithmeticJets.FueterPolya.diagonal_not_surjective
+#print axioms ArithmeticJets.FueterPolya.diagonal_not_pairing
 #print axioms ArithmeticJets.FueterPolya.small_prime_gap
 #print axioms ArithmeticJets.FueterPolya.gap_eq_of_small_factors
 #print axioms ArithmeticJets.FueterPolya.small_power_bound
@@ -413,6 +428,18 @@ import Achievements
 -- Achievement 5: Variational Near-Critical Rigidity Constants `C_*(4)` & `C_*(2)`
 #print axioms ArithmeticJets.Achievements.variational_k4_min
 #print axioms ArithmeticJets.Achievements.variational_k2_min
+
+-- Local pole threshold and holomorphic submeans
+#print axioms ArithmeticJets.CG.radial_endpoint
+#print axioms ArithmeticJets.CG.radial_integrable_iff
+#print axioms ArithmeticJets.CG.radial_pole_iff
+#print axioms ArithmeticJets.CG.log_norm_le_circleAverage
+#print axioms ArithmeticJets.CG.scaled_log_le_rpow
+#print axioms ArithmeticJets.CG.norm_rpow_le_circleAverage
+#print axioms ArithmeticJets.CG.norm_rpow_le_lineAverage
+#print axioms ArithmeticJets.CG.mem_of_polydiskIn
+#print axioms ArithmeticJets.CG.continuous_torusAverage
+#print axioms ArithmeticJets.CG.norm_rpow_le_torusAverage
 
 -- Achievement 6: Carlson–Griffiths Uniformity vs Unweighted Puncture Divergence
 #print axioms ArithmeticJets.Achievements.cgRadialPrimitive_hasDerivAt
@@ -709,6 +736,23 @@ import Achievements
 #print axioms ArithmeticJets.RankTwo.hasZero_iff
 #print axioms ArithmeticJets.RankTwo.hasZero_correct
 
+-- Effective Mordell, Uniform Mordell Count, and Uniform Bombieri-Lang Deductions
+#print axioms EffectiveMordell.statement_imp_jointStatement
+#print axioms EffectiveMordell.plane_imp_mordellPlaneCurves
+#print axioms EffectiveMordell.effectiveMordell_imp_joint_and_planeCurves
+#print axioms UniformMordellCountSharp.self_le_iterate_of_self_le
+#print axioms UniformMordellCountSharp.apply_le_iterate_of_pos
+#print axioms UniformMordellCountSharp.le_jump_and_invariant
+#print axioms UniformMordellCountSharp.le_iterate_jump
+#print axioms UniformMordellCountSharp.ack_eleven_le_degreeBound
+#print axioms UniformMordellCountSharp.uniformMordellCountSharp_count_imp_uniformMordellCount
+#print axioms UniformMordellCountSharp.statement_imp_uniformMordellCount
+#print axioms UniformBombieriLang.closed_subset
+#print axioms UniformBombieriLang.vanishingIdeal_isPrime
+#print axioms UniformBombieriLang.subsingleton_of_irred_not_dominates
+#print axioms UniformBombieriLang.lang_imp_count
+#print axioms UniformBombieriLang.uniformBombieriLang_statement_iff
+
 -- Simultaneous jet minima, Zeta-free binomial-LCM bounds, and prime-power jump verification
 #print axioms ArithmeticJets.SimultaneousMinima.evenBlock_card
 #print axioms ArithmeticJets.SimultaneousMinima.nat_sqrt_eq_on_evenBlock
@@ -763,6 +807,12 @@ import Achievements
 #print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.transfer_cost
 #print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.unramified_of_multiplicity
 
+-- Cyclicity of tame inertia
+#print axioms ClassGroupsAndFields.CountingFields.exists_inertia_character
+#print axioms ClassGroupsAndFields.CountingFields.exists_fixed_uniformizer
+#print axioms ClassGroupsAndFields.CountingFields.card_eq_one_of_fixed_uniformizer
+#print axioms ClassGroupsAndFields.CountingFields.isCyclic_inertia_of_not_dvd
+
 -- Discriminant upper bounds and finiteness with prescribed ramification
 #print axioms ClassGroupsAndFields.CountingFields.cancel_small_factor
 #print axioms ArithmeticJets.Newton.dvd_mul_esymm
@@ -781,22 +831,50 @@ import Achievements
 #print axioms ClassGroupsAndFields.local_index_bound
 #print axioms ClassGroupsAndFields.statement_iff_two_bounds
 
--- Effective Mordell, Uniform Mordell Count, and Uniform Bombieri-Lang Deductions
-#print axioms EffectiveMordell.statement_imp_jointStatement
-#print axioms EffectiveMordell.plane_imp_mordellPlaneCurves
-#print axioms EffectiveMordell.effectiveMordell_imp_joint_and_planeCurves
-#print axioms UniformMordellCountSharp.self_le_iterate_of_self_le
-#print axioms UniformMordellCountSharp.apply_le_iterate_of_pos
-#print axioms UniformMordellCountSharp.le_jump_and_invariant
-#print axioms UniformMordellCountSharp.le_iterate_jump
-#print axioms UniformMordellCountSharp.ack_eleven_le_degreeBound
-#print axioms UniformMordellCountSharp.uniformMordellCountSharp_count_imp_uniformMordellCount
-#print axioms UniformMordellCountSharp.statement_imp_uniformMordellCount
-#print axioms UniformBombieriLang.closed_subset
-#print axioms UniformBombieriLang.vanishingIdeal_isPrime
-#print axioms UniformBombieriLang.subsingleton_of_irred_not_dominates
-#print axioms UniformBombieriLang.lang_imp_count
-#print axioms UniformBombieriLang.uniformBombieriLang_statement_iff
+-- Divisoriality of Logarithmic Pluricanonical Forms (`LogFormsDivisorial.lean`)
+#print axioms ArithmeticJets.LogFormsDivisorial.chart_le_valuationSubring
+#print axioms ArithmeticJets.LogFormsDivisorial.regularAt_mem_of_center
+#print axioms ArithmeticJets.LogFormsDivisorial.unitOff_valuation_eq_one_of_offBoundary
+#print axioms ArithmeticJets.LogFormsDivisorial.kaehlerBasisOfTranscendenceBasis_apply
+#print axioms ArithmeticJets.LogFormsDivisorial.card_eq_n_of_isTranscendenceBasis
+#print axioms ArithmeticJets.LogFormsDivisorial.pair_finTrdeg_and_trdeg_eq_n
+#print axioms ArithmeticJets.LogFormsDivisorial.valuationSubring_eq_top_of_isAlgebraic
+#print axioms ArithmeticJets.LogFormsDivisorial.not_isDivisorial_of_n_eq_zero
+#print axioms ArithmeticJets.LogFormsDivisorial.residualField_mem_and_valuation
+#print axioms ArithmeticJets.LogFormsDivisorial.coord_mem_residualField_and_val
+#print axioms ArithmeticJets.LogFormsDivisorial.aeval_residualField_injective
+#print axioms ArithmeticJets.LogFormsDivisorial.algebraicIndependent_cons_of_val_lt_one
+#print axioms ArithmeticJets.LogFormsDivisorial.transcendenceBasis_and_finiteDimensional_over_adjoin
+#print axioms ArithmeticJets.LogFormsDivisorial.dvr_bijective_of_dedekind_subring
+#print axioms ArithmeticJets.LogFormsDivisorial.dvr_and_essFiniteType_of_val_lt_one
+#print axioms ArithmeticJets.LogFormsDivisorial.isDiscreteValuationRing_of_isDivisorial
+#print axioms ArithmeticJets.LogFormsDivisorial.derivation_mem_of_uniformizer_and_residual
+#print axioms ArithmeticJets.LogFormsDivisorial.derivation_mul_zpow_div
+#print axioms ArithmeticJets.LogFormsDivisorial.logJacobian_eq_det_mul_changeOfBasis
+#print axioms ArithmeticJets.LogFormsDivisorial.logFormsAreDivisorial
+
+-- Cross-archive `abc` hierarchy & Ridout-to-Roth Diophantine bridges (`AbcAndRidoutBridges.lean`)
+#print axioms ArithmeticJets.AbcAndRidoutBridges.sharpInequalityAt_mono
+#print axioms ArithmeticJets.AbcAndRidoutBridges.sharpFixed_of_relative
+#print axioms ArithmeticJets.AbcAndRidoutBridges.sharpAll_of_sharpFixed
+#print axioms ArithmeticJets.AbcAndRidoutBridges.abcFields_statement_iff
+#print axioms ArithmeticJets.AbcAndRidoutBridges.inequalityFixed_of_slopeOne
+#print axioms ArithmeticJets.AbcAndRidoutBridges.abcFields_of_abcRelative
+#print axioms ArithmeticJets.AbcAndRidoutBridges.absoluteLogHeight_ratEquiv
+#print axioms ArithmeticJets.AbcAndRidoutBridges.rat_div_num_den_of_isCoprime
+#print axioms ArithmeticJets.AbcAndRidoutBridges.heightOneOfFinrankOne_absNorm_and_val
+#print axioms ArithmeticJets.AbcAndRidoutBridges.logarithmicRadical_ratEquiv
+#print axioms ArithmeticJets.AbcAndRidoutBridges.sharpInequalityAt_one_iff
+#print axioms ArithmeticJets.AbcAndRidoutBridges.sharpAt_one_of_abcRationals
+#print axioms ArithmeticJets.AbcAndRidoutBridges.sharpInequalityAt_one_iff_fits
+#print axioms ArithmeticJets.AbcAndRidoutBridges.effectiveRoth_statement_iff
+#print axioms ArithmeticJets.AbcAndRidoutBridges.abs_root_le_one_add_coefficientNorm
+#print axioms ArithmeticJets.AbcAndRidoutBridges.liouville_algebraic_bound
+#print axioms ArithmeticJets.AbcAndRidoutBridges.rothWith_of_ridoutWith_bound
+#print axioms ArithmeticJets.AbcAndRidoutBridges.rothWith_of_ridoutWith
+#print axioms ArithmeticJets.AbcAndRidoutBridges.rothWith_max_two_mul_of_ridoutWith
+#print axioms ArithmeticJets.AbcAndRidoutBridges.primrec_ridoutExplicit
+#print axioms ArithmeticJets.AbcAndRidoutBridges.computable_roth_of_effectiveRidout
 
 -- Theory Roadmap #3: SNC Polydisk & Conditional Adelic Pluricanonical Capacity
 #print axioms ArithmeticJets.PluricanonicalCapacity.unweightedPoleRadial_one
