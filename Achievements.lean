@@ -29,6 +29,7 @@ public import ArithmeticJets.OrderTwoPositivity
 public import ArithmeticJets.DedekindFrobeniusFiltration
 public import ArithmeticJets.MordellAndLangDeductions
 public import ArithmeticJets.SkolemPositivity
+public import ArithmeticJets.FrobeniusFiltrationAndLifts
 public import ArithmeticJets.ZilberPinkHeightsAndAbelianHeights
 public import ArithmeticJets.TwoGroupCount
 public import ArithmeticJets.RankTwoTest
