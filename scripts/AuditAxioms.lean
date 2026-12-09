@@ -234,6 +234,12 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.proportional_small_gaps
 #print axioms ArithmeticJets.FueterPolya.nonproportional_size
 
+-- Odd endpoint ratios modulo powers of two
+#print axioms ArithmeticJets.FueterPolya.odd_gap_endpoint
+#print axioms ArithmeticJets.FueterPolya.odd_collision_residue
+#print axioms ArithmeticJets.FueterPolya.odd_ratio_dvd
+#print axioms ArithmeticJets.FueterPolya.odd_ratio_eq
+
 -- Odd exponents minimal for divisibility
 #print axioms ArithmeticJets.FueterPolya.separates_of_dvd
 #print axioms ArithmeticJets.FueterPolya.minimal_exponents
