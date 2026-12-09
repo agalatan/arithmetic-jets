@@ -63,10 +63,12 @@ public import ArithmeticJets.SmoothedLcm
 public import ArithmeticJets.KernelRigidity
 public import ArithmeticJets.ArtinOrbits
 public import ArithmeticJets.ArtinHolomorphic
+public import ArithmeticJets.ArtinSplitting
 public import ArithmeticJets.ArtinUnique
 public import ArithmeticJets.ArtinPrimes
 public import ArithmeticJets.ArtinDegrees
 public import ArithmeticJets.ArtinSubfield
+public import ArithmeticJets.ArtinQuotient
 public import ArithmeticJets.CarlsonGriffiths.Radial
 public import ArithmeticJets.CarlsonGriffiths.Submean
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv

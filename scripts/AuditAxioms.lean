@@ -413,6 +413,10 @@ import Achievements
 #print axioms ArithmeticJets.ArtinFactors.dedekind_by_base
 #print axioms ArithmeticJets.ArtinFactors.subfield_hasProd
 #print axioms ArithmeticJets.ArtinFactors.artinProduct_subfield
+#print axioms ArithmeticJets.ArtinFactors.perm_fixed_rank
+#print axioms ArithmeticJets.ArtinFactors.IsEulerFactor.trivial_line
+#print axioms ArithmeticJets.ArtinFactors.quotient_of_fixed_line
+#print axioms ArithmeticJets.ArtinFactors.subfield_quotient_of_artin
 
 -- Absolute convergence and nonvanishing of the Artin product
 #print axioms ArithmeticJets.ArtinFactors.det_one_sub_smul_eq_prod
@@ -429,6 +433,13 @@ import Achievements
 #print axioms ArithmeticJets.ArtinFactors.summable_factor_sub_one
 #print axioms ArithmeticJets.ArtinFactors.hasProd_artin
 #print axioms ArithmeticJets.ArtinFactors.artin_hasProd_iff
+
+-- Artin factors on complementary subrepresentations
+#print axioms ArithmeticJets.ArtinFactors.split_eulerFactor
+#print axioms ArithmeticJets.ArtinFactors.entireFactors_of_split
+#print axioms ArithmeticJets.ArtinFactors.entireFactors_zero
+#print axioms ArithmeticJets.ArtinFactors.entireFactors_of_no_fixed
+#print axioms ArithmeticJets.ArtinFactors.artin_iff_no_fixed
 
 -- Holomorphy on the half-plane of absolute convergence
 #print axioms ArithmeticJets.ArtinFactors.differentiableOn_tprod_of_summable
