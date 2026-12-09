@@ -12,8 +12,12 @@ import Achievements
 #print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.five_le_six
 #print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.transfer_count
 #print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.six_of_five
+#print axioms ClassGroupsAndFields.Arithmetic.Variants.ExplicitInequalities.Torsion.count_cover
 #print axioms ClassGroupsAndFields.Arithmetic.Variants.ExplicitInequalities.Torsion.nearlyLinear_of_discriminantMultiplicity
+#print axioms ClassGroupsAndFields.Arithmetic.Variants.ExplicitInequalities.Torsion.support_pow_le
+#print axioms ClassGroupsAndFields.Arithmetic.Variants.ExplicitInequalities.Torsion.malle_of_local_index
 #print axioms ClassGroupsAndFields.statement_iff
+#print axioms ClassGroupsAndFields.statement_iff_of_local_index
 
 -- Section 1: Abstract Arithmetic Jets, Product Laws, and Three-Site Interpolation
 #print axioms ArithmeticJets.IsJet.dvd_apply

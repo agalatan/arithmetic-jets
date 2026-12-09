@@ -6,13 +6,15 @@ public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.Data.Set.Card.Arithmetic
+public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.Tactic.Positivity
 
 /-!
 # Reductions for the explicit field counts
 
 The definitions retain the constants and quantifiers of `ClassGroupsAndFields.lean`.
-The last equivalence isolates the estimates still needed for its statement.
+The first equivalence leaves three global estimates. Under a local discriminant hypothesis,
+the second equivalence leaves just the unramified and torsion estimates.
 -/
 
 @[expose] public section
@@ -233,41 +235,91 @@ namespace Arithmetic.Variants.ExplicitInequalities.Torsion
 
 open CountingFields Module NumberField
 
+/-- Cover a family by sets indexed by the positive integers up to `X ^ r`. -/
+theorem count_cover {S : Set Subfields} {C g : ℕ} {X r : ℝ} (hX : 1 ≤ X) (hr : r ≤ 1)
+    (fiber : ℕ → Set Subfields)
+    (cover : ∀ K ∈ S, ∃ m : ℕ, 0 < m ∧ (m : ℝ) ≤ X ^ r ∧ K ∈ fiber m)
+    (h : ∀ m : ℕ, 0 < m → AtMost (fiber m) (C * (m : ℝ) ^ (1 / (g + 1 : ℝ)))) :
+    AtMost S (C * X ^ (r + 1 / (g + 1 : ℝ))) := by
+  have hx : 0 < X := zero_lt_one.trans_le hX
+  let I := Finset.Ioc 0 ⌊X ^ r⌋₊
+  have sub : S ⊆ ⋃ m ∈ I, fiber m := by
+    intro K hK
+    obtain ⟨m, hm, hle, hmem⟩ := cover K hK
+    exact Set.mem_iUnion₂.mpr ⟨m, Finset.mem_Ioc.mpr ⟨hm, Nat.le_floor hle⟩, hmem⟩
+  have hf : (⋃ m ∈ I, fiber m).Finite :=
+    I.finite_toSet.biUnion fun m hm ↦ (h m (Finset.mem_Ioc.mp hm).1).1
+  refine ⟨hf.subset sub, ?_⟩
+  calc
+    (S.ncard : ℝ) ≤ ((∑ m ∈ I, (fiber m).ncard : ℕ) : ℝ) :=
+      Nat.cast_le.mpr ((Set.ncard_le_ncard sub hf).trans (I.set_ncard_biUnion_le fiber))
+    _ ≤ ∑ _m ∈ I, (C : ℝ) * X ^ (1 / (g + 1 : ℝ)) := by
+      rw [Nat.cast_sum]
+      apply Finset.sum_le_sum
+      intro m hm
+      obtain ⟨hpos, hle⟩ := Finset.mem_Ioc.mp hm
+      have hmX : (m : ℝ) ≤ X := (Nat.cast_le.mpr hle).trans
+        ((Nat.floor_le (by positivity : 0 ≤ X ^ r)).trans (Real.rpow_le_self_of_one_le hX hr))
+      exact (h m hpos).2.trans (mul_le_mul_of_nonneg_left
+        (Real.rpow_le_rpow (by positivity) hmX (by positivity)) (by positivity))
+    _ ≤ X ^ r * ((C : ℝ) * X ^ (1 / (g + 1 : ℝ))) := by
+      rw [Finset.sum_const, nsmul_eq_mul]
+      apply mul_le_mul_of_nonneg_right _ (by positivity)
+      simpa [I] using Nat.floor_le (by positivity : 0 ≤ X ^ r)
+    _ = _ := by rw [Real.rpow_add hx]; ring
+
 /-- Summing the nonzero absolute discriminant fibers costs at most a factor of `X`. -/
 theorem nearlyLinear_of_discriminantMultiplicity {C : ℕ → ℕ → ℕ}
     (h : DiscriminantMultiplicityWith C) : NearlyLinearWith C := by
   intro d g X hX
-  have hx : 0 < X := lt_of_lt_of_le zero_lt_one hX
-  let I := Finset.Ioc 0 ⌊X⌋₊
-  let fiber (D : ℕ) : Set Subfields := {K | finrank ℚ K.1 = d ∧ (discr K.1).natAbs = D}
-  let S : Set Subfields := {K | finrank ℚ K.1 = d ∧ |(discr K.1 : ℝ)| ≤ X}
-  have cover : S ⊆ ⋃ D ∈ I, fiber D := by
-    rintro K ⟨hd, hK⟩
-    refine Set.mem_iUnion₂.mpr ⟨(discr K.1).natAbs, ?_, hd, rfl⟩
-    refine Finset.mem_Ioc.mpr ⟨Int.natAbs_pos.mpr (discr_ne_zero K.1), Nat.le_floor ?_⟩
-    simpa only [Nat.cast_natAbs, Int.cast_abs] using hK
-  have hf : (⋃ D ∈ I, fiber D).Finite :=
-    I.finite_toSet.biUnion fun D hD ↦ (h d g D (Finset.mem_Ioc.mp hD).1).1
-  refine ⟨hf.subset cover, ?_⟩
-  calc
-    (S.ncard : ℝ) ≤ ((∑ D ∈ I, (fiber D).ncard : ℕ) : ℝ) :=
-      Nat.cast_le.mpr ((Set.ncard_le_ncard cover hf).trans (I.set_ncard_biUnion_le fiber))
-    _ ≤ ∑ _D ∈ I, (C d g : ℝ) * X ^ (1 / (g + 1 : ℝ)) := by
-      rw [Nat.cast_sum]
-      apply Finset.sum_le_sum
-      intro D hD
-      obtain ⟨hpos, hle⟩ := Finset.mem_Ioc.mp hD
-      have hDX : (D : ℝ) ≤ X := (Nat.cast_le.mpr hle).trans (Nat.floor_le hx.le)
-      exact (h d g D hpos).2.trans (mul_le_mul_of_nonneg_left
-        (Real.rpow_le_rpow (by positivity) hDX (by positivity)) (by positivity))
-    _ ≤ X * ((C d g : ℝ) * X ^ (1 / (g + 1 : ℝ))) := by
-      rw [Finset.sum_const, nsmul_eq_mul]
-      apply mul_le_mul_of_nonneg_right _ (by positivity)
-      simpa [I] using Nat.floor_le hx.le
-    _ = _ := by rw [Real.rpow_add hx, Real.rpow_one]; ring
+  refine count_cover hX le_rfl
+    (fun D ↦ {K | finrank ℚ K.1 = d ∧ (discr K.1).natAbs = D}) ?_ (h d g)
+  rintro K ⟨hd, hK⟩
+  refine ⟨_, Int.natAbs_pos.mpr (discr_ne_zero K.1), ?_, hd, rfl⟩
+  simpa only [Real.rpow_one, Nat.cast_natAbs, Int.cast_abs] using hK
+
+/-- A local ramification input. Each ramified prime must witness a positive permutation
+index no larger than its exponent in the discriminant. -/
+def LocalIndexBound : Prop := ∀ K : Subfields, ∀ p ∈ (discr K.1).natAbs.primeFactors,
+  ∃ σ, 0 < index K σ ∧ index K σ ≤ (discr K.1).natAbs.factorization p
+
+/-- Lower bounds on all positive indices give a power saving for the ramified support. -/
+theorem support_pow_le (h : LocalIndexBound) (K : Subfields) {a : ℕ}
+    (hi : ∀ σ, index K σ = 0 ∨ a ≤ index K σ) :
+    (∏ p ∈ (discr K.1).natAbs.primeFactors, p) ^ a ≤ (discr K.1).natAbs := by
+  rw [← Finset.prod_pow]
+  refine le_trans ?_ (Nat.prod_primeFactors_pow_factorization
+    (Int.natAbs_ne_zero.mpr (discr_ne_zero K.1))).symm.le
+  apply Finset.prod_le_prod
+  intro p hp
+  obtain ⟨σ, hpos, hle⟩ := h K p hp
+  exact Nat.pow_le_pow_right (Nat.prime_of_mem_primeFactors hp).pos
+    (((hi σ).resolve_left hpos.ne').trans hle)
+
+/-- Count by ramification support, preserving the unramified estimate's constant. -/
+theorem malle_of_local_index {C : ℕ → ℕ → ℕ} (h : LocalIndexBound)
+    (hu : UnramifiedOutsideWith C) : MalleUpperWith C := by
+  intro d a g ha X hX
+  have ha' : (1 : ℝ) ≤ a := by exact_mod_cast ha
+  refine count_cover hX (one_div_le_one_div_of_le zero_lt_one ha' |>.trans_eq (one_div_one))
+    (fun m ↦ {K | finrank ℚ K.1 = d ∧ ∀ p : ℕ, p.Prime → (p : ℤ) ∣ discr K.1 → p ∣ m})
+    ?_ (hu d g)
+  rintro K ⟨hd, hdisc, hi⟩
+  let D := (discr K.1).natAbs
+  let m := ∏ p ∈ D.primeFactors, p
+  have hm : 0 < m := Finset.prod_pos fun _ hp ↦ (Nat.prime_of_mem_primeFactors hp).pos
+  refine ⟨m, hm, ?_, hd, ?_⟩
+  · rw [one_div, Real.le_rpow_inv_iff_of_pos (by positivity) (by linarith) (by positivity),
+      Real.rpow_natCast]
+    have hpow : m ^ a ≤ D := support_pow_le h K hi
+    have hD : (D : ℝ) ≤ X := by simpa only [D, Nat.cast_natAbs, Int.cast_abs] using hdisc
+    exact le_trans (by exact_mod_cast hpow : (m : ℝ) ^ a ≤ D) hD
+  · intro p hp hpd
+    exact Finset.dvd_prod_of_mem (fun q : ℕ ↦ q)
+      (Nat.mem_primeFactors.mpr ⟨hp, Int.natCast_dvd.mp hpd,
+        Int.natAbs_ne_zero.mpr (discr_ne_zero K.1)⟩)
 
 end Arithmetic.Variants.ExplicitInequalities.Torsion
-
 
 open ExplicitBounds.CountingFieldsBounds.TowerConstants
 open Arithmetic.Variants.ExplicitInequalities
@@ -286,5 +338,13 @@ theorem statement_iff :
     have hn := Torsion.nearlyLinear_of_discriminantMultiplicity hd
     have h : CountsFiveExponentials := ⟨hu, hd, hn, hm, ht⟩
     exact ⟨h, six_of_five h⟩
+
+/-- With the local index estimate, two global estimates suffice for the full statement. -/
+theorem statement_iff_of_local_index (h : Torsion.LocalIndexBound) :
+    Statement ↔
+      Torsion.UnramifiedOutsideWith fiveExponentialsConstant ∧
+      Torsion.ClassGroupTorsionWith (fun d l g ↦ fiveExponentialsConstant ((d + 1) * l) g) := by
+  rw [statement_iff]
+  exact ⟨fun ⟨hu, _, ht⟩ ↦ ⟨hu, ht⟩, fun ⟨hu, ht⟩ ↦ ⟨hu, Torsion.malle_of_local_index h hu, ht⟩⟩
 
 end ClassGroupsAndFields
