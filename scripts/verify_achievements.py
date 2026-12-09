@@ -55,6 +55,7 @@ import verify_hankel_and_theta
 from verify_pluricanonical_and_mellin import main as verify_pluricanonical_and_mellin_main
 from verify_log_forms_and_bridges import main as verify_log_forms_and_bridges_main
 from verify_real_sign import verify_real_sign
+from verify_line_small import verify_line_small
 from verify_real_spectrum import verify_real_spectrum
 from verify_lcm_crossings_cofinal import main as verify_lcm_crossings_cofinal_main
 import verify_simultaneous_minima
@@ -2030,6 +2031,7 @@ def main() -> int:
     verify_order_two()
     verify_achievement_3_finite_rigidity_and_dead_zone()
     verify_real_sign()
+    verify_line_small()
     verify_real_spectrum()
     verify_achievement_4_depth1_vs_depth2()
     verify_small_prime_gaps()
