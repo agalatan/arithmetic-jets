@@ -19,9 +19,9 @@ from check_axioms import lean_source_files, split_qual_name, strip_lean_comments
 ROOT = Path(__file__).resolve().parent.parent
 TEX_PATH = ROOT / "ArithmeticJetTheory.tex"
 
-# Explicit allowlist of the 18 external identifiers cited in ArithmeticJetTheory.tex
+# Explicit allowlist of the 17 external identifiers cited in ArithmeticJetTheory.tex
 # for comparison with Mathlib predicates (2) and Levent Alpöge's Diophantine
-# `statements_only` formalization archive (16).
+# `statements_only` formalization archive (15).
 EXTERNAL_ALLOWLIST: dict[str, str] = {
     # Mathlib standard library predicates cited in Theorem 2.2(a)
     "IsCoprime": "Mathlib predicate (`Mathlib.RingTheory.Coprime.Basic`)",
@@ -35,7 +35,6 @@ EXTERNAL_ALLOWLIST: dict[str, str] = {
     "C.mass": "Alpöge `SharpMordellConjecture.lean` archimedean mass field",
     "CanonicalLe": "Alpöge `SharpMordellConjecture.lean` (line 436)",
     "DedekindConjecture": "Alpöge `DedekindConjecture.lean` statement",
-    "DedekindConjecture.Quotient": "Alpöge `DedekindConjecture.lean` quotient form",
     "Exceptional": "Alpöge `BombieriLangHeights.lean` exceptional locus predicate",
     "FormsLe": "Alpöge `SharpMordellConjecture.lean` (line 99)",
     "HasUnitMass": "Alpöge `SharpMordellConjecture.lean` archimedean norm constraint",

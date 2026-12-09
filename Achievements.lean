@@ -18,12 +18,14 @@ public import ArithmeticJets.FueterThree
 public import ArithmeticJets.IntegerRootCutoff
 public import ArithmeticJets.Flags
 public import ArithmeticJets.ExplicitHermite
+public import ArithmeticJets.ErdosSzemerediAndDedekind
 public import ArithmeticJets.KummerCounting
 public import ArithmeticJets.QuadraticCounting
 public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.FueterSearch
 public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.SimultaneousMinima
+public import ArithmeticJets.SampledGrowth
 public import ArithmeticJets.ArtinHolomorphic
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import ArithmeticJets.DiscriminantTransfer

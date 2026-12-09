@@ -46,6 +46,7 @@ import sys
 from verify_order_two import verify_order_two
 from verify_skolem import verify_skolem
 from verify_rank_two import verify_rank_two
+from verify_sampled_and_sumproduct import main as verify_sampled_and_sumproduct_main
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
 from verify_pluricanonical_and_mellin import main as verify_pluricanonical_and_mellin_main
 from verify_real_sign import verify_real_sign
@@ -1133,6 +1134,7 @@ def main() -> int:
     verify_kummer_ramification()
     verify_field_count_reductions()
     verify_rank_two()
+    verify_sampled_and_sumproduct_main()
     verify_skolem()
     verify_skolem_algorithms()
     verify_pluricanonical_and_mellin_main()
