@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import ArithmeticJets.HankelRigidity
+public import ArithmeticJets.SzpiroAndSerreReductions
 public import ArithmeticJets.KummerFibers
 public import ArithmeticJets.FueterGaps
 public import ArithmeticJets.FueterValues
@@ -17,6 +18,7 @@ public import ArithmeticJets.CMConjugation
 public import ArithmeticJets.ZilberPinkReductions
 public import ArithmeticJets.MinkowskiTheta
 public import ArithmeticJets.OrderTwoPositivity
+public import ArithmeticJets.MordellAndLangDeductions
 public import ArithmeticJets.SkolemPositivity
 public import ArithmeticJets.TwoGroupCount
 public import ArithmeticJets.RankTwoTest

@@ -1685,6 +1685,9 @@ def main() -> int:
     verify_discriminant_rank_loss()
     verify_discriminant_transfer()
     verify_ramification_finiteness()
+    from verify_szpiro_and_serre import main as verify_szpiro_and_serre_main
+    if verify_szpiro_and_serre_main() != 0:
+        raise SystemExit(1)
     verify_achievement_1_arakelov()
     verify_zilber_pink_main()
     verify_achievement_2_q101_and_gassmann()
@@ -1714,6 +1717,9 @@ def main() -> int:
     verify_dedekind_sieve()
     verify_compositum_splits()
     verify_three_point_bound()
+    from verify_mordell_and_lang import main as verify_mordell_and_lang_main
+    if verify_mordell_and_lang_main() != 0:
+        raise SystemExit(1)
     verify_tame_inertia()
     verify_kummer_ratios()
     verify_two_group_count()
