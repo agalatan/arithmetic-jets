@@ -15,6 +15,7 @@ public import ArithmeticJets.FueterDyadic
 public import ArithmeticJets.MultiPointVandermondeJets
 public import ArithmeticJets.FueterInfinity
 public import ArithmeticJets.ContinuousFrobeniusNoGo
+public import ArithmeticJets.SiteInsertionOrder
 public import ArithmeticJets.FueterWieferich
 public import ArithmeticJets.ShiftedProgressionTrace
 public import ArithmeticJets.FueterExponents

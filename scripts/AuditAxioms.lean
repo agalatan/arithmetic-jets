@@ -1504,6 +1504,31 @@ import Achievements
 #print axioms ArithmeticJets.ContinuousFrobeniusNoGo.nnrat_monoidAlgebra_radical_ideal_pow_eq_self
 #print axioms ArithmeticJets.ContinuousFrobeniusNoGo.polynomial_span_X_isRadical_and_sq_ne
 
+-- Optimal site-insertion order, (2/3)^(1/k) profile optimum, and value-lattice box sandwich
+#print axioms ArithmeticJets.SiteInsertionOrder.stepModulus_pos
+#print axioms ArithmeticJets.SiteInsertionOrder.stepModulus_factorization
+#print axioms ArithmeticJets.SiteInsertionOrder.gcd_stepModulus_dvd
+#print axioms ArithmeticJets.SiteInsertionOrder.siteInsertMod_pos
+#print axioms ArithmeticJets.SiteInsertionOrder.totalInsertMod_pos
+#print axioms ArithmeticJets.SiteInsertionOrder.prod_siteInsertMod_eq_totalInsertMod
+#print axioms ArithmeticJets.SiteInsertionOrder.interval_quotient_overlap
+#print axioms ArithmeticJets.SiteInsertionOrder.interval_quotient_cover
+#print axioms ArithmeticJets.SiteInsertionOrder.endsInwardProfile_at_third
+#print axioms ArithmeticJets.SiteInsertionOrder.outerThirdsLower_at_third
+#print axioms ArithmeticJets.SiteInsertionOrder.endsInwardProfile_strictMonoOn
+#print axioms ArithmeticJets.SiteInsertionOrder.endsInwardProfile_strictAntiOn
+#print axioms ArithmeticJets.SiteInsertionOrder.endsInwardProfile_le_max
+#print axioms ArithmeticJets.SiteInsertionOrder.outerThirdsLower_strictAntiOn
+#print axioms ArithmeticJets.SiteInsertionOrder.outerThirdsLower_ge_min
+#print axioms ArithmeticJets.SiteInsertionOrder.zero_mem_boundedStepJets
+#print axioms ArithmeticJets.SiteInsertionOrder.card_residue_class_in_Icc
+#print axioms ArithmeticJets.SiteInsertionOrder.boundedStepJets_card_le
+#print axioms ArithmeticJets.SiteInsertionOrder.log_boundedStepJets_card_le
+#print axioms ArithmeticJets.SiteInsertionOrder.exists_int_congr_finset_of_gcd_dvd
+#print axioms ArithmeticJets.SiteInsertionOrder.boundedStepJets_card_lower
+#print axioms ArithmeticJets.SiteInsertionOrder.log_boundedStepJets_card_lower
+#print axioms ArithmeticJets.SiteInsertionOrder.subcritical_slack_identity
+
 -- Real directions at infinity for polynomials covering all natural numbers
 #print axioms ArithmeticJets.FueterPolya.outside_lattice_box
 
