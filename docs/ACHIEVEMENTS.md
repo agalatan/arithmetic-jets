@@ -43,6 +43,20 @@ The quantitative inequality remains open in general. It suffices to prove it for
 
 ---
 
+## Uniform count for ramification at small primes
+
+[SmallPrimeCost.lean](../ArithmeticJets/SmallPrimeCost.lean) bounds the number of fields of degree at most $d$ ramified only at primes at most $d$. For $N=(d!)^{2d^2}$ and $C=(N2^d+2)^d2^d$, the bound is
+
+$$
+W(d)=(d+1)(2C+1)^{d+1}d.
+$$
+
+The theorem `small_support_count` applies the explicit Hermite estimate separately in each degree from zero through $d$. Every discriminant divides $N$ in absolute value. The same coefficient box works for each degree, including the empty degree-zero family. The theorem `wild_cost_le` proves $W(d) \le 2^{2^{(d+4)^4}}$.
+
+This uniform estimate allows $W(d)$ extra generators in a coset count. The lemma `wild_factorial_cost` absorbs their contribution and the small-prime factor from the prime support estimate together. For positive $d,m$, `wild_factorial_pow_le_five` bounds $(d!)^{W(d)+\omega(m)}$ by the prescribed five-exponential constant times $m^{1/(g+1)}$ for every natural $g$. Here $\omega(m)$ counts distinct prime factors. The [verification script](../scripts/verify_achievements.py) checks the integer bounds on the degree slices and the binary exponent estimates.
+
+---
+
 ## Common Galois overfields with controlled ramification
 
 Every finite family of number fields inside the algebraic closure of $\mathbb Q$ lies in one finite Galois extension $E$ in which each ramified prime already ramifies in a member of the family. If the Galois groups of all the normal closures are 2-groups, the Galois group of $E$ is also a 2-group.
