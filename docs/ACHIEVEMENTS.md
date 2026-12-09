@@ -152,6 +152,26 @@ Consequently, a lower bound $a$ on every positive index implies $\mathrm{rad}(D)
 - **Executable CI Verification:** `verify_achievement_7_carlson_griffiths` in [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 - **Manuscript Reference:** [`ArithmeticJetTheory.pdf`](../ArithmeticJetTheory.pdf) §7, Theorem 7.2
 
+### Local pole threshold and polydisk averages
+
+For $0<R\leq 1$ and $m>0$, the radial density
+$r^{1-2a/m}/(1-\log r)^2$ is integrable on $(0,R)$ exactly when $a\leq m$.
+At equality its integral is $1/(1-\log R)$. Above the threshold, comparison
+with a divergent power proves necessity even for an arbitrarily small excess.
+
+For a holomorphic coefficient $f$ on a neighborhood of a closed affine polydisk,
+$\lvert f(x)\rvert^p$ at the center is bounded by the iterated normalized circle
+mean on its distinguished boundary for every $p>0$, including $p=2/m$.
+Jensen's formula and a rescaled logarithm handle zeros on the circles.
+Induction averages independent angular variables along the given directions.
+
+These are local results. Passing from angular means to weighted chart volume
+and then to global adelic heights requires further arguments. The weighted
+density differs from the unweighted mass in the Sharp Mordell specification.
+
+- **Lean 4 Kernel Declarations:** `radial_endpoint`, `radial_integrable_iff`, `radial_pole_iff`, `norm_rpow_le_circleAverage`, `norm_rpow_le_torusAverage`
+- The existing §7 numerical check now includes endpoint complements and two-variable angular means.
+
 ---
 
 ## 8. Flag-Truncated Cartan–Wronskian Hierarchy, Cauchy–Mirimanoff Attainment, & the Plane Exceptional Cubic

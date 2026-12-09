@@ -11,6 +11,8 @@ public import ArithmeticJets.Flags
 public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.ArtinFactors
+public import ArithmeticJets.CarlsonGriffiths.Radial
+public import ArithmeticJets.CarlsonGriffiths.Submean
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import ArithmeticJets.RationalAbc
