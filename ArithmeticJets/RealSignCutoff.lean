@@ -81,8 +81,8 @@ theorem zeros_bound (k H : ℕ) (hk : 0 < k) :
   let P := skolemPeriod k
   let R := k ^ 2 * (H + 1) ^ P * (2 * P) ^ k * (F * (k ^ k * (H + 1) ^ k) ^ k)
   have hp : 24 ≤ P := Nat.factorial_le (torsion_lower k)
-  have h₁ : k ≤ k ^ 2 * (H + 1) ^ P := by
-    exact (show k ≤ k ^ 2 by nlinarith).trans (Nat.le_mul_of_pos_right _ (by positivity))
+  have h₁ : k ≤ k ^ 2 * (H + 1) ^ P :=
+    (show k ≤ k ^ 2 by nlinarith).trans (Nat.le_mul_of_pos_right _ (by positivity))
   have h₂ : 40 ≤ (2 * P) ^ k := by
     calc
       40 ≤ (2 * P) ^ 1 := by rw [pow_one]; omega
