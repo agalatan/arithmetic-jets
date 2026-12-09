@@ -106,6 +106,7 @@ Run `node scripts/triangles.js` to check all 646,422 maximal minors in odd dimen
 | **Weighted LCM Sum** | Exponent-one target $S(t) > \frac{2}{3}t^3 - t^{5/2}$ | Kernel: $1 \le t \le 25$; floating point: $t \le 10^5$; exact integer replay: $t \le 10^7$ | Lean: `lcm_rh_target_one_to_twentyFive`; `scripts/lcm_crossings.js` |
 | **Global Wronskian** | Least three-site affine error of a non-collinear global jet, coprime $a, b > 0$, $a + b = c$ | $\frac{\mathrm{divRadical}(abc)}{2c}$, attained by a global jet | Lean: `fits_iff` |
 | **Odd-Power Collisions** | Height of a rational collision of $a^n + 3b^n$ | $n \le H\log 7 < 2H$ | Lean: `exponent_le_log`, `collision_size` |
+| **Signed Prime Boxes** | [Injectivity of $x^q + 3y^q$ on integer pairs](docs/ACHIEVEMENTS.md#which-odd-endpoints-can-survive-a-collision) | $-q \le x,y \le q$ for every prime $5 \le q \le 1000$ | Lean: `separates_box_thousand` |
 | **Padé–Chudnovsky ($\sqrt[3]{2}$)** | Content density $b_\ast$ & asymptotic irrationality exponent $\kappa(b_\ast)$ | $b_\ast = \frac{3}{2}\log 3 - \frac{\pi}{2\sqrt{3}} \approx 0.74101875$; $\kappa(0) \approx 2.94709 < 2.948$; $\kappa(b_\ast) \approx 2.42971 < 2.430$ | `scripts/verify_certificates.py` (§9, Thm. 9.2) |
 
 ---

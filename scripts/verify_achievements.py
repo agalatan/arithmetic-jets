@@ -45,8 +45,10 @@ import re
 import sys
 
 from verify_order_two import verify_order_two
+from verify_height_field import verify_height_field
 from verify_zilber_pink import main as verify_zilber_pink_main
 from verify_skolem import verify_skolem
+from verify_sampled_and_sumproduct import main as verify_sampled_and_sumproduct_main
 from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
 import verify_hankel_and_theta
@@ -716,6 +718,35 @@ def verify_small_prime_gaps() -> None:
         if all(p % k for k in range(2, math.isqrt(p) + 1)):
             assert len({pow(x, q, p) for x in range(p)}) == 3
             assert tuple(valuation(p, r) for r in primes) in vectors
+        assert 2**q <= q**(q-1)
+        # Check lifting even when q divides a gap to order greater than one.
+        for k in (1, 2, 3):
+            assert valuation((1 + q**k)**q - 1, q) == k + 1
+        # The coprime-order test includes primes larger than the old cutoff.
+        for p in range(2*q + 1, 10*q + 2):
+            if any(p % k == 0 for k in range(2, math.isqrt(p) + 1)):
+                continue
+            image_size = len({pow(x, q, p) for x in range(p)})
+            if (p-1) % q:
+                assert image_size == p
+            else:
+                assert p % (2*q) == 1 and image_size == 1 + (p-1)//q
+        bound = min(350, (2**q-1)//3)
+        blocks = {}
+        for gap in range(1, bound + 1):
+            # Remove exactly the prime powers allowed to differ.
+            core = gap
+            for p in range(2*q + 1, gap + 1, 2*q):
+                if any(p % k == 0 for k in range(2, math.isqrt(p) + 1)):
+                    continue
+                while core % p == 0:
+                    core //= p
+            for other in blocks.setdefault(core, []):
+                g = math.gcd(gap, other)
+                assert (gap//g) % (2*q) == (other//g) % (2*q) == 1
+            blocks[core].append(gap)
+        if q == 7:
+            assert 29 in blocks[1] and 1 in blocks[1]
     print("Small-gap lifting and prime cutoff checked for nine prime exponents.")
 
 
@@ -870,6 +901,26 @@ def verify_minimal_exponents() -> None:
             assert 15 in minimal and 11 in minimal and 33 not in minimal
 
 
+def verify_box_certificates() -> None:
+    """Regenerate the short ratios. Lean checks the table without the search."""
+    def witness(q):
+        for k in range(4, min(30, q + 1)):
+            modulus = 1 << k
+            root = pow(3, pow(q, -1, modulus // 2), modulus)
+            for v in range(1, min(modulus // q, 10*q + 1), 2):
+                u = root * v % modulus
+                if q*(u + v) < modulus and q < u and math.gcd(u, v) == 1:
+                    assert u % 2 == 1 and pow(u, q, modulus) == 3*pow(v, q, modulus) % modulus
+                    return k, u, v
+        raise AssertionError(f"No short ratio for {q}")
+
+    source = (ROOT / "ArithmeticJets" / "FueterBoxCertificates.lean").read_text(encoding="utf-8")
+    table = source.split("def boxWitnesses ", 1)[1].split("]", 1)[0]
+    rows = [tuple(map(int, row)) for row in re.findall(r"\((\d+), (\d+), (\d+)\)", table)]
+    assert rows == [witness(q) for q in range(13, 1000, 2)]
+    assert (-9**7 - 3*5**7) % 128 == 0 and 7*(9 + 5) < 128
+
+
 def verify_achievement_5_variational_and_subseq_gap() -> None:
     def phi(k_ord: int, x: float) -> float:
         return 2.0 * x + (8.0 * x) / (k_ord * (x * x - 1.0))
@@ -918,6 +969,40 @@ def verify_achievement_5_variational_and_subseq_gap() -> None:
         f"[5/10] Variational & subsequence gap verified: C_*(2)={c2_opt:.6f} < 6.67, "
         f"C_*(4)={c4_opt:.6f}"
     )
+
+
+def verify_integer_quadratics() -> None:
+    """Check the norm obstruction and the transformations for both quadratic ranks."""
+    primes = sieve_primes(4*6**2*8)
+    for step in range(1, 7):
+        for weight in range(1, 9):
+            modulus = 4*step**2*weight - 1
+            p = next(p for p in primes if p % 4 == 3 and modulus % p == 0)
+            assert step % p and (2*step)**2*weight % p == 1
+            # Any solution with nonzero second coordinate would give a root of -weight.
+            assert all((u*u + weight) % p for u in range(p))
+            for offset in range(-9, 10):
+                n = (-offset * pow(step, -1, p)) % p
+                terms = [step*i + offset for i in (n, n+p)]
+                assert all(t % p == 0 for t in terms)
+                assert any(t % (p*p) != 0 for t in terms)
+
+    for a, b, c, d, e, f in ((2, -2, 3, 5, -4, 1), (1, 2, 1, 4, 4, 7),
+                              (4, -4, 1, 2, -1, 3), (0, 0, 0, 0, 0, 9)):
+        def q(x, y):
+            return a*x*x + b*x*y + c*y*y + d*x + e*y + f
+
+        r, s = (e, -d) if d or e else (1, 0)
+        assert (r, s) != (-r, -s) and q(r, s) == q(-r, -s)
+        k, j = 4*a*c - b*b, 2*a*e - b*d
+        for x in range(-5, 6):
+            assert q(-b*x, 2*a*x) == a*k*x*x + j*x + f
+            for y in range(-5, 6):
+                u = 2*a*x + b*y + d
+                v = 4*a*q(x, y) + d*d - 4*a*f
+                assert k*v + j*j == (k*y + j)**2 + k*u*u
+                if k == 0:
+                    assert j == 0 and v == u*u
 
 
 def verify_three_gaps() -> None:
@@ -1728,6 +1813,32 @@ def verify_sharp_mordell() -> None:
                         for shift in (-5, 0, 4):
                             w = (1 + Fraction(1, s + 1)) * Fraction(mass, degree) + shift
                             assert w * degree <= (1 + eps) * mass + abs(shift) * s
+    # Closed marks on the rational line cut out by X-1, X²+1 and X³-2.
+    # Check every sub-divisor, including the empty one, in ascending coefficients.
+    factors = [[Fraction(x) for x in f] for f in ((-1, 1), (1, 0, 1), (-2, 0, 0, 1))]
+    for mask in range(8):
+        product = [Fraction(1)]
+        degree = 0
+        for i, f in enumerate(factors):
+            if mask & (1 << i):
+                degree += i + 1
+                coeffs = [Fraction(0)] * (len(product) + len(f) - 1)
+                for j, x in enumerate(product):
+                    for k, y in enumerate(f):
+                        coeffs[j + k] += x * y
+                product = coeffs
+        assert len(product) == degree + 1 and product[-1] == 1
+        derivative = [i * product[i] for i in range(1, len(product))]
+        assert poly_gcd_rat(product, derivative) == [1]
+        for i, f in enumerate(factors):
+            assert poly_gcd_rat(product, f) == (f if mask & (1 << i) else [1])
+        for base in (1, 2, 5):
+            for relative in (1, 3):
+                for term in (0, 9):
+                    mass = Fraction(17, 3)
+                    a = 1 + Fraction(1, max(base, degree) + 1)
+                    normalized = a * mass / base + term
+                    assert relative * (a * mass + term) <= base * relative * normalized
     print("Sharp Mordell definitions and diagonal height transfer verified")
 
 
@@ -1863,7 +1974,9 @@ def main() -> int:
     verify_dyadic_endpoints()
     verify_fueter_infinity()
     verify_minimal_exponents()
+    verify_box_certificates()
     verify_achievement_5_variational_and_subseq_gap()
+    verify_integer_quadratics()
     verify_three_gaps()
     verify_achievement_6_lcm_erh_and_decoder()
     verify_center_lift()
@@ -1877,9 +1990,11 @@ def main() -> int:
     verify_artin_factors()
     verify_artin_transport()
     verify_difference_height()
+    verify_height_field()
     verify_maximal_subfields()
     verify_dedekind_sieve()
     verify_compositum_splits()
+    verify_sampled_and_sumproduct_main()
     verify_three_point_bound()
     from verify_mordell_and_lang import main as verify_mordell_and_lang_main
     if verify_mordell_and_lang_main() != 0:
