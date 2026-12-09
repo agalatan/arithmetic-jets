@@ -1103,6 +1103,57 @@ import ArithmeticJets.RankTwoTest
 - **Executable verification.** [The integer replay](../scripts/verify_rank_two.py) checks 1,284 rank-two examples at eight consecutive indices and tests the two excluded cases.
 
 
+### Shafarevich Birational-to-Rigid Bridges and Northcott Plane-Model Finiteness
+
+In [ShafarevichAndEffectiveCurves.lean](../ArithmeticJets/ShafarevichAndEffectiveCurves.lean), we
+preserve the specification definitions of `ShafarevichVarieties` and `EffectiveShafarevich` and
+establish two families of unconditional structural and finiteness deductions:
+
+1. **Conductor Positivity, Equivalence Relations, and Rigid-to-Birational Template Transfer
+   (`ShafarevichVarieties`):**
+   - Using nonvanishing of number-field discriminants (`NumberField.discr_ne_zero`) and positive
+     prime-ideal norms on `HeightOneSpectrum (𝓞 K)` establishes `one_le_cond` ($1 \le \mathrm{cond}(S)$)
+     and `cond_pos`, together with growth monotonicity `SzpiroWith.mono` and `CountWith.mono` in the
+     exponent function $G$ (`szpiro_iff_exists_szpiroWith`, `count_iff_exists_countWith`).
+   - `SameModel.refl`, `SameModel.symm`, and `SameModel.trans` show that valuation-ring local
+     equality `SameModel` is an equivalence relation across arbitrary ambient projective dimensions;
+     `Isomorphic.symm`, `Isomorphic.refl_of_isFunctionField`, `Birational.symm`, and
+     `Birational.refl_of_isFunctionField` establish the corresponding symmetries on projective ideals.
+   - Over the ground field $K$, `ideal_map_mvPolynomial_algebraMap_self` collapses base change along
+     $\mathrm{algebraMap}\ K\ K$, proving `isomorphic_imp_birational`
+     ($\mathrm{Isomorphic}\ I\ J \to \mathrm{Birational}\ K\ I\ J$). Combining this with
+     `isMinimalSurface_imp_general_and_rigid` proves `birational_finset_of_rigid_isomorphic` and
+     `minimalSurface_birational_of_rigid_isomorphic`: any finite template set $T$ covering
+     $(\mathrm{IsRigid}\ n\ d,\; \mathrm{GoodOutside}\ n\ S)$ up to `Isomorphic` covers the same
+     locus (and in particular all minimal surfaces when $n = 2$) up to `Birational K` with the
+     identical finite set $T$ and zero cardinality loss.
+
+2. **Northcott Bivariate Polynomial Finiteness and Effective-to-Qualitative Curve Shafarevich
+   (`EffectiveShafarevich`):**
+   - Proves `one_le_conductorSize` ($1 \le \mathrm{conductorSize}\ F\ S$), `conductorSize_pos`,
+     `HasPlaneModel.mono`, `SmallModel.mono`, and both `primrec_ack28_shift` (via
+     `primrec_ack_section`) and `computable_ack28_shift` for $b \mapsto \mathrm{ack}(28, b + 5)$.
+   - Using nonnegativity of `AbcStatement.absoluteLogHeight` (`absoluteLogHeight_nonneg`,
+     `absoluteLogHeight_zero`) bounds every individual coefficient's logarithmic height by
+     $[F : \mathbb{Q}] \cdot \max(B, 0)$ (`coeff_logHeight₁_le_of_sum_le`), while total degree
+     $\le N$ forces vanishing outside $\{0, \dots, N\}^2$ (`coeff_eq_zero_of_totalDegree_le`).
+     Injecting into functions on $\mathrm{Fin}(N + 1) \times \mathrm{Fin}(N + 1)$ valued in the
+     Northcott-finite set $\{x \in F : \mathrm{logHeight}_1(x) \le [F : \mathbb{Q}] \max(B, 0)\}$
+     (`NumberField.finite_setOfPred_logHeight₁_le`) proves
+     `finite_bivariate_of_totalDegree_and_height_le` unconditionally over every number field $F$.
+   - Deduces `qualitative_shafarevich_of_smallModel`,
+     `qualitative_shafarevich_fixed_genus_of_smallModel`, and
+     `qualitative_shafarevich_of_statement`: assuming `SmallModel A` (or
+     `EffectiveShafarevich.Statement`), for every number field $F$, finite set of primes $S$, and
+     genus bound $g$, there exists a finite set $\mathcal{T}$ of irreducible bivariate polynomials over
+     $F$ of total degree $\le 8g - 8$ such that every smooth proper geometrically integral curve $C$
+     over $F$ with $2 \le C.\mathrm{genus} \le g$ and good reduction outside $S$ has function field
+     birational over $F$ to some $G \in \mathcal{T}$.
+
+- **Lean 4 Kernel Declarations:** `ShafarevichVarieties.one_le_cond`, `ShafarevichVarieties.SzpiroWith.mono`, `ShafarevichVarieties.CountWith.mono`, `ShafarevichVarieties.SameModel.refl`, `ShafarevichVarieties.SameModel.symm`, `ShafarevichVarieties.SameModel.trans`, `ShafarevichVarieties.Isomorphic.symm`, `ShafarevichVarieties.Birational.symm`, `ShafarevichVarieties.isomorphic_imp_birational`, `ShafarevichVarieties.isMinimalSurface_imp_general_and_rigid`, `ShafarevichVarieties.birational_finset_of_rigid_isomorphic`, `ShafarevichVarieties.minimalSurface_birational_of_rigid_isomorphic`, `EffectiveShafarevich.one_le_conductorSize`, `EffectiveShafarevich.HasPlaneModel.mono`, `EffectiveShafarevich.SmallModel.mono`, `EffectiveShafarevich.primrec_ack28_shift`, `EffectiveShafarevich.computable_ack28_shift`, `EffectiveShafarevich.finite_bivariate_of_totalDegree_and_height_le`, `EffectiveShafarevich.qualitative_shafarevich_of_smallModel`, `EffectiveShafarevich.qualitative_shafarevich_fixed_genus_of_smallModel`, `EffectiveShafarevich.qualitative_shafarevich_of_statement`
+- **Executable verification.** [scripts/verify_shafarevich_and_effective_curves.py](../scripts/verify_shafarevich_and_effective_curves.py) checks conductor lower bounds across sample number fields, verifies `Local Q x O_a == Local Q x' O_a` across Laurent DVRs for projectively isomorphic conics alongside the one-way cuspidal cubic counterexample $x'' = (1, t^2, t^3)$ (`Birational Q` without `SameModel`), verifies exact Northcott bivariate polynomial counts at $B = 0$ over $\mathbb{Q}$ ($3^{(N+1)(N+2)/2}$ for $N = 0, 1, 2$) and $\mathbb{Q}(i)$ ($5^3 = 125$ at $N = 1$) plus grid injectivity at $(N = 1, B = \log 2)$, and checks 1-to-1 `AuditAxioms.lean` coverage across all 38 propositions.
+
+
 ---
 
 ## A square-root height bound for integral characteristic roots

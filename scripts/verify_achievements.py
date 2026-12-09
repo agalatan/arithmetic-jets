@@ -1357,6 +1357,13 @@ def verify_dedekind_sieve() -> None:
     print("Dedekind sieve verified at ramified, split and inert Gaussian primes.")
 
 
+def verify_shafarevich_and_effective_curves_main() -> None:
+    import verify_shafarevich_and_effective_curves
+
+    if verify_shafarevich_and_effective_curves.main() != 0:
+        raise SystemExit(1)
+
+
 def verify_compositum_splits() -> None:
     """Check all ordered compositum cuts in the reversed subgroup lattice of S₄."""
     from collections import Counter
@@ -1689,6 +1696,7 @@ def main() -> int:
     verify_zilber_pink_main()
     verify_achievement_2_q101_and_gassmann()
     verify_fueter_threshold()
+    verify_shafarevich_and_effective_curves_main()
     verify_order_two()
     verify_achievement_3_finite_rigidity_and_dead_zone()
     verify_real_sign()
