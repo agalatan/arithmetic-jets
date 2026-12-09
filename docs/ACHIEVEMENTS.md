@@ -121,6 +121,20 @@ For any $g\ge 0$, each prime $p\ge 2^{g+1}$ contributes a factor $2\le p^{1/(g+1
 
 ---
 
+## Ideal cubes with prescribed exceptional primes
+
+In a Dedekind domain, suppose a nonzero ideal $I$ has multiplicity divisible by three at every maximal ideal outside a finite set $S$. The theorem `ideal_cube_remainder` in [CubicIdealFactors.lean](../ArithmeticJets/CubicIdealFactors.lean) gives
+
+$$
+I=J^3\prod_{P\in S}P^{r_P},\qquad 0\le r_P<3.
+$$
+
+For a number field $K$, let $S$ consist of the primes above three. The identity $\sum_{P\mid 3}e_P f_P=[K:\mathbb Q]$ gives $|S|\le [K:\mathbb Q]$. Thus `ideal_cube_cover` supplies a single set of at most $3^{[K:\mathbb Q]}$ remainders for all such ideals. In absolute degree at most four, this gives at most 81 possible remainders. Counting the cube classes of elements with a fixed ideal remainder is a separate step.
+
+The [verification script](../scripts/verify_achievements.py) multiplies ideals as integer lattices in $\mathbb Z[\sqrt d]$ for $d=-1,-2,-5,-6$. It checks the inert, split and ramified cases at three, including the split case in the nonprincipal ideal domain $\mathbb Z[\sqrt{-5}]$.
+
+---
+
 ## Generation by finite-prime inertia
 
 Let $E/\mathbb Q$ be a finite Galois extension. Its inertia groups at finite primes generate the full Galois group. Choosing one prime of $E$ above each rational prime dividing the discriminant gives normal generation. When the Galois group is nilpotent, the selected groups already generate it. If each selected inertia group is cyclic, the Galois group therefore has a generating set of size at most the number of distinct discriminant primes.
