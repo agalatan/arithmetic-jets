@@ -1,4 +1,4 @@
-name: PR events (codex-baf6)
+name: PR events (arithmetic-jets)
 run-name: >-
   ${{ github.event_name }} ${{ github.event.action || github.event.state }}
   ${{ github.event.pull_request.number || github.event.issue.number || github.event.workflow_run.id || github.event.sha }}
@@ -16,7 +16,7 @@ on:
   workflow_run:
     workflows: ['Lean 4 & Manuscript Verification']
     types: [completed]
-    branches: ['codex-baf6/**']
+    branches: ['codex-baf6/**', 'codex-91c5/**', 'codex-58b1/**']
 
 permissions:
   contents: read
@@ -27,9 +27,10 @@ jobs:
     if: >-
       github.repository == 'agalatan/arithmetic-jets' &&
       ((github.event.pull_request.head.repo.full_name == github.repository &&
-        startsWith(github.event.pull_request.head.ref, 'codex-baf6/')) ||
-       (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
-        !startsWith(github.event.comment.body, '[codex-baf6]')) ||
+        (startsWith(github.event.pull_request.head.ref, 'codex-baf6/') ||
+         startsWith(github.event.pull_request.head.ref, 'codex-91c5/') ||
+         startsWith(github.event.pull_request.head.ref, 'codex-58b1/'))) ||
+       (github.event_name == 'issue_comment' && github.event.issue.pull_request) ||
        (github.event_name == 'status' && github.event.context == 'Independent review') ||
        (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' &&
         github.event.workflow_run.head_repository.full_name == github.repository))
@@ -42,6 +43,7 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
+            .github/workflows/pr-events.yml
             scripts/pr_events.py
             scripts/test_pr_events.py
           sparse-checkout-cone-mode: false

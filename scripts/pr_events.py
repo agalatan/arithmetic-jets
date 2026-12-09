@@ -7,7 +7,7 @@ import re
 import subprocess
 
 REPO = "agalatan/arithmetic-jets"
-PREFIX = "codex-baf6/"
+PREFIXES = ("codex-baf6/", "codex-91c5/", "codex-58b1/")
 LEAN = "Lean 4 & Manuscript Verification"
 
 
@@ -18,7 +18,7 @@ def api(path):
 def owned(pr):
     head = pr["head"]
     return ((head.get("repo") or {}).get("full_name") == REPO
-            and head["ref"].startswith(PREFIX))
+            and head["ref"].startswith(PREFIXES))
 
 
 def route(event_name, payload, get):
@@ -33,7 +33,7 @@ def route(event_name, payload, get):
             run = payload["workflow_run"]
             if (action != "completed" or run["name"] != LEAN or run["event"] != "push"
                     or run["head_repository"]["full_name"] != REPO
-                    or not run["head_branch"].startswith(PREFIX)):
+                    or not run["head_branch"].startswith(PREFIXES)):
                 return None
             sha, action = run["head_sha"], run["conclusion"]
             branch = run["head_branch"]
@@ -62,10 +62,12 @@ def route(event_name, payload, get):
         else:
             return None
         feedback = payload.get("comment") or payload.get("review") or {}
-        if (feedback.get("body") or "").lstrip().startswith("[codex-baf6]"):
-            return None
         pr = get(f"pulls/{int(number)}")
         if not owned(pr) or (pr["state"] == "closed") != (action == "closed"):
+            return None
+        # Multiple agents share a GitHub login. Suppress only the owner of this PR.
+        owner = pr["head"]["ref"].split("/", 1)[0]
+        if (feedback.get("body") or "").lstrip().startswith(f"[{owner}]"):
             return None
         if event_name == "pull_request":
             if payload["pull_request"]["head"]["sha"] != pr["head"]["sha"]:
@@ -85,7 +87,8 @@ def route(event_name, payload, get):
             action = feedback["state"].lower()
 
     number = int(pr["number"])
-    return {"pr": number, "sha": pr["head"]["sha"], "event": event_name,
+    return {"repository": REPO, "owner": pr["head"]["ref"].split("/", 1)[0],
+            "pr": number, "sha": pr["head"]["sha"], "event": event_name,
             "action": action, "url": f"https://github.com/{REPO}/{target or f'pull/{number}'}"}
 
 
@@ -95,6 +98,7 @@ def main():
     if record is None:
         print("Skipped an unrelated or superseded event.")
         return
+    record["run_id"] = int(os.environ["GITHUB_RUN_ID"])
     print("PR_EVENT " + json.dumps(record, sort_keys=True))
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
         print(f"### [PR #{record['pr']}]({record['url']})", file=out)
