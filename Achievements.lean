@@ -7,6 +7,7 @@ module
 public import ArithmeticJets.HankelRigidity
 public import ArithmeticJets.KummerFibers
 public import ArithmeticJets.FueterGaps
+public import ArithmeticJets.FueterValues
 public import ArithmeticJets.FueterExponents
 public import ArithmeticJets.DedekindBoundary
 public import ArithmeticJets.CMConjugation
