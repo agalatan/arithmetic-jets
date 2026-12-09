@@ -98,6 +98,20 @@ Consequently, a lower bound $a$ on every positive index implies $\mathrm{rad}(D)
 
 ---
 
+## Cube classes over one ideal remainder
+
+Fix a nonzero integral ideal $D$ of a number field $K$. Consider the classes in $K^\times/(K^\times)^3$ admitting a nonzero integral representative $a$ with $(a)=J^3 D$ for some integral ideal $J$. The theorem `card_fixed_remainder` in [CubicClassFibers.lean](../ArithmeticJets/CubicClassFibers.lean) proves finiteness and bounds their number by
+
+$$
+|\mathrm{Cl}(K)[3]|\cdot 3^{[K:\mathbb Q]}.
+$$
+
+The ideal class of $J$ is a cube root of the inverse class of $D$. Dividing by any one such root embeds these labels into the three-torsion subgroup. For the same label, clearing principal factors shows that the generators differ by an integral unit times a field cube. The theorem `unit_cube_card` reduces the exponents of a torsion generator and the fundamental units modulo three using Dirichlet's unit theorem.
+
+The [verification script](../scripts/verify_achievements.py) enumerates cubing fibers in finite abelian groups and checks the unit counts for degree-one through degree-four signatures. The size of class-group three-torsion remains an explicit input.
+
+---
+
 ## Fields whose normal closures have 2-power degree
 
 For $d,m>0$, the number of degree $d$ fields in $\overline{\mathbb Q}$ ramified only at prime divisors of $m$ and whose normal closures have 2-power degree is at most $(d!)^{1+\omega(m)}$. Here $\omega(m)$ counts distinct prime divisors. This proves the original prescribed-ramification bound for this family in every degree, including non-Galois fields. The hypothesis on the normal closure is stronger than asking that $d$ be a power of two.
@@ -118,6 +132,20 @@ For any $g\ge 0$, each prime $p\ge 2^{g+1}$ contributes a factor $2\le p^{1/(g+1
 
 - **Lean declarations** include `exists_quadratic_generator`, `exists_signed_squarefree`, `quadratic_count`, `quadratic_support_bound`, `unramified_of_degree_le_two` and `unramified_iff_degree_ge_three`.
 - The [verification suite](../scripts/verify_achievements.py) checks signed quadratic discriminants, including negative values and powers of two, and the large-prime cutoff.
+
+---
+
+## Ideal cubes with prescribed exceptional primes
+
+In a Dedekind domain, suppose a nonzero ideal $I$ has multiplicity divisible by three at every maximal ideal outside a finite set $S$. The theorem `ideal_cube_remainder` in [CubicIdealFactors.lean](../ArithmeticJets/CubicIdealFactors.lean) gives
+
+$$
+I=J^3\prod_{P\in S}P^{r_P},\qquad 0\le r_P<3.
+$$
+
+For a number field $K$, let $S$ consist of the primes above three. The identity $\sum_{P\mid 3}e_P f_P=[K:\mathbb Q]$ gives $|S|\le [K:\mathbb Q]$. Thus `ideal_cube_cover` supplies a single set of at most $3^{[K:\mathbb Q]}$ remainders for all such ideals. In absolute degree at most four, this gives at most 81 possible remainders. Counting the cube classes of elements with a fixed ideal remainder is a separate step.
+
+The [verification script](../scripts/verify_achievements.py) multiplies ideals as integer lattices in $\mathbb Z[\sqrt d]$ for $d=-1,-2,-5,-6$. It checks the inert, split and ramified cases at three, including the split case in the nonprincipal ideal domain $\mathbb Z[\sqrt{-5}]$.
 
 ---
 
@@ -278,6 +306,18 @@ and the diagonal zeros contribute nothing extra. This reduces the first
 potentially nonzero case to a triple with a linear relation. Bounding that
 height by the conductor is still open.
 
+For nonnegative $a,b,B$, the [Sharp Mordell line estimate](../ArithmeticJets/SharpMordell/LineRange.lean)
+holds in degrees zero, one and two. The left side vanishes and the prime
+and discriminant terms are nonnegative. For a cubic it suffices to check
+distinct roots and the single projective triple above. The inequality still
+uses $h_E([1:z:1-z])/[E:F]$ over the original fields and the same set of
+primes. At diagonal index $s$, this leaves the cubic case when $s\ge 3$
+and the original estimates for $4\le n\le s$. Both coefficients remain
+$1+1/(s+1)$ and the additive constant remains $\mathrm{ack}(16,s+5)$.
+
+- **Lean 4 Kernel Declarations:** `line_bound_nonneg`, `line_height_small`, `cubic_injective`, `line_height_three_iff`, `line_range_iff`, `diagonal_line_iff`
+- The [rational replay](../scripts/verify_line_small.py) checks all 259 ordered lists of length at most three on a six-element grid, including repeated entries.
+
 There is a [sharp comparison](../ArithmeticJets/DifferenceHeight/Centered.lean)
 for every finite tuple over a number field $K$. Fix any entry $y_o$. Replacing
 all pairwise differences by the single tuple $(y_i-y_o)_i$ decreases the
@@ -396,6 +436,20 @@ At prime exponents, the odd endpoints above then give $2^k \mid rV-Us$. The stri
 - The function `verify_box_certificates` regenerates all 494 rows independently and compares them with the Lean data.
 
 - **Lean 4 Kernel Declarations:** `odd_gap_endpoint`, `odd_collision_residue`, `odd_ratio_dvd`, `odd_ratio_eq`, `odd_small_gap`, `signed_endpoint_order`, `small_height_dyadic`, `eleven_endpoint_exclusion`, `separates_box_five`, `separates_box_eleven`
+
+---
+
+## Signed boxes at Fermat and Mersenne primes
+
+Let $q \ge 5$ be prime with either $q-1$ or $q+1$ a power of two. The [signed box theorem](../ArithmeticJets/FueterDyadicPrimes.lean) proves that $x^q+3y^q$ is injective on the integer pairs with $|x|,|y| \le q$. Consequently every collision of distinct rational pairs has multiplicative projective height strictly above $q$ after the four coordinates are taken together. The result places no upper bound on that height, so unrestricted rational injectivity remains open.
+
+For the odd endpoints above, repeated squaring gives $w^{2^m} \equiv 1$ modulo $2^{m+2}$ for every odd $w$ and $m \ge 1$.
+
+- If $q=2^m+1$, the congruence gives $r \equiv 3s$ modulo $4(q-1)$. The second maximum is at most $q-1$, and $s$ is odd, so $|s| \le q-2$. This forces $r=3s$ and hence $u=3v$. The two maxima would be in ratio three and differ by one, which is impossible for integers.
+- If $q+1=2^m$, multiply the congruence by $rs$ to obtain $s \equiv 3r$ modulo $4(q+1)$. The box forces $s=3r$. Cancelling the odd factor in the original congruence gives $2^q \mid 3^{q+1}-1$. Repeated squaring from $3^2-1=8$ gives exactly $m+2$ factors of two, fewer than $q$.
+
+- **Lean 4 Kernel Declarations:** `offLines_integer_collision`, `inverse_endpoint_mod`, `direct_endpoint_mod`, `period_modulus`, `odd_two_power_mod`, `odd_two_power_cancel`, `three_pow_two_exact`, `mersenne_power_small`, `fermat_ratio_impossible`, `mersenne_ratio_eq`, `inverse_ratio_no_lift`, `separates_box_dyadic_primes`, `dyadic_prime_height`
+- The function `verify_dyadic_prime_boxes` checks both congruences, the sharp power of two, and direct signed box enumeration for the small primes in these families.
 
 ---
 
@@ -518,6 +572,19 @@ $U$ to be strictly larger than $C$, which matters in a nonmodular field lattice.
 
 ---
 
+## Bogomolov–Miyaoka–Yau Section & Parshin–Zhang Reductions, Lang–Silverman Sublevel Monotonicity, and Effective Mordell Sharp Finiteness
+
+In [BogomolovMiyaokaYauAndLangSilverman.lean](../ArithmeticJets/BogomolovMiyaokaYauAndLangSilverman.lean) and [EffectiveMordellSharpDeductions.lean](../ArithmeticJets/EffectiveMordellSharpDeductions.lean), the verbatim specification definitions of `BogomolovMiyaokaYau`, `LangSilvermanConjecture`, and `EffectiveMordellSharp` are preserved alongside unconditional structural reductions and Northcott qualitative finiteness deductions (leaving the underlying open Arakelov, Néron, and effective Diophantine conjectures themselves open):
+
+- **Unconditional `GlobalSections` Characterization & Local-Chart Specialization (`BogomolovMiyaokaYau`):** Under `IsModel C f i`, pulling back base scalars $`c \in \mathcal{O}_E`$ along `(Scheme.ΓSpecIso (.of (𝓞 E))).inv ≫ f.appTop` (`pullbackSection`) commutes with `restrict C i U h` via `hModel.fibre.w` and `SmoothCurve.constants` (`restrict_pullbackSection`). Consequently, every local generator range `Set.range (fun a ↦ restrict C i U h a • power E m ϑ)` is already closed under $0$, $+$, and $`\mathcal{O}_E`$-scalar multiplication (`span_range_restrict_smul_power_eq`), proving Conjunct 2 of `SectionIdentities` unconditionally (`globalSections_mem_iff_forall_generator`, `sectionIdentities_iff_four`) and deducing the forward local-chart specialization of Conjunct 3 from Conjunct 1 and `hModel.nodes` (`exists_local_generator_of_mem_globalSections`, `sectionIdentities_iff_gluing`).
+- **Sharp Parshin–Zhang Envelope & Zero-Loss 5-to-3 `BoundsWith` Reduction (`BogomolovMiyaokaYau`):** For $g \ge 1$, the piecewise Parshin–Zhang function `rho` satisfies $0 \le \rho(g, s)$ for $s \ge 0$ (`rho_nonneg_of_nonneg`) and $\rho(g, s) \le \min(2g - 2, 3s)$ for all $s \in \mathbb{R}$ (`rho_le_min`): on $3s \le g - 1$ ($\rho(g, s) = 3s$, covering $s \le 0$ without division), $3s \le 2g - 2$, while on $3s > g - 1$ ($3s > 0$), $`3s - (2g - 2 - (g - 1)^2/(3s)) = (3s - (g - 1))^2/(3s) \ge 0`$. Using `(1 : ℝ) / (m : ℝ) ≤ 1` for every $m \in \mathbb{N}$ (including $m = 0$) and infimum attainment in $\mathbb{N}_\infty$ whenever `nu C l ≠ ⊤` (`exists_model_card_node_le_nu_toNat`), $`0 \le \tau(C, l) \le \min(2g - 2, 3\nu(C, l)) \le 2g - 2`$ holds for $C.\mathrm{genus} \ge 1$, without assuming `NodeIdentities` (`tau_nonneg`, `tau_le_two_mul_genus_sub_two`, `tau_le_min_toNat`). For $g \ge 2$ and $\varepsilon \ge 0$, Conjuncts 1 (`{l | nu C l ≠ 0}.Finite`), 4, and 5 of `BoundsWith` imply Conjuncts 2 and 3 with zero constant loss (`finsum_tau_add_eps_le_one_add_eps_mul`, `finsum_scaled_tau_le_four_mul_genus_add_two`, `boundsWith_iff_three`, `computableBounds_iff_three`).
+- **Zero-Loss 3-to-2 Internal Reduction of `LangSilvermanConjecture.OverGround`:** Endomorphism-orbit closures `module S` and generic-density generation `Generates S` are monotone in $S$ (`module_mono`, `generates_mono`), so `{P} ⊆ {Q | c.canon Q ≤ c.canon P}` discharges Conjunct 1 of `OverGround` unconditionally from Conjunct 2 (`over_of_sublevel_generates`, `overGround_iff_two`, `langSilvermanConjecture_statement_iff`).
+- **Four-Clause Northcott Qualitative Finiteness from `EffectiveMordellSharp`:** Combining `NumberField.finite_setOfPred_logHeight₁_le` (`finite_of_absoluteLogHeight_le`), uniform coefficient height bounds (`exists_uniform_coeff_height_bound`), finite root fibers of degree $N \ge 1$ (`finite_nth_roots_fiber`), and unique first-nonzero-coordinate projective scaling `IsNormalizedProjRep` (`existsUnique_smul_normalizedProjRep`), every clause of `EffectiveMordellSharp.Statement` implies qualitative finiteness: `AllDegrees.Mordell` yields `{P : Fin 2 → K | MvPolynomial.eval P G = 0}.Finite` for `HasLargeHeight (MvPolynomial.map i G)` plane curves (`finite_plane_points_of_allDegrees_mordell`), `AllDegrees.Siegel` yields qualitative $S$-integral finiteness for $2g + n > 2$ (`finite_siegel_integral_points_of_allDegrees_siegel`), `CurveHeights.Superelliptic` yields `{p : F × F | p.1 ^ N = f.eval p.2}.Finite` (`finite_superelliptic_points_of_superelliptic`), and `CurveHeights.SmoothPlane` yields normalized projective finiteness on smooth plane curves of degree $N \ge 4$ (`finite_smoothPlane_proj_points_of_smoothPlane`, `effectiveMordellSharp_imp_qualitative_finiteness`).
+- **Lean 4 Kernel Declarations:** `pullbackSection`, `restrict_pullbackSection`, `span_range_restrict_smul_power_eq`, `globalSections_mem_iff_forall_generator`, `exists_local_generator_of_mem_globalSections`, `sectionIdentities_iff_four`, `sectionIdentities_iff_gluing`, `rho_nonneg_of_nonneg`, `rho_le_min`, `tau_nonneg`, `tau_le_two_mul_genus_sub_two`, `tau_le_min_toNat`, `finsum_tau_add_eps_le_one_add_eps_mul`, `finsum_scaled_tau_le_four_mul_genus_add_two`, `boundsWith_iff_three`, `computableBounds_iff_three`, `module_mono`, `generates_mono`, `over_of_sublevel_generates`, `overGround_iff_two`, `langSilvermanConjecture_statement_iff`, `finite_of_absoluteLogHeight_le`, `finite_plane_points_of_allDegrees_mordell`, `finite_siegel_integral_points_of_allDegrees_siegel`, `finite_superelliptic_points_of_superelliptic`, `IsNormalizedProjRep`, `existsUnique_smul_normalizedProjRep`, `finite_smoothPlane_proj_points_of_smoothPlane`, `effectiveMordellSharp_imp_qualitative_finiteness`
+- **Executable CI Verification:** [`scripts/verify_bmy_and_mordell_sharp.py`](../scripts/verify_bmy_and_mordell_sharp.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
 ## No zeros on the right boundary of the critical strip
 
 Suppose an entire function $Z$ agrees with $(s-1)\zeta_K(s)$ for $\Re(s)>1$.
@@ -574,17 +641,60 @@ In [ZilberPinkReductions.lean](../ArithmeticJets/ZilberPinkReductions.lean), exa
 
 ---
 
+## Rational marks from the divisor estimate
+
+The [marked-height implication](../ArithmeticJets/SharpMordell/MarkHeight.lean)
+proves that the ring estimate for divisors implies the estimate for rational
+marks at the same genus, degree, field bound, error and additive constant.
+Thus the original ring conjunction reduces to the point estimate at depth 22
+and the divisor estimate at depth 23. Both quantitative bounds remain open.
+
+For $n$ distinct marks, take the intersection of their evaluation kernels.
+The finite gap condition supplies a function with a pole. Subtract each marked
+value and multiply the resulting nonzero factors to obtain a nonzero member of
+the ideal. The ideal is radical, and interpolation identifies its quotient
+with the product of $n$ copies of the ground field. At a good place the
+separating differences have absolute value one, so the same interpolation
+works over the integral ring and proves finiteness and formal unramifiedness.
+The empty family gives the unit ideal and a zero-dimensional quotient.
+
+Finally, a list of distinct characters as long as the quotient dimension
+exhausts all characters into the extension field. The divisor witnesses
+therefore control every rational mark without changing the Laurent expansions
+or the exceptional set.
+
+- **Lean 4 Kernel Declarations:** `split_quotient`, `mark_ideal_ne_bot`, `character_exhaustion`, `divisor_reduction_of_marked`, `marked_height_of_divisor`, `pair_height_iff_divisor`, `rings_iff_point_and_divisor`
+- The numerical checks interpolate over prime-power residue rings and test a collision modulo the residue characteristic.
+
+---
+
 ## Sharp Mordell via disc heights
 
-[The strengthened reduction](../ArithmeticJets/SharpMordell/DiscBound.lean) proves that the full
+[The strengthened reduction](../ArithmeticJets/SharpMordell/Canonical.lean) proves that the full
 [Sharp Mordell statement](../ArithmeticJets/SharpMordell/Defs.lean) is equivalent
 to the conjunction of two groups of open inputs.
 
 - **Geometry** requires a finite cover by Weil families, splitting properties,
   finiteness of bad primes, a psi height for the four-pointed line and both
   directions of comparison between discs and Weil heights.
-- **Five groups of estimates** remain. These are the height, canonical and divisor
+- **Four groups of estimates** remain. These are the height and divisor
   Ackermann bounds and the point and pair inequalities over rings.
+
+The canonical estimate follows from the divisor estimate over the **given**
+extension. Every closed mark contributes a positive residue degree. When the
+number of marks equals their total degree, every residue degree is one.
+Inverting the residue field isomorphism gives a rational section through
+each mark. Its pullback has a single centre over that mark because the
+spectrum of the extension field has just one point. Enumerating those
+centres produces the required splitting, including for empty support.
+
+This construction preserves the chosen point, base change, exceptional set,
+mass condition and every numerical constant. It proves an implication for
+arbitrary divisor bounds. It does not supply the divisor bound itself or a
+splitting for general nonrational support.
+
+- **Lean 4 Kernel Declarations:** `card_eq_degree_iff`, `section_of_degree_one`, `section_fiber`, `split_rational_support`, `canonical_of_divisor_forms`, `canonical_of_divisor`, `statement_iff_four_estimates`
+- The finite-field tests enumerate supports over three quadratic extensions, including the empty support and the two roots of a nonsplit quadratic.
 
 For a presentation of height $w$, the comparisons give a lower bound $w-a$
 for every admissible disc bound and a witness $w+b$. This proves the infimum
@@ -874,6 +984,19 @@ density differs from the unweighted mass in the Sharp Mordell specification.
 
 ---
 
+## Unconditional Cofinal Positivity & Prime-Power Crossing Equivalence for Weighted LCM Sums
+
+- **Context & Problem Solved:** In [`ArithmeticJets/LcmCrossings.lean`](../ArithmeticJets/LcmCrossings.lean), the prime-power crossing reduction `LcmCrossings.all_iff_crossings` assumed the cofinal positivity hypothesis `hcof : ∀ t : ℕ, 1 ≤ t → ∃ b ≥ t, 0 < LcmCrossings.slack b` whose analytic proof was sketched separately in [`docs/LcmCrossings.tex`](LcmCrossings.tex). In [`ArithmeticJets/LcmCrossingsCofinal.lean`](../ArithmeticJets/LcmCrossingsCofinal.lean), we formalize a 100% Zeta-free and measure-theory-free proof of Lemmas 3 and 4 and Theorem 1 of `docs/LcmCrossings.tex`, discharging `hcof` unconditionally. (Global positivity at all prime-power crossings—equivalent at $c = 1$ to the RH-scale weighted LCM inequality—remains open.)
+- **Mathematical Statement:** Let $`\mathrm{slack}(n) = \sum_{j=0}^{n-1}(2j+1)\log\mathrm{lcm}(1,\ldots,j) - \left(\frac{2}{3}n^3 - n^{5/2}\right)`$ and let `LcmCrossings.Crosses q` denote $`\psi(q-1) < q - \frac{5}{4}\sqrt{q} < \psi(q)`$.
+  1. **Elementary Chebyshev & Error Floor Bounds:** For every real $x \ge 1$, $`\psi(x) < 3x`$, $`F(x) = \sum_{1 \le n \le x}\Lambda(n)(1 - n^2/x^2) \le 2x`$, and $`E(x) = \frac{2}{3}x - F(x) \ge -\frac{4}{3}x`$.
+  2. **Finite-Window & Cofinal Positivity:** For every integer $N \ge 9$, there exists an integer $`b \in [N, 64N^2]`$ with $`\mathrm{slack}(b) > 0`$; consequently, for every integer $t \ge 1$, there exists $b \ge t$ with $`\mathrm{slack}(b) > 0`$.
+  3. **Explicit $< 64t^2$ Witness & Unconditional Crossing Equivalence:** Every failure $`\mathrm{slack}(t) \le 0`$ at $t \ge 1$ admits a prime-power crossing $`1 < q < 64t^2`$ with $`\mathrm{slack}(q) \le \mathrm{slack}(t)`$; hence, with zero extra hypotheses, $`\mathrm{slack}(n) > 0`$ for all $n \ge 1$ if and only if $`\mathrm{slack}(q) > 0`$ at every prime-power crossing $q > 1$.
+- **Proof Idea:** The potential $`H(y) = \frac{2}{3}(y-1) - \sum_{1 \le n \le y}\Lambda(n)\!\left(\log\frac{y}{n} - \frac{1}{2}(1 - \frac{n^2}{y^2})\right)`$ is everywhere $C^1$ on $(0, \infty)$ with classical derivative $H'(u) = E(u)/u$ even across integer nodes. Finite divisor grouping via $\sum_{d \mid k}\Lambda(d) = \log k$ cancels the alternating sum $`I(M) = \sum_{k=1}^M (H(\frac{2M}{2k-1}) - H(\frac{2M}{2k}))`$ against elementary Mean-Value-Theorem trapezoid sums, giving $`I(32N^2) \le N + \frac{51}{4}`$ for $N \ge 9$, whereas failure across $[N, 64N^2]$ forces $`I(32N^2) \ge \frac{248}{75}N + \frac{5}{6}`$ from the $k = 1$ window $[32N^2, 64N^2]$.
+- **Lean 4 Kernel Declarations:** `ArithmeticJets.LcmCrossingsCofinal.psi_lt_three_mul`, `ArithmeticJets.LcmCrossingsCofinal.weightedF_le_two_mul`, `ArithmeticJets.LcmCrossingsCofinal.neg_four_thirds_mul_le_errE`, `ArithmeticJets.LcmCrossingsCofinal.slack_eq_sq_mul_sqrt_sub_errE`, `ArithmeticJets.LcmCrossingsCofinal.hasDerivAt_altPotH`, `ArithmeticJets.LcmCrossingsCofinal.sum_phiPot_div_eq_psiLog`, `ArithmeticJets.LcmCrossingsCofinal.oddIntervalSum_eq_closed`, `ArithmeticJets.LcmCrossingsCofinal.oddIntervalSum_upper_linear`, `ArithmeticJets.LcmCrossingsCofinal.oddIntervalSum_lower_of_all_nonpos`, `ArithmeticJets.LcmCrossingsCofinal.exists_pos_slack_in_Icc`, `ArithmeticJets.LcmCrossingsCofinal.cofinal_pos_slack`, `ArithmeticJets.LcmCrossingsCofinal.unconditional_failure_witness_lt_64_sq`, `ArithmeticJets.LcmCrossingsCofinal.all_pos_slack_iff_crossings_unconditional`
+- **Executable CI Verification:** [`scripts/verify_lcm_crossings_cofinal.py`](../scripts/verify_lcm_crossings_cofinal.py) (invoked by [`scripts/verify_achievements.py`](../scripts/verify_achievements.py))
+
+---
+
 ## Extended RH over the rational field
 
 The rational-field clause of the extended Riemann hypothesis is equivalent to
@@ -917,33 +1040,6 @@ irreducible actions remains open.
 
 - **Lean 4 Kernel Declarations:** `split_eulerFactor`, `entireFactors_of_split`, `entireFactors_zero`, `entireFactors_of_no_fixed`, `artin_iff_no_fixed`
 - The [CI replay](../scripts/verify_achievements.py) checks the sign-twisted permutation representation of $S_3$ on the sign line and sum-zero plane for every cyclic inertia generator and every normalizing lift.
-
----
-
-## Artin factors of permutation representations
-
-Let $X$ be a finite Galois set and $I$ the inertia group at a prime above a finite
-place. For the permutation representation on complex functions on $X$, every local
-factor in the supplied Artin statement has the form
-
-$$
-P(z)=\prod_C (1-z^{|C|}),
-$$
-
-where $C$ ranges over the cycles of arithmetic Frobenius on the set of $I$-orbits
-in $X$. Each fixed orbit contributes $1-z$. The empty set gives the constant one.
-This includes ramified places. Identifying the cycles with primes of an intermediate
-field is a separate arithmetic step.
-
-[The determinant proof](../ArithmeticJets/ArtinCycles.lean) splits the matrix into
-blocks using any labels that distinguish exactly the cycles. On a nonsingleton cycle,
-a nonzero term in the determinant expansion must use either every diagonal entry or
-every cyclic shift. [The application](../ArithmeticJets/ArtinOrbits.lean) identifies
-invariant functions with functions on the orbit set and transports the given
-Frobenius restriction along this equivalence.
-
-- **Lean 4 Kernel Declarations:** `det_single`, `det_by_orbits`, `det_perm_action`, `det_cycle_product`, `det_orbit_action`, `IsEulerFactor.permutation`
-- The [CI replay](../scripts/verify_achievements.py) compares restricted determinants with cycle products for every cyclic inertia generator and normalizing permutation on up to five letters.
 
 ---
 
@@ -1048,8 +1144,13 @@ a finite prime $v$ of $K$, with inertia group $I$ and decomposition group $D$.
 The Frobenius cycles on the set of $I$-orbits in $G/H$ are in bijection with
 the primes of $M$ above $v$. This holds even when $v$ ramifies or $M/K$ is not Galois.
 
-[ArtinPrimes.lean](../ArithmeticJets/ArtinPrimes.lean) sends $gH$ to the contraction
-of $g^{-1}Q$ to $M$. Transitivity on primes over the same base prime proves
+Write $[x]$ for the $I$-orbit of $x \in G/H$. For a Frobenius lift $\sigma \in D$,
+[ArtinPrimes.lean](../ArithmeticJets/ArtinPrimes.lean) takes as input a permutation
+$\tau$ of the inertia orbits satisfying $\tau([x]) = [\sigma x]$ for every $x$.
+This action is well defined because $\sigma$ normalizes $I$.
+
+The proof sends $gH$ to the contraction of $g^{-1}Q$ to $M$.
+Transitivity on primes over the same base prime proves
 surjectivity and identifies each fiber with a single $D$-orbit. On residue fields,
 Frobenius generates the finite Galois group. Its lift therefore generates $D$ modulo
 $I$, giving the cycle description. Each cycle has length $f(P/v)$ for its corresponding prime $P$ of $M$.
@@ -1070,6 +1171,33 @@ index by cancelling $f(R/P)$ from $f(R/v)=f(R/P)f(P/v)$.
 For a Galois extension of number fields and a complex representation of its Galois group, [ArtinFactors.lean](../ArithmeticJets/ArtinFactors.lean) shows that an arithmetic Frobenius at a prime above any finite place stabilizes that prime, hence normalizes inertia and acts on the inertia-fixed subspace. The determinant of $1 - z\,\mathrm{Frob}$ on this subspace is a local Euler factor at every finite place, ramified places included. This proves the local existence clause of the Artin holomorphy statement.
 
 - **Lean 4 Kernel Declarations:** `map_inertiaInvariants`, `exists_eulerFactor`
+
+---
+
+## Artin factors of permutation representations
+
+Let $X$ be a finite Galois set and $I$ the inertia group at a prime above a finite
+place. For the permutation representation on complex functions on $X$, every local
+factor in the supplied Artin statement has the form
+
+$$
+P(z)=\prod_C (1-z^{|C|}),
+$$
+
+where $C$ ranges over the cycles of arithmetic Frobenius on the set of $I$-orbits
+in $X$. Each fixed orbit contributes $1-z$. The empty set gives the constant one.
+This includes ramified places. Identifying the cycles with primes of an intermediate
+field is a separate arithmetic step.
+
+[The determinant proof](../ArithmeticJets/ArtinCycles.lean) splits the matrix into
+blocks using any labels that distinguish exactly the cycles. On a nonsingleton cycle,
+a nonzero term in the determinant expansion must use either every diagonal entry or
+every cyclic shift. [The application](../ArithmeticJets/ArtinOrbits.lean) identifies
+invariant functions with functions on the orbit set and transports the given
+Frobenius restriction along this equivalence.
+
+- **Lean 4 Kernel Declarations:** `det_single`, `det_by_orbits`, `det_perm_action`, `det_cycle_product`, `det_orbit_action`, `IsEulerFactor.permutation`
+- The [CI replay](../scripts/verify_achievements.py) compares restricted determinants with cycle products for every cyclic inertia generator and normalizing permutation on up to five letters.
 
 ---
 
@@ -1218,6 +1346,23 @@ In [MordellAndLangDeductions.lean](../ArithmeticJets/MordellAndLangDeductions.le
 - **Uniform Bombieri–Lang Point-Counting Deduction & 3-to-2 Reduction (`lang_imp_count`, `uniformBombieriLang_statement_iff`):** For each piece $`Z \in \mathcal{Z}`$ in `Lang`, `vanishingIdeal_isPrime` proves that `Irred X Z` makes the vanishing ideal $`I(Z) \subset k[X_1, \dots, X_N]`$ prime, while `closed_subset` gives $`Z \subseteq X`$. Passing to $`L = \mathrm{Frac}(k[X_1, \dots, X_N] / I(Z))`$ and coordinate images $`\xi_i`$, $`Z \subseteq X`$ ensures $`\xi`$ annihilates $`I(X)`$, so `Count`'s general-type premise supplies `GeneralType k (adjoin k (Set.range ξ))`; `subsingleton_of_irred_not_dominates` then tests `∀ e, ¬ Dominates e Z` at $`e = N`$ ($`a_i = X_i`$, $`b = 1`$) to force `adjoin k (Set.range ξ) = ⊥`, making every coordinate constant on $`Z`$ (`Z.Subsingleton`). Covering `points K X ⊆ ⋃₀ 𝒵` then gives `(points K X).encard ≤ 𝒵.encard ≤ B`, proving `Lang → Count` unconditionally and reducing `UniformBombieriLang.Statement` from three conjuncts to `Uniform ∧ Lang`.
 - **Lean 4 Kernel Declarations:** `statement_imp_jointStatement`, `plane_imp_mordellPlaneCurves`, `effectiveMordell_imp_joint_and_planeCurves`, `ack_eleven_le_degreeBound`, `uniformMordellCountSharp_count_imp_uniformMordellCount`, `statement_imp_uniformMordellCount`, `vanishingIdeal`, `vanishingIdeal_isPrime`, `subsingleton_of_irred_not_dominates`, `lang_imp_count`, `uniformBombieriLang_statement_iff`
 - **Executable CI Verification:** [`scripts/verify_mordell_and_lang.py`](../scripts/verify_mordell_and_lang.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
+## Common factors in proportional collisions
+
+Let $n\ge 3$ be odd. Suppose integers satisfy $a^n-c^n=3(d^n-b^n)$, $a-c=3(d-b)$ and $d\ne b$. Then
+
+$$
+\gcd(a,c)=\gcd(b,d).
+$$
+
+The [proof](../ArithmeticJets/FueterCoprime.lean) cancels the linear factors, leaving two equal geometric sums of degree $n-1$. In a primitive solution a prime dividing both endpoints of one pair divides the other gap. At the coefficient prime three, use the power equation modulo nine. The first sum on a divisible pair contains a factor $p^{n-1}$, whereas lifting the exponent on the other pair permits only the prime part of $n$. Thus both gcds are one. Dividing out common prime factors proves equality for arbitrary scaling.
+
+When the endpoint maxima $H$ and $D$ are consecutive, $d-b$ is relatively prime to both. Indeed, a common divisor with either maximum divides both endpoints of that pair, hence both maxima by the gcd identity. It therefore divides one. The gap is odd, so the center bound gives $|d-b|\ge 3$. This applies in particular at a prime exponent $q\ge 5$ when all four coordinates have absolute value at most $q$.
+
+- **Lean 4 Kernel Declarations:** `first_pair_prime_gap`, `proportional_geom_eq`, `common_pow_dvd_geom`, `not_pow_dvd_geom_sum`, `proportional_coprime`, `proportional_gcd_eq`, `dvd_max_of_gap`, `consecutive_gap_unit`, `consecutive_gap_odd`, `small_height_gap_odd`
+- The function `verify_proportional_centers` checks both gcds on all 81 cubic examples, including 36 primitive solutions and four with consecutive maxima. It also checks geometric-sum divisibility for odd composite exponents.
 
 ---
 
