@@ -102,6 +102,32 @@ def verify_fueter_collisions() -> None:
     print(f"Fueter–Pólya height checks passed, including {cubic} primitive cubic collisions.")
 
 
+def verify_quadratic_counts() -> None:
+    primes = sieve_primes(512)
+    # A signed squarefree radicand r gives discriminant r or 4r.
+    by_support = {}
+    for r in range(-256, 257):
+        if r in (0, 1) or any(r % (p * p) == 0 for p in primes):
+            continue
+        disc = r if r % 4 == 1 else 4 * r
+        support = frozenset(p for p in primes if disc % p == 0)
+        odd = frozenset(p for p in support if r % p == 0)
+        assert abs(r) == math.prod(odd) and disc // r in (1, 4)
+        code = (disc < 0, odd)
+        assert code not in by_support
+        by_support[code] = support
+    for m in range(1, 257):
+        primes_m = {p for p in primes if m % p == 0}
+        count = sum(s <= primes_m for s in by_support.values())
+        assert count <= 2 * 2**len(primes_m)
+        if m in (1, 2, 6):
+            assert count == {1: 0, 2: 3, 6: 7}[m]
+        for g in range(9):
+            large = {p for p in primes_m if p >= 2**(g + 1)}
+            assert (2**len(large))**(g + 1) <= math.prod(large) <= m
+    print("Signed quadratic discriminants and prime cutoffs verified")
+
+
 def verify_discriminant_rank_loss() -> None:
     """Check tame and wild examples by computing the image of the trace matrix modulo p."""
     from itertools import product
@@ -125,6 +151,31 @@ def verify_discriminant_rank_loss() -> None:
         det = (a * d - b * c) * (gram[0][0] if n == 3 else 1)
         assert det != 0 and det % p**expected_corank == 0
     print("Trace rank and discriminant divisibility verified at 2, 3 and 5")
+
+
+def verify_discriminant_transfer() -> None:
+    from itertools import product
+
+    for d in range(7):
+        b = 2 * d**2 + 1
+        for g in range(6):
+            e = 2 * (g + 1)
+            h = b * e - 1
+            u = 2**((d + 4)**4) * (h + 1)**6
+            assert b * (e + 1) <= u < 2**(7 * (d + 4)**4) * (g + 1)**6
+            assert Fraction(b - 1, h + 1) + Fraction(1, e) <= Fraction(1, g + 1)
+
+    for m in (1, 2, 12, 72, 210, 2 * 7 * 11 * 83):
+        primes = [p for p in sieve_primes(84) if m % p == 0]
+        for b in (1, 2, 3, 9):
+            patterns = {math.prod(p**k for p, k in zip(primes, ks))
+                        for ks in product(range(b), repeat=len(primes))}
+            assert len(patterns) == b**len(primes)
+            assert all(x > 0 and m**(b - 1) % x == 0 for x in patterns)
+            for e in (2, 4):
+                small = sum(p < b**e for p in primes)
+                assert small <= b**e and (b**(len(primes) - small))**e <= m
+    print("Discriminant patterns, exponent budget and tower inputs verified.")
 
 
 def verify_ramification_finiteness() -> None:
@@ -725,6 +776,48 @@ def verify_achievement_6_lcm_erh_and_decoder() -> None:
     )
 
 
+def verify_proportional_centers() -> None:
+    """Check strict convexity, the telescoping sum, and both endpoint orientations."""
+    for n in (3, 5, 7, 9, 15):
+        for t in range(1, 10):
+            def gap(x):
+                return (x+t)**n - (x-t)**n
+            for x in range(-30, 31):
+                total = gap(x-2*t) + gap(x) + gap(x+2*t)
+                assert total == (x+3*t)**n - (x-3*t)**n
+                assert gap(x) == gap(-x)
+                assert 3*gap(x) < total < 3*gap(abs(x)+2*t)
+
+    hits = set()
+    for t in range(1, 21):
+        for c in range(-60, 61):
+            a = c + 3*t
+            for b in range(-60, 61):
+                d = b + t
+                if a**3 - c**3 != 3*(d**3 - b**3):
+                    continue
+                hits.add((a, b, c, d))
+                for u, v, w, z in ((a, b, c, d), (c, d, a, b)):
+                    assert u-w == 3*(z-v)
+                    delta = abs(z+v) - abs(u+w)
+                    assert 0 < delta < 2*abs(z-v) and delta % 2 == 0
+                    assert abs(z-v) >= 2
+                    m, r = max(abs(u), abs(w)), max(abs(v), abs(z))
+                    assert r < m and m**3 < 3*r**3
+    assert (5, 1, -4, 4) in hits and len(hits) == 81
+    feasible = set()
+    for q in range(5, 98):
+        if any(q % k == 0 for k in range(2, math.isqrt(q) + 1)):
+            continue
+        for m in range(2, q + 1):
+            for r in range(1, m):
+                if m**q < 3*r**q:
+                    feasible.add((q, m, r))
+                    assert m == r + 1 and q < m*math.log(3)
+    assert (7, 7, 6) in feasible
+    print("Center and height inequalities checked on 81 cubic collisions in both orientations.")
+
+
 def verify_achievement_7_carlson_griffiths() -> None:
     def f_cg_prim(eps: float) -> float:
         return 1.0 - 1.0 / (1.0 - math.log(eps))
@@ -924,6 +1017,21 @@ def verify_dedekind_sieve() -> None:
     print("Dedekind sieve verified at ramified, split and inert Gaussian primes.")
 
 
+def verify_three_point_bound() -> None:
+    """Square the local inequality and check it using rational points of the unit circle."""
+    for q in (2, 3, 5, 9, 25, 49):
+        a = Fraction(1, q**2)
+        # Real parts of (1 + it)/(1 - it), t = j/6, together with the point at infinity.
+        phases = [Fraction(36 - j*j, 36 + j*j) for j in range(25)]
+        for c in phases + [Fraction(-1)]:
+            d1 = 1 - 2*a*c + a*a
+            d2 = 1 - 2*a*(2*c*c - 1) + a*a
+            squared = (1 - a)**6 * d1**4 * d2
+            if not 0 < squared <= 1:
+                raise AssertionError((q, c, squared))
+    print("Three-point Euler inequality verified at exact rational phases.")
+
+
 def verify_kummer_ratios() -> None:
     # Nonzero elements of F9 are powers of a generator of order 8.
     # F3* has exponents 0 and 4. Frobenius sends exponent i to 3i.
@@ -1085,7 +1193,9 @@ def verify_issue2_simultaneous_minima() -> None:
 
 def main() -> int:
     verify_fueter_collisions()
+    verify_quadratic_counts()
     verify_discriminant_rank_loss()
+    verify_discriminant_transfer()
     verify_ramification_finiteness()
     verify_achievement_1_arakelov()
     verify_achievement_2_q101_and_gassmann()
@@ -1099,11 +1209,13 @@ def main() -> int:
     verify_achievement_5_variational_and_subseq_gap()
     verify_three_gaps()
     verify_achievement_6_lcm_erh_and_decoder()
+    verify_proportional_centers()
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
     verify_explicit_hermite()
     verify_artin_factors()
     verify_dedekind_sieve()
+    verify_three_point_bound()
     verify_kummer_ratios()
     verify_kummer_ramification()
     verify_field_count_reductions()
