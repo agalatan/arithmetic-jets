@@ -45,6 +45,7 @@ import re
 import sys
 
 from verify_order_two import verify_order_two
+from verify_interpolation import verify_interpolation
 from verify_height_field import verify_height_field
 from verify_root_height import verify_root_height
 from verify_root_degree import verify_root_degree
@@ -2564,6 +2565,7 @@ def main() -> int:
         raise SystemExit(1)
     verify_sampled_and_sumproduct_main()
     verify_three_point_bound()
+    verify_interpolation()
     from verify_mordell_and_lang import main as verify_mordell_and_lang_main
     if verify_mordell_and_lang_main() != 0:
         raise SystemExit(1)

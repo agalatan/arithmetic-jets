@@ -92,6 +92,8 @@ public import ArithmeticJets.SharpMordell.LineRange
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import ArithmeticJets.SharpMordell.PairedBounds
 public import ArithmeticJets.RationalAbc
+public import ArithmeticJets.Interpolation.Minimum
+public import ArithmeticJets.Interpolation.Wronskian
 public import ArithmeticJets.DifferenceHeight.Anchored
 public import ArithmeticJets.DifferenceHeight.BaseChange
 public import ArithmeticJets.DifferenceHeight.Gap

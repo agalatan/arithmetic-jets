@@ -15,8 +15,36 @@ This document records the main mathematical results in the manuscript and topic 
 | **7** | Carlson–Griffiths / Poincaré pluricanonical capacity: eliminating the $-\frac{1}{2}\log\log c$ puncture loss with uniform $O(1)$ archimedean evaluation | §7, Thm. 7.2 | `cgRadialPrimitive`, `unweightedRadialPrimitive`, `cgRadialPrimitive_hasDerivAt`, `unweightedRadialPrimitive_hasDerivAt`, `carlson_griffiths_uniform_bound`, `unweighted_puncture_diverges` | `verify_achievement_7_carlson_griffiths` |
 | **8** | Smith-form & flag-truncated Cartan–Wronskian hierarchy, two-parameter Cauchy–Mirimanoff exact equality ($`\gamma_{d,N}`$), & unconditional $\mathbb{Q}$-rational points on $Y^3 = 27XZ(X+Y+Z)$ | §8, Thm. 8.1 | `exceptional_cubic_parametrization`, `exceptional_cubic_outside_boundary`, `cauchy_mirimanoff_poly_roots`, `cauchy_mirimanoff_flag_exact_and_slack`, `min_supermodular`, `flag_truncated_rearrangement_le`, `flag_truncated_le_cartan_untruncated` | `verify_achievement_8_cauchy_mirimanoff_and_cubic` |
 | **9** | Skolem positivity and exact multiplicity after sampling | [Lean module](../ArithmeticJets/SkolemPositivity.lean) | `statement_iff`, `classFormHankel`, `sign_of_dets` | `verify_skolem` |
+| **10** | Smith factors of finite jet quotients and a sharp minimum on consecutive sites | [Interpolation](Interpolation.pdf) | `Interpolation.smith`, `Interpolation.grid_embedding`, `Interpolation.alpoge_iff_diameter` | `verify_interpolation` |
 
 ---
+
+## Interpolation on arbitrary finite sets of integers
+
+Fix a finite set $A$ of integers and $m\ge 0$. Let $J_m(A)$ consist of assignments for which congruence of two sites modulo $p^{m+k}$ implies congruence of the two values modulo $p^k$, for every prime $p$ and $k\ge 0$. Every such assignment extends to all integers by successive applications of the Chinese remainder theorem. At $m=1$ these are precisely the restrictions of global jets up to an additive constant.
+
+**Classification.** The finite group $H_m(A)=J_m(A)/\mathbb Z[X]|_A$ measures failure of integral polynomial interpolation. For each prime dividing a gap, start with the empty set $B$ and repeatedly select an unused $x$ minimizing
+
+$$
+e_p(B,x)=\sum_{b\in B} v_p(x-b)-\max_{b\in B}\max(0,v_p(x-b)-m).
+$$
+
+The empty maximum is zero. Record the cost and insert $x$ into $B$. Each run gives sorted exponents for the cyclic factors of the $p$-primary component. Different primes may use different orders. The proof divides the Newton product by $p^{e_p(B,x)}$, checks congruences even between two unused sites, and splits off a cyclic summand at each step. For example, at order one the sets $\{0,1,2,8,18\}$ and $\{0,1,2,9,17\}$ give nontrivial invariant factors $(2,12,14280)$ and $(2,6,28560)$. Both groups have order $342720$.
+
+**Sharp minimum and largest factor.** The obstruction group on $n$ consecutive integers embeds into $H_m(A)$ whenever $n\le\lvert A\rvert$. Its exponents at $p$ are $v_p(j!)-\max(0,\lfloor\log_p j\rfloor-m)$ for $1\le j<n$, with zero at $j=0$. Monicity and degree separate the normalized grid columns after restriction to arbitrary sites. The least positive multiplier $M_m(A)$ making every assignment interpolable is the group exponent. Its valuation is exactly $\max_{x\in A} e_p(A\setminus\{x\},x)$.
+
+**Three sites and rational abc.** For $a+b=c$ with $a,b>0$, write $g=\gcd(a,b)$ and $R=\mathrm{rad}(abc)$. On $\{0,a,c\}$ the first-order factors are $\mathrm{rad}(g)$ and $gR$. When $g=1$, the centered Wronskian divided by $abc/R$ modulo $R$ identifies the class of each assignment. For $n\ge 0$, let $K_n$ be three iterations of $x\mapsto 2^x$ starting at $12n+90$. Alpöge's archived rational abc statement is equivalent to
+
+$$
+\mathrm{diam}(A)\le K_n M_1(A)^{1+1/(n+1)}
+\qquad(\lvert A\rvert\ge 3,\ n\ge 0).
+$$
+
+The forward implication uses the extreme sites and one interior site, then divisibility of multipliers under inclusion. Primitive triples give the converse. The uniform estimate remains open.
+
+**Lean 4 Kernel Declarations:** `Interpolation.smith`, `Interpolation.primary_smith`, `Interpolation.global_jet_iff`, `Interpolation.extend_integers`, `Interpolation.multiplier_val`, `Interpolation.grid_smith`, `Interpolation.grid_embedding`, `Interpolation.triple_smith`, `Interpolation.wronskian_coordinate`, `Interpolation.alpoge_iff_diameter`
+
+[Proof and examples](Interpolation.pdf) · [Lean modules](../ArithmeticJets/Interpolation/) · [Independent check](../scripts/verify_interpolation.py). The function `verify_interpolation` computes a jet basis by generalized CRT, expresses monomials in that basis and compares the gcds of minors with the predicted Smith factors.
 
 ## From fixed discriminants to prescribed ramification
 
