@@ -274,7 +274,18 @@ $$
 
 The congruence holds because the powers of the even endpoints vanish modulo $2^q$. More generally, for odd $n$ any two odd pairs satisfying this congruence at exponent $n$ have determinant divisible by $2^n$. This follows by lifting the difference of the two $n$-th powers of the cross products. In a box of radius $B$ with $2B^2<2^n$, their determinant must vanish, so their rational ratios agree.
 
-The Python check `verify_dyadic_endpoints` tests every prime from 5 through 1000. Taking $s>0$ by simultaneous negation, only $(q,r,s)=(5,-1,5)$ and $(11,7,5)$ survive the congruence and the bounds $|r|,|s|\le q$. Neither satisfies the remaining conditions for any even $u,v$. Lean proves injectivity in these two exceptional boxes directly. The larger finite sweep is computational. The unbounded rational problem remains open.
+The Python check `verify_dyadic_endpoints` tests every prime from 5 through 1000. Taking $s>0$ by simultaneous negation, only $(q,r,s)=(5,-1,5)$ and $(11,7,5)$ survive the congruence and the bounds $|r|,|s|\le q$. Neither satisfies the remaining conditions for any even $u,v$. Lean proves injectivity in these two exceptional boxes directly. [Lean now proves injectivity](../ArithmeticJets/FueterBoxCertificates.lean) for **every prime from 5 through 1000** on the full signed box of radius $q$. The unbounded rational problem remains open.
+
+For each odd exponent from 13 through 999, the Lean kernel checks a triple $(k,U,V)$ of positive integers. The two odd numbers $U,V$ are coprime and satisfy
+
+$$
+k \le q,\qquad U>q,\qquad q(U+V)<2^k,\qquad 2^k \mid U^q-3V^q.
+$$
+
+At prime exponents, the odd endpoints above then give $2^k \mid rV-Us$. The strict size bound makes the determinant zero, so $U$ divides the nonzero integer $r$ despite $|r|\le q<U$. For example, $(k,U,V)=(10,31,37)$ works at $q=13$, with determinant bound $884<1024$. At seven the signed ratio $-9/5$ gives a direct contradiction, and the two earlier exceptional boxes cover five and eleven. Only the certificate checks extend to composite exponents in this interval.
+
+- **Lean 4 Kernel Declarations:** `short_odd_ratio_dvd`, `boxCert_sound`, `boxRows_sound`, `short_determinant_impossible`, `separates_box_of_cert`, `separates_box_seven`, `small_box_witness`, `separates_box_thousand`
+- The function `verify_box_certificates` regenerates all 494 rows independently and compares them with the Lean data.
 
 - **Lean 4 Kernel Declarations:** `odd_gap_endpoint`, `odd_collision_residue`, `odd_ratio_dvd`, `odd_ratio_eq`, `odd_small_gap`, `signed_endpoint_order`, `small_height_dyadic`, `eleven_endpoint_exclusion`, `separates_box_five`, `separates_box_eleven`
 

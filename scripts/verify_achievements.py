@@ -769,6 +769,26 @@ def verify_minimal_exponents() -> None:
             assert 15 in minimal and 11 in minimal and 33 not in minimal
 
 
+def verify_box_certificates() -> None:
+    """Regenerate the short ratios. Lean checks the table without the search."""
+    def witness(q):
+        for k in range(4, min(30, q + 1)):
+            modulus = 1 << k
+            root = pow(3, pow(q, -1, modulus // 2), modulus)
+            for v in range(1, min(modulus // q, 10*q + 1), 2):
+                u = root * v % modulus
+                if q*(u + v) < modulus and q < u and math.gcd(u, v) == 1:
+                    assert u % 2 == 1 and pow(u, q, modulus) == 3*pow(v, q, modulus) % modulus
+                    return k, u, v
+        raise AssertionError(f"No short ratio for {q}")
+
+    source = (ROOT / "ArithmeticJets" / "FueterBoxCertificates.lean").read_text(encoding="utf-8")
+    table = source.split("def boxWitnesses ", 1)[1].split("]", 1)[0]
+    rows = [tuple(map(int, row)) for row in re.findall(r"\((\d+), (\d+), (\d+)\)", table)]
+    assert rows == [witness(q) for q in range(13, 1000, 2)]
+    assert (-9**7 - 3*5**7) % 128 == 0 and 7*(9 + 5) < 128
+
+
 def verify_achievement_5_variational_and_subseq_gap() -> None:
     def phi(k_ord: int, x: float) -> float:
         return 2.0 * x + (8.0 * x) / (k_ord * (x * x - 1.0))
@@ -1639,6 +1659,7 @@ def main() -> int:
     verify_fueter_values()
     verify_dyadic_endpoints()
     verify_minimal_exponents()
+    verify_box_certificates()
     verify_achievement_5_variational_and_subseq_gap()
     verify_three_gaps()
     verify_achievement_6_lcm_erh_and_decoder()

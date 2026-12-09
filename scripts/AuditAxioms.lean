@@ -624,8 +624,14 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.explicit_iff_box
 
 -- Short witnesses for the signed prime boxes
+#print axioms ArithmeticJets.FueterPolya.short_odd_ratio_dvd
 #print axioms ArithmeticJets.FueterPolya.boxCert_sound
 #print axioms ArithmeticJets.FueterPolya.boxRows_sound
+#print axioms ArithmeticJets.FueterPolya.short_determinant_impossible
+#print axioms ArithmeticJets.FueterPolya.separates_box_of_cert
+#print axioms ArithmeticJets.FueterPolya.separates_box_seven
+#print axioms ArithmeticJets.FueterPolya.small_box_witness
+#print axioms ArithmeticJets.FueterPolya.separates_box_thousand
 
 -- Local flag costs and path inequalities
 #print axioms ArithmeticJets.Flags.weight_multiples
