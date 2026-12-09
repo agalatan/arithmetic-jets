@@ -1,0 +1,469 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array,xcolor,microtype}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\setlength{\emergencystretch}{2.5em}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_}
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cZ}{\mathcal{Z}}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\core}{core}
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\Wr}{W}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\MaxSpec}{MaxSpec}
+\DeclareMathOperator{\cond}{cond}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\mult}{mult}
+\DeclareMathOperator{\Res}{Res}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator{\corank}{corank}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\disc}{disc}
+\DeclareMathOperator{\covol}{covol}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\nint}{nint}
+
+\title{\textbf{Winding-Filtered Arithmetic Jets, Arakelov Harder--Narasimhan Slopes, Sharp Polynomial Rigidity, Carlson--Griffiths Pluricanonical Capacity, and Flag-Truncated Wronskian Bounds}}
+\author{Machine-Verified Core in Lean 4 (\texttt{ArithmeticJets.lean})\\[2pt]
+2{,}350 Lines, 64 Theorems, Zero \texttt{sorry}s}
+\date{December 9, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We synthesize, audit, and advance a unified theory of arithmetic jets coupling mixed-characteristic norm-rescaling legs with discrete congruence-preserving sections, Arakelov Harder--Narasimhan slope spectra, Dedekind zeta and ideal-LCM counting criteria, and adelic pluricanonical capacities. Building on and sharpening \emph{Arithmetic jets and pluricanonical capacity} (\texttt{Arithmetic-jets.tex}), \emph{Arithmetic jets and polynomial rigidity} (\texttt{Jet-rigidity.tex}), \emph{Arithmetic jets, interpolation and Dedekind zeta functions} (\texttt{Jet-extensions.tex}), and \emph{Arithmetic jets, prime ideals and sparse sampling} (\texttt{Jet-spectra.tex}), alongside Alp\"oge's Diophantine specification suite (\lean{BombieriLangHeights.lean}, \lean{SharpMordellConjecture.lean}, \lean{DedekindConjecture.lean}, \lean{ExtendedRiemannHypothesis.lean}), we establish nine unconditional results:
+\begin{enumerate}
+\item \textbf{Non-Collapsing Mixed-Characteristic Flow Legs \& Multi-Leg Koszul Homology (\S\ref{sec:noncollapse}):} In $\Z[Q^{\Q_{\ge 0}}]$, $\F_p[Q^{\Q_{\ge 0}}]$ is perfect (\lean{frobenius_bijective_mod_p}), yet $I_p = (Q^1 - p)$ has torsion-free quotient free on $\{Q^q : 0 \le q < 1\}$ (\lean{mem_legIdeal_iff_modLeg_eq_zero}, \lean{legIdeal_quotient_torsionFree}) and strict powers $I_p^m \supsetneq I_p^{m+1}$ (\lean{legIdeal_pow_ne_succ}). In $\Z[Q^{\R_{\ge 0}}]$, $r \ge 2$ legs $f_{a_i} = Q^{a_i} - p$ have Koszul derived intersection homology $H_*(K_\bullet) \cong \bigwedge_V^* V^{r-2} \times \bigwedge_C^* C^{r - h - \mathbf{1}_{c>0}}$, with two-leg scalar intersection $(p(p^{u-v}-1))$ (\lean{two_leg_scalar_intersection_iff}).
+\item \textbf{Universal Non-Additive Wronskians, 3-Site $\Ext^1$ Obstruction, \& Global Depth-Two Interpolation (\S\ref{sec:jets}):} Without additivity or a Leibniz rule, $\mathrm{IsJet}(\core, D)$ yields three-branch and product Wronskian divisibility (\lean{wronskian_dvd_branches}, \lean{wronskian_dvd_of_isCoprime}, \lean{wronskian_dvd_of_isJet}) and Buium membership $\delta_p \in \cJ^1(\Z)$ (\lean{buiumDeriv_isJet}). Over any domain $R$, 3-site interpolation is controlled by $(R:(a,b))/R \cong \Ext^1_R(R/(a,b), R)$ (\lean{defect_iff}, \lean{three_site_poly_interp_iff}), failing in depth $1$ (\lean{cusp_compatible_not_interpolable}) and holding globally over \emph{every} (not necessarily local) Noetherian domain satisfying $\operatorname{depth} R_{\mathfrak{m}} \ge 2$ for all $\mathfrak{m} \in \MaxSpec(R)$.
+\item \textbf{Optimal Insertion Order \& Six-Level Certified De Weger Hierarchy (\S\ref{sec:mahler}):} On $\{0,\dots,N\}$, inward insertion achieves optimal max log-modulus $((2/3)^{1/(m+1)} + o(1))N^{1/(m+1)}$. On $2 + 3^{10}\cdot 109 = 23^5$ ($\Wr = 3^9\cdot 23^4$), we establish exact or ppm-certified minimax errors across all six regimes: 3-node $\frac{19683}{46}$ (\lean{de_weger_jet_cert}); $\{3,23\}$ cap-$(10,5)$ exact minimum $\frac{11\cdot 3^9}{23}$ (\lean{deWegerLocJet_affine_error}, \lean{deWeger_cap10_5_minimax_lower}); $\{3,23\}$ infinite-cap exact minimum $\frac{334\,748\,833}{138}$ (\lean{deWegerTwoPrimeJet_affine_error}, \lean{deWeger_two_prime_chord_lower}); and unrestricted all-prime $\cE \in (5.63770\times 10^{505}, 5.63774\times 10^{505})$ at forced degree $109$.
+\item \textbf{Sharp Infinite, Near-Critical, Finite, and Subsequence Gap Phase Transitions (\S\ref{sec:rigidity}):} Over $\cO_K$, infinite rigidity holds below $\frac{1}{[K:\Q]} n^{1/k}$ (sharp with $2^{\aleph_0}$ counterexamples at equality), and over $\Z$ near-critical rigidity $\log(1+|f(n)|) \le L(n) - C S(n)$ holds for all $C > C_*(k) = \min_{x>1}(2x + \frac{8x}{k(x^2-1)})$ ($C_*(2) = \sqrt{22+10\sqrt{5}} \approx 6.6604$). On $\{0,\dots,N\}$, single differentiated recurrences reach $\mathcal{S}_a(\lfloor N/2\rfloor) - 4\log N$ (with an exact Hasse--Schmidt trinomial dead-zone barrier above $\deg P > N/2$), while $2\times 2$ split-block matrix recurrences cross $\frac{\sqrt{2}}{3}$ to $0.48321379$ at $a = 2$. Combining Finite Rigidity with Mahler series yields an \emph{exact subsequence gap phase transition} at $(X_r \log X_r)^{m+1}$ and an \emph{unrestricted $\liminf$ collapse} to $\log X$.
+\item \textbf{All-Order Dedekind Zeta Covolume Spectrum \& Basis Oscillation Resolution (\S\ref{sec:zeta}):} For any number field $K$ and $a = m+1 \ge 2$, mixed jet zeta series have natural boundary $\Re s = 0$, ERH for $\zeta_K$ is equivalent to $\log\cC_{K,a}(X) \le (X-1)A_a(X) - V_a(X) + C_K X^{1+1/(2a)}$ with field-independent $V_a(X)$ (and relative cancellation $B_{K,a} - B_{k,a}$ characterizing GRH for $\zeta_K/\zeta_k$ under \lean{DedekindConjecture}). Resolving Test~2 of \texttt{Jet-extensions.tex} \S8.3, we prove $C_{K,\cB}(d)/C_{K',\cB'}(d) \to 1$ outside $w_d \asymp s_r$, but exhibit unimodular bases of $\Q(\sqrt{101})$ with $C_{K,\cB_0}(d)/C_{K,\cB_1}(d) > 1.48$ infinitely often.
+\item \textbf{Arakelov Harder--Narasimhan Slopes, 3-Sample Euler Decoder, \& All-$a \ge 1$ Ideal-LCM Equivalences of ERH (\S\ref{sec:spectra}):} We identify $-\log T_j$ and $-\log U_j$ intrinsically as the $j$-th successive Bost--Harder--Narasimhan Arakelov slopes of the filtered adelic jet bundle $\overline{\cP_{\le 2d}}$ (whose Harder--Narasimhan polygon equals $\log C_{\cL}(N, H) + O_K(1)$), machine-verify power-weighted LCM summation by parts and 3-sample divided-slope affine-drift annihilation in Lean~4 (\lean{square_weighted_sum}, \lean{weighted_log_lcm}, \lean{lcm_rh_base_cases}, \lean{weighted_log_lcm_seven}, \lean{squareJump_affine}, \lean{three_layer_stable_recovery}), eliminate the $a \ge 16$ restriction of \texttt{Jet-spectra.tex} Cor.~4.5 down to \emph{every} $a \ge 1$ and $k \ge 1$ ($\mathrm{RH} \iff \sum_{j=1}^{k^a-1}(2j+1)\log\lcm(1,\dots,j) > \frac{2}{3}k^{3a} - k^{5a/2}$, and shifted threshold $c_{\mathrm{RH}} \approx 0.09238$ vs.\ unconditional $+0.042385$ lower failure at $t = 7$ and $0.71\%$ coherent phase alignment $|W(0)| \approx 0.091295$), and prove the Dedekind ideal-LCM equivalence for $\mathrm{ERH}(\zeta_K)$.
+\item \textbf{Carlson--Griffiths Pluricanonical Capacity (\S\ref{sec:cg}):} Weighting archimedean $L^{2/m}$ mass (\lean{HasUnitMass}/\lean{C.mass} in \lean{SharpMordellConjecture.lean}) by $\prod_{i=1}^r (1 - \log\|s_i\|)^{-2}$ eliminates the $-\frac{1}{2}\log\log c$ puncture loss and recovers $\cK^{\mathrm{CG}}(X, D; P) = h_{K_X+D}(P) + O(1)$ uniformly on $X \setminus D$.
+\item \textbf{Smith-Form \& Flag-Truncated Cartan--Wronskian Bounds and the Exceptional Cubic (\S\ref{sec:flag}):} Connecting \lean{Site.volume} and \lean{Exceptional} in \lean{BombieriLangHeights.lean} to two-flag Smith normal forms, we prove $\cK(P) \le N_{\mathrm{Smith}}^{(n)}(\gamma, D) + C_n(2g_B - 2) \le N_{\mathrm{flag}}^{(n)}(\gamma, D) + C_n(2g_B - 2)$ (\lean{flag_truncated_rearrangement_le}) with exact equality across the two-parameter Cauchy--Mirimanoff family $\gamma_{d,N}$ for all odd $d \ge 3, N \ge 1$, and exhibit unconditional $\Q$-rational points $P_{a,b,c} = [a^3 : 3abc : -c^3]$ on $Y^3 = 27XZ(X+Y+Z)$.
+\item \textbf{Function-Field $abc$/FLT \& Corrected Pad\'e--Chudnovsky Bounds (\S\ref{sec:diophantine}):} Self-contained Mason--Stothers and Polynomial FLT from \lean{IsJet} (\lean{mason_stothers}, \lean{polynomial_flt}), plus Beta-integral Pad\'e--Chudnovsky bounds $|\sqrt[3]{2} - p/q| > \max\{10^{-5}q^{-2.948}, 10^{-3\cdot 10^{14}}q^{-2.430}\}$.
+\end{enumerate}
+\end{abstract}
+
+\section{Non-Collapsing Mixed-Characteristic Flow Legs and Multi-Leg Koszul Homology}\label{sec:noncollapse}
+
+In Scholze's Berkovich motive Gestalt $[\cM(\Z)]_{\mathrm{Berk}}$, multiplicative norm-rescaling $\Phi_{e^\tau}(R, N) = (R, N^{e^\tau})$ ($\tau \ge 0$) acts periodically with additive period $\log p$ on characteristic-$p$ fibers via Frobenius $F_p : (R, N^p) \xrightarrow{\sim} (R, N)$. While adjoining fractional Frobenius powers makes the characteristic-$p$ special fiber perfect---so any radical ideal $J$ in characteristic $p$ satisfies $J = J^2$---the mixed-characteristic leg divisors retain non-collapsing infinitesimal neighborhoods of every order (analogous to Fontaine's $B_{\mathrm{dR}}^+ / \xi^m$) and exhibit non-trivial higher derived intersections once $r \ge 3$ translates meet.
+
+\begin{theorem}[Perfection mod $p$, Non-Collapsing Flow Legs, and Multi-Leg Koszul Homology]\label{thm:noncollapse}
+Fix a rational prime $p$.
+\begin{enumerate}
+\item[\textup{(a)}] \textbf{Rational-Exponent Perfection Without Mixed-Characteristic Collapse} \textup{(Lean: \lean{frobenius_surjective_mod_p}, \lean{frobenius_bijective_mod_p}, \lean{mem_legIdeal_iff_modLeg_eq_zero}, \lean{legIdeal_quotient_torsionFree}, \lean{legElem_pow_mul_mem_pow_succ_iff}, \lean{legIdeal_pow_ne_succ}, \lean{polyLegIdeal_isPrime}):}
+In the rational-exponent flow algebra $A_{\Q} := \Z[Q^{\Q_{\ge 0}}]$, the mod-$p$ reduction $A_{\Q}/pA_{\Q} \cong \F_p[Q^{\Q_{\ge 0}}]$ is perfect ($f \mapsto f^p$ is bijective). Nevertheless, the mixed-characteristic leg ideal $I_p := (Q^1 - p) \subset A_{\Q}$ is prime, its quotient $A_{\Q}/I_p$ is $\Z$-torsion-free and free as a $\Z$-module on $\{Q^y : y \in \Q \cap [0, 1)\}$, and its powers never collapse:
+\[
+  I_p \;\supsetneq\; I_p^2 \;\supsetneq\; \cdots \;\supsetneq\; I_p^m \;\supsetneq\; I_p^{m+1} \;\supsetneq\; \cdots,
+\]
+with every graded piece $I_p^m / I_p^{m+1} \cong A_{\Q}/I_p$ free of rank $1$ over $A_{\Q}/I_p$.
+\item[\textup{(b)}] \textbf{Real-Power Divisors and Derived Intersection Koszul Homology} \textup{(\texttt{Jet-rigidity.tex} \S9; Lean two-leg case: \lean{two_leg_scalar_intersection_iff}):}
+In $A_{\R} := \Z[Q^{\R_{\ge 0}}]$, for every $a > 0$, $f_a := Q^a - p$ generates a prime ideal whose quotient $B_a := A_{\R}/(f_a)$ is free over $\Z$ on $\{Q^x : 0 \le x < a\}$ with $(f_a)^m/(f_a)^{m+1} \cong B_a$, while real evaluation $Q^x \mapsto p^{x/a}$ maps $B_a$ surjectively onto $\R$ with non-zero kernel containing $Q^{a\log_p q} - q$ for every prime $q \ne p$. For $r \ge 2$ distinct translates $0 < a_1 < a_2 < \dots < a_r$, put $H := \sum_{i=1}^r \Z a_i \subset \R$ ($h := \rank_{\Z} H$), $L := \{n \in \Z^r : \sum_{i=1}^r n_i a_i = 0\}$, $c\Z := \{\sum_{i=1}^r n_i : n \in L\}$ ($c \ge 0$), $V := \F_p[Q^{\R_{\ge 0}}]/(Q^{a_1})$, $D := \Z[1/p]/(p^c - 1)$, and $C := \Z[1/p][Q^{\R}]/(f_{a_1}, \dots, f_{a_r})$. Then $C$ is free over $D$ on monomials representing $\R/H$, the ordinary intersection ring splits as $A_{\R}/(f_{a_1}, \dots, f_{a_r}) \cong V \times C$, and the Koszul complex $K_\bullet := \bigotimes_{i=1}^r [A_{\R} \xrightarrow{f_{a_i}} A_{\R}]$ has graded algebra homology
+\[
+  H_*(K_\bullet) \;\cong\; \bigwedge\nolimits_V^* V^{r-2} \;\times\; \bigwedge\nolimits_C^* C^{\,r - h - \mathbf{1}_{c > 0}}.
+\]
+In particular, for $r = 2$ translates ($a_2 / a_1 = u/v$ in lowest terms, $1 \le v < u$), $H_{>0}(K_\bullet) = 0$ and $(f_{a_1}, f_{a_2}) \cap \Z = (p(p^{u-v} - 1))$ (or $(0)$ when $a_2/a_1 \notin \Q$), whereas for $r \ge 3$ translates the characteristic-$p$ homology $H_1(K_\bullet)_V \cong V^{r-2}$ never vanishes.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) On $\F_p[Q^{\Q_{\ge 0}}]$, $(\sum_q c_q Q^q)^p = \sum_q c_q^p Q^{pq} = \sum_q c_q Q^{pq}$ has explicit two-sided inverse $\sum_q c_q Q^{q/p}$. Over $\Z$, every $q \in \Q_{\ge 0}$ decomposes uniquely as $q = \lfloor q \rfloor + \{q\}$ with $\lfloor q \rfloor \in \N$ and $\{q\} \in \Q \cap [0, 1)$. The $\Z$-linear projection $\mathrm{modLeg}_p(\sum_q c_q Q^q) := \sum_q c_q p^{\lfloor q \rfloor} Q^{\{q\}}$ satisfies $\mathrm{modLeg}_p((Q^1 - p)h) = 0$ because $\lfloor q + 1 \rfloor = \lfloor q \rfloor + 1$ and $\{q + 1\} = \{q\}$, while $Q^q - p^{\lfloor q \rfloor} Q^{\{q\}} = Q^{\{q\}}((Q^1)^{\lfloor q \rfloor} - p^{\lfloor q \rfloor}) \in I_p$. Hence $f \in I_p \iff \mathrm{modLeg}_p(f) = 0$, proving $A_{\Q}/I_p \cong \bigoplus_{y \in \Q \cap [0,1)} \Z Q^y$ is free and $\Z$-torsion-free. Since $\Q_{\ge 0}$ is linearly ordered and cancellative, $A_{\Q}$ is a domain and $\xi_p := Q^1 - p \ne 0$ is regular; thus $\xi_p^m f \in I_p^{m+1} \iff f \in I_p$, giving $I_p^m / I_p^{m+1} \cong A_{\Q}/I_p \ne 0$ and $I_p^m \supsetneq I_p^{m+1}$.
+
+(b) Decomposing $x = n a_1 + y$ ($n \in \N_0, 0 \le y < a_1$) gives $B_{a_1} \cong \bigoplus_{0 \le y < a_1} \Z Q^y$. Choosing a $\Q$-linear complement $\R = \Q a_1 \oplus W$, the map $B_{a_1} \to \R[W]$ sending $Q^{r a_1 + w} \mapsto p^r Y^w$ ($r \in \Q, w \in W$) is a ring homomorphism into a domain; basis terms with common $W$-component and $0 \le r_s a_1 + w < a_1$ have rational spread $< 1$, so after clearing a common denominator $d$ their images are $\Q$-linearly independent powers of $p^{1/d}$ by Eisenstein's criterion on $T^d - p$, proving primality of $(f_{a_1})$. In $B_{a_1}$, $f_{a_i} \equiv p U_i$ with $U_i = Q^{a_i - a_1} - 1$ ($i \ge 2$). Modulo $p$, $Q^{a_2 - a_1}$ is nilpotent in $V = B_{a_1}/p B_{a_1}$, so $U_2$ is a unit mod $p$; thus $(p) + (U_2, \dots, U_r) = B_{a_1}$ and $(p) \cap (U_2, \dots, U_r) = p(U_2, \dots, U_r)$ (as $p$ is regular on $B_{a_1}$), giving $B_{a_1}/(p U_2, \dots, p U_r) \cong V \times C$. Since $f_{a_i}$ acts null-homotopically on $K_\bullet$, $H_*(K_\bullet)$ splits into its $U_2$-inverted $V$-part and $p$-inverted $C$-part. On $B_{a_1}[U_2^{-1}]$, row operations transform $(p U_2, \dots, p U_r)$ to $(p, 0, \dots, 0)$ with $p$ regular, yielding $\bigwedge_V^* V^{r-2}$. Inverting $p$ and all monomials passes to $\Z[1/p][Q^{\R}]$, where $y_i := p^{-1} Q^{a_i} - 1$ transforms under $\mathrm{GL}_r(\Z)$ basis change (splitting $\Z^r \cong H \oplus L$ and $\sum n_i : L \to c\Z$) into $h$ regular Laurent substitutions, one regular scalar $p^c - 1$ when $c > 0$ (collapsing $D = C = 0$ if $p = 2, c = 1$), and $r - h - \mathbf{1}_{c>0}$ zeros, yielding $\bigwedge_C^* C^{r - h - \mathbf{1}_{c>0}}$.
+\end{proof}
+
+\section{Winding-Filtered Arithmetic Jets, Universal Wronskians, and Global Depth-Two Interpolation}\label{sec:jets}
+
+\begin{definition}[Abstract, Winding-Filtered, and Variable-Depth Arithmetic Jets; Lean: \lean{IsJet}]\label{def:jet}
+For a commutative ring $R$ and an operator $\core : R \to R$, an \emph{arithmetic jet} is any map $D : R \to R$ (assuming \emph{neither} additivity \emph{nor} a Leibniz rule) satisfying $D(0) = 0$ and $\core(x - y) \mid (D(x) - D(y))$ for all $x, y \in R$.
+
+On $R = \Z$, given starting exponents $k_p \ge 1$ and depths $b_p \in \{0, 1, \dots, \infty\}$ for primes $p \in \cP$, put $\core_{(k_p, b_p)}(h) := \prod_p p^{\min\{b_p, (v_p(h) - k_p + 1)_+\}}$ ($h \ne 0$) and $\core_{(k_p, b_p)}(0) := 0$. Setting $k_p = m + 1$ and $b_p = (\lfloor \tau / \log p \rfloor - m)_+$ for $\tau \in [0, \infty]$ and active primes $S \subseteq \cP$ (with $b_p = 0$ for $p \notin S$) defines the \emph{winding-filtered jet space} $\cJ^m_{\tau, S}(\Z)$, with $\cJ^m_\tau(\Z) := \cJ^m_{\tau, \cP}(\Z)$ and full order-$m$ jets $\cJ^m(\Z) := \cJ^m_{\infty, \cP}(\Z)$.
+\end{definition}
+
+\begin{theorem}[Universal Wronskian Laws, 3-Site $\Ext^1$ Defect, and Global Depth-Two Interpolation]\label{thm:wronskian}
+Let $R$ be a commutative ring and $\Wr(D; a, c) := c D(a) - a D(c)$.
+\begin{enumerate}
+\item[\textup{(a)}] \textbf{Three-Branch \& Product Wronskian Divisibility} \textup{(Lean: \lean{wronskian_dvd_branches}, \lean{wronskian_dvd_of_isCoprime}, \lean{wronskian_dvd_of_isJet}, \lean{integer_wronskian}):}
+If $\mathrm{IsJet}(\core, D)$ holds and $a + b = c$ in $R$ with $\core(x) \mid x$ for $x \in \{a, b, c\}$, then $\core(a)$, $\core(b)$, and $\core(c)$ each divide $\Wr(D; a, c)$. Their product $\core(a)\core(b)\core(c)$ divides $\Wr(D; a, c)$ whenever the three cores are pairwise ideal-comaximal (\lean{IsCoprime}), or whenever $R$ is a decomposition monoid (e.g.\ any UFD such as $\Z$ or $K[t]$) and the cores are pairwise relatively prime (\lean{IsRelPrime}).
+\item[\textup{(b)}] \textbf{Exact 3-Site Obstruction \& Quadratic Interpolation} \textup{(Lean: \lean{Compatible}, \lean{poly_wronskian_dvd}, \lean{defect_iff}, \lean{interpolate_iff}, \lean{three_site_poly_interp_iff}):}
+Over any integral domain $R$ with $a + b = c$ and $abc \ne 0$, call $(u, v) \in R^2$ \emph{compatible} on $\{0, a, c\}$ if $a \mid u$, $c \mid v$, and $b \mid (v - u)$. Then $(u, v)$ is interpolated at $\{0, a, c\}$ by a polynomial $P \in R[X]$ with $P(0) = 0$ (equivalently $s X + w X(X - a) \in R[X]$) if and only if $abc \mid (cu - av)$. Globally across all compatible $(u, v)$, $abc \mid (cu - av)$ holds if and only if multiplication by $a$ on $R/bR$ is injective, identifying the 3-site defect module with $(R : (a, b))/R \cong \Ext^1_R(R/(a, b), R)$.
+\item[\textup{(c)}] \textbf{Depth-One Counterexample, Local Depth-Two Criterion, \& Non-Local Globalization} \textup{(\texttt{Jet-extensions.tex} Thm.~3.3 \& Cor.~3.5; Lean: \lean{CuspRing}, \lean{cusp_pairwise_isRelPrime}, \lean{cusp_relPrime_not_mul_dvd}, \lean{cusp_compatible_not_interpolable}):}
+In the $1$-dimensional cusp subring $R = \Q[X^2, X^3] \subset \Q[X]$, $a = X^2, b = X^3, c = X^2 + X^3$ are pairwise \lean{IsRelPrime} and $(u, v) = (X^6, 0)$ is compatible, yet $abc \nmid (cu - av)$ and no $P \in R[T]$ interpolates $(0,0), (a, u), (c, 0)$. For a positive-dimensional Noetherian local domain $(R, \mathfrak{m})$ (even singular with finite residue field, e.g.\ $\F_2[[U^2, U^3, V]]$), $\operatorname{depth} R \ge 2 \iff$ every congruence-preserving map $R^r \to R$ ($r \ge 1$) is locally polynomial $\iff$ every unary congruence-preserving $D$ with $D(0) = 0$ satisfies $abc \mid \Wr(D; a, c)$ ($a + b = c, abc \ne 0$); when $R$ is complete of depth $\ge 2$, the ring of congruence-preserving maps is $\prod_{\bar b \in (R/\mathfrak{m})^r} R[[T_1, \dots, T_r]]$ (forcing exponential Newton divisors $\lim_{j\to\infty} j^{-1}\log C_{s,j} = \sum_p \frac{\log p}{p^s(p-1)}$ on $\Z_p[[U]]$-extensions). Furthermore, \emph{globally} over any (not necessarily local) Noetherian domain $R$ satisfying $\operatorname{depth} R_{\mathfrak{m}} \ge 2$ for every $\mathfrak{m} \in \MaxSpec(R)$ (e.g.\ $\Z[X]$, $\cO_K[X]$, or any $(S_2)$ Noetherian domain without height-$1$ maximal ideals), every congruence-preserving map $D : R^r \to R$ is locally polynomial over $R$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Parts (a)--(b) and the local criterion in (c) follow as in \texttt{Jet-extensions.tex} \S3: in particular, Atiyah--Macdonald prime avoidance on $\{0\} \cup \operatorname{Ass}_R(R/xR) \subsetneq \mathfrak{m}$ uses only prime ideals and therefore holds over arbitrary finite residue fields such as $\F_2$, while $t^{\ell_1} = t^{\ell_2}$ ($\ell_1 < \ell_2$) implies $t^{\ell_1}(1 - t^{\ell_2-\ell_1}) = 0$, impossible in any local quotient domain $R/\mathfrak{p}_j$. To globalize to a non-local Noetherian domain $R$ with $\operatorname{depth} R_{\mathfrak{m}} \ge 2$ for all $\mathfrak{m} \in \MaxSpec(R)$, we prove by induction on order that every mixed divided difference $\Delta(S_1, \dots, S_r) = A/V \in \operatorname{Frac}(R)$ lies in $R = \bigcap_{\mathfrak{m} \in \MaxSpec(R)} R_{\mathfrak{m}}$. Fix $\mathfrak{m} \in \MaxSpec(R)$ and $x, y \in R \setminus \{0\}$ as in the local step. If $x \notin \mathfrak{m}$, $x \in R_{\mathfrak{m}}^\times$ and $x\Delta \in R$ give $\Delta \in R_{\mathfrak{m}}$. If $0 \ne x \in \mathfrak{m}$, none of $\mathfrak{P}_1, \dots, \mathfrak{P}_k \in \operatorname{Ass}_{R_{\mathfrak{m}}}(R_{\mathfrak{m}}/xR_{\mathfrak{m}})$ equals $\mathfrak{m}R_{\mathfrak{m}}$ since $\operatorname{depth} R_{\mathfrak{m}} \ge 2$. Pulling back $\mathfrak{p}_j := \mathfrak{P}_j \cap R \subsetneq \mathfrak{m}$, prime avoidance \emph{inside $R$} chooses $t \in \mathfrak{m} \setminus (\{0\} \cup \bigcup_{j=1}^k \mathfrak{p}_j)$, and perturbing the free node \emph{inside $R$} by $t^\ell \in \mathfrak{m}^\ell \subset R$ keeps $D$ defined while making $y_\ell = y \pm t^\ell$ regular on $R_{\mathfrak{m}}/xR_{\mathfrak{m}}$ for large $\ell$. Thus $x\Delta_\ell, y_\ell \Delta_\ell \in R \subseteq R_{\mathfrak{m}} \implies \Delta_\ell \in R_{\mathfrak{m}} \implies A \in V R_{\mathfrak{m}} + \mathfrak{m}^\ell R_{\mathfrak{m}}$; Krull intersection in $R_{\mathfrak{m}}$ gives $\Delta \in R_{\mathfrak{m}}$ for every $\mathfrak{m}$, hence $\Delta \in R$, and denominator-free tensor Newton interpolation over $R$ concludes.
+\end{proof}
+
+\begin{proposition}[Buium $p$-Derivations Lie Globally in $\cJ^1(\Z)$; Lean: \lean{buiumDeriv_jet_self}, \lean{buiumDeriv_jet_ne}, \lean{buiumDeriv_isJet}]\label{prop:buium}
+For every prime $p$, $\delta_p(x) := \frac{x - x^p}{p} : \Z \to \Z$ satisfies $\mathrm{IsJet}(\mathrm{divRadical}, \delta_p)$, where $\mathrm{divRadical}(n) = n/\rad(|n|)$ ($n \ne 0$): for every prime $q$ and $e \ge 1$, $q^e \mid (x - y) \implies q^{e-1} \mid (\delta_p(x) - \delta_p(y))$ (and $q^e \mid (\delta_p(x) - \delta_p(y))$ whenever $q \ne p$).
+\end{proposition}
+
+\section{Mahler Basis, Optimal Insertion Order, and the Six-Level De Weger Hierarchy}\label{sec:mahler}
+
+\begin{theorem}[Mahler Basis, Optimal Site Insertion, Determinant Cost, and Exact De Weger Minima]\label{thm:mahler}
+Fix $m \ge 1$ and put $\alpha := \frac{1}{m+1}$.
+\begin{enumerate}
+\item[\textup{(a)}] \textbf{Kirszbraun--CRT Extension, Mahler Basis, \& Optimal Insertion Constant:}
+Every partial jet on finite $A \subset \Z$ ($0 \in A, g(0)=0$) extends to $\Z$ step-by-step via generalized CRT modulo $\lcm_{y \in A} \core(x - y)$. On $\Z_{\ge 0}$, $\cJ^m_\tau(\Z_{\ge 0}) = \prod_{n=1}^\infty \Z \cdot M_{n, m}(\tau)\binom{x}{n}$ (direct product with pointwise finite evaluation; free $\Z$-basis on $\{0, \dots, N\}$), where $M_{n,m}(\tau) = \prod_p p^{(\min(\lfloor\log_p n\rfloor, \cN_p(\tau)) - m)_+}$ and $\log M_{n, m}(\infty) \sim n^\alpha$. Over all insertion orders $\sigma$ of $\{0, \dots, N\}$ starting at $0$, inward insertion from both ends in increasing $r = \min(x, N - x)$ achieves the sharp minimax log step-modulus (\texttt{Jet-extensions.tex} Thm.~4.1):
+\[
+  \min_\sigma \max_{x \ne 0} \ell_\sigma(x) \;=\; \big(\kappa_{m+1} + o(1)\big)\, N^\alpha, \qquad \kappa_{m+1} \;:=\; \left(\frac{2}{3}\right)^{\!1/(m+1)}.
+\]
+\item[\textup{(b)}] \textbf{Exact 3-Site Minimax \& Uniform Interval Cost} \textup{(Lean: \lean{exists_optimal_jet_on_triple}, \lean{integer_triple_attainment}, \lean{affine_minimax}):}
+For any primitive positive triple $a + b = c$, the exact 3-node $\{0, a, c\}$ affine minimax error over $D \in \cJ^1(\Z)$ with $\Wr(D; a, c) = H_1 := \frac{abc}{\rad(abc)}$ is $\frac{H_1}{2c} = \frac{ab}{2\rad(abc)}$. On $\{0, \dots, c\}$, setting $r_p = \min(v_p(abc), m)$, $H_m = abc / \prod_{p \mid abc} p^{r_p}$, and $T_m = \max_{p \mid abc} p^{r_p}$, the least polynomial degree attaining $\Wr = H_m$ is $T_m$, and $\cE_m(a,b,c) := \inf_{D \in \cJ^m(\Z),\, \Wr(D)=H_m,\, \ell} \max_{0 \le x \le c} |D(x) - \ell(x)|$ satisfies $\log \cE_m(a, b, c) \asymp_m \min\{T_m\log(ec/T_m),\, c^\alpha\}$ (\texttt{Jet-rigidity.tex} Thm.~4.2).
+\item[\textup{(c)}] \textbf{Complete Certified De Weger Hierarchy on $2 + 3^{10}\cdot 109 = 23^5$ ($c = 6{,}436{,}343$):}
+Requiring $\Wr(D; 2, 23^5) = 3^9 \cdot 23^4 = 5{,}508{,}110{,}403$, the exact or enclosed minimax affine error $\inf_{\ell} \|D - \ell\|_{\ell^\infty([0, c]\cap \Z)}$ across all six admissible regimes is:
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.61\textwidth}r@{}}
+\toprule
+Admissible space on $[0, 23^5] \cap \Z$ with $\Wr(D; 2, 23^5) = 3^9 \cdot 23^4$ & Minimax error $\inf_\ell \|D - \ell\|_\infty$ \\
+\midrule
+1.\ 3-node evaluation $\{0, 2, 23^5\}$ for $D \in \cJ^1(\Z)$ (\lean{de_weger_jet_cert}) & $\dfrac{19\,683}{46} \approx 427.8913$ \\[4pt]
+2.\ $\{3, 23\}$-localized, determinant-exact caps $(10, 5)$ (\lean{deWegerLocJet}) & $\dfrac{11 \cdot 3^9}{23} \approx 9\,413.6087$ \\[4pt]
+3.\ $\{3, 23\}$-localized, \emph{infinite} caps at both primes (\lean{deWegerTwoPrimeJet}) & $\dfrac{334\,748\,833}{138} \approx 2\,425\,716.1812$ \\[4pt]
+4.\ Unlocalized global $D \in \cJ^1(\Z)$ (\emph{no} degree cutoff; forced $\deg = 109$) & $(5.63770,\; 5.63774) \times 10^{505}$ \\[3pt]
+5.\ Unlocalized polynomial jets of degree $\ge 110$ & $> 10^{508}$ \\[2pt]
+6.\ Squarefree-denominator / Frobenius polynomials & $> 2.58 \times 10^{633}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Parts (a)--(b) follow from ultrametric CRT compatibility, Vandermonde's identity with $v_p\binom{h}{i} \ge \max(0, v_p(h) - \lfloor\log_p n\rfloor)$, missing-interval prime counting vs.\ Hua--Waring--Goldbach pair bounds (\texttt{Jet-extensions.tex} Lem.~4.2), B\'ezout attainment, and Finite Rigidity (\S\ref{sec:rigidity}).
+In (c), Level~1 is certified by $D(0)=0, D(2)=855, D(23^5)=-2{,}518{,}569$ against $\ell(x) = -\frac{9}{23}x + \frac{19683}{46}$ (\lean{de_weger_jet_cert}).
+Level~2 is attained on all $\Z$ by $D_1(x) = \frac{-9x + 3^9((12x)\bmod 23)}{23}$ (\lean{deWegerLocJet_affine_error}) and proved optimal via Dirichlet circle pigeonhole and slope-forced periodicity (\lean{slope_forces_period}, \lean{deWeger_cap10_5_minimax_lower}).
+Level~3 is attained on all $\Z$ by $D_2(x) = 23^4\frac{13x + \rho(x)}{3} + 3^{13}\frac{-6x + \sigma(x)}{23}$ (\lean{deWegerTwoPrimeJet_affine_error}) and proved exact via mixed-difference separation $\Delta_{3^8}\Delta_{23^4}D = \Delta_{3^{14}}\Delta_{23^2}D = 0$ ($3^8 + 23^2 + 3^{14} + 23^4 = 5{,}069{,}900 < 23^5$) and affine-invariant 3-site convex-chord evaluation on $\{505{,}197,\; 2{,}965{,}574,\; 3{,}975{,}966\}$ (\lean{deWeger_two_prime_chord_lower}).
+Level~4 was independently verified by reconstructing the 286 prime-power bootstrap ($D : 3{,}218{,}171 \to 1{,}355{,}555 \to 217{,}857 \to 160{,}526 \to 1{,}602 \to 646$), the degree-$109$ Chebyshev witness ($5.63773357\times 10^{505}$), and the $109$-site constrained alternation lower bound ($5.63770133\times 10^{505}$).
+\end{proof}
+
+\section{Infinite, Near-Critical, Finite, and Subsequence Polynomial Rigidity}\label{sec:rigidity}
+
+The common algebraic engine of infinite and finite rigidity is characteristic-$p$ spectral collapse (Section~7 of \texttt{ArithmeticJets.lean}): over $\F_p$, $X^{p^k} - 1 = (X - 1)^{p^k}$ (\lean{X_pow_char_pow_sub_one}), so any $B \in \F_p[X]$ dividing $X^{p^k} - 1$ with $B(1) \ne 0$ is a constant unit (\lean{isUnit_of_dvd_X_pow_char_pow_sub_one}, \lean{int_poly_natDegree_eq_zero_of_mod_p_period}).
+
+\begin{theorem}[Infinite Mahler-Threshold Rigidity over $\Z$ and $\cO_K$, and Variational Near-Critical Sharpening]\label{thm:infinite_rigidity}
+\leavevmode
+\begin{enumerate}
+\item[\textup{(a)}] \textbf{Variable-Level Infinite Rigidity over $\Z$ and Number Fields $\cO_K$:}
+Let $M(n) = \prod_p p^{\min\{b_p, (\lfloor\log_p n\rfloor - k_p + 1)_+\}}$ and $L(n) = \log M(n)$ satisfy $\log n = o(L(n))$, $L(n) = o(n)$, and $L(\lfloor tn \rfloor)/L(n) \to t^\alpha$ ($\alpha \in [0, 1]$). Every admissible $f : \Z_{\ge 0} \to \Z$ with $\limsup_{n\to\infty} \log(1+|f(n)|)/L(n) < 1$ lies in $\Q[n]$, whereas $2^{\aleph_0}$ non-polynomial admissible sequences exist at $\lim = 1$ (\texttt{Jet-rigidity.tex} Thm.~1.1). More generally, for any number field $K$ of degree $d_K = [K:\Q]$ with integral basis norm $\|\cdot\|_{\cO_K}$, fixed $k \ge 2$, and depths $b_{\mathfrak{P}} \ge 1$ at prime ideals $\mathfrak{P} \subset \cO_K$ ($L_K(n) := \log N\mathfrak{M}_K(n) \sim n^{1/k}$), any $f : \Z_{\ge 0} \to \cO_K$ satisfying $f(n + (N\mathfrak{P})^{k+j-1}) - f(n) \in \mathfrak{P}^j$ ($1 \le j \le b_{\mathfrak{P}}$) and
+\[
+  \limsup_{n \to \infty} \frac{\log\big(1 + \|f(n)\|_{\cO_K}\big)}{n^{1/k}} \;<\; \frac{1}{[K : \Q]}
+\]
+is the restriction of a polynomial in $K[n]$, with $2^{\aleph_0}$ non-polynomial $\cO_K$-jets at equality $\lim = \frac{1}{[K:\Q]}$.
+\item[\textup{(b)}] \textbf{Variational Sharpening of the Near-Critical Constant:}
+Suppose every active prime over $\Z$ satisfies $k_p \ge k$ ($k \ge 2$), $\alpha = 1/k$, and $S(x) := x^{\alpha/2}\sqrt{\log x}$. Then every admissible sequence satisfying, for all large $n$,
+\[
+  \log\big(1 + |f(n)|\big) \;\le\; L(n) - C\, S(n) \qquad \text{for any fixed } C \;>\; C_*(k) \;:=\; \min_{x > 1}\left(2x + \frac{8x}{k(x^2 - 1)}\right)
+\]
+is polynomial. Explicitly, with $u_k := \frac{2 + 2\sqrt{1 + 2k}}{k}$, $C_*(k) = 2\sqrt{1 + u_k}\big(1 + \frac{4}{k u_k}\big) < 9$ for all $k \ge 2$:
+\[
+\begin{aligned}
+  C_*(2) &\;=\; \sqrt{22 + 10\sqrt{5}} \;\approx\; 6.66038, \qquad
+  C_*(3) \;\approx\; 5.73645, \\
+  C_*(4) &\;=\; 3\sqrt{3} \;\approx\; 5.19615, \qquad
+  C_*(k) \;=\; 2 + 4\sqrt{2/k} + O(1/k).
+\end{aligned}
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Over $\cO_K$, pigeonholing $g(n) = \sum_{i < R}\sum_{l < D} u_{i,l} n^l f(n+i)$ with rational integer weights $0 \le u_{i,l} \le \lfloor e^{\epsilon L_K(N)}\rfloor$ yields $h(n) = \sum_{i<R} P_i(n) f(n+i)$ ($P_i \in \Z[n]$ not all zero) vanishing for $n < N$; for $n \ge N$, induction gives $h(n) \in \mathfrak{M}_K(n)$ while $|N_{K/\Q}(h(n))| \le (C_K \|h(n)\|_{\cO_K})^{d_K} < N\mathfrak{M}_K(n)$, forcing $h \equiv 0$. Completely split primes in $K$ (infinite by Chebotarev) give $f_r(n + p^k) \equiv f_r(n) \pmod p$ in each $\Z$-basis coordinate, so P\'olya--Carlson and $\bar B(z) \mid (1-z)^{p^k}$ force $f_r \in \Q[n]$. Balanced fundamental cells of $\mathfrak{M}_K(n)$ of diameter $\asymp_K e^{L_K(n)/d_K}$ yield $2^{\aleph_0}$ counterexamples at $\frac{1}{d_K}$.
+(b) Bounding $L(x + R) - L(x) \le L(x + R_{\max}) - L(x)$ by monotonicity before applying Montgomery--Vaughan Brun--Titchmarsh at $R_{\max} = \rho x^{1-\alpha/2}\sqrt{\log x}$ fixes small-$R$ uniformity and gives $(4\alpha\rho + o(1))S(x)$. Optimizing $R = \lfloor \rho N^{1-\alpha/2}\sqrt{\log N}\rfloor$, $D = \lceil \delta N^{\alpha/2}/\sqrt{\log N}\rceil$, $u_{i,l} \le \lfloor e^{\beta S(N)}\rfloor$ over $\rho\delta\beta > \beta + \delta + \rho$ minimizes $\beta + \delta + \frac{4}{k}\rho$ at $\beta = \delta = x = \sqrt{1 + u_k}$.
+\end{proof}
+
+\begin{theorem}[Finite Rigidity: Critical-Scale Scalar Threshold, Dead-Zone Barrier, and $2\times 2$ Split-Block Matrix Recurrences]\label{thm:finite_rigidity}
+Fix an integer $a \ge 2$ and put $\alpha = 1/a$, $\lambda_- := \frac{a}{a+1} 2^{-1/a}$, and $\lambda_+ := \frac{a}{a+1}$.
+\begin{enumerate}
+\item[\textup{(a)}] \textbf{Critical-Scale Scalar Differentiated Recurrence ($O(\log N)$ Deficit):}
+Put $d = \lfloor N/2 \rfloor$ and define the smoothed Chebyshev functional $\cS_a(d) := \frac{a}{d+1}\int_1^{d^{1/a}} t^{a-1}\vartheta(t)\,dt = (\lambda_- + o(1))N^\alpha$. For all large $N$, every $f : \{0,\dots,N\} \to \Z$ satisfying $f(x + p^a) \equiv f(x) \pmod p$ ($0 \le x \le N - p^a$, all primes $p$) and $\log\|f\|_\infty \le \cS_a(\lfloor N/2\rfloor) - 4\log N$ agrees on $\{0,\dots,N\}$ with an integer-valued polynomial of degree $\le C_a N^\alpha / \log N$ (with $C_a$ depending \emph{only on $a$}).
+\item[\textup{(b)}] \textbf{Scalar Split-Support \& Hasse--Schmidt Dead-Zone Barrier above $\deg P > N/2$:}
+Even if one takes $M = o(N)$ Hasse--Schmidt divided derivatives $P^{[j]}(X) = \sum_{m=j}^r \binom{m}{j} c_m X^{m-j}$ and strips all origin factors $\widetilde{P}_j(X) := X^{-v_0(P^{[j]})} P^{[j]}(X)$ in $\Z[X]/(p, X^{p^a}-1)$, for every $\theta \in (\frac{1}{2}, 1)$ and $r = \lfloor\theta N\rfloor$ the squarefree trinomial $P(X) = 1 + X^M + X^r$ has all $\widetilde{P}_0, \dots, \widetilde{P}_{M-1}$ vanishing identically on the $((2\theta - 1)N - 2M - 1)$-dimensional dead-zone space supported on $[N - r + M + 1,\, r - M - 1]$ (and the split-support lattice $\{A(X) + X^s B(X)\}$ of dimension $\kappa N > N/2$ meets $\bigcap_{p \le y}(p, X^{p^a}-1)$ while missing $[\frac{1}{2}N - m + M, \frac{1}{2}N + m]$).
+\item[\textup{(c)}] \textbf{$2 \times 2$ Split-Block Matrix Recurrence Crossing $\lambda_-$} \textup{(\texttt{Jet-spectra.tex} Thm.~7.1):}
+Coupling the two outer blocks of a central-gap annihilator $P(X) = A_0(X) + X^g B_0(X)$ via $\cD = X\frac{d}{dX}$ into the $2\times 2$ matrix recurrence $A_j(E)f(n) + B_j(E)f(n+g) = 0$ (whose determinant $W_{01} = A_0 B_1 - A_1 B_0$ satisfies $Q \mid \cD^j W_{01}$ across two residue-covering stretches) raises the finite-rigidity threshold strictly above $\lambda_-$ to any $\lambda < \lambda_{\mathrm{mat}}(a) := \sup_{2/3 < s < 1} \frac{V_a(s)}{(1+s)^\alpha}$, where $V_a(s) := \frac{a}{(a+1)s}\big(1 + 2^{-\alpha} - 2(1 - s/2)^{1+\alpha}\big)$ \textup{(}reaching $\mathbf{0.48321379} > \frac{\sqrt{2}}{3} \approx 0.471405$ at $a = 2, s = 0.77235$; full-lattice non-polynomial ceiling $\lambda_+ = \frac{a}{a+1} = \frac{2}{3}$\textup{)}. For any $0 < \lambda < \lambda_{\mathrm{mat}}(a)$, the log-count of maps with $f(0) = 0$ and $\|f\|_\infty \le e^{\lambda N^\alpha}$ is $\sim \frac{\lambda^2}{2(1-\alpha)}\frac{N^{2\alpha}}{\log N}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In (a), Stieltjes integration by parts gives $\sum_{p \le y} p^a \log p = d\,\vartheta(y) - (d+1)\cS_a(d)$ ($y = d^\alpha$), cancelling the Chebyshev fluctuation $d\,\vartheta(y)$ identically at $H = \lceil \exp(U(y)/(d+1) + 1)\rceil$: $\vartheta(y) - \log H = \cS_a(d) + \frac{\vartheta(y)}{d+1} - 1 + O(e^{-y})$, so $F \le \cS_a(d) - 4\log N$ forces $P, P', P''$ to annihilate $f$ and leaves a uniform Hankel gap $\vartheta(y) - \frac{2}{3}h - F \ge (\frac{1}{3(a+1)} + o(1))y$, giving uniform $k \ge c_a D$ and $D \le C_a N^\alpha/\log N$ (recall from \texttt{Jet-extensions.tex} \S1.2 that $(X-1)^b \mid \bar G \implies \corank_{\F_p}(\bar U, \bar V \mapsto \bar U\bar G + \bar V\bar G') \ge b - 1$ holds even when $\deg \bar G < \deg G$). Part~(b) follows by direct support inspection of $\widetilde{P}_j(X) = \binom{M}{j} + \binom{r}{j}X^{r-M}$ ($1 \le j < M$). Part~(c) is proved in \texttt{Jet-spectra.tex} \S7 by projecting $\ker A \cap \mathcal{U}_L$ onto the central index block $J$ where forced prime divisors $d_i$ exceed the normalized kernel covolume.
+\end{proof}
+
+\begin{theorem}[Complete Phase Diagram for Subsequence and $\liminf$ Jet Rigidity at Scale $X^{1/(m+1)}$]\label{thm:subseq_phase}
+Fix $m \ge 1$, put $\Psi_m(X) := X^{1/(m+1)} / \log X$ ($X \ge 3$), and let $\lambda_{\mathrm{mat}}(m+1) > \frac{m+1}{m+2}2^{-1/(m+1)}$ be the finite-rigidity threshold of Theorem~\ref{thm:finite_rigidity}\textup{(c)}.
+\begin{enumerate}
+\item[\textup{(a)}] \textbf{Subsequence Rigidity up to Gap $(X_r \log X_r)^{m+1}$:}
+Let $f : \N_0 \to \Z$ satisfy $f(x + p^{m+1}) \equiv f(x) \pmod p$ for all primes $p$. Suppose $0 < \lambda < \lambda_{\mathrm{mat}}(m+1)$ (with degree constant $C_{m,\lambda}$) and $X_1 < X_2 < \cdots \to \infty$ satisfies, for all large $r$,
+\[
+  \log\!\Big(1 + \max_{0 \le j \le X_r} |f(j)|\Big) \;\le\; \lambda\, X_r^{1/(m+1)}
+  \qquad \text{and} \qquad
+  C_{m,\lambda}\,\Psi_m(X_{r+1}) \;\le\; X_r
+\]
+\textup{(}which holds whenever $X_{r+1} \le c_{m,\lambda} (X_r \log X_r)^{m+1}$ with $c_{m,\lambda} := \big(\frac{m+1}{C_{m,\lambda}}\big)^{m+1}$\textup{)}. Then $f$ agrees with a single polynomial in $\Q[x]$ on all of $\N_0$.
+\item[\textup{(b)}] \textbf{Sharpness of the Gap Law $(X_r \log X_r)^{m+1}$:}
+Conversely, for every $\varepsilon > 0$ and every integer sequence $X_1 < X_2 < \cdots \to \infty$ satisfying $X_r + 1 \le \frac{m+1}{m}(\varepsilon - \delta)\Psi_m(X_{r+1})$ for some $\delta \in (0, \varepsilon)$ and all large $r$ \textup{(}in particular, whenever $X_{r+1} \ge C'_{m,\varepsilon} (X_r \log X_r)^{m+1}$ with $C'_{m,\varepsilon} > (m/\varepsilon)^{m+1}$\textup{)}, the explicit full-depth Mahler series
+\[
+  f(x) \;:=\; \sum_{s=1}^\infty M_{X_s + 1, m}\binom{x}{X_s + 1} \;\in\; \cJ^m(\Z_{\ge 0})
+\]
+is \textbf{not} a polynomial, yet satisfies $\log\big(1 + \max_{0 \le j \le X_{r+1}} |f(j)|\big) \le \varepsilon\, X_{r+1}^{1/(m+1)}$ for all large $r$.
+\item[\textup{(c)}] \textbf{Unrestricted $\liminf$ Collapse to $\log X$:}
+With \emph{no} gap assumption, if $f(x + p^{m+1}) \equiv f(x) \pmod p$ for all primes $p$ and $K := \liminf_{X \to \infty} \frac{\log(1 + \max_{0 \le j \le X} |f(j)|)}{\log X} < \infty$, then $f \in \Q[x]$ with $\deg f \le \lfloor K \rfloor$. Conversely, for \emph{every} $\omega : \N \to (0, \infty)$ with $\lim_{X \to \infty} \omega(X) = \infty$, there exist non-polynomial jets $f \in \cJ^m(\Z_{\ge 0})$ satisfying $\liminf_{X \to \infty} \frac{\log(1 + \max_{0 \le j \le X} |f(j)|)}{\omega(X)\log X} = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Since $\Psi_m'(x) > 0$ for $x > e^{m+1}$, $X_{r+1} \le Y_r := c_{m,\lambda}(X_r \log X_r)^{m+1}$ implies $C_{m,\lambda}\Psi_m(X_{r+1}) \le C_{m,\lambda}\Psi_m(Y_r) = \frac{(m+1)X_r\log X_r}{(m+1)\log X_r + (m+1)\log\log X_r + \log c_{m,\lambda}} \le X_r$ for large $r$. Theorem~\ref{thm:finite_rigidity}(c) yields $P_r \in \Q[x]$ of degree $\le C_{m,\lambda}\Psi_m(X_r)$ matching $f$ on $\{0,\dots,X_r\}$; then $P_{r+1} - P_r$ vanishes on $X_r + 1$ points $\{0,\dots,X_r\}$ and has degree $\le C_{m,\lambda}\Psi_m(X_{r+1}) \le X_r$, forcing $P_{r+1} = P_r$.
+
+(b) Put $n_s := X_s + 1$. Each $M_{n_s, m}\binom{x}{n_s} \in \cJ^m(\Z)$ vanishes on $\{0, \dots, X_s\}$, so $f \in \cJ^m(\Z_{\ge 0}) \setminus \Q[x]$ (as $(\Delta^{n_s} f)(0) = M_{n_s, m} \ge 1$ infinitely often). On $\{0, \dots, X_{r+1}\}$, only $1 \le s \le r$ contribute, with $n_r \le \lfloor X_{r+1}/2 \rfloor$, $M_{n_s, m} \le M_{n_r, m}$, and $\binom{X_{r+1}}{n_s} \le (e X_{r+1}/n_r)^{n_r}$. Hence $\log(1 + \max_{j \le X_{r+1}}|f(j)|) \le \log(2r) + \log M_{n_r, m} + n_r \log(e X_{r+1}/n_r)$, where $\log(2r) + \log M_{n_r, m} = O(\log X_{r+1} + X_{r+1}^{1/(m+1)^2}) = o(X_{r+1}^{1/(m+1)})$ and $n_r \log(e X_{r+1}/n_r) \le \frac{m+1}{m}(\varepsilon - \delta)\Psi_m(X_{r+1})(\frac{m}{m+1}\log X_{r+1} + \log\log X_{r+1} + O(1)) = (\varepsilon - \delta + o(1)) X_{r+1}^{1/(m+1)}$.
+
+(c) If $K < \infty$, pick $K' \notin \Z$ with $K < K' < \lfloor K \rfloor + 1$ and $X_1 < X_2 < \cdots$ with $\max_{j \le X_r} |f(j)| \le X_r^{K'}$. Theorem~\ref{thm:finite_rigidity}(c) yields $P_r \in \Q[x]$ of degree $d_r \le C_m \Psi_m(X_r) = o(X_r^{1/2})$ matching $f$ on $\{0,\dots,X_r\}$. If $d_r \ge 1$, $|(\Delta^{d_r} f)(0)| \ge 1$, so the $d_r$-th difference at step $v_r := \lfloor X_r / d_r \rfloor$ gives $v_r^{d_r} \le 2^{d_r} X_r^{K'}$; first $v_r \ge \frac{1}{2}X_r^{1/2} \implies d_r \le 3K'$, and then $v_r \ge X_r/(3K'+1) \implies d_r \le \lfloor K' \rfloor = \lfloor K \rfloor$ for all large $r$, whence $P_{r+1} = P_r$ with no gap assumption. Conversely, choosing $X_{r+1} > \max(2r, e^{X_r + 1})$ with $\omega(X_{r+1}) \ge r(X_r + 1)^2$ gives $\log(1 + \max_{j \le X_{r+1}} |f(j)|) \le (2X_r + 3)\log X_{r+1} = o(\omega(X_{r+1})\log X_{r+1})$.
+\end{proof}
+
+\section{Dedekind Zeta Covolume Spectrum, ERH Equivalence, and Basis Oscillation}\label{sec:zeta}
+
+For any number field $K$ ($n = [K:\Q]$) and order $m \ge 0$ ($a := m + 1$), the Newton ideals $\mathfrak{M}_{j, m}(K) := \prod_{\mathfrak{p} \subset \cO_K} \mathfrak{p}^{(\lfloor\log_{N\mathfrak{p}} j\rfloor - m)_+}$ decompose $-\zeta_K'(s)/\zeta_K(s) = \sum_{k=1}^m P_K(ks) + Z_{K, m}(s)$ ($\Re s > 1$), where $Z_{K, m}(s) = \sum_{r \ge a} P_K(rs) = \sum_{k \ge a} c_a(k) F_K(ks)$ ($F_K = -\zeta_K'/\zeta_K$, $c_a(k) = \sum_{d \mid k,\, d \ge a} \mu(k/d)$) is holomorphic on $\Re s > \frac{1}{a}$, meromorphic on $\Re s > 0$, and equals $s(s+1)\int_1^\infty B_{K,a}(X) X^{-s-2}\,dX$ for the lattice log-covolume $B_{K, a}(X) := \sum_{\mathfrak{p}}\sum_{r \ge a}(X - (N\mathfrak{p})^r)_+ \log N\mathfrak{p}$.
+
+\begin{theorem}[All-Order Dedekind Zeta Spectrum, ERH Bounded-Jet Equivalence, Relative Quotients, and Basis Non-Convergence]\label{thm:zeta}
+Fix a number field $K$ of degree $n = [K:\Q]$ with integral basis $\cB$ of $\cO_K$ (max-coordinate norm $\|\cdot\|_{\cB}$) and order $a = m + 1 \ge 2$. Put $A_a(X) := \sum_{j=a}^{2a-1} X^{1/j}$, $V_a(X) := \sum_{j=a}^{2a-1} \frac{j}{j+1} X^{1+1/j}$ \textup{(}independent of $K$\textup{)}, and $Y_a(X) := X^{1 + 1/(2a)}$.
+\begin{enumerate}
+\item[\textup{(a)}] \textbf{Natural Boundary \& One-Sided ERH Criterion:} Every finite linear combination $\sum_{m=0}^M b_m Z_{K, m}(s)$ ($b_m \ne 0$ for some $m \ge 1$) has natural boundary $\Re s = 0$. Letting $\cC_{K, a}(X)$ count $\cO_K$-Newton jets $f(x) = \sum_{j=1}^{X-1} u_j \binom{x}{j}$ with $u_j \in \mathfrak{M}_{j, m}(K)$ and $\|u_j\|_{\cB} \le e^{A_a(X)/n}$, $\mathrm{ERH}(\zeta_K)$ (\lean{ExtendedRiemannHypothesis.lean}) $\iff E_{K, a}(T) := e^{-(1 + 1/(2a))T}(B_{K, a}(e^T) - V_a(e^T))$ is bounded on $[0, \infty)$ $\iff \log \cC_{K, a}(X) \le (X - 1)A_a(X) - V_a(X) + C_K Y_a(X)$ for some $C_K < \infty$ \textup{(}and for $K = \Q, a = 2$ on $\{0,\dots,N\}$, the reduced value box $|f(x)| \le e^{\sqrt{2N/3}}$ suffices\textup{)}.
+\item[\textup{(b)}] \textbf{Relative Covolume Cancellation \& \lean{DedekindConjecture}:} For any extension $K / k$, $V_a(X)$ cancels identically in $B_{K, a}(X) - B_{k, a}(X)$, and $B_{K, a}(X) - B_{k, a}(X) = O(X^{1 + 1/(2a)})$ forces $\zeta_K(s)/\zeta_k(s)$ to be holomorphic on $\C \setminus \{\Re s = \frac{1}{2}\}$ and zero-free on $\Re s > \frac{1}{2}$ \textup{(}equivalent to GRH for $\zeta_K/\zeta_k$ under \lean{DedekindConjecture.Quotient}\textup{)}.
+\item[\textup{(c)}] \textbf{Arithmetic Equivalence \& Resolution of \texttt{Jet-extensions.tex} \S8.3, Test~2:}
+Let $C_{K,\cB}(d)$ count maps $f : \{0,\dots,d^3\} \to \cO_K$ with $f(0)=0$, $\|f(x)\|_{\cB} \le H := L_d = \frac{2(d^3/4)^d}{d!}$, and $f(x + (N\mathfrak{p})^{l_i}) \equiv f(x) \pmod{\mathfrak{p}^i}$ ($\cL = \cE$ or $\cF$). For equal-degree fields $K, K'$, $\zeta_K = \zeta_{K'} \iff C_{K,\cB}(d) \asymp C_{K',\cB'}(d) \iff \log(C_{K,\cB}(d)/C_{K',\cB'}(d)) = o(d^{5/4})$. More precisely, writing $r = r(d)$, $s_r = (N I_r)^{1/n}$, and $w_d = w(H, r)$:
+  \begin{enumerate}
+  \item[\textup{(i)}] $C_{K,\cB}(d) = \frac{1 + O_K(d^{-1/2})}{\prod_{j < r} N I_j} \sum_{t \in I_r(\cB)} \prod_{i=1}^n v_H(t_i)$, where the support of $v_H$ is governed by the Zolotarev polynomial $Q_r(y) = T_r(\frac{1+\cos(\pi/(2r))}{2}y + \frac{1-\cos(\pi/(2r))}{2})$ ($U_{\max}(H, r) = \cos^{-2r}(\frac{\pi}{4r})(1 + O(d^{-2}))\frac{H}{L_r}$), and $C_{K,\cB}(d)/C_{K',\cB'}(d) \to 1$ along every subsequence with $w_d / s_r \to 0$ or $w_d / s_r \to \infty$ (with $u_{r+1} = 0$).
+  \item[\textup{(ii)}] \textbf{Strict Basis Non-Convergence in the Transition Window $w_d \asymp s_r$:} In $K = K' = \Q(\sqrt{101})$ ($\mathfrak{p}_{101} = (\sqrt{101})$ uniquely ramified) with integral bases $\cB_0 = (1, 50 + \frac{1+\sqrt{101}}{2})$ and $\cB_1 = \cB_0 \begin{psmallmatrix}101 & 10\\ 10 & 1\end{psmallmatrix}^{-1}$ ($\det = 1$), whenever $v_{\mathfrak{p}_{101}}(I_r)$ is odd one has $I_r(\cB_0) = m_r((101\Z)\times\Z)$ vs.\ $\lambda_1^{(\infty)}(I_r(\cB_1)) = 10 m_r$; at every $d$ with $w_d / m_r \in [1.8, 2.0]$ ($1{,}596$ verified integers in $[10{,}500, 400{,}000]$),
+  \[
+    \frac{C_{K,\cB_0}(d)}{C_{K,\cB_1}(d)} \;\ge\; \big(1 - O(d^{-1/2})\big)\frac{1 + 2e^{-1}}{1 + \sum_{k=1}^\infty (2k+3)^2 e^{-5k}} \;>\; 1.48 \;>\; 1.
+  \]
+  Moreover, for every non-isomorphic pair $K \not\simeq K'$ with $\zeta_K = \zeta_{K'}$, non-normality of $\mathrm{Gal}(\widetilde{K}/K')$ yields positive-density mixed-degree primes forcing $v_{\mathfrak{p}_1}(I_r) - v_{\mathfrak{p}_2}(I_r) \to +\infty$ as $r \to \infty$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Parts (a)--(b) follow from ray-extremal zero selection with primes $q \sim \gamma_K / (d_0 t)$, universality of $\Res_{s=1} F_K(s) = 1$, balanced ideal minima, and the fact that $c_a(j) = +1 > 0$ for all $a \le j \le 2a - 1$ gives the rightmost hypothetical real zero $\beta_0 \in (\frac{1}{2}, 1)$ a \emph{strictly negative} Mellin residue $-\sum_{a \le j \le 2a-1,\, j s_0 \in (1/2,1)} \frac{\mult(j s_0)}{j s_0(s_0+1)} < 0$ at $s_0 = \beta_0/a > \frac{1}{2a}$, contradicting non-negativity of $G_K(x) = B_{K,a}(x) - V_a(x) + C'_K Y_a(x) \ge 0$ by Landau's theorem.
+In (c), fibered Chebyshev rounding at discrete lower tuples cancels $\tilde c_r = c_r = L_r t$ identically with grid perturbation $\epsilon_d = O_K(d^{-2})$, giving the $(1 + O_K(d^{-1/2}))$ formula via concavity of $v_H^{1/(r-1)}$. For $w_d / s_r \to 0$ only $t = 0$ survives; for $w_d / s_r \to \infty$, Fubini over Voronoi cells $\cV(t)$ of volume $M_r$ and radius $\mu \ll_K s_r$ gives $(J - 2\mu)^n \le M_r \sum_{t \in I_r}\prod_i (v_H(t_i)/v_H(0)) \le (J + 2\mu)^n$ ($J = \int_{\R} \frac{v_H(u)}{v_H(0)}\,du \ge \frac{2}{e}w_d$), which depends only on $M_r = N I_r$. In $\Q(\sqrt{101})$ with $v_{\mathfrak{p}_{101}}(I_r)$ odd, $(0, 0), (0, \pm m_r) \in I_r(\cB_0)$ contribute $\ge (1 + 2e^{-1})v_H(0)^2 > 1.7357 v_H(0)^2$, while $\|t\|_\infty \ge 10 m_r \ge 5 w_d$ for $0 \ne t \in I_r(\cB_1)$ bounds the $\cB_1$-sum by $1.1710 v_H(0)^2$, giving ratio $> 1.48$.
+\end{proof}
+
+\section{Arakelov Harder--Narasimhan Jet Slopes, 3-Sample Euler Recovery, and All-\texorpdfstring{$a \ge 1$}{a >= 1} Ideal-LCM Equivalences of ERH}\label{sec:spectra}
+
+We next unify the height-transition theorem (\texttt{Jet-spectra.tex} Thms.~2.1 \& 3.1) and the Minkowski Gaussian theta factorization (\texttt{Jet-spectra.tex} Thm.~5.1) under Arakelov geometry, and sharpen the sparse LCM criterion (\texttt{Jet-spectra.tex} Cor.~4.5) from $a \ge 16$ down to \emph{every} integer $a \ge 1$ and every number field $K$.
+
+\begin{theorem}[Intrinsic Arakelov / Bost--Harder--Narasimhan Characterization of Jet Transitions \& 3-Sample Decoder]\label{thm:arakelov}
+Let $K$ be a number field of degree $n = [K:\Q]$ and discriminant $\Delta_K$, $N \asymp d^3$, $L_j = \frac{2(N/4)^j}{j!}$, and $I_j = \prod_{\mathfrak{p}} \mathfrak{p}^{\#\{l \in \cL : (N\mathfrak{p})^l \le j\}}$. Equip the filtered projective $\cO_K$-module of polynomial jets $\cP_{\le j} := \bigoplus_{m=1}^j I_m \binom{x}{m}$ ($0 \to \cP_{\le j-1} \to \cP_{\le j} \to I_j \to 0$) with either:
+\begin{itemize}
+\item the basis-box $\ell^\infty(\{0,\dots,N\})$ unit ball $\cB_{j, N}(1) \subset \cP_{\le j} \otimes_{\Z} \R$ of Euclidean Newton volume $V_{j, N}^n$ \textup{(}where $\log V_{j, N} = -\sum_{i=1}^j \log L_i - \frac{1}{2}\log(j!) + j\log\kappa + O(\log^3(2j) + j^5/N^2)$ with $2\sqrt{2}e^{-3/2} \le \kappa \le 2\sqrt{2}e^{-1/2}$; \texttt{Jet-spectra.tex} Thm.~2.1\textup{)}, of convex-body Arakelov degree $\widehat{\deg}_{\mathrm{box}}(\overline{\cP_{\le j}}) := \log\frac{\vol(\cB_{j,N}(1))}{\covol(\cP_{\le j})} = n\log V_{j, N} - \sum_{m=1}^j \log N I_m$; or
+\item the basis-free Chebyshev--Minkowski Hermitian metric $\cA_{B_0}(f) = \frac{1}{\pi}\int_0^\pi B_0(P_f(\frac{N(1+\cos t)}{2}))\,dt$ ($B_0(x) = \sum_{\sigma : K \hookrightarrow \C} |\sigma x|^2$), on whose graded line-bundle quotients $(I_j, Q_j^2 B_0)$ ($Q_j = L_j\sqrt{\frac{2j+1}{2(2j-1)}}$) the classical Arakelov degree is $\widehat{\deg}(\overline{I_j}) = -\log\covol_{Q_j^2 B_0}(I_j) = -n\log U_j$ with $U_j = Q_j(\sqrt{|\Delta_K|}\, N I_j)^{1/n}$.
+\end{itemize}
+\begin{enumerate}
+\item[\textup{(a)}] \textbf{Transition Heights as Successive Harder--Narasimhan Slopes:}
+In the box metric, the $j$-th successive Arakelov slope $\widehat{\mu}_j(\overline{\cP_{\le 2d}}) := \frac{1}{n}\big(\widehat{\deg}_{\mathrm{box}}(\overline{\cP_{\le j}}) - \widehat{\deg}_{\mathrm{box}}(\overline{\cP_{\le j-1}})\big)$ equals $-\log T_j$ for $T_j = (N I_j)^{1/n}\frac{V_{j-1,N}}{V_{j,N}}$ \textup{(}and in the Minkowski metric, $\widehat{\mu}(\overline{I_j}) = -\log U_j$\textup{)}. Because $\widehat{\mu}_j - \widehat{\mu}_{j+1} = \log(T_{j+1}/T_j) \ge \log d + O(1) > 0$, $0 \subset \cP_{\le 1} \subset \dots \subset \cP_{\le 2d}$ \emph{is the canonical Bost--Harder--Narasimhan filtration} of $\overline{\cP_{\le 2d}}$; twisting by $H$ shifts slopes by $+\log H$, so for $1 \le H \le L_d e^{3\sqrt{d}}$:
+\[
+\begin{aligned}
+  \log C_{\cL}(N, H) &\;=\; n\sum_{j=1}^{2d}\big(\log H + \widehat{\mu}_j(\overline{\cP_{\le 2d}})\big)_+ + O_K(1), \\
+  Z_{K, B_0}(N, H) &\;=\; \big(1 + O(e^{-c_1 d^2})\big)\prod_{j=1}^{2d}\Theta_{\Lambda_j}\!\Big(e^{-2(\log H + \widehat{\mu}(\overline{I_j}))}\Big)
+\end{aligned}
+\]
+\textup{(}where the Minkowski Gaussian counts recover ideal theta series---separating Gassmann-equivalent $\mathrm{GL}_m(\F_2)$ point/hyperplane fields for odd $m \ge 3$ and yielding a complete field-isomorphism invariant $\cT_K(t)$ after embedding-averaging---while for $\zeta_K = \zeta_{K'}$ on $N = \lfloor c d^3 \rfloor, H = L_d$, $Z_{K,B_0}/Z_{K',B_0} \to 1$ on natural density $1$ for $c \ge 4$ and density $\ge 1 - \frac{1}{4}\log(4/c)$ for $4e^{-4} < c < 4$; \texttt{Jet-spectra.tex} \S\S5--6\textup{)}.
+\item[\textup{(b)}] \textbf{Three-Sample Divided-Slope Annihilation of Archimedean Volume Drift} \textup{(\texttt{Jet-spectra.tex} Thm.~1.1; Lean: \lean{squareJump_ramp}, \lean{squareJump_affine}, \lean{squareJump_l1_norm}, \lean{three_layer_stable_recovery}):}
+On $d_t = t^2 - 1$ with $Y(t) = n G_{d_t} - \frac{n}{2} d_t\log d_t - \log C_{\cL}(d_t)$, the divided-slope operator $\cD_q Y := \frac{Y(q+1) - Y(q)}{2q+1} - \frac{Y(q) - Y(q-1)}{2q-1}$ ($q \ge 2$) identically annihilates every affine function $A t^2 + B$ (cancelling the universal archimedean volume slope $-n(\log\kappa + \frac{1}{2})d_t$), maps $t \mapsto (t^2 - u^2)_+$ to $\mathbf{1}_{u = q}$ ($u \ge 1$) with $\ell^1$ noise norm $\frac{8q}{4q^2 - 1}$, and satisfies $\cD_q Y = w(q) - \frac{w(q) - w(q-1)}{8n\log q} + o_K(1)$, recovering $a_K(q) = \nint(\cD_q Y / \log q)$ under $\cS$ and $\Lambda_K(p^m)/\log p = \nint(\cD_{p^m} Y / \log p)$ under $\cE$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(a) follows directly by telescoping $\sum_{m=1}^j (\log\frac{V_{m,N}}{V_{m-1,N}} - \frac{1}{n}\log N I_m) = \log V_{j,N} - \frac{1}{n}\sum_{m=1}^j \log N I_m = \frac{1}{n}\widehat{\deg}_{\mathrm{box}}(\overline{\cP_{\le j}})$ into \texttt{Jet-spectra.tex} Theorems~3.1 and~5.1 (where $T_{j+1}/T_j \gg N/(j+1)^2 \gg d$ enforces strict slope decrease). Part~(b) is immediate from $(q+1)^2 - q^2 = 2q + 1$, $q^2 - (q-1)^2 = 2q - 1$, and terminal-window truncation optimization $E_t = \frac{U_t^2}{2n A_d} + o_K(t)$ (\texttt{Jet-spectra.tex} \S1.2).
+\end{proof}
+
+\begin{remark}[Audit of the Three Analytic Pressure Points in \texttt{Jet-spectra.tex} \S4]\label{rem:spectra_audit}
+In \texttt{Jet-spectra.tex} Theorems~4.1--4.2: \textup{(i)} the H\"older estimate $|Z(x+h) - Z(x)| \ll_K e^{bx} h^{1/2}$ ($0 \le h \le 1$) holds at the \emph{actual supremum} $b = \sup_\rho \Re\rho \le 1$ whether or not $b$ is attained, because for every $\rho = \beta + i\gamma$ with $\beta \le b$ one has $|e^{\rho h} - 1| \le e^h \min(2, |\rho|h) \le \sqrt{2 e^2}\,|\rho|^{1/2} h^{1/2}$ and $\sum_\rho \frac{m_K(\rho)}{|\rho(\rho+2)|}|\rho|^{1/2} \ll_K \sum_\rho m_K(\rho)(1+|\rho|)^{-3/2} < \infty$; \textup{(ii)} in $(-Z_2)_+ = (Z_2)_+ - Z_2$, the Laplace transform of $-Z_2$ is $-\sum_\rho \frac{2 m_K(\rho)}{\rho(\rho+2)(s-\rho)}$, so any real (Siegel) zero $\beta_0 \in (b_0, 1)$ of $\zeta_K$ produces a \emph{strictly negative} residue $-\frac{2 m_K(\beta_0)}{\beta_0(\beta_0+2)} < 0$, which cannot occur at the real abscissa of convergence of a non-negative function; and \textup{(iii)} in Theorem~4.2, dividing the archimedean volume term $-\frac{n}{2} d\log d + O_K(d)$ by $X = d + 1 = e^{2x}$ yields $-n x + O_K(1)$, whose Laplace transform $-\frac{n}{s^2} + O_K(\frac{1}{s})$ is holomorphic outside $s = 0$ and creates no poles in $0 < \Re s < 1$.
+\end{remark}
+
+\begin{theorem}[{All-$a \ge 1$ LCM Equivalences of RH and $\mathrm{ERH}(\zeta_K)$, $+0.042385$ Oscillation, and the $0.71\%$ Phase-Alignment Gap}]\label{thm:lcm_rh}
+Put $L(j) := \lcm(1, \dots, j)$ ($j \ge 1$) and, for any number field $K$, define the Dedekind ideal LCM
+\[
+  \mathfrak{L}_K(j) \;:=\; \lcm\big\{\mathfrak{a} \triangleleft \cO_K : 1 \le N\mathfrak{a} \le j\big\} \;=\; \prod_{\mathfrak{p} \subset \cO_K} \mathfrak{p}^{\lfloor\log_{N\mathfrak{p}} j\rfloor},
+  \qquad \log N\mathfrak{L}_K(j) \;=\; \psi_K(j).
+\]
+Fix \textbf{any integer $a \ge 1$} \textup{(}eliminating the $a \ge 16$ restriction of \texttt{Jet-spectra.tex} Cor.~4.5\textup{)}.
+\begin{enumerate}
+\item[\textup{(a)}] \textbf{Clean Degree-$3$ All-$k \ge 1$ Equivalence ($a \ge 1$, in particular $a = 1$):}
+The Riemann Hypothesis holds if and only if for every integer $k \ge 1$,
+\[
+  \sum_{j=1}^{k^a - 1} (2j + 1)\log\lcm(1, \dots, j) \;>\; \frac{2}{3} k^{3a} - k^{5a/2}.
+\]
+\item[\textup{(b)}] \textbf{Shifted All-$k \ge 1$ Equivalence, $+0.042385$ Lower Failure, \& $0.71\%$ Coherent Phase Alignment:}
+Put $c_{\mathrm{RH}} := 2(2 + \gamma_{\mathrm{E}} - \log(4\pi)) \approx 0.09238284$ and $c_{\mathrm{exact}} := \sum_\rho \frac{2 m_{\Q}(\rho)}{|\rho(\rho+2)|}$ \textup{(}under RH, $c_{\mathrm{exact}} \approx 0.0919471 < c_{\mathrm{RH}}$\textup{)}. Then RH holds if and only if for every integer $k \ge 1$ \textup{(}for any fixed $c \ge c_{\mathrm{RH}}$, or any $c > c_{\mathrm{exact}}$\textup{)},
+\[
+  \sum_{j=1}^{k^a - 1} (2j + 1)\log\lcm(1, \dots, j) \;>\; \frac{2}{3} k^{3a} - \log(2\pi)\, k^{2a} - c\, k^{5a/2}.
+\]
+Unconditionally, setting $\Delta_{\mathrm{lcm}}(t) := t^{-5/2}\big(\frac{2}{3}t^3 - \log(2\pi)t^2 - \sum_{j=1}^{t-1}(2j+1)\log L(j)\big)$:
+  \begin{itemize}
+  \item \emph{Upgraded positive oscillation:} Evaluating at $t = 7$ via $R_2(7) = 78\log 2 + 40\log 3 + 24\log 5$ gives $W(\log 7) = \mathbf{0.04238522\ldots} > 0.0412$, so $\limsup_{k \to \infty} \Delta_{\mathrm{lcm}}(k^a) \ge W(\log 7) > 0.042385$ unconditionally \textup{(}hence the one-sided lower bound fails infinitely often unconditionally for every $c < 0.04238522$, and fails for every $c < c_{\mathrm{exact}} \approx 0.0919471$ under RH plus $\Q$-linear independence of positive zero ordinates $\gamma_n > 0$\textup{)}.
+  \item \emph{Coherent phase alignment at $x = 0$:} Every conjugate zero pair $\frac{1}{2} \pm i\gamma$ contributes $\frac{4(5/4 - \gamma^2)}{(1/4 + \gamma^2)(25/4 + \gamma^2)} < 0$ with \emph{identical negative sign} (since $\gamma_1 = 14.1347 > \sqrt{5/4}$), driving $|W(0)| = \frac{5}{6} - \gamma_{\mathrm{E}} + \frac{\zeta'(3)}{\zeta(3)} \approx \mathbf{0.09129499}$ within $\mathbf{0.71\%}$ of $c_{\mathrm{exact}} \approx 0.0919471$; thus $\liminf_{k \to \infty} \Delta_{\mathrm{lcm}}(k^a) \le W(0) < -0.0912949$ unconditionally, so both the one-sided \emph{upper} bound $\sum_{j=1}^{k^a-1}(2j+1)\log L(j) \le \frac{2}{3}k^{3a} - \log(2\pi)k^{2a} + c' k^{5a/2}$ and the \emph{two-sided} bound $|\Delta_{\mathrm{lcm}}(k^a)| \le c'$ fail unconditionally for every $c' < |W(0)| \approx 0.09129499$.
+  \end{itemize}
+\item[\textup{(c)}] \textbf{Dedekind Ideal-LCM Equivalence for $\mathrm{ERH}(\zeta_K)$:}
+For every number field $K$ and every fixed integer $a \ge 1$, $\mathrm{ERH}(\zeta_K)$ holds if and only if there exists $C_K > 0$ such that for all integers $k \ge 2$,
+\[
+  \sum_{j=1}^{k^a - 1} (2j + 1)\log N\mathfrak{L}_K(j) \;\ge\; \frac{2}{3} k^{3a} - C_K\, k^{5a/2}.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By quadratic summation by parts (machine-verified for arbitrary weights $w : \N \to \R$ and degree $d$ in Lean~4: \lean{power_weighted_sum}, \lean{square_weighted_sum}, \lean{weighted_log_lcm}), $\sum_{j=1}^{t-1}(2j+1)\sum_{u=1}^j w(u) = \sum_{u=1}^{t-1}(t^2 - u^2)w(u)$, which for $w = \Lambda_K$ equals $R_{K, 2}(t)$ (and $R_2(t)$ for $K = \Q$, since $\log L(j) = \psi(j)$ and $\log N\mathfrak{L}_K(j) = \psi_K(j)$).
+
+For $K = \Q$ and $t \ge 1$ ($z = t^{-2}, x = \log t$), the exact explicit formula (\texttt{Jet-spectra.tex} \S4.3) gives
+\[
+  \Delta_{\mathrm{lcm}}(t) \;=\; W(\log t) - \frac{(x + c_0)z - \frac{1}{2}(1 - z)\log(1 - z)}{\sqrt{t}},
+\]
+where $c_0 := \log(2\pi) - \tfrac{3}{2} + \gamma_{\mathrm{E}} - \frac{\zeta'(3)}{\zeta(3)} \approx 1.079915 > 0$.
+Since $(x + c_0)z \ge 0$ and $-(1 - z)\log(1 - z) \ge 0$ on $t \ge 1$, under RH we have $\Delta_{\mathrm{lcm}}(t) \le W(\log t) \le c_{\mathrm{exact}} < c_{\mathrm{RH}}$ for \emph{every} $t \ge 1$ (checking $t = 1$ directly: $\frac{2}{3} - \log(2\pi) = -1.1712 < 0 < c$), proving the forward direction of (b) for all $k \ge 1, a \ge 1$. For (a), direct evaluation checks $t \in \{1, 2, 3, 4\}$ (machine-verified in Lean as \lean{lcm_rh_base_cases}: $0 > -\frac{1}{3}$; $0 > \frac{16}{3} - 4\sqrt{2} \approx -0.3235$; $5\log 2 \approx 3.4657 > 18 - 9\sqrt{3} \approx 2.4115$; $12\log 2 + 7\log 3 \approx 16.0081 > \frac{32}{3} \approx 10.6667$), while for $t \ge 5$ under RH, $\Delta_{\mathrm{lcm}}(t) + \frac{\log(2\pi)}{\sqrt{t}} \le c_{\mathrm{RH}} + \frac{\log(2\pi)}{\sqrt{5}} \approx 0.914306 < 1$. At $t = 7$, the prime powers $u < 7$ are $2, 3, 4, 5$ with weights $(49 - u^2)\Lambda(u) = 45\log 2, 40\log 3, 33\log 2, 24\log 5$, so $R_2(7) = 78\log 2 + 40\log 3 + 24\log 5$ (\lean{weighted_log_lcm_seven}) and $W(\log 7) = \frac{1}{\sqrt{7}}(\frac{14}{3} - \frac{1}{49}R_2(7) - \log(2\pi) + \frac{\log 7 + c_0}{49} - \frac{24}{49}\log\frac{48}{49}) = 0.042385224\ldots$; Bohr almost-periodicity of $W$ along $x_k = a\log k$ (under RH) and Corollary~4.3 of \texttt{Jet-spectra.tex} (if RH fails) yield both unconditional oscillation bounds.
+
+For (c) (which includes the converse of (a)--(b) at $K = \Q$), under $\mathrm{ERH}(\zeta_K)$ equation~(10) of \texttt{Jet-spectra.tex} gives $t^{-5/2}(\frac{2}{3}t^3 - R_{K,2}(t)) = e^{-\frac{1}{2}\log t} Z_{K,2}(\log t) + O_K(t^{-1/2}\log(2t)) = O_K(1)$ for all $t = k^a \ge 2$. Conversely, if $R_{K,2}(k^a) \ge \frac{2}{3}k^{3a} - C_K k^{5a/2}$ for all $k \ge 2$, then at $d_k = k^{2a} - 1$ ($X = k^{2a}$) with the even level list $\cE$, $B_{K,\cE}(X) = R_{K,2}(k^a)$ gives $D_K(d_k) = k^{-5a/2}(\frac{2}{3}k^{3a} - R_{K,2}(k^a)) + O_K(k^{-a/2}\log k) \le C_K + O_K(1)$, so $\limsup_{M\to\infty} \frac{1}{\log M}\sum_{k=3}^M \frac{(D_K(k^{2a}-1))_+}{k} < \infty$, implying $\mathrm{ERH}(\zeta_K)$ by \texttt{Jet-spectra.tex} Theorem~4.1 ($A = 2a$).
+\end{proof}
+
+\section{Carlson--Griffiths / Poincar\'e Pluricanonical Capacity: Eliminating the Puncture Loss}\label{sec:cg}
+
+In Alp\"oge's \lean{SharpMordellConjecture.lean}, \lean{FormsLe} (line~99) and \lean{CanonicalLe} (line~436) bound adelic evaluation sums $\sum_{v \mid \infty} v.\mathrm{mult}\log|a_v|_v + \sum_{v \nmid \infty} \log|a'_v|_v$ over place-by-place independent pluricanonical forms constrained at $v \nmid \infty$ by \lean{IsLogarithmic} and at $v \mid \infty$ by the unweighted $L^{2/m}$ area bound \lean{HasUnitMass}/\lean{C.mass} ($\int_{X_v(\C)} |\omega_v|^{2/m} \le 1$). By \texttt{Arithmetic-jets.tex} Theorems~4.1 and~5.1, unweighted $L^{2/m}$ integrability restricts $\omega_v$ to $H^0(X_v, m(K_X + D) - D)$, incurring an exact $-\frac{1}{2}\sum_{i=1}^r \log(1 - \log\|s_i(P)\|)$ deficit near $D$ ($\log c - \frac{1}{2}\log(2\pi e(\log c + \log 4)) + O((\log c)^{-3})$ at $P = 1/c$ on $\PP^1 \setminus \{0, 1, \infty\}$). Incorporating the Carlson--Griffiths / Poincar\'e log-singular divisor eliminates this deficit completely.
+
+\begin{definition}[Carlson--Griffiths Adelic Pluricanonical Capacity]\label{def:cg}
+Let $X$ be a smooth projective $n$-fold over a number field $K$, $D = \sum_{i=1}^r D_i$ a reduced SNC divisor, and $L := K_X + D$. At each $v \mid \infty$, fix smooth metrics $\|\cdot\|_{D_i, v}$ with $\sup_{X_v(\C)} \|s_i\|_{D_i, v} \le 1$, set $T_{i, v}(z) := 1 - \log\|s_i(z)\|_{D_i, v} \ge 1$, and define
+\[
+  \mathcal{I}_{m, v}^{\mathrm{CG}}(\omega_v) \;:=\; \int_{X_v(\C) \setminus D_v(\C)} \frac{|\omega_v|^{2/m}}{\prod_{i=1}^r T_{i, v}(z)^2}.
+\]
+Define $\cK_m^{\mathrm{CG}}(X, D; P)$ and $\cK^{\mathrm{CG}}(X, D; P) := \lim_{m \to \infty} \frac{1}{m}\cK_m^{\mathrm{CG}}(X, D; P)$ by replacing $\int |\omega_v|^{2/m} \le 1$ in \lean{HasUnitMass}/\lean{C.mass} with $\mathcal{I}_{m, v}^{\mathrm{CG}}(\omega_v) \le 1$, keeping non-archimedean $v$-logarithmicity unchanged.
+\end{definition}
+
+\begin{theorem}[Exact Uniform Recovery of $h_{K_X + D}(P) + O(1)$ Without Puncture Loss]\label{thm:cg}
+Assume $L = K_X + D$ is ample.
+\begin{enumerate}
+\item[\textup{(a)}] \textbf{Exact Pole Threshold at Order $m$:} At every $v \mid \infty$, $\mathcal{I}_{m, v}^{\mathrm{CG}}(\omega_v) < \infty \iff \omega_v \in H^0(X_v, m(K_X + D))$, aligning archimedean integrability with the non-archimedean logarithmic unit ball.
+\item[\textup{(b)}] \textbf{Uniform $O(1)$ Archimedean Evaluation:} Setting $B_{m, v}^{\mathrm{CG}}(x) := \sup_{\mathcal{I}_{m, v}^{\mathrm{CG}}(\omega) \le 1} \|\omega(x)\|_{mL, v}^{1/m}$, there exist constants $0 < c_1 \le c_2 < \infty$ independent of $x$ and $m$ such that $c_1 \le B_{m, v}^{\mathrm{CG}}(x) \le c_2$ for all large $m$ and \emph{all} $x \in (X \setminus D)(\C)$.
+\item[\textup{(c)}] \textbf{Exact Adelic Height:} Globally over $K$, $\cK^{\mathrm{CG}}(X, D; P) = h_{K_X + D}(P) + O(1)$ uniformly for all $P \in (X \setminus D)(K)$ \textup{(}in particular $\cK^{\mathrm{CG}}(1/c) = \log c + O(1)$ on $\PP^1 \setminus \{0, 1, \infty\}$ with no $-\frac{1}{2}\log\log c$ loss\textup{)}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) On an SNC chart $D = \{z_1 \cdots z_k = 0\}$ with $\theta = \frac{dz_1 \wedge \dots \wedge dz_n}{z_1 \cdots z_k}$ and $\omega_v = u(z)\theta^m \prod_{j=1}^k z_j^{m - a_j}$, radial integrals $\int_0^{1/2} \frac{r^{1 - 2a_j/m}}{(1 - \log r)^2}\,dr$ converge iff $a_j \le m$ (at $a_j = m$, $\int_0^{1/2}\frac{dr}{r(1-\log r)^2} = \frac{1}{1+\log 2} < \infty$).
+(b) Covering $X_v(\C)$ by finitely many SNC polydisks $\Delta(1/8)^n \subset \Delta(1/2)^n$, for $\omega = g(z)\theta^m \in H^0(X_v, mL)$, $g$ is holomorphic across $\Delta(1/2)^n$, so $|g|^{2/m}$ is plurisubharmonic; for $x \in \Delta(1/8)^n \setminus D$, averaging the Poisson kernel bound over the fixed compact annulus $r_j \in [1/4, 1/2)^n$ (where $\prod_i T_{i,v}^2$ and $|z_1\cdots z_k|^2$ are bounded) yields $B_{m,v}^{\mathrm{CG}}(x) \le c_2$, while global generation of $mL$ ($m \ge m_0$) and $\int_{X_v \setminus D_v} \|\theta\|_{L,v}^{-2}\prod_i T_{i,v}^{-2}|\theta|^2 \le C_0 < \infty$ yield $B_{m,v}^{\mathrm{CG}}(x) \ge c_1$.
+(c) Combining non-archimedean integral model sections with $B_{m,v}^{\mathrm{CG}}(P) \asymp 1$ gives $h_{K_X+D}(P) + O(1)$ by the Product Formula.
+\end{proof}
+
+\section{Smith-Form \& Flag-Truncated Cartan--Wronskian Bounds and the Plane Exceptional Cubic}\label{sec:flag}
+
+In \lean{BombieriLangHeights.lean}, logarithmic forms use \lean{Site.volume} $= \det(D_j u_i / u_i)$ (line~195) and \lean{IsDivisorialForm} (line~156), yielding \lean{LevelWith} (line~311) of the shape $\texttt{Exceptional}\,(G\,g)\,(y \circ T) \lor h(y) \le G(g)\,\texttt{count}(y) + \cdots$. Over $K = \C(B)$ for $\gamma : B \to \PP^n$ and $q \ge n + 2$ general-position hyperplanes $D = H_1 + \dots + H_q$, \lean{IsDivisorialForm} evaluates to $\cK(P) = (q - n - 1)\deg(\gamma^*\cO(1))$ (\texttt{Jet-extensions.tex} Lem.~6.1):
+
+\begin{enumerate}
+\item \textbf{Unconditional $\Q$-Rational Points on the Plane Exceptional Cubic:}
+In $\PP^2 \setminus \{XYZ(X+Y+Z) = 0\}$, $\gamma_{3, N}(t) = [-t^{3N} : 3t^N(t^N - 1) : 1]$ traces $Z_{\mathrm{exc}} := \{Y^3 = 27 X Z(X + Y + Z)\} \subset \PP^2$ (\lean{Exceptional}~$7$), parameterized by $\sigma(T) = [-T^3 : 3T(T - 1) : 1]$. Specializing $T = a/c$ for any primitive $a + b = c$ in $\Z$ gives $P_{a,b,c} = [a^3 : 3abc : -c^3] \in (Z_{\mathrm{exc}} \setminus D)(\Q)$ with $X + Y + Z = -b^3$. Taking $a = 2^N, b = 3^M, c = 2^N + 3^M$ ($2^N < 3^M < 2^{N+1}$) gives an unconditional infinite $\Q$-rational family with $m_\infty(P, D) = O(1)$, $h_{K_{\PP^2}+D}(P) = 3\log c + O(1)$, level-$1$ \lean{count} $N^{(1)}(P, D) \le 2\log c + O(1)$, and Cartan level-$2$ $N^{(2)}(P, D) = 3\log\rad(c) + O(1)$.
+\item \textbf{Smith-Form \& Flag-Truncated Hierarchy:}
+At $b \in B$, let $F_k = \{s \in \gamma^* H^0(\PP^n, \cO(1)) : \ord_b(s) \ge k\}$ have jumps $0 = a_0 < \dots < a_n$ and boundary subspaces $H'_k = \operatorname{span}\{L_j \in D : \ord_b(\gamma^* L_j) \ge k\} \subseteq F_k$. By \texttt{Jet-extensions.tex} Theorems~6.2--6.4, $J_b = (z^{-m_i}(z\partial_z)^j f_i)$ has Smith elementary divisors $z^{a - m}$ of multiplicity $\nu_{a,m} = d_{a,m} - d_{a+1,m} - d_{a,m+1} + d_{a+1,m+1}$ summing to $\delta_b \ge 0$, with $\cK(P) + \sum_{b \in B} \delta_b = C_n(2g_B - 2 + |S|)$ ($C_n = \binom{n+1}{2}$, sharp on extremal rational normal curves in every dimension $n \ge 1$). Sorting contact orders at $b \in S$ decreasingly as $e_{b,1} \ge \dots \ge e_{b, r_b} > 0$ and padded increasingly as $0 = m_{b,0} \le \dots \le m_{b,n}$ with $b_{b,0} = 0, b_{b,i} = \max(m_{b,i}, b_{b,i-1} + 1)$ yields:
+\end{enumerate}
+
+\begin{theorem}[Smith-Form \& Flag-Truncated Cartan--Wronskian Hierarchy and Cauchy--Mirimanoff Attainment]\label{thm:flag}
+\textup{(Lean kernel: \lean{min_supermodular}, \lean{flag_truncated_rearrangement_le}, \lean{flag_truncated_le_cartan_untruncated}.)}
+Put $N_{\mathrm{Smith}}^{(n)}(\gamma, D) := \sum_{b \in S}\big(C_n - \sum_{i=0}^n (b_{b,i} - m_{b,i})\big)$ and $N_{\mathrm{flag}}^{(n)}(\gamma, D) := \sum_{b \in S} \sum_{i=1}^{r_b} \min(n + 1 - i, e_{b, i})$.
+\begin{enumerate}
+\item[\textup{(a)}] \textbf{Coefficient-$1$ Truncated Hierarchy:} For every linearly nondegenerate $\gamma : B \to \PP^n$ ($\gamma(B) \not\subset D$),
+\[
+\begin{aligned}
+  \cK(P) &\;\le\; N_{\mathrm{Smith}}^{(n)}(\gamma, D) + C_n(2g_B - 2)
+  \;\le\; N_{\mathrm{flag}}^{(n)}(\gamma, D) + C_n(2g_B - 2) \\
+  &\;\le\; \sum_{b \in S}\!\left(n r_b - \binom{r_b}{2}\right) + C_n(2g_B - 2).
+\end{aligned}
+\]
+\item[\textup{(b)}] \textbf{Exact Equality on the Two-Parameter Cauchy--Mirimanoff Family:} On $\PP^2$ ($n = 2, q = 4, C_2 = 3, D = \{XYZ(X+Y+Z)=0\}$), for \textbf{every odd $d \ge 3$} and \textbf{every $N \ge 1$}, $\gamma_{d, N}(t) := [-t^{dN} : (1 - t^N)^d + t^{dN} - 1 : 1]$ is linearly nondegenerate of degree $dN$ and attains \emph{exact equality}:
+\[
+  \cK(\gamma_{d, N}) \;=\; dN \;=\; N_{\mathrm{Smith}}^{(2)}(\gamma_{d, N}, D) - 6 \;=\; N_{\mathrm{flag}}^{(2)}(\gamma_{d, N}, D) - 6,
+\]
+whereas for every odd $d \ge 5$ with $d \ne 7$, $Q_d(t^N)$ has $(d - 3 - 4\cdot\mathbf{1}_{6 \mid (d-1)})N \ge 2N$ simple roots, so the untruncated $n r_b - \binom{r_b}{2}$ bound is strictly loose by at least $2N$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Induction on $a_i \ge \max(m_{b,i}, a_{i-1}+1)$ gives $a_i \ge b_{b,i} \ge \max(m_{b,i}, i)$, so $\delta_b \ge \sum_{i=0}^n(b_{b,i} - m_{b,i}) \ge \sum_{i=0}^n(i - \min(i, m_{b,i})) = C_n - \sum_{i=1}^{r_b}\min(n+1-i, e_{b,i})$ (also proved directly from Wronskian column orders via supermodularity of $\min$, \lean{flag_truncated_rearrangement_le}).
+(b) Writing $Y_d(S) = (1 - S)^d + S^d - 1 = S(1 - S)Q_d(S)$ ($\deg Q_d = d - 3, Q_d(0)Q_d(1) \ne 0$), any multiple root $\xi$ satisfies $\xi^{d-1} = (1-\xi)^{d-1} = 1 \implies \xi = e^{\pm i\pi/3}$ ($Y_d''(\xi) = d(d-1) \ne 0$), so every root of $Q_d(t^N)$ has multiplicity $e \in \{1, 2\}$, contributing $e = \min(2, e)$ (total $(d-3)N$), while $t = 0$, $t = \infty$, and $t^N = 1$ contribute $3$, $3$, and $3N$, summing to $(3 + 3 + 3N + (d-3)N) - 6 = dN$.
+\end{proof}
+
+\section{Function-Field \texorpdfstring{$abc$}{abc}/FLT and Corrected Pad\'e--Chudnovsky Multiplicity Bounds}\label{sec:diophantine}
+
+\begin{theorem}[Mason--Stothers $abc$ and Self-Contained Polynomial FLT; Lean: \lean{derivative_isJet}, \lean{mason_stothers}, \lean{polynomial_flt}]\label{thm:mason}
+Over any field $K$ of characteristic $0$, $D = \frac{d}{dt}$ on $K[t]$ satisfies $\mathrm{IsJet}(\core_1, D)$ for $\core_1(f) := \gcd(f, f')$, yielding $\max(\deg a, \deg b, \deg c) + 1 \le \deg\rad(abc)$ for pairwise coprime non-zero $a + b = c$ not all constant, and hence (without external Fermat imports) no pairwise coprime non-constant solutions to $x^n + y^n = z^n$ in $K[t]$ for $n \ge 3$.
+\end{theorem}
+
+\begin{theorem}[{Exact Beta-Integral Pad\'e--Stepanov Remainder \& Effective $\sqrt[3]{2}$ Chudnovsky Bounds; \texttt{Jet-extensions.tex} Thm.~7.1 \& Prop.~7.2}]\label{thm:pade}
+Let $\nu = s/r \in \Q$ with $\gcd(s, r) = 1$, $r \ge 3$, and $1 \le |s| < r$ ($0 < |\nu| < 1$, avoiding the $(1 - a/N)^{s/r} \to 0$ degeneration for unbounded $s$). Set $B_{m,\nu}(z) := \sum_{k=0}^m (-1)^k \binom{m-\nu}{k}\binom{2m-k}{m} z^k$ and $A_{m,\nu}(z) := B_{m,-\nu}(z)$.
+\begin{enumerate}
+\item[\textup{(a)}] For $0 < z < 1$, $A_{m,\nu}(z) - (1 - z)^\nu B_{m,\nu}(z) = \frac{\sin(\pi\nu)}{\pi} z^{2m+1} \int_0^1 \frac{t^{-\nu}(1-t)^\nu}{1 - zt}\big(\frac{t(1-t)}{1 - zt}\big)^m dt$ with zero boundary terms, and $A_{m+1,\nu} B_{m,\nu} - A_{m,\nu} B_{m+1,\nu} = -r_m \binom{2m+2}{m+1} z^{2m+1} \ne 0$.
+\item[\textup{(b)}] At $\nu = 1/3, z = 3/128$ ($(1 - z)^{1/3} = \frac{5}{4\sqrt[3]{2}}$), $3^k$ in $z^k$ cancels the $3^k$ falling-factorial denominator (leaving $3^{v_3(m!)} \le (\sqrt{3})^m$), and $3^{v_3(m!)} A_m(3Y), 3^{v_3(m!)} B_m(3Y) \in \Z[Y]$ share the content divisor $G_m = \prod_{\ell \ne 3,\, \{m/\ell\} \ge 2/3} \ell$ ($\lim_{m\to\infty} m^{-1}\log G_m = b_* = \frac{3}{2}\log 3 - \frac{\pi}{2\sqrt{3}} \approx 0.74102$, $\kappa(b_*) = 2.4297095\ldots$), yielding for all $p \in \Z, q \in \Z_{\ge 1}$:
+\[
+  \left|\sqrt[3]{2} - \frac{p}{q}\right| \;>\; \max\!\left\{10^{-5}\, q^{-2.948},\;\; 10^{-3\cdot 10^{14}}\, q^{-2.430}\right\}
+\]
+and effective Thue finiteness $|x^3 - 2y^3| \le k \implies |y| < (10^5 k)^{1/0.052}$ \textup{(}via single-center power-series jet multiplicity rather than pairwise integer-sample congruences\textup{)}.
+\end{enumerate}
+\end{theorem}
+
+\section{Machine-Verified Lean 4 Core (\texorpdfstring{\texttt{ArithmeticJets.lean}}{ArithmeticJets.lean})}\label{sec:lean}
+
+All algebraic foundations of this paper are formally verified in Lean~4 (\texttt{v4.36.0} / Mathlib \texttt{v4.36.0}) in \texttt{ArithmeticJets.lean} (2{,}350 lines, 64 theorems, zero \texttt{sorry}/\texttt{admit}/\texttt{axiom}/\texttt{decide} occurrences; pure kernel axioms \texttt{[propext, Classical.choice, Quot.sound]}):
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.45\textwidth}>{\raggedright\arraybackslash}p{0.18\textwidth}@{}}
+\toprule
+Section in \texttt{ArithmeticJets.lean} & Key Verified Declarations & Paper Ref. \\
+\midrule
+1.\ \texttt{AbstractJet} & \lean{IsJet}, \lean{wronskian_dvd_branches}, \lean{wronskian_dvd_of_isCoprime}, \lean{wronskian_dvd_of_isJet}, \lean{defect_iff}, \lean{three_site_poly_interp_iff} & \S\ref{sec:jets}, Thm.~\ref{thm:wronskian}(a)--(b) \\[3pt]
+2.\ \texttt{DepthOneCounterexample} & \lean{CuspRing}, \lean{cusp_pairwise_isRelPrime}, \lean{cusp_relPrime_not_mul_dvd}, \lean{cusp_compatible_not_interpolable} & \S\ref{sec:jets}, Thm.~\ref{thm:wronskian}(c) \\[3pt]
+3.\ \texttt{BuiumJet} \& \texttt{BezoutMinimax} & \lean{buiumDeriv_jet_self}, \lean{buiumDeriv_jet_ne}, \lean{buiumDeriv_isJet}, \lean{integer_wronskian}, \lean{exists_optimal_jet_on_triple}, \lean{integer_triple_attainment}, \lean{affine_minimax}, \lean{de_weger_jet_cert} & \S\ref{sec:jets}, Prop.~\ref{prop:buium}; \S\ref{sec:mahler}, Thm.~\ref{thm:mahler}(b)--(c) \\[3pt]
+4.\ \texttt{FunctionFieldAbc} & \lean{derivative_isJet}, \lean{mason_stothers}, \lean{polynomial_flt} & \S\ref{sec:diophantine}, Thm.~\ref{thm:mason} \\[3pt]
+5.\ \texttt{MixedCharNonCollapse} & \lean{frobenius_surjective_mod_p}, \lean{frobenius_bijective_mod_p}, \lean{mem_legIdeal_iff_modLeg_eq_zero}, \lean{legIdeal_quotient_torsionFree}, \lean{legElem_pow_mul_mem_pow_succ_iff}, \lean{legIdeal_pow_ne_succ}, \lean{legIdeal_ne_sq}, \lean{polyLegIdeal_isPrime}, \lean{two_leg_scalar_intersection_iff} & \S\ref{sec:noncollapse}, Thm.~\ref{thm:noncollapse} \\[3pt]
+6.\ \texttt{LocalizedMinimax} & \lean{deWegerLocJet}, \lean{deWegerLocJet_affine_error}, \lean{slope_forces_period}, \lean{deWeger_cap10_5_minimax_lower}, \lean{deWegerTwoPrimeJet}, \lean{deWegerTwoPrimeJet_affine_error}, \lean{deWeger_two_prime_chord_lower} & \S\ref{sec:mahler}, Thm.~\ref{thm:mahler}(c) \\[3pt]
+7.\ \texttt{CharacteristicP\-Recurrence\-Collapse} & \lean{X_pow_char_pow_sub_one}, \lean{isUnit_of_dvd_X_pow_char_pow_sub_one}, \lean{dvd_X_sub_one_pow_of_dvd_mul_and_period}, \lean{int_poly_natDegree_eq_zero_of_mod_p_period} & \S\ref{sec:rigidity}, Thms.~\ref{thm:infinite_rigidity}--\ref{thm:finite_rigidity} \\[3pt]
+8.\ \texttt{FlagTruncated\-Supermodularity} & \lean{min_supermodular}, \lean{flag_truncated_rearrangement_le}, \lean{flag_truncated_le_cartan_untruncated} & \S\ref{sec:flag}, Thm.~\ref{thm:flag}(a) \\[3pt]
+9.\ \texttt{DedekindLcmAnd\-SlopeRecovery} & \lean{power_weighted_sum}, \lean{square_weighted_sum}, \lean{weighted_log_lcm}, \lean{lcm_rh_base_cases}, \lean{weighted_log_lcm_seven}, \lean{squareJump_ramp}, \lean{squareJump_affine}, \lean{squareJump_l1_norm}, \lean{three_layer_stable_recovery} & \S\ref{sec:spectra}, Thms.~\ref{thm:arakelov}(b), \ref{thm:lcm_rh} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

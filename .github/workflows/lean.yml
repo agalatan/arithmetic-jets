@@ -1,0 +1,92 @@
+name: Lean 4 & Manuscript Verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Weekly cache keepalive so GitHub Actions does not evict the Mathlib/Lake cache
+    - cron: '17 4 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  verify:
+    name: Verify Lean 4 Proofs, Axioms, Certificates & TeX
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Restore elan and Lake build cache
+        id: lean-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan
+            .lake
+          key: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+          restore-keys: |
+            lean-${{ runner.os }}-
+
+      - name: Install elan and Lean 4 toolchain
+        run: |
+          set -euo pipefail
+          TOOLCHAIN="$(tr -d '[:space:]' < lean-toolchain)"
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain "$TOOLCHAIN"
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          elan toolchain install "$TOOLCHAIN"
+          elan default "$TOOLCHAIN"
+          lean --version
+          lake --version
+
+      - name: Fetch Mathlib precompiled cache if needed
+        run: |
+          set -euo pipefail
+          if [ "${{ steps.lean-cache.outputs.cache-hit }}" != "true" ] || [ ! -d .lake/packages/mathlib/.lake/build ]; then
+            lake exe cache get
+          else
+            echo "Precompiled Mathlib & Lake build cache restored (cache-hit=true)."
+          fi
+
+      - name: Compile Lean formalization (warnings as errors)
+        run: LEAN_NUM_THREADS=2 lake build --wfail
+
+      - name: Check forbidden tokens and 100-char line limit
+        run: python3 scripts/check_forbidden.py
+
+      - name: Run 100%-coverage kernel axiom audit
+        run: |
+          set -euo pipefail
+          lake env lean scripts/AuditAxioms.lean | tee axioms.txt
+          python3 scripts/check_axioms.py axioms.txt
+
+      - name: Verify TeX-to-Lean citation sync and numerical certificates
+        run: |
+          set -euo pipefail
+          python3 scripts/check_tex_sync.py
+          python3 scripts/verify_certificates.py
+
+      - name: Compile LaTeX manuscript from source
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base \
+            texlive-latex-recommended \
+            texlive-latex-extra \
+            texlive-fonts-recommended \
+            lmodern
+          mkdir -p /tmp/texbuild
+          pdflatex -interaction=nonstopmode -halt-on-error -output-directory /tmp/texbuild ArithmeticJetTheory.tex
+          pdflatex -interaction=nonstopmode -halt-on-error -output-directory /tmp/texbuild ArithmeticJetTheory.tex
+          test -s /tmp/texbuild/ArithmeticJetTheory.pdf

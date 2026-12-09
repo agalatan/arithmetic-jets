@@ -1,0 +1,25 @@
+# Lean / Lake build outputs and packages
+/.lake/
+/build/
+
+# LaTeX build intermediates (ArithmeticJetTheory.pdf is tracked)
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+
+# Local scratch outputs and OS metadata
+/axioms.txt
+__pycache__/
+*.py[cod]
+.DS_Store
