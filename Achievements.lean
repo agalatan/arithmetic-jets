@@ -11,6 +11,7 @@ public import ArithmeticJets.SkolemProblem
 public import ArithmeticJets.Flags
 public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.FueterCollisions
+public import ArithmeticJets.RamificationFinite
 public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.ArtinFactors

@@ -106,6 +106,24 @@ def verify_discriminant_rank_loss() -> None:
     print("Trace rank and discriminant divisibility verified at 2, 3 and 5")
 
 
+def verify_ramification_finiteness() -> None:
+    from itertools import combinations
+
+    for roots in ((3,), (1, -1), (-2, 1, 4), (0, 3, 3, -5), (1, 2, 3, 4, 5, 6)):
+        d = len(roots)
+        coeffs = [sum(math.prod(t) for t in combinations(roots, k)) for k in range(d + 1)]
+        traces = [sum(x**k for x in roots) for k in range(d + 1)]
+        for k in range(1, d + 1):
+            assert k * coeffs[k] == sum(
+                (-1)**(j - 1) * coeffs[k - j] * traces[j] for j in range(1, k + 1)
+            )
+            for p in (2, 3, 5, 7):
+                assert p**d % math.gcd(k, p**(2*d)) == 0
+        for r in range(2*d*d + 3):
+            assert (d * max(r - 2*d, 0) + r <= d*r) == (r <= 2*d*d)
+    print("Newton identities, wild-prime cancellation and adjugate bound verified")
+
+
 def verify_achievement_1_arakelov() -> None:
     primes = sieve_primes(500)
 
@@ -834,6 +852,7 @@ def verify_issue2_simultaneous_minima() -> None:
 def main() -> int:
     verify_fueter_collisions()
     verify_discriminant_rank_loss()
+    verify_ramification_finiteness()
     verify_achievement_1_arakelov()
     verify_achievement_2_q101_and_gassmann()
     verify_achievement_3_finite_rigidity_and_dead_zone()

@@ -345,6 +345,20 @@ import Achievements
 #print axioms ArithmeticJets.TraceRank.trace_rank_le_mod_prime
 #print axioms ClassGroupsAndFields.CountingFields.exists_index_le_discr
 
+-- Discriminant upper bounds and finiteness with prescribed ramification
+#print axioms ClassGroupsAndFields.CountingFields.cancel_small_factor
+#print axioms ArithmeticJets.Newton.dvd_mul_esymm
+#print axioms ArithmeticJets.Newton.dvd_pow_of_dvd_esymm
+#print axioms ArithmeticJets.Newton.dvd_pow_of_power_sums
+#print axioms ArithmeticJets.TraceRank.dvd_of_embedding_pow
+#print axioms ArithmeticJets.TraceRank.trace_matrix_dvd_of_power_sums
+#print axioms ClassGroupsAndFields.CountingFields.det_factorization_le_of_mulVec
+#print axioms ClassGroupsAndFields.CountingFields.valuation_discr_le
+#print axioms ClassGroupsAndFields.CountingFields.discr_dvd_of_support
+#print axioms ClassGroupsAndFields.CountingFields.finite_of_ramification_support
+#print axioms ClassGroupsAndFields.unramified_iff_card
+#print axioms ClassGroupsAndFields.unramified_iff_squarefree_card
+
 -- Combined field-counting equivalence
 #print axioms ClassGroupsAndFields.local_index_bound
 #print axioms ClassGroupsAndFields.statement_iff_two_bounds
