@@ -23,6 +23,8 @@ concurrency:
 jobs:
   verify:
     name: Verify Lean 4 Proofs, Axioms, Certificates, README & TeX
+    # Avoid duplicate push + pull_request runs for branches in the same repository; fork PRs still run pull_request.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -73,11 +75,12 @@ jobs:
       - name: Compile Lean formalization (warnings as errors)
         run: LEAN_NUM_THREADS=2 lake build --wfail
 
-      - name: Check forbidden tokens, line length, and Markdown MathJax rendering
+      - name: Check forbidden tokens, line length, Markdown MathJax rendering, and sync scripts
         run: |
           set -euo pipefail
           python3 scripts/check_forbidden.py
-          python3 scripts/check_readme.py README.md docs/ACHIEVEMENTS.md
+          python3 scripts/check_readme.py README.md docs/ACHIEVEMENTS.md AGENTS.md
+          python3 scripts/test_sync_master.py
 
       - name: Run 100%-coverage kernel axiom audit
         run: |
