@@ -971,6 +971,23 @@ coefficients at the given place remains open.
 - **Lean 4 Kernel Declarations:** `gap_lt_twice_card`, `normalize_pole`, `pole_orders_add`, `lift_monic_pole`, `pointed_monic_pole`, `disc_span_monic_pole`
 - The [finite checks](../scripts/verify_pole_gaps.py) enumerate 8,192 candidate gap sets and test two families attaining the largest possible gap $2g-1$.
 
+### Generators of bounded pole order
+
+Take one representative with leading coefficient one at each positive pole
+order through $2g+1$. There are exactly $g+1$ such orders. Every choice
+[generates the entire algebra](../ArithmeticJets/SharpMordell/PoleGenerators.lean)
+over the coefficient field. In genus zero one simple pole suffices.
+
+For $k>2g+1$ there are $k-1$ ways to write $k$ as an ordered sum of two
+positive integers. The $g$ gaps rule out at most $2g$ of them. Multiplication
+therefore supplies a monic representative at order $k$ from smaller orders.
+Subtracting the appropriate scalar multiple cancels a leading term. A nonzero
+remainder has smaller pole order, and positive Laurent orders are excluded
+by the pointed-curve hypothesis. This proves generation by induction.
+
+- **Lean 4 Kernel Declarations:** `pole_indices`, `split_pole_order`, `all_poles_of_small`, `pole_cancel`, `eq_of_small_poles`, `adjoin_pole_representatives`, `pointed_pole_generators`
+- The [generation replay](../scripts/verify_pole_generators.py) checks 277 additive complements and cancels leading terms exactly on $y^2=x^3-x$ using $1+2x$ and $-1+2x+3y$.
+
 ---
 
 ## Testing the Sharp Mordell disc condition at finite places

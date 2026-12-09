@@ -87,6 +87,7 @@ public import ArithmeticJets.CarlsonGriffiths.Radial
 public import ArithmeticJets.SharpMordell.FiniteDisc
 public import ArithmeticJets.CarlsonGriffiths.Submean
 public import ArithmeticJets.SharpMordell.PoleGaps
+public import ArithmeticJets.SharpMordell.PoleGenerators
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import ArithmeticJets.TwoFieldCount
 public import ArithmeticJets.SharpMordell.Splitting

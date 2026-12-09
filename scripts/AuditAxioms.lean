@@ -2013,6 +2013,13 @@ import Achievements
 #print axioms SharpMordellConjecture.lift_monic_pole
 #print axioms SharpMordellConjecture.pointed_monic_pole
 #print axioms SharpMordellConjecture.disc_span_monic_pole
+#print axioms SharpMordellConjecture.pole_cancel
+#print axioms SharpMordellConjecture.pole_indices
+#print axioms SharpMordellConjecture.split_pole_order
+#print axioms SharpMordellConjecture.all_poles_of_small
+#print axioms SharpMordellConjecture.eq_of_small_poles
+#print axioms SharpMordellConjecture.adjoin_pole_representatives
+#print axioms SharpMordellConjecture.pointed_pole_generators
 #print axioms SharpMordellConjecture.least_of_comparisons
 #print axioms SharpMordellConjecture.disc_is_psi
 #print axioms SharpMordellConjecture.comparable_of_disc
