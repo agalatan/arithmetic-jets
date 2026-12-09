@@ -218,7 +218,7 @@ def verify_lang_silverman_overground() -> None:
         b22 = pairing(p2, p2)
         return b11 * b22 - b12 * b21
 
-    # Endomorphism family: upper-triangular integer matrices [[a, b], [0, d]] with a, b, d in [-2, 2].
+    # Endomorphism family: upper-triangular integer matrices [[a, b], [0, d]] with a, b, d in [-1, 1].
     # On Z^2, `module_box(S)` collects finite sums of End-images inside a quotient test mod M = 5;
     # `generates_mod5(S)` checks whether exists n in {1..4} (n != 0 mod 5) such that n * (Z/5Z)^2
     # lies inside module_mod5(S) (finite-index saturation proxy for generic density).
