@@ -474,6 +474,36 @@ In [ZilberPinkReductions.lean](../ArithmeticJets/ZilberPinkReductions.lean), exa
 
 ---
 
+## Sharp Mordell via disc heights
+
+[The Lean reduction](../ArithmeticJets/SharpMordell.lean) proves that the full
+[Sharp Mordell statement](../ArithmeticJets/SharpMordell/Defs.lean) is equivalent
+to the conjunction of two groups of open inputs.
+
+- **Geometry** requires a finite cover by Weil families, splitting properties,
+  finiteness of bad primes, a psi height for the four-pointed line and both
+  directions of comparison between discs and Weil heights.
+- **Estimates** requires the diagonal disc inequality, the height, canonical
+  and divisor Ackermann bounds, and the point and pair inequalities over rings.
+
+For a presentation of height $w$, the comparisons give a lower bound $w-a$
+for every admissible disc bound and a witness $w+b$. This proves the infimum
+is a greatest lower bound without requiring it to be attained. A finite cover
+makes differences of psi heights uniformly bounded for fixed genus and degree.
+A splitting witness recovers the degree whenever a height is presented.
+
+The diagonal disc bound then transfers to all psi heights. For a pointed family,
+the chosen finite set contains every bad prime. Multiplying by the degree over
+the rationals converts the conductor to a sum over that set, and the tower law
+gives the normalization in the pointed inequality. Computability of every fixed
+nested bound and its domination of the specified Ackermann term are unconditional.
+The proof keeps the original unweighted mass predicates.
+
+- **Lean 4 Kernel Declarations:** `SharpMordellConjecture.statement_iff`, `disc_sandwich`, `bounded_difference`, `pointed_of_disc`, `nested_computable`, `ack_le_nested`
+- The verification suite checks the supplied definitions against a whitespace-normalized digest and tests the diagonal conversion using exact rationals.
+
+---
+
 ## Direct quadratic kernels for the weighted LCM
 
 For [issue #2](https://github.com/agalatan/arithmetic-jets/issues/2) put
@@ -842,6 +872,29 @@ These conditions restrict the proportional case without excluding it. For instan
 
 - **Lean 4 Kernel Declarations:** `centeredGap_even`, `centeredGap_deriv`, `centeredGap_strict`, `even_strict_center`, `even_center_mono`, `center_average`, `proportional_centers`, `proportional_separation`, `oriented_power_sum`, `proportional_dominance`, `gap_log_three`, `proportional_height`, `prime_collision_height`, `consecutive_maxima`
 - The function `verify_proportional_centers` checks the three-term inequality for five exponents and the endpoint bounds on 81 signed cubic examples in both orientations. It also checks the consecutive maxima implication for primes from 5 through 97.
+
+---
+
+## A squared congruence for the maximum of a proportional collision
+
+Let $a^n-c^n=3(d^n-b^n)$ with integer endpoints, $k=d-b\ne 0$ and $a-c=3k$. Write $X=a+c$ and $Y=d+b$ for twice the centers. For $n\ge 1$ the [center expansion](../ArithmeticJets/FueterCenterLift.lean) gives
+
+$$
+k^2\mid 2n(X^{n-1}-Y^{n-1}).
+$$
+
+Subtracting the linear term from $(z+h)^n-(z-h)^n$ leaves a multiple of $h^3$. Applying this at $(X,3k)$ and $(Y,k)$ cancels the original powers. Division by $3k$ gives the square modulus.
+
+Now take odd $n\ge 3$ with $n\equiv 2$ modulo three. Comparing the geometric sum on the first interval with the second power difference modulo three forces $3\mid k$. If $M=\max(|a|,|c|)=1+\max(|b|,|d|)$ and $3^e\mid k$, then
+
+$$
+3^{2e}\mid 2M-2|k|-1,\qquad 3^{2e}+2|k|+1\le 2M.
+$$
+
+Indeed $|X|-|Y|=2-2|k|$ is a unit modulo three. The two absolute centers are opposite units, so lifting the even power $n-1$ preserves the valuation of their sum. That sum is twice the positive odd integer $2M-2|k|-1$. For example, $9\mid k$ forces $M\ge 50$. At a prime exponent $q\ge 5$ in this residue class, a distinct collision of height at most $q$ automatically has proportional gaps and consecutive maxima. The bound gives a necessary condition in this range. Arbitrarily large heights remain open.
+
+- **Lean 4 Kernel Declarations:** `center_cube_dvd`, `three_dvd_proportional_gap`, `proportional_center_square`, `opposite_mod_three`, `center_sum_lift`, `consecutive_center_lift`, `consecutive_maximum_residue`, `small_height_three_square`
+- The function `verify_center_lift` checks the cubic remainder and tests full residue systems for gaps 3, 9 and 27. These modular tests use local solutions.
 
 ---
 
