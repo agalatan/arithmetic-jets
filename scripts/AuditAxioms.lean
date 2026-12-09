@@ -39,6 +39,19 @@ import Achievements
 #print axioms UniformBombieriLang.lang_imp_count
 #print axioms UniformBombieriLang.uniformBombieriLang_statement_iff
 
+-- Counting fields with tame nilpotent normal closure
+#print axioms ClassGroupsAndFields.CountingFields.tame_iff_inertia
+#print axioms ClassGroupsAndFields.CountingFields.inertia_restrict_le
+#print axioms ClassGroupsAndFields.CountingFields.inertia_card_sup_dvd
+#print axioms ClassGroupsAndFields.CountingFields.isNilpotent_sup
+#print axioms ClassGroupsAndFields.CountingFields.tame_bot
+#print axioms ClassGroupsAndFields.CountingFields.tame_sup
+#print axioms ClassGroupsAndFields.CountingFields.exists_common_tame_nilpotent
+#print axioms ClassGroupsAndFields.CountingFields.generators_le_support
+#print axioms ClassGroupsAndFields.CountingFields.ncard_tame_subfields_le
+#print axioms ClassGroupsAndFields.CountingFields.tame_nilpotent_field_count
+#print axioms ClassGroupsAndFields.CountingFields.unramified_tame_nilpotent
+
 -- Ideal cubes with prescribed exceptional primes
 #print axioms ClassGroupsAndFields.CubicKummer.ideal_cube_remainder
 #print axioms ClassGroupsAndFields.CubicKummer.card_primesOver_three_le

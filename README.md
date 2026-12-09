@@ -17,6 +17,8 @@ Across [the core](ArithmeticJets.lean), [topic modules](ArithmeticJets/) and [ac
 
 For fields whose [normal closures have 2-power degree](ArithmeticJets/TwoFieldCount.lean), the estimate holds in every degree. The number of degree $d$ fields ramified only at prime divisors of $m>0$ in this family is at most $(d!)^{1+\omega(m)}$, where $\omega(m)$ counts distinct prime divisors.
 
+The estimate holds for [tame nilpotent normal closures](ArithmeticJets/NilpotentCount.lean) in all degrees. For $d,m>0$ the count in this family is at most $(d!)^{\omega(m)}$, with $\omega(m)$ the number of distinct prime divisors of $m$.
+
 ---
 
 ## Major Achievements Proven in This Repository

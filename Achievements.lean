@@ -43,6 +43,7 @@ public import ArithmeticJets.HeightTransfer
 public import ArithmeticJets.ThreeMarksGeneralPosition
 public import ArithmeticJets.SpectrumList
 public import ArithmeticJets.Flags
+public import ArithmeticJets.NilpotentCount
 public import ArithmeticJets.CubicIdealFactors
 public import ArithmeticJets.IteratedFrobeniusTower
 public import ArithmeticJets.InertiaGeneration

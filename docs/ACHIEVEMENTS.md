@@ -163,6 +163,18 @@ For any $g\ge 0$, each prime $p\ge 2^{g+1}$ contributes a factor $2\le p^{1/(g+1
 
 ---
 
+## Counting fields with tame nilpotent normal closure
+
+For positive $d$ and $m$, consider degree $d$ subfields of $\overline{\mathbb Q}$ ramified only at primes dividing $m$. If the normal closure of each field is tame at every finite prime and has nilpotent Galois group, the number of fields is at most $(d!)^{\omega(m)}$. Here $\omega(m)$ counts distinct prime divisors. We count conjugate fields separately.
+
+[NilpotentCount.lean](../ArithmeticJets/NilpotentCount.lean) defines tameness by the local ramification indices. The theorem `tame_iff_inertia` translates it to inertia orders. Restriction to both factors embeds the inertia group of a compositum into a product of inertia groups at contracted primes. The divisibility in `inertia_card_sup_dvd` thus proves `tame_sup`. Likewise `isNilpotent_sup` follows by restriction of the full Galois groups. The induction in `exists_common_tame_nilpotent` produces one common tame nilpotent Galois overfield without adding ramified primes.
+
+Tame inertia is cyclic. In the nilpotent case one generator per ramified rational prime suffices by `generators_le_support`. The coset action then bounds the number of index $d$ subgroups, and Galois correspondence gives `ncard_tame_subfields_le`. Applying this to the finite family above proves `tame_nilpotent_field_count`. The theorem `unramified_tame_nilpotent` deduces the original five-exponential estimate for this family in all degrees. The general estimate remains open.
+
+The [verification script](../scripts/verify_achievements.py) checks all subfields and pairs of subfields for cyclotomic conductors 1, 9, 21, 63 and 105. At conductor 21 the prime 3 divides the group order 12 but the ramification index at 3 is only 2. At conductor 9 that index is 6, so the full field is wild.
+
+---
+
 ## Ideal cubes with prescribed exceptional primes
 
 In a Dedekind domain, suppose a nonzero ideal $I$ has multiplicity divisible by three at every maximal ideal outside a finite set $S$. The theorem `ideal_cube_remainder` in [CubicIdealFactors.lean](../ArithmeticJets/CubicIdealFactors.lean) gives
