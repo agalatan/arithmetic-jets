@@ -45,6 +45,13 @@ Consequently $\deg f$ is at most the sum of the residue degrees, as required
 to apply the line estimate. The constant case has degree zero. The other part
 uses the pair estimate on precisely the bad primes.
 
+Normality also shows that if a positive power vanishes at a mark, so does the
+function itself. Hence the marked ideal in a Laurent expansion is radical and
+the polynomial cutting out the marks is squarefree. Over a perfect field this
+forces any list of roots in a linear factorization to have distinct entries.
+The rational examples check coprimality with the derivative for all eight
+subsets of marks of degrees one, two and three, including the empty subset.
+
 The diagonal disc bound then transfers to all psi heights. For a pointed family,
 the chosen finite set contains every bad prime. Multiplying by the degree over
 the rationals converts the conductor to a sum over that set, and the tower law
@@ -52,7 +59,7 @@ gives the normalization in the pointed inequality. Computability of every fixed
 nested bound and its domination of the specified Ackermann term are unconditional.
 The proof keeps the original unweighted mass predicates.
 
-- **Lean 4 Kernel Declarations:** `statement_iff_without_disc`, `stalk_integrally_closed`, `marked_degree`, `disc_of_heights`, `SharpMordellConjecture.statement_iff`, `disc_sandwich`, `bounded_difference`, `pointed_of_disc`, `nested_computable`, `ack_le_nested`
+- **Lean 4 Kernel Declarations:** `statement_iff_without_disc`, `stalk_integrally_closed`, `marked_degree`, `marked_squarefree`, `marked_roots_injective`, `marked_ideal_radical`, `disc_of_heights`, `SharpMordellConjecture.statement_iff`, `disc_sandwich`, `bounded_difference`, `pointed_of_disc`, `nested_computable`, `ack_le_nested`
 - The verification suite checks the supplied definitions against a whitespace-normalized digest and tests the diagonal conversion using exact rationals.
 
 ---

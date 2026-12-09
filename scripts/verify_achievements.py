@@ -769,6 +769,8 @@ def verify_sharp_mordell() -> None:
                         coeffs[j + k] += x * y
                 product = coeffs
         assert len(product) == degree + 1 and product[-1] == 1
+        derivative = [i * product[i] for i in range(1, len(product))]
+        assert poly_gcd_rat(product, derivative) == [1]
         for i, f in enumerate(factors):
             assert poly_gcd_rat(product, f) == (f if mask & (1 << i) else [1])
         for base in (1, 2, 5):

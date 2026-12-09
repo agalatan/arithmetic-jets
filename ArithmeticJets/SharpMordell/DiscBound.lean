@@ -3,7 +3,7 @@ module
 public import ArithmeticJets.SharpMordell
 public import ArithmeticJets.SharpMordell.Disc
 public import ArithmeticJets.SharpMordell.Degree
-public import ArithmeticJets.SharpMordell.Normal
+public import ArithmeticJets.SharpMordell.Reduced
 
 /-!
 # Removing the separate disc estimate from Sharp Mordell

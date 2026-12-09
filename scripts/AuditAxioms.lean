@@ -366,6 +366,10 @@ import Achievements
 #print axioms SharpMordellConjecture.disc_of_degree
 #print axioms SharpMordellConjecture.regular_of_monic
 #print axioms SharpMordellConjecture.marked_degree
+#print axioms SharpMordellConjecture.vanishes_of_pow
+#print axioms SharpMordellConjecture.marked_squarefree
+#print axioms SharpMordellConjecture.marked_roots_injective
+#print axioms SharpMordellConjecture.marked_ideal_radical
 #print axioms SharpMordellConjecture.disc_of_heights
 #print axioms SharpMordellConjecture.statement_iff_without_disc
 
