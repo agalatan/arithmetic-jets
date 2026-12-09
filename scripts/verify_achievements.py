@@ -45,6 +45,7 @@ import re
 import sys
 
 from verify_order_two import verify_order_two
+from verify_zilber_pink import main as verify_zilber_pink_main
 from verify_skolem import verify_skolem
 from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
@@ -1512,6 +1513,7 @@ def main() -> int:
     verify_discriminant_transfer()
     verify_ramification_finiteness()
     verify_achievement_1_arakelov()
+    verify_zilber_pink_main()
     verify_achievement_2_q101_and_gassmann()
     verify_fueter_threshold()
     verify_order_two()
