@@ -63,6 +63,7 @@ public import ArithmeticJets.EffectiveFaltingsAndCosets
 public import ArithmeticJets.VojtaAndSectorBridges
 public import ArithmeticJets.LogFormsDivisorial
 public import ArithmeticJets.KummerCounting
+public import ArithmeticJets.RamificationSmithArtin
 public import ArithmeticJets.AboveTower
 public import ArithmeticJets.CubicClassFibers
 public import ArithmeticJets.QuadraticCounting

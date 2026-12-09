@@ -2686,6 +2686,9 @@ def main() -> int:
     verify_quotient_orders()
     verify_artin_factors()
     verify_artin_orbits()
+    from verify_ramification_smith_artin import main as verify_ramification_smith_artin_main
+    if verify_ramification_smith_artin_main() != 0:
+        raise SystemExit(1)
     verify_artin_transport()
     from verify_adelic_transition_heights import main as verify_adelic_transition_heights_main
     if verify_adelic_transition_heights_main() != 0:

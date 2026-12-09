@@ -1630,6 +1630,53 @@ Euler product to an entire function. This continuation remains open.
 
 ---
 
+## Ramification Smith exponents, group-forgetting inverse reconstruction, and Plancherel Artin conductors
+
+For any finite group $G$ equipped with an antitone subgroup filtration
+$G \ge G_0 \ge G_1 \ge \cdots \ge G_L = \{1\}$ (`RamificationChain G`),
+[RamificationSmithArtin.lean](../ArithmeticJets/RamificationSmithArtin.lean) constructs by
+inductive coset interleaving an ordering $\sigma : \mathrm{Fin}\,|G| \simeq G$ satisfying
+$\#\{j < k : \sigma(j)^{-1}\sigma(k) \in G_i\} = \lfloor k / [G : G_i]\rfloor$ for every
+$0 \le i < L$ and $0 \le k < |G|$. In any such ordering, the ultrametric depth sum
+$\sum_{j < k} \#\{i < L : \sigma(j)^{-1}\sigma(k) \in G_i\}$ equals the $k$-th ramification
+Smith exponent $s_k = \sum_{i < L} \lfloor k / [G : G_i]\rfloor$. These Smith exponents satisfy
+Hilbert's discriminant identity $2\sum_{k < |G|} s_k = |G|\sum_{i < L} (|G_i| - 1)$, the exact
+step-difference formula $s_k - s_{k-1} = \#\{i < L : [G : G_i] \mid k\}$ for $k \ge 1$, and the
+group-forgetting inverse reconstruction formula
+$$|G_m| = 1 + \#\{1 \le k < |G| : m + 1 \le s_k - s_{k-1}\}$$
+for every $m \in \mathbb{N}$ (recovering $|G_m| = 1$ for $m \ge L$). Over any commutative ring $R$,
+every lower-triangular matrix whose column $j$ diagonal entry is $u_j \pi^{s_j}$ ($u_j \in R^\times$)
+and whose strict lower-triangular column $j$ entries are divisible by $\pi^{s_j}$ admits a
+lower-unitriangular left multiplier $E$ with $\det E = 1$ and `IsUnit E` such that
+$E M = \mathrm{diag}(u_0 \pi^{s_0}, \ldots, u_{n-1}\pi^{s_{n-1}})$.
+
+When each $G_i \le G$ is a normal subgroup, the $G_i$-fixed subspace $V^{G_i}$ of any
+finite-dimensional $k$-representation $\rho : G \to \mathrm{GL}(V)$ is $G$-invariant. After
+identifying `IsIrreducibleRep` with `IsSimpleModule (MonoidAlgebra k G) ρ.asModule`, every
+irreducible representation satisfies $\dim_k V^{G_i} \in \{0, \dim_k V\}$, quantizing the normalized
+local Artin conductor $a(\rho)/\dim_k V$ to the Herbrand upper-numbering slope
+$\varphi(c(\rho)) = \sum_{i < c(\rho)} |G_i| / |G_0|$ at the conductor jump index
+$c(\rho) = \#\{i < L : \rho|_{G_i} \ne \mathrm{id}\}$. Relative to a `PlancherelCatalog G k`
+(packaging a finite index type of irreducible $k$-representations that satisfies the normal-quotient
+dimension-square identity $\sum_{N \le \ker \rho_a} (\dim_k V_a)^2 = [G : N]$ for every normal
+subgroup $N \le G$), the Plancherel cumulative mass at $\varphi(m)$ equals $1 / |G_m|$ for
+$0 \le m \le L$, the jump atom mass at $\varphi(m)$ equals $1/|G_m| - 1/|G_{m-1}|$ for $1 \le m \le L$
+(and $1/|G_0|$ at $\varphi(0) = 0$), and any two normal chains of equal ambient group order with
+equal Smith exponents have identical Plancherel cumulative distribution and probability mass functions
+across all $x \in \mathbb{Q}$, even when the chain lengths differ or the groups are non-isomorphic.
+Constructively instantiating `PlancherelCatalog (DihedralGroup 4) ℂ` and
+`PlancherelCatalog (QuaternionGroup 2) ℂ` (four one-dimensional Klein characters plus the faithful
+two-dimensional complex representation in each case), the module proves
+$\neg\,\mathrm{Nonempty}(\mathrm{DihedralGroup}\,4 \simeq^\ast \mathrm{QuaternionGroup}\,2)$ while
+proving that their normal center filtrations share the exact Smith-exponent tuple
+$[0, 1, 2, 3, 5, 6, 7, 8]$ and identical Plancherel conductor atoms
+$\{0 \mapsto 1/8,\; 1 \mapsto 3/8,\; 5/4 \mapsto 1/2\}$.
+
+- **Lean 4 Kernel Declarations:** `exists_cosetBalanced_ordering`, `smithExp_eq_ultrametric_sum`, `two_mul_sum_smithExp_eq_hilbert`, `smithExp_sub_pred_eq_card_dvd`, `card_sub_eq_inverse_smithExp`, `exists_unimodular_row_diag`, `exists_unimodular_newton_diag`, `fixedSubspace_invariant_of_normal`, `isIrreducibleRep_iff_isSimpleModule`, `irred_fixedSubspace_finrank_eq`, `artinConductor_div_dim_eq_herbrandSlope`, `plancherel_cdf_at_herbrandSlope`, `plancherel_pmf_at_herbrandSlope`, `plancherel_hilbert_mean`, `plancherel_dist_eq_of_smithExp_eq`, `not_nonempty_dihedral4_mulEquiv_quaternion2`, `d4_q8_isospectral_smith_and_plancherel`
+- The standalone [verification suite](../scripts/verify_ramification_smith_artin.py) checks all 72 `#print axioms` entries in `scripts/AuditAxioms.lean` (`== 1` each), coset-balanced orderings and inverse $|G_m|$ reconstruction across 8 finite-group filtrations ($C_8$, $C_2^3$, $S_3$ full and partial inertia, $D_4$, $Q_8$ length 2 and padded length 3, and $S_4$), unimodular Newton matrix diagonalization over $\mathbb{Z}$, Wedderburn quotient completeness across all 19 normal subgroups of $D_4$, $Q_8$, $S_3$, and $S_4$, and $D_4$ vs $Q_8$ Plancherel agreement across 41 rational thresholds.
+
+---
+
 
 ## Frobenius cycles and primes of an intermediate field
 
