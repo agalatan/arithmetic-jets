@@ -25,13 +25,14 @@ This module formalizes Theory Roadmap Pillar #4 (`README.md` §§5–6,
    `(2 / (s (s + 2))) * (-ζ'(s) / ζ(s))`.
 2. **Landau Real-Axis Positivity (`mellin_antitone`, `mellin_midpoint_log_convex`,
    `mellin_offaxis_le`):**
-   Proves monotonicity of nonnegative Mellin integrals supported on `[1, ∞)`, midpoint
-   log-convexity `M((σ₁ + σ₂)/2)^2 ≤ M(σ₁) M(σ₂)` on `(0, ∞)`, and off-axis cosine domination
-   `|∫ F(t) t^(-σ) cos(τ log t) dt| ≤ ∫ F(t) t^(-σ) dt`.
+   On the domain of convergence (`IntegrableOn`), proves monotonicity of nonnegative Mellin
+   integrals supported on `[1, ∞)`, midpoint log-convexity `M((σ₁ + σ₂)/2)^2 ≤ M(σ₁) M(σ₂)` on
+   `(0, ∞)`, and off-axis cosine domination `|∫ F(t) t^(-σ) cos(τ log t) dt| ≤ ∫ F(t) t^(-σ) dt`.
 3. **Sparse Subsequence Hölder-Strip Sampling (`holder_strip_sampling`):**
-   Along `x_k = (A / 2) log k` (`A > 0, k ≥ 1`), proves that `|Z(x + h) - Z(x)| ≤ C e^(b x) √h`
-   forces `|Z(x) - Z(x_k)| ≤ C √(A / 2) e^((b - 1 / A) x_k)` on `[x_k, x_{k+1}]` with strictly
-   positive exponent gain `1 / A > 0`.
+   Along `x_k = (A / 2) log k` (`A > 0, k ≥ 1`), proves that local Hölder control
+   `|Z(x + h) - Z(x)| ≤ C e^(b x) √h` on `x ≥ 0, 0 ≤ h ≤ A / 2` forces
+   `|Z(x) - Z(x_k)| ≤ C √(A / 2) e^((b - 1 / A) x_k)` on `[x_k, x_{k+1}]` with strictly positive
+   exponent gain `1 / A > 0`.
 4. **Bohr Almost-Periodic Mean-Value Orthogonality (`bohr_mean_cos`,
    `bohr_trig_poly_freq_bound`):**
    Evaluates `(1 / (2T)) ∫_{-T}^T cos(δ x) dx` (`1` if `δ = 0`, `sin(δ T) / (δ T)` with absolute
@@ -181,9 +182,9 @@ noncomputable def mellinIciOne (F : ℝ → ℝ) (σ : ℝ) : ℝ :=
 noncomputable def mellinIoiZero (F : ℝ → ℝ) (σ : ℝ) : ℝ :=
   ∫ t in Set.Ioi (0 : ℝ), F t * t ^ (-σ)
 
-/-- **Landau Monotonicity on `[1, ∞)`:**
-For any non-negative kernel `F ≥ 0` on `[1, ∞)`, `σ₁ ≤ σ₂` implies
-`mellinIciOne F σ₂ ≤ mellinIciOne F σ₁`. -/
+/-- **Landau Monotonicity on `[1, ∞)` (Domain of Integrability):**
+For any non-negative kernel `F ≥ 0` on `[1, ∞)` and `σ₁ ≤ σ₂` at which both Mellin integrals
+converge (`IntegrableOn`), `mellinIciOne F σ₂ ≤ mellinIciOne F σ₁`. -/
 theorem mellin_antitone {F : ℝ → ℝ} (hF : ∀ t ∈ Set.Ici (1 : ℝ), 0 ≤ F t)
     {σ₁ σ₂ : ℝ} (hσ : σ₁ ≤ σ₂)
     (hint₁ : IntegrableOn (fun t ↦ F t * t ^ (-σ₁)) (Set.Ici (1 : ℝ)) volume)
@@ -196,8 +197,9 @@ theorem mellin_antitone {F : ℝ → ℝ} (hF : ∀ t ∈ Set.Ici (1 : ℝ), 0 �
     Real.rpow_le_rpow_of_exponent_le ht1 (by linarith)
   exact mul_le_mul_of_nonneg_left hrpow (hF t ht)
 
-/-- **Midpoint Log-Convexity of Non-Negative Mellin Integrals on `(0, ∞)`:**
-For any `F ≥ 0` on `(0, ∞)`, `M((σ₁ + σ₂)/2)^2 ≤ M(σ₁) * M(σ₂)`. -/
+/-- **Midpoint Log-Convexity of Convergent Non-Negative Mellin Integrals on `(0, ∞)`:**
+For any `F ≥ 0` on `(0, ∞)` and `σ₁, σ₂` where `M(σ₁)`, `M(σ₂)`, and `M((σ₁ + σ₂)/2)` converge,
+`M((σ₁ + σ₂)/2)^2 ≤ M(σ₁) * M(σ₂)`. -/
 theorem mellin_midpoint_log_convex {F : ℝ → ℝ} (hF : ∀ t ∈ Set.Ioi (0 : ℝ), 0 ≤ F t)
     {σ₁ σ₂ : ℝ}
     (hint₁ : IntegrableOn (fun t ↦ F t * t ^ (-σ₁)) (Set.Ioi (0 : ℝ)) volume)
@@ -270,9 +272,9 @@ theorem mellin_midpoint_log_convex {F : ℝ → ℝ} (hF : ∀ t ∈ Set.Ioi (0 
       ring
     linarith
 
-/-- **Landau Off-Axis Domination:**
-For any non-negative kernel `F ≥ 0` on `(0, ∞)` and any vertical ordinate `τ ∈ ℝ`,
-`|∫_{t > 0} F(t) t^(-σ) cos(τ log t) dt| ≤ ∫_{t > 0} F(t) t^(-σ) dt`. -/
+/-- **Landau Off-Axis Domination (Convergent Mellin Integrals):**
+For any non-negative kernel `F ≥ 0` on `(0, ∞)`, `σ` in the domain of integrability, and any
+vertical ordinate `τ ∈ ℝ`, `|∫_{t > 0} F(t) t^(-σ) cos(τ log t) dt| ≤ ∫_{t > 0} F(t) t^(-σ) dt`. -/
 theorem mellin_offaxis_le {F : ℝ → ℝ} (hF : ∀ t ∈ Set.Ioi (0 : ℝ), 0 ≤ F t)
     (σ τ : ℝ)
     (hint : IntegrableOn (fun t ↦ F t * t ^ (-σ)) (Set.Ioi (0 : ℝ)) volume) :
@@ -345,13 +347,15 @@ theorem sparseLogGrid_step_le {A : ℝ} (hA : 0 < A) {k : ℕ} (hk : 1 ≤ k) :
     exact mul_le_mul_of_nonneg_left hlog_le (by linarith)
 
 /-- **Sparse Subsequence Hölder-Strip Sampling Bound:**
-If `|Z(x + h) - Z(x)| ≤ C e^(b x) √h` for all `x` and `h ≥ 0`, then for `x_k = (A / 2) log k`
-(`A > 0, k ≥ 1`) and every `x ∈ [x_k, x_{k+1}]`,
+If `|Z(x + h) - Z(x)| ≤ C e^(b x) √h` holds locally on `x ≥ 0` and `0 ≤ h ≤ A / 2` (avoiding the
+global `x → -∞` degeneracies that would force `Z` constant when `b > 0`), then for
+`x_k = (A / 2) log k` (`A > 0, k ≥ 1`) and every `x ∈ [x_k, x_{k+1}]`,
 `|Z(x) - Z(x_k)| ≤ C √(A / 2) e^((b - 1 / A) x_k)`, achieving strictly positive exponent gain
 `1 / A > 0` over the `e^(b x_k)` envelope. -/
 theorem holder_strip_sampling {Z : ℝ → ℝ} {C b A : ℝ}
     (hC : 0 ≤ C) (hA : 0 < A)
-    (hholder : ∀ x h : ℝ, 0 ≤ h → |Z (x + h) - Z x| ≤ C * Real.exp (b * x) * Real.sqrt h)
+    (hholder : ∀ x h : ℝ, 0 ≤ x → 0 ≤ h → h ≤ A / 2 →
+      |Z (x + h) - Z x| ≤ C * Real.exp (b * x) * Real.sqrt h)
     {k : ℕ} (hk : 1 ≤ k) {x : ℝ}
     (hx_lo : sparseLogGrid A k ≤ x) (hx_hi : x ≤ sparseLogGrid A (k + 1)) :
     |Z x - Z (sparseLogGrid A k)| ≤
@@ -360,15 +364,25 @@ theorem holder_strip_sampling {Z : ℝ → ℝ} {C b A : ℝ}
   refine ⟨?_, ?_⟩
   · let xk : ℝ := sparseLogGrid A k
     let h : ℝ := x - xk
+    have hk_ge1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+    have hxk_nn : 0 ≤ xk := by
+      dsimp [xk, sparseLogGrid]
+      exact mul_nonneg (by linarith) (Real.log_nonneg hk_ge1)
     have hh_nn : 0 ≤ h := sub_nonneg.mpr hx_lo
-    have hx_eq : x = xk + h := by dsimp [h]; ring
-    have h1 : |Z x - Z xk| ≤ C * Real.exp (b * xk) * Real.sqrt h := by
-      rw [hx_eq]
-      exact hholder xk h hh_nn
     have hh_le : h ≤ (A / 2) * Real.exp (-2 * xk / A) := by
       have hstep := (sparseLogGrid_step_le hA hk).2
       dsimp [h, xk]
       linarith
+    have hh_cap : h ≤ A / 2 := by
+      have hexp_le1 : Real.exp (-2 * xk / A) ≤ 1 := by
+        rw [Real.exp_le_one_iff]
+        have hnum_le : -2 * xk ≤ 0 := by linarith
+        exact div_nonpos_of_nonpos_of_nonneg hnum_le hA.le
+      exact le_trans hh_le (mul_le_of_le_one_right (by linarith) hexp_le1)
+    have hx_eq : x = xk + h := by dsimp [h]; ring
+    have h1 : |Z x - Z xk| ≤ C * Real.exp (b * xk) * Real.sqrt h := by
+      rw [hx_eq]
+      exact hholder xk h hxk_nn hh_nn hh_cap
     have hsqrt_le : Real.sqrt h ≤ Real.sqrt (A / 2) * Real.exp (-xk / A) := by
       have hsq := Real.sqrt_le_sqrt hh_le
       rw [Real.sqrt_mul (by linarith : 0 ≤ A / 2)] at hsq

@@ -371,19 +371,25 @@ import Achievements
 #print axioms ClassGroupsAndFields.local_index_bound
 #print axioms ClassGroupsAndFields.statement_iff_two_bounds
 
--- Theory Roadmap #3: SNC Polydisk & Adelic Carlson–Griffiths Pluricanonical Capacity
+-- Theory Roadmap #3: SNC Polydisk & Conditional Adelic Pluricanonical Capacity
+#print axioms ArithmeticJets.PluricanonicalCapacity.unweightedPoleRadial_one
+#print axioms ArithmeticJets.PluricanonicalCapacity.singleLogRadial_one
 #print axioms ArithmeticJets.PluricanonicalCapacity.cgRadial_one
-#print axioms ArithmeticJets.PluricanonicalCapacity.unweightedRadial_one
 #print axioms ArithmeticJets.PluricanonicalCapacity.cgRadial_bounds
 #print axioms ArithmeticJets.PluricanonicalCapacity.cgRadial_pos_iff
-#print axioms ArithmeticJets.PluricanonicalCapacity.unweightedRadial_pos_iff
+#print axioms ArithmeticJets.PluricanonicalCapacity.singleLogRadial_pos_iff
+#print axioms ArithmeticJets.PluricanonicalCapacity.unweightedPoleRadial_pos_iff
+#print axioms ArithmeticJets.PluricanonicalCapacity.radial_weight_hierarchy
+#print axioms ArithmeticJets.PluricanonicalCapacity.unweightedPoleRadial_intervalIntegral
+#print axioms ArithmeticJets.PluricanonicalCapacity.singleLogRadial_intervalIntegral
 #print axioms ArithmeticJets.PluricanonicalCapacity.cgRadial_intervalIntegral
-#print axioms ArithmeticJets.PluricanonicalCapacity.unweightedRadial_intervalIntegral
 #print axioms ArithmeticJets.PluricanonicalCapacity.prod_lt_one_of_nonneg_of_lt_one
 #print axioms ArithmeticJets.PluricanonicalCapacity.cg_polydisk_bound
 #print axioms ArithmeticJets.PluricanonicalCapacity.cg_polydisk_pos_iff
 #print axioms ArithmeticJets.PluricanonicalCapacity.cg_polydisk_integral_product
-#print axioms ArithmeticJets.PluricanonicalCapacity.unweighted_polydisk_unbounded
+#print axioms ArithmeticJets.PluricanonicalCapacity.singleLog_polydisk_tendsto_atTop
+#print axioms ArithmeticJets.PluricanonicalCapacity.unweightedPole_polydisk_tendsto_atTop
+#print axioms ArithmeticJets.PluricanonicalCapacity.singleLog_polydisk_unbounded
 #print axioms ArithmeticJets.PluricanonicalCapacity.finset_prod_le_prod
 #print axioms ArithmeticJets.PluricanonicalCapacity.cg_annulus_weight_bounds
 #print axioms ArithmeticJets.PluricanonicalCapacity.cg_submean_annulus_eval_le

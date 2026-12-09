@@ -19,12 +19,16 @@ import math
 from verify_certificates import compute_bernoulli_even, compute_zeta3_and_deriv, sieve_primes
 
 
+def unweighted_pole_radial(r: float) -> float:
+    return -math.log(r)
+
+
+def single_log_radial(r: float) -> float:
+    return math.log(1.0 - math.log(r))
+
+
 def cg_radial(r: float) -> float:
     return 1.0 - 1.0 / (1.0 - math.log(r))
-
-
-def unweighted_radial(r: float) -> float:
-    return math.log(1.0 - math.log(r))
 
 
 def simpson_integrate(fn, a: float, b: float, n_steps: int = 2000) -> float:
@@ -61,25 +65,41 @@ def verify_polydisk_and_adelic_capacity() -> None:
             quad_prod *= quad_1d
         assert abs(quad_prod - math.prod(cg_radial(rj) for rj in r_tup)) < 1e-9
 
-    # 2. Unweighted multi-puncture divergence as r_{j0} -> 0+ with other r_j in (0, 1) fixed
+    # 2. Three logarithmic exponent weights p in {0, 1, 2}:
+    # p=0 (dt/t -> -log r), p=1 (dt/(t(1-log t)) -> log(1-log r)), p=2 (CG -> 1 - 1/(1-log r))
+    r_ex = math.exp(-3.0)
+    assert abs(unweighted_pole_radial(r_ex) - 3.0) < 1e-12
+    assert abs(single_log_radial(r_ex) - math.log(4.0)) < 1e-12
+    assert abs(cg_radial(r_ex) - 0.75) < 1e-12
+    for r_chk in (math.exp(-10.0), math.exp(-3.0), 0.5, 1.0):
+        assert (
+            0.0
+            <= cg_radial(r_chk)
+            <= single_log_radial(r_chk)
+            <= unweighted_pole_radial(r_chk) + 1e-15
+        )
+
+    # Multi-puncture divergence to +inf as r_{j0} -> 0+ with other r_j in (0, 1) fixed
     base_r = [0.05, 0.1, 0.15]
     j0 = 1
-    rest_prod = math.prod(unweighted_radial(rj) for idx, rj in enumerate(base_r) if idx != j0)
-    assert rest_prod > 0.0
+    rest_prod = math.prod(single_log_radial(rj) for idx, rj in enumerate(base_r) if idx != j0)
+    rest_pole = math.prod(unweighted_pole_radial(rj) for idx, rj in enumerate(base_r) if idx != j0)
+    assert rest_pole >= rest_prod > 0.0
     for target_m in (5.0, 25.0, 80.0):
         b_val = max(target_m / rest_prod, 1.0)
-        # Note exp(-exp(80)) underflows IEEE-754 float, so check formula in log-radius u = -log rho:
-        # unweighted_radial(exp(-u)) = log(1 + u) with u = exp(b_val)
         unw_j0 = b_val + math.log1p(math.exp(-b_val))  # log(1 + exp(b_val))
         assert unw_j0 * rest_prod >= target_m
-    # Also check direct float evaluation ρ = exp(-exp(B)) for moderate M
     for target_m in (1.0, 3.0):
         b_val = max(target_m / rest_prod, 1.0)
-        rho = math.exp(-math.exp(b_val))
-        assert 0.0 < rho < 1.0
-        updated = list(base_r)
-        updated[j0] = rho
-        assert math.prod(unweighted_radial(rj) for rj in updated) >= target_m
+        rho0 = math.exp(-math.exp(b_val))
+        assert 0.0 < rho0 < 1.0
+        # Verify filter-tail monotonicity on (0, rho0] for both p=1 and p=0
+        for rho in (rho0, 0.5 * rho0, 0.1 * rho0):
+            updated = list(base_r)
+            updated[j0] = rho
+            p1 = math.prod(single_log_radial(rj) for rj in updated)
+            p0 = math.prod(unweighted_pole_radial(rj) for rj in updated)
+            assert p0 >= p1 >= target_m
 
     # 3. Compact away-from-boundary annulus Poincare weight sandwich [1/4, 1/2]^s
     r_min, r_max = 0.25, 0.5
@@ -205,20 +225,30 @@ def verify_mellin_landau_holder_bohr() -> None:
         assert abs(mellin_f(1.5, tau)) <= m_mid + 1e-12
 
     # 3. Sparse subsequence Holder-strip sampling bound along x_k = (A / 2) log k
-    # Model Z(x) = exp(0.5 * x) * cos(14.13472514 * x):
-    # |Z(x + h) - Z(x)| <= C * exp(0.5 * x) * sqrt(h) on 0 <= h <= A / 2
+    # Nonconstant model Z(x) = exp(0.5 * x) * cos(14.13472514 * x) satisfies the local
+    # Holder condition |Z(x + h) - Z(x)| <= C * exp(0.5 * x) * sqrt(h) on x >= 0, 0 <= h <= A / 2:
     gamma1 = 14.13472514
     b_exp = 0.5
     for a_pow in (1.0, 2.0, 4.0):
-        # Upper-bound C on 0 <= h <= a_pow / 2:
-        # |e^{b h} cos(g(x+h)) - cos(g x)| <= e^{b h} * min(2, sqrt(b^2 + g^2) * h) + (e^{b h} - 1)
         h_cap = a_pow / 2.0
-        lip_const = math.exp(b_exp * h_cap) * math.sqrt(2.0 * math.hypot(b_exp, gamma1)) + (
+        # For x >= 0 and 0 <= h <= h_cap:
+        # Z(x + h) - Z(x) = exp(b x) * (exp(b h) * (cos(g(x+h)) - cos(g x)) + (exp(b h) - 1) * cos(g x))
+        # Using |cos(g(x+h)) - cos(g x)| <= min(2, g * h) <= sqrt(2 * g * h) and
+        # (exp(b h) - 1) <= ((exp(b h_cap) - 1) / h_cap) * h <= ((exp(b h_cap) - 1) / sqrt(h_cap)) * sqrt(h):
+        lip_const = math.exp(b_exp * h_cap) * math.sqrt(2.0 * gamma1) + (
             math.exp(b_exp * h_cap) - 1.0
         ) / math.sqrt(h_cap)
 
         def z_fn(x: float) -> float:
             return math.exp(b_exp * x) * math.cos(gamma1 * x)
+
+        # Explicitly verify the restricted local Holder hypothesis on x >= 0, 0 <= h <= A / 2
+        for x0 in (0.0, 0.3, 1.7, 4.2):
+            for h0 in (0.0, 1e-4, 0.05 * h_cap, 0.5 * h_cap, h_cap):
+                assert (
+                    abs(z_fn(x0 + h0) - z_fn(x0))
+                    <= lip_const * math.exp(b_exp * x0) * math.sqrt(h0) + 1e-12
+                )
 
         for k in range(1, 150):
             xk = 0.5 * a_pow * math.log(k)

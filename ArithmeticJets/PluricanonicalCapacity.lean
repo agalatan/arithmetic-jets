@@ -11,53 +11,74 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.NumberTheory.Height.NumberField
 
 /-!
-# SNC Polydisk and Adelic Carlson–Griffiths Pluricanonical Capacity
+# SNC Polydisk Radial Primitives and Conditional Adelic Pluricanonical Capacity Bounds
 
-This module formalizes Theory Roadmap Pillar #3 (`README.md` §7, `ArithmeticJetTheory.tex` §7):
+This module formalizes the elementary polydisk radial analysis and conditional adelic height
+comparison for Theory Roadmap Pillar #3 (`README.md` §7, `ArithmeticJetTheory.tex` §7):
 
-1. **SNC Polydisk Radial Primitives & Multi-Puncture Divergence (`cg_polydisk_bound`,
-   `cg_polydisk_pos_iff`, `unweighted_polydisk_unbounded`):**
-   Extends the 1D Carlson–Griffiths radial integral `∫_r^1 dt / (t (1 - log t)^2)` to arbitrary
-   codimension-`s` simple-normal-crossings polydisks `(0, 1]^s`, proving `0 ≤ ∏ c(r_j) < 1` for
-   all `s ≥ 1` with strict positivity `0 < ∏ c(r_j) ↔ ∀ j, r_j < 1`, while the unweighted product
-   `∏ log(1 - log r_j)` diverges to `+∞` as any puncture radius `r_{j₀} → 0⁺` (with the remaining
-   `r_j ∈ (0, 1)` held fixed).
-2. **Compact Annulus Submean Uniformity (`cg_annulus_weight_bounds`,
-   `cg_submean_annulus_eval_le`):**
-   Certifies uniform lower and upper bounds on the multi-divisor Poincaré weight across any compact
-   away-from-boundary annulus `[r_min, r_max]^s ⊂ (0, 1]^s`, bounding plurisubharmonic interior
-   evaluations uniformly regardless of proximity to the boundary divisor.
-3. **Adelic Product Formula Pluricanonical Capacity Height Recovery (`adelicLogCapacity_smul_eq`,
+1. **Three Logarithmic Weight Regimes on `(0, 1]` (`unweightedPoleRadial`, `singleLogRadial`,
+   `cgRadial`):**
+   Explicitly distinguishes the three radial integrals at a full order-`m` logarithmic pole after
+   angular integration:
+   - **Exponent `0` (truly unweighted area density `dt / t`):**
+     `∫_r^1 dt / t = unweightedPoleRadial r = -log r`, diverging as `r → 0⁺`.
+   - **Exponent `1` (borderline single-logarithmic weight `dt / (t (1 - log t))`):**
+     `∫_r^1 dt / (t (1 - log t)) = singleLogRadial r = log(1 - log r)`, satisfyng
+     `singleLogRadial r ≤ unweightedPoleRadial r` and still diverging as `r → 0⁺`.
+   - **Exponent `2` (Carlson–Griffiths quadratic Poincaré weight `dt / (t (1 - log t)^2)`):**
+     `∫_r^1 dt / (t (1 - log t)^2) = cgRadial r = 1 - 1 / (1 - log r) ∈ [0, 1)`, uniformly bounded.
+2. **SNC Polydisk Uniformity vs. Multi-Puncture Filter Divergence (`cg_polydisk_bound`,
+   `cg_polydisk_pos_iff`, `singleLog_polydisk_tendsto_atTop`,
+   `unweightedPole_polydisk_tendsto_atTop`):**
+   For all `s ≥ 1` and `r ∈ (0, 1]^s`, `0 ≤ ∏ c(r_j) < 1` with `0 < ∏ c(r_j) ↔ ∀ j, r_j < 1`,
+   whereas holding `r_j ∈ (0, 1)` fixed for `j ≠ j₀` and sending `r_{j₀} → 0⁺` (`nhdsWithin 0
+   (Set.Ioi 0)`) drives both `∏ singleLogRadial` and `∏ unweightedPoleRadial` to `Filter.atTop`.
+3. **Conditional Compact-Annulus Submean Step & Conditional Adelic `Height.logHeight` Comparison
+   (`cg_annulus_weight_bounds`, `cg_submean_annulus_eval_le`, `adelicLogCapacity_smul_eq`,
    `adelicLogCapacity_sub_logHeight_bounds`, `adelicLogCapacity_rat_puncture`):**
-   Over any field `K` carrying an admissible product-formula family `[Height.AdmissibleAbsValues K]`
-   (in particular `ℚ` and every `NumberField K`), proves projective scale-invariance of the adelic
-   pluricanonical capacity and uniform `O(1)` deviation from `Height.logHeight` across arbitrarily
-   small puncture distances.
+   Proves the algebraic annulus bound *given* a submean inequality, and over any field `K` with
+   `[Height.AdmissibleAbsValues K]` proves projective scale-invariance and the *conditional*
+   height comparison: *assuming* an archimedean model `B_arch` satisfies
+   `c₁ * (⨆ i, v (x i)) ≤ B_arch v x ≤ c₂ * (⨆ i, v (x i))` at a tuple `x`, `adelicLogCapacity`
+   differs from `Height.logHeight x` by at most `(#archAbsVal) * max |log c₁| |log c₂|`
+   (constructing a single geometric pluricanonical supremum model with `(c₁, c₂)` uniform across
+   all points and tensor powers `m` remains part of the global geometric programme).
 -/
 
 @[expose] public section
 
 namespace ArithmeticJets.PluricanonicalCapacity
 
-open Finset MeasureTheory
+open Finset Filter MeasureTheory
 
-/-! ## Section 1: Single-Coordinate Radial Primitives and Exact Interval Integrals -/
+/-! ## Section 1: Three Logarithmic Weight Regimes and Exact Interval Integrals on `(0, 1]` -/
 
-/-- Carlson–Griffiths radial primitive `c(r) = 1 - 1 / (1 - log r)` on `r ∈ (0, 1]`. -/
+/-- Exponent-`0` (truly unweighted full-pole area density `dt / t`) radial primitive
+`-log r` on `r ∈ (0, 1]`. -/
+noncomputable def unweightedPoleRadial (r : ℝ) : ℝ :=
+  -Real.log r
+
+/-- Exponent-`1` (borderline single-logarithmic weight `dt / (t (1 - log t))`) radial primitive
+`log(1 - log r)` on `r ∈ (0, 1]`. -/
+noncomputable def singleLogRadial (r : ℝ) : ℝ :=
+  Real.log (1 - Real.log r)
+
+/-- Exponent-`2` (Carlson–Griffiths quadratic Poincaré weight `dt / (t (1 - log t)^2)`) radial
+primitive `c(r) = 1 - 1 / (1 - log r)` on `r ∈ (0, 1]`. -/
 noncomputable def cgRadial (r : ℝ) : ℝ :=
   1 - 1 / (1 - Real.log r)
 
-/-- Unweighted logarithmic radial primitive `u(r) = log(1 - log r)` on `r ∈ (0, 1]`. -/
-noncomputable def unweightedRadial (r : ℝ) : ℝ :=
-  Real.log (1 - Real.log r)
+@[simp]
+theorem unweightedPoleRadial_one : unweightedPoleRadial 1 = 0 := by
+  simp [unweightedPoleRadial]
+
+@[simp]
+theorem singleLogRadial_one : singleLogRadial 1 = 0 := by
+  simp [singleLogRadial]
 
 @[simp]
 theorem cgRadial_one : cgRadial 1 = 0 := by
   simp [cgRadial]
-
-@[simp]
-theorem unweightedRadial_one : unweightedRadial 1 = 0 := by
-  simp [unweightedRadial]
 
 /-- On `(0, 1]`, `cgRadial r` lies in `[0, 1)`. -/
 theorem cgRadial_bounds {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) :
@@ -87,21 +108,102 @@ theorem cgRadial_pos_iff {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) :
     have hdiv_lt : 1 / (1 - Real.log r) < 1 := (div_lt_one hden_pos).mpr hden_gt
     linarith
 
-/-- On `(0, 1]`, `unweightedRadial r ≥ 0`, with strict positivity if and only if `r < 1`. -/
-theorem unweightedRadial_pos_iff {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) :
-    0 < unweightedRadial r ↔ r < 1 := by
+/-- On `(0, 1]`, `singleLogRadial r > 0` if and only if `r < 1`. -/
+theorem singleLogRadial_pos_iff {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) :
+    0 < singleLogRadial r ↔ r < 1 := by
   constructor
   · intro hpos
     by_contra hnot
     have hr_eq : r = 1 := le_antisymm hr1 (not_lt.mp hnot)
-    rw [hr_eq, unweightedRadial_one] at hpos
+    rw [hr_eq, singleLogRadial_one] at hpos
     exact lt_irrefl 0 hpos
   · intro hlt
-    unfold unweightedRadial
+    unfold singleLogRadial
     have hlog : Real.log r < 0 := Real.log_neg hr0 hlt
     exact Real.log_pos (by linarith)
 
-/-- Exact interval integral `∫_r^1 dt / (t (1 - log t)^2) = cgRadial r` for `r ∈ (0, 1]`. -/
+/-- On `(0, 1]`, `unweightedPoleRadial r > 0` if and only if `r < 1`. -/
+theorem unweightedPoleRadial_pos_iff {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) :
+    0 < unweightedPoleRadial r ↔ r < 1 := by
+  constructor
+  · intro hpos
+    by_contra hnot
+    have hr_eq : r = 1 := le_antisymm hr1 (not_lt.mp hnot)
+    rw [hr_eq, unweightedPoleRadial_one] at hpos
+    exact lt_irrefl 0 hpos
+  · intro hlt
+    unfold unweightedPoleRadial
+    have hlog : Real.log r < 0 := Real.log_neg hr0 hlt
+    linarith
+
+/-- Pointwise hierarchy `0 ≤ cgRadial r ≤ singleLogRadial r ≤ unweightedPoleRadial r`
+on `(0, 1]`. -/
+theorem radial_weight_hierarchy {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) :
+    0 ≤ cgRadial r ∧ cgRadial r ≤ singleLogRadial r ∧
+      singleLogRadial r ≤ unweightedPoleRadial r := by
+  have hlog : Real.log r ≤ 0 := Real.log_nonpos hr0.le hr1
+  have hden_pos : 0 < 1 - Real.log r := by linarith
+  refine ⟨(cgRadial_bounds hr0 hr1).1, ?_, ?_⟩
+  · unfold cgRadial singleLogRadial
+    -- Apply `log x ≤ x - 1` to `x = (1 - log r)⁻¹ > 0`
+    have hinv_pos : 0 < (1 - Real.log r)⁻¹ := inv_pos.mpr hden_pos
+    have hle := Real.log_le_sub_one_of_pos hinv_pos
+    rw [Real.log_inv, ← one_div] at hle
+    linarith
+  · unfold singleLogRadial unweightedPoleRadial
+    have hle := Real.log_le_sub_one_of_pos hden_pos
+    linarith
+
+/-- Exact exponent-`0` interval integral `∫_r^1 dt / t = -log r` for `r ∈ (0, 1]`. -/
+theorem unweightedPoleRadial_intervalIntegral {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) :
+    (∫ t in r..1, 1 / t) = unweightedPoleRadial r := by
+  have huIcc : Set.uIcc r 1 = Set.Icc r 1 := Set.uIcc_of_le hr1
+  have hderiv : ∀ t ∈ Set.uIcc r 1, HasDerivAt Real.log (1 / t) t := by
+    intro t ht
+    rw [huIcc] at ht
+    have ht0 : 0 < t := lt_of_lt_of_le hr0 ht.1
+    simpa [one_div] using Real.hasDerivAt_log ht0.ne'
+  have hcont : ContinuousOn (fun t : ℝ ↦ 1 / t) (Set.uIcc r 1) := by
+    rw [huIcc]
+    exact continuousOn_const.div continuousOn_id fun t ht ↦ (lt_of_lt_of_le hr0 ht.1).ne'
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hcont.intervalIntegrable]
+  simp [unweightedPoleRadial]
+
+/-- Exact exponent-`1` interval integral `∫_r^1 dt / (t (1 - log t)) = log(1 - log r)` for
+`r ∈ (0, 1]`. -/
+theorem singleLogRadial_intervalIntegral {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) :
+    (∫ t in r..1, 1 / (t * (1 - Real.log t))) = singleLogRadial r := by
+  have huIcc : Set.uIcc r 1 = Set.Icc r 1 := Set.uIcc_of_le hr1
+  have hderiv : ∀ t ∈ Set.uIcc r 1,
+      HasDerivAt (fun x ↦ -Real.log (1 - Real.log x)) (1 / (t * (1 - Real.log t))) t := by
+    intro t ht
+    rw [huIcc] at ht
+    have ht0 : 0 < t := lt_of_lt_of_le hr0 ht.1
+    have hlog : Real.log t ≤ 0 := Real.log_nonpos ht0.le ht.2
+    have hden : 1 - Real.log t ≠ 0 := by linarith
+    have h1 : HasDerivAt (fun x ↦ 1 - Real.log x) (0 - t⁻¹) t :=
+      (hasDerivAt_const t (1 : ℝ)).sub (Real.hasDerivAt_log ht0.ne')
+    have h2 : HasDerivAt (fun x ↦ -Real.log (1 - Real.log x))
+        (-((0 - t⁻¹) / (1 - Real.log t))) t := (h1.log hden).neg
+    convert h2 using 1
+    field_simp
+    ring
+  have hcont : ContinuousOn (fun t ↦ 1 / (t * (1 - Real.log t))) (Set.uIcc r 1) := by
+    rw [huIcc]
+    have hlog_c : ContinuousOn Real.log (Set.Icc r 1) :=
+      Real.continuousOn_log.mono fun t ht ↦ (lt_of_lt_of_le hr0 ht.1).ne'
+    have hden_c : ContinuousOn (fun t ↦ t * (1 - Real.log t)) (Set.Icc r 1) :=
+      continuousOn_id.mul (continuousOn_const.sub hlog_c)
+    refine continuousOn_const.div hden_c fun t ht ↦ ?_
+    have ht0 : 0 < t := lt_of_lt_of_le hr0 ht.1
+    have hlog : Real.log t ≤ 0 := Real.log_nonpos ht0.le ht.2
+    exact mul_ne_zero ht0.ne' (by linarith)
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hcont.intervalIntegrable]
+  unfold singleLogRadial
+  simp
+
+/-- Exact exponent-`2` interval integral `∫_r^1 dt / (t (1 - log t)^2) = cgRadial r` for
+`r ∈ (0, 1]`. -/
 theorem cgRadial_intervalIntegral {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) :
     (∫ t in r..1, 1 / (t * (1 - Real.log t) ^ 2)) = cgRadial r := by
   have huIcc : Set.uIcc r 1 = Set.Icc r 1 := Set.uIcc_of_le hr1
@@ -133,39 +235,7 @@ theorem cgRadial_intervalIntegral {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) :
   unfold cgRadial
   simp [one_div]
 
-/-- Exact interval integral `∫_r^1 dt / (t (1 - log t)) = unweightedRadial r` for `r ∈ (0, 1]`. -/
-theorem unweightedRadial_intervalIntegral {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) :
-    (∫ t in r..1, 1 / (t * (1 - Real.log t))) = unweightedRadial r := by
-  have huIcc : Set.uIcc r 1 = Set.Icc r 1 := Set.uIcc_of_le hr1
-  have hderiv : ∀ t ∈ Set.uIcc r 1,
-      HasDerivAt (fun x ↦ -Real.log (1 - Real.log x)) (1 / (t * (1 - Real.log t))) t := by
-    intro t ht
-    rw [huIcc] at ht
-    have ht0 : 0 < t := lt_of_lt_of_le hr0 ht.1
-    have hlog : Real.log t ≤ 0 := Real.log_nonpos ht0.le ht.2
-    have hden : 1 - Real.log t ≠ 0 := by linarith
-    have h1 : HasDerivAt (fun x ↦ 1 - Real.log x) (0 - t⁻¹) t :=
-      (hasDerivAt_const t (1 : ℝ)).sub (Real.hasDerivAt_log ht0.ne')
-    have h2 : HasDerivAt (fun x ↦ -Real.log (1 - Real.log x))
-        (-((0 - t⁻¹) / (1 - Real.log t))) t := (h1.log hden).neg
-    convert h2 using 1
-    field_simp
-    ring
-  have hcont : ContinuousOn (fun t ↦ 1 / (t * (1 - Real.log t))) (Set.uIcc r 1) := by
-    rw [huIcc]
-    have hlog_c : ContinuousOn Real.log (Set.Icc r 1) :=
-      Real.continuousOn_log.mono fun t ht ↦ (lt_of_lt_of_le hr0 ht.1).ne'
-    have hden_c : ContinuousOn (fun t ↦ t * (1 - Real.log t)) (Set.Icc r 1) :=
-      continuousOn_id.mul (continuousOn_const.sub hlog_c)
-    refine continuousOn_const.div hden_c fun t ht ↦ ?_
-    have ht0 : 0 < t := lt_of_lt_of_le hr0 ht.1
-    have hlog : Real.log t ≤ 0 := Real.log_nonpos ht0.le ht.2
-    exact mul_ne_zero ht0.ne' (by linarith)
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hcont.intervalIntegrable]
-  unfold unweightedRadial
-  simp
-
-/-! ## Section 2: Arbitrary Codimension-`s` SNC Polydisk Uniformity vs Multi-Puncture Divergence -/
+/-! ## Section 2: Arbitrary Codimension-`s` SNC Polydisk Uniformity vs Multi-Puncture Limits -/
 
 lemma prod_lt_one_of_nonneg_of_lt_one {α : Type*} {S : Finset α} (hS : S.Nonempty)
     {f : α → ℝ} (hf0 : ∀ i ∈ S, 0 ≤ f i) (hf1 : ∀ i ∈ S, f i < 1) :
@@ -223,41 +293,113 @@ theorem cg_polydisk_integral_product {s : ℕ} {r : Fin s → ℝ}
   refine prod_congr rfl fun j _ ↦ ?_
   exact cgRadial_intervalIntegral (hr j).1 (hr j).2
 
-/-- **Unweighted Multi-Puncture Divergence:**
-When the remaining coordinates `j ≠ j₀` are fixed in `(0, 1)`, sending `r_{j₀} → 0⁺` drives the
-unweighted `s`-fold product `∏_{j=1}^s log(1 - log r_j)` above any prescribed real bound `M`. -/
-theorem unweighted_polydisk_unbounded {s : ℕ} (j₀ : Fin s) {r : Fin s → ℝ}
-    (hr : ∀ j : Fin s, j ≠ j₀ → 0 < r j ∧ r j < 1) (M : ℝ) :
-    ∃ ρ : ℝ, 0 < ρ ∧ ρ < 1 ∧
-      M ≤ ∏ j : Fin s, unweightedRadial (Function.update r j₀ ρ j) := by
-  let rest : ℝ := ∏ j ∈ univ.erase j₀, unweightedRadial (r j)
+/-- **Single-Logarithmic Multi-Puncture Filter Limit (`→ +∞` as `r_{j₀} → 0⁺`):**
+When the remaining coordinates `j ≠ j₀` are fixed in `(0, 1)`, the exponent-`1` product
+`∏_{j=1}^s log(1 - log r_j)` tends to `Filter.atTop` along `nhdsWithin 0 (Set.Ioi 0)`. -/
+theorem singleLog_polydisk_tendsto_atTop {s : ℕ} (j₀ : Fin s) {r : Fin s → ℝ}
+    (hr : ∀ j : Fin s, j ≠ j₀ → 0 < r j ∧ r j < 1) :
+    Tendsto (fun ρ : ℝ ↦ ∏ j : Fin s, singleLogRadial (Function.update r j₀ ρ j))
+      (nhdsWithin 0 (Set.Ioi 0)) atTop := by
+  let rest : ℝ := ∏ j ∈ univ.erase j₀, singleLogRadial (r j)
   have hrest_pos : 0 < rest := by
     refine prod_pos fun j hj ↦ ?_
     have hj_ne : j ≠ j₀ := (mem_erase.mp hj).1
-    exact (unweightedRadial_pos_iff (hr j hj_ne).1 (hr j hj_ne).2.le).mpr (hr j hj_ne).2
+    exact (singleLogRadial_pos_iff (hr j hj_ne).1 (hr j hj_ne).2.le).mpr (hr j hj_ne).2
+  rw [Filter.tendsto_atTop]
+  intro M
   let B : ℝ := max (M / rest) 1
   have hB_ge : M / rest ≤ B := le_max_left _ _
   have hB_pos : 0 < Real.exp B := Real.exp_pos B
-  let ρ : ℝ := Real.exp (-Real.exp B)
-  have hρ0 : 0 < ρ := Real.exp_pos _
-  have hρ1 : ρ < 1 := Real.exp_lt_one_iff.mpr (by linarith)
-  refine ⟨ρ, hρ0, hρ1, ?_⟩
+  let ρ₀ : ℝ := Real.exp (-Real.exp B)
+  have hρ₀_pos : 0 < ρ₀ := Real.exp_pos _
+  have hρ₀_lt1 : ρ₀ < 1 := Real.exp_lt_one_iff.mpr (by linarith)
+  have hnhds : Set.Iio ρ₀ ∈ nhds (0 : ℝ) := Iio_mem_nhds hρ₀_pos
+  rw [eventually_nhdsWithin_iff]
+  filter_upwards [hnhds] with ρ hρ_lt hρ_pos
+  have hρ0 : 0 < ρ := hρ_pos
+  have hρ_le : ρ ≤ ρ₀ := le_of_lt hρ_lt
   rw [← mul_prod_erase univ _ (mem_univ j₀), Function.update_self]
-  have herase : (∏ j ∈ univ.erase j₀, unweightedRadial (Function.update r j₀ ρ j)) = rest := by
+  have herase : (∏ j ∈ univ.erase j₀, singleLogRadial (Function.update r j₀ ρ j)) = rest := by
     refine prod_congr rfl fun j hj ↦ ?_
     rw [Function.update_of_ne (mem_erase.mp hj).1]
   rw [herase]
-  have hunw : B ≤ unweightedRadial ρ := by
-    unfold unweightedRadial
-    dsimp [ρ]
+  have hB_le_ρ₀ : B ≤ singleLogRadial ρ₀ := by
+    unfold singleLogRadial
+    dsimp [ρ₀]
     rw [Real.log_exp]
     have hle : Real.exp B ≤ 1 - -Real.exp B := by linarith
     have hlog := Real.log_le_log hB_pos hle
     rwa [Real.log_exp] at hlog
+  have hmono : singleLogRadial ρ₀ ≤ singleLogRadial ρ := by
+    unfold singleLogRadial
+    have hlog_le : Real.log ρ ≤ Real.log ρ₀ := Real.log_le_log hρ0 hρ_le
+    have hlog_ρ₀ : Real.log ρ₀ < 0 := Real.log_neg hρ₀_pos hρ₀_lt1
+    exact Real.log_le_log (by linarith) (by linarith)
   have hM : M ≤ B * rest := (div_le_iff₀ hrest_pos).mp hB_ge
-  exact le_trans hM (mul_le_mul_of_nonneg_right hunw hrest_pos.le)
+  exact le_trans hM (mul_le_mul_of_nonneg_right (hB_le_ρ₀.trans hmono) hrest_pos.le)
 
-/-! ## Section 3: Compact Away-from-Boundary Annulus Submean Uniformity -/
+/-- **Unweighted Pole (`dt / t`, Exponent `0`) Multi-Puncture Filter Limit (`→ +∞`):**
+When the remaining coordinates `j ≠ j₀` are fixed in `(0, 1)`, the unweighted pole product
+`∏_{j=1}^s (-log r_j)` tends to `Filter.atTop` as `r_{j₀} → 0⁺`. -/
+theorem unweightedPole_polydisk_tendsto_atTop {s : ℕ} (j₀ : Fin s) {r : Fin s → ℝ}
+    (hr : ∀ j : Fin s, j ≠ j₀ → 0 < r j ∧ r j < 1) :
+    Tendsto (fun ρ : ℝ ↦ ∏ j : Fin s, unweightedPoleRadial (Function.update r j₀ ρ j))
+      (nhdsWithin 0 (Set.Ioi 0)) atTop := by
+  refine tendsto_atTop_mono' (nhdsWithin 0 (Set.Ioi 0)) ?_ (singleLog_polydisk_tendsto_atTop j₀ hr)
+  have hnhds : Set.Iio (1 : ℝ) ∈ nhds (0 : ℝ) := Iio_mem_nhds zero_lt_one
+  rw [eventually_nhdsWithin_iff]
+  filter_upwards [hnhds] with ρ hρ1 hρ0
+  have hcoord : ∀ j : Fin s,
+      0 < Function.update r j₀ ρ j ∧ Function.update r j₀ ρ j ≤ 1 := by
+    intro j
+    by_cases hj : j = j₀
+    · subst hj
+      rw [Function.update_self]
+      exact ⟨hρ0, le_of_lt hρ1⟩
+    · rw [Function.update_of_ne hj]
+      exact ⟨(hr j hj).1, (hr j hj).2.le⟩
+  clear hnhds
+  induction s with
+  | zero => simp
+  | succ m _ =>
+    -- Pointwise domination `0 ≤ singleLogRadial u ≤ unweightedPoleRadial u` on `(0, 1]`
+    have hle_each : ∀ j : Fin (m + 1),
+        0 ≤ singleLogRadial (Function.update r j₀ ρ j) ∧
+          singleLogRadial (Function.update r j₀ ρ j) ≤
+            unweightedPoleRadial (Function.update r j₀ ρ j) := by
+      intro j
+      obtain ⟨hc0, hc1, hc2⟩ := radial_weight_hierarchy (hcoord j).1 (hcoord j).2
+      exact ⟨le_trans hc0 hc1, hc2⟩
+    have haux : ∀ S : Finset (Fin (m + 1)),
+        (∏ j ∈ S, singleLogRadial (Function.update r j₀ ρ j)) ≤
+          ∏ j ∈ S, unweightedPoleRadial (Function.update r j₀ ρ j) := by
+      intro S
+      induction S using Finset.cons_induction with
+      | empty => simp
+      | cons a T ha ih =>
+        rw [prod_cons, prod_cons]
+        exact mul_le_mul (hle_each a).2 ih
+          (prod_nonneg fun i _ ↦ (hle_each i).1)
+          (le_trans (hle_each a).1 (hle_each a).2)
+    exact haux univ
+
+/-- Existential corollary of `singleLog_polydisk_tendsto_atTop`: for every real threshold `M`,
+some radius `ρ ∈ (0, 1)` pushes `∏_j singleLogRadial` above `M`. -/
+theorem singleLog_polydisk_unbounded {s : ℕ} (j₀ : Fin s) {r : Fin s → ℝ}
+    (hr : ∀ j : Fin s, j ≠ j₀ → 0 < r j ∧ r j < 1) (M : ℝ) :
+    ∃ ρ : ℝ, 0 < ρ ∧ ρ < 1 ∧
+      M ≤ ∏ j : Fin s, singleLogRadial (Function.update r j₀ ρ j) := by
+  have hlim := (Filter.tendsto_atTop.mp (singleLog_polydisk_tendsto_atTop j₀ hr)) M
+  have hlt1 : ∀ᶠ ρ : ℝ in nhdsWithin 0 (Set.Ioi 0), ρ < 1 :=
+    eventually_nhdsWithin_of_eventually_nhds (Iio_mem_nhds zero_lt_one)
+  have hpos : ∀ᶠ ρ : ℝ in nhdsWithin 0 (Set.Ioi 0), 0 < ρ :=
+    eventually_nhdsWithin_of_forall fun _ h ↦ h
+  have hcomb := (hpos.and hlt1).and hlim
+  have : NeBot (nhdsWithin (0 : ℝ) (Set.Ioi 0)) := nhdsWithin_Ioi_neBot le_rfl
+  obtain ⟨ρ, ⟨h0, h1⟩, hM⟩ := hcomb.exists
+  exact ⟨ρ, h0, h1, hM⟩
+
+/-! ## Section 3: Compact Annulus Weights and Conditional Submean Step -/
 
 lemma finset_prod_le_prod {α : Type*} (S : Finset α) {f g : α → ℝ}
     (hf : ∀ i ∈ S, 0 ≤ f i) (hfg : ∀ i ∈ S, f i ≤ g i) :
@@ -276,8 +418,8 @@ lemma finset_prod_le_prod {α : Type*} (S : Finset α) {f g : α → ℝ}
     exact mul_le_mul hag hTg hT0 (le_trans ha0 hag)
 
 /-- On any compact away-from-boundary annulus `r_j ∈ [r_min, r_max] ⊂ (0, 1]`, the multi-divisor
-Carlson–Griffiths Poincaré weight `∏_j (1 - log r_j)^(-2)` is uniformly bounded above and away from
-zero. -/
+Carlson–Griffiths Poincaré weight `∏_j (1 - log r_j)^(-2)` is bounded between
+`((1 - log r_min)^(-2))^s` and `((1 - log r_max)^(-2))^s`. -/
 theorem cg_annulus_weight_bounds {s : ℕ} {r_min r_max : ℝ}
     (hmin : 0 < r_min) (hmax : r_max ≤ 1) {r : Fin s → ℝ}
     (hr : ∀ j : Fin s, r_min ≤ r j ∧ r j ≤ r_max) :
@@ -314,10 +456,10 @@ theorem cg_annulus_weight_bounds {s : ℕ} {r_min r_max : ℝ}
         pow_le_pow_left₀ hden_pos.le hden_le 2
       exact one_div_le_one_div_of_le (pow_pos hden_pos 2) hsq_le
 
-/-- **Submean Annulus Upper Bound Independent of Puncture Distance:**
-If an interior evaluation `u ≥ 0` satisfies the plurisubharmonic annulus average `u * volA ≤ massA`
-over a fixed away-from-boundary annulus of volume `volA > 0` where the Poincaré-weighted mass is at
-most `1` (`massA * ((1 - log r_min)^(-2))^s ≤ 1`), then `u ≤ (1 - log r_min)^(2s) / volA`. -/
+/-- **Conditional Annulus Submean Step:**
+Assuming an interior quantity `u` satisfies the submean bound `u * volA ≤ massA` on an annulus of
+volume `volA > 0` and the Poincaré-weighted annulus mass satisfies
+`massA * ((1 - log r_min)^(-2))^s ≤ 1`, one obtains `u ≤ (1 - log r_min)^(2s) / volA`. -/
 theorem cg_submean_annulus_eval_le {s : ℕ} {r_min volA massA u : ℝ}
     (hr0 : 0 < r_min) (hr1 : r_min ≤ 1) (hvol : 0 < volA)
     (hsub : u * volA ≤ massA)
@@ -334,22 +476,21 @@ theorem cg_submean_annulus_eval_le {s : ℕ} {r_min volA massA u : ℝ}
     rwa [mul_assoc, inv_mul_cancel₀ hpow_pos.ne', mul_one, one_mul] at this
   exact (le_div_iff₀ hvol).mpr (hsub.trans hmass)
 
-/-! ## Section 4: Adelic Product Formula Pluricanonical Capacity & `Height.logHeight` Recovery -/
+/-! ## Section 4: Conditional Adelic Capacity Comparison with `Height.logHeight` -/
 
 section AdelicCapacity
 
 open Height Height.AdmissibleAbsValues
 
-/-- Multiplicative adelic Carlson–Griffiths pluricanonical capacity of a tuple `x : ι → K`,
-pairing archimedean local capacity evaluations `B_arch v x` with the non-archimedean logarithmic
-sup-norm factors `⨆ i, v (x i)`. -/
+/-- Multiplicative adelic capacity associated to a given archimedean evaluation family `B_arch`
+and the standard non-archimedean sup-norm factors `⨆ i, v (x i)`. -/
 noncomputable def adelicMulCapacity {K ι : Type*} [Field K] [AdmissibleAbsValues K]
     (B_arch : AbsoluteValue K ℝ → (ι → K) → ℝ) (x : ι → K) : ℝ :=
   have : Decidable (x = 0) := Classical.propDecidable _
   if x = 0 then 1
   else (archAbsVal.map fun v ↦ B_arch v x).prod * ∏ᶠ v : nonarchAbsVal, ⨆ i, v.val (x i)
 
-/-- Logarithmic adelic Carlson–Griffiths pluricanonical capacity `log (adelicMulCapacity ...)`. -/
+/-- Logarithmic adelic capacity `log (adelicMulCapacity B_arch x)`. -/
 noncomputable def adelicLogCapacity {K ι : Type*} [Field K] [AdmissibleAbsValues K]
     (B_arch : AbsoluteValue K ℝ → (ι → K) → ℝ) (x : ι → K) : ℝ :=
   Real.log (adelicMulCapacity B_arch x)
@@ -401,10 +542,9 @@ lemma multiset_prod_arch_sandwich {K ι : Type*} [Field K] [Finite ι]
           mul_le_mul hv_hi ih_hi hBN_nn (mul_pos hc₂ hv_pos).le
         _ = c₂ * c₂ ^ N.card * ((⨆ i, v (x i)) * (N.map fun w ↦ ⨆ i, w (x i)).prod) := by ring
 
-/-- **Projective Scale-Invariance of Adelic Pluricanonical Capacity via the Product Formula:**
-For any homogeneous archimedean local capacity family `B_arch v (c • x) = v c * B_arch v x`,
-scaling a tuple `x : ι → K` by `c ∈ K \ {0}` leaves `adelicMulCapacity` and `adelicLogCapacity`
-invariant. -/
+/-- **Projective Scale-Invariance of `adelicLogCapacity` via the Product Formula:**
+For any homogeneous archimedean family `B_arch v (c • x) = v c * B_arch v x`, scaling `x : ι → K`
+by `c ∈ K \ {0}` preserves both `adelicMulCapacity` and `adelicLogCapacity`. -/
 theorem adelicLogCapacity_smul_eq {K ι : Type*} [Field K] [AdmissibleAbsValues K] [Finite ι]
     {B_arch : AbsoluteValue K ℝ → (ι → K) → ℝ}
     (hhom : ∀ v ∈ archAbsVal, ∀ (c : K) (x : ι → K), c ≠ 0 → x ≠ 0 →
@@ -448,11 +588,11 @@ theorem adelicLogCapacity_smul_eq {K ι : Type*} [Field K] [AdmissibleAbsValues 
             ((archAbsVal.map fun v ↦ B_arch v x).prod *
               ∏ᶠ v : nonarchAbsVal, ⨆ i, v.val (x i)) := by ring
 
-/-- **Uniform `O(1)` Deviation Between Adelic Carlson–Griffiths Capacity and `Height.logHeight`:**
-Whenever the annulus-averaged archimedean capacity evaluations satisfy
-`c₁ * (⨆ i, v (x i)) ≤ B_arch v x ≤ c₂ * (⨆ i, v (x i))` (`0 < c₁, c₂`),
-`adelicLogCapacity B_arch x` deviates from `Height.logHeight x` by at most
-`(#archAbsVal) * max |log c₁| |log c₂|`, uniformly across arbitrarily small puncture distances. -/
+/-- **Conditional Adelic Height Comparison:**
+Assuming an archimedean evaluation family `B_arch` satisfies
+`c₁ * (⨆ i, v (x i)) ≤ B_arch v x ≤ c₂ * (⨆ i, v (x i))` (`0 < c₁, c₂`) at a nonzero tuple `x`,
+`adelicLogCapacity B_arch x - Height.logHeight x` lies in
+`[(#archAbsVal) * log c₁, (#archAbsVal) * log c₂]`. -/
 theorem adelicLogCapacity_sub_logHeight_bounds {K ι : Type*} [Field K] [AdmissibleAbsValues K]
     [Finite ι] {B_arch : AbsoluteValue K ℝ → (ι → K) → ℝ} {x : ι → K} (hx : x ≠ 0)
     {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc₂ : 0 < c₂)
@@ -491,9 +631,9 @@ theorem adelicLogCapacity_sub_logHeight_bounds {K ι : Type*} [Field K] [Admissi
   rw [Real.log_mul (pow_pos hc₂ _).ne' hmh_pos'.ne', Real.log_pow] at hlog2
   constructor <;> linarith
 
-/-- Concrete `ℙ¹(ℚ) \ {0, 1, ∞}` specialization at `[1 : c]` (`c ≥ 1`): `Height.logHeight ![1, c]`
-equals `Real.log c` and `adelicLogCapacity` stays within a uniform `O(1)` constant of `Real.log c`
-for all `c ≥ 1`, eliminating the `-1/2 log(1 + log c)` unweighted puncture loss. -/
+/-- Conditional `ℙ¹(ℚ)` specialization at `![1, (c : ℚ)]` (`c ≥ 1`): `Height.logHeight ![1, c] =
+Real.log c`, and *given* the two archimedean bounds at `![1, c]`, `adelicLogCapacity B_arch ![1, c]`
+differs from `Real.log c` by at most `(archAbsVal (K := ℚ)).card * max |log c₁| |log c₂|`. -/
 theorem adelicLogCapacity_rat_puncture {B_arch : AbsoluteValue ℚ ℝ → (Fin 2 → ℚ) → ℝ}
     {c : ℕ} (hc : 1 ≤ c) {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc₂ : 0 < c₂)
     (hlo : ∀ v ∈ (archAbsVal (K := ℚ)),
