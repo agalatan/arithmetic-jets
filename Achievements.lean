@@ -27,6 +27,8 @@ public import ArithmeticJets.FueterThree
 public import ArithmeticJets.FueterLines
 public import ArithmeticJets.IntegerRootCutoff
 public import ArithmeticJets.SpectrumList
+public import ArithmeticJets.SignGapList
+public import ArithmeticJets.MixedPositivity
 public import ArithmeticJets.Flags
 public import ArithmeticJets.InertiaGeneration
 public import ArithmeticJets.ExplicitHermite
