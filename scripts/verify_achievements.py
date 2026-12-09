@@ -2720,6 +2720,8 @@ def main() -> int:
     verify_two_group_count()
     verify_kummer_ramification()
     verify_faltings_and_vojta_main()
+    from verify_multipoint_vandermonde_jets import main as verify_multipoint_vandermonde_jets_main
+    verify_multipoint_vandermonde_jets_main()
     verify_field_count_reductions()
     verify_mark_interpolation()
     verify_sharp_mordell()
