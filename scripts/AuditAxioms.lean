@@ -384,7 +384,17 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.separates_box_eleven
 
 -- Zero fiber at the exponent prime
+#print axioms ArithmeticJets.FueterPolya.pow_shift_sq
+#print axioms ArithmeticJets.FueterPolya.prime_pow_reduction
 #print axioms ArithmeticJets.FueterPolya.wieferich_cancel
+#print axioms ArithmeticJets.FueterPolya.value_dvd_iff_line
+#print axioms ArithmeticJets.FueterPolya.value_next_digit
+#print axioms ArithmeticJets.FueterPolya.value_square_iff
+#print axioms ArithmeticJets.FueterPolya.value_residues_iff
+#print axioms ArithmeticJets.FueterPolya.value_power_descent
+#print axioms ArithmeticJets.FueterPolya.value_power_iff
+#print axioms ArithmeticJets.FueterPolya.collision_common_powers
+#print axioms ArithmeticJets.FueterPolya.value_power_jump
 #print axioms ArithmeticJets.FueterPolya.eleven_zero_lift
 
 -- Odd exponents minimal for divisibility
