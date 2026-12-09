@@ -282,7 +282,7 @@ def verify_pillar2_abelian_heights() -> None:
     # 2. Integral-ideal DegreeBelow upward closure & Néron-semiabelian Set.Ici stability:
     # Take E : y^2 + y = x^3 - 9*x - 7 over K = Q (quadratic twist by -3 of 37a1,
     # E_0 : y'^2 + y' = x'^3 - x' with Delta(E_0) = 37, which already has everywhere
-    # semiabelian reduction over Z: good outside 37 and split multiplicative at 37).
+    # semiabelian reduction over Z: good outside 37 and non-split multiplicative at 37).
     # For E: c_4 = 432 = (-3)^2 * 48, c_6 = 5832 = (-3)^3 * (-216), Delta(E) = 3^6 * 37 = 26973
     # (minimal at p = 3 with v_3(c_4) = 3 < 4, v_3(Delta) = 6 < 12, additive unstable reduction).
     assert (432**3 - 5832**2) // 1728 == (3**6) * 37
