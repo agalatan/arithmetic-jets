@@ -129,6 +129,13 @@ import Achievements
 #print axioms ArithmeticJets.mason_stothers
 #print axioms ArithmeticJets.polynomial_flt
 
+-- Dedekind quotient reduction to maximal embedded subfields
+#print axioms ArithmeticJets.DedekindMaximal.ideal_count_eq
+#print axioms ArithmeticJets.DedekindMaximal.zeta_eq
+#print axioms ArithmeticJets.DedekindMaximal.degree_lt
+#print axioms ArithmeticJets.DedekindMaximal.factor_of_le
+#print axioms ArithmeticJets.DedekindMaximal.quotient_iff_maximal
+
 -- Dedekind Euler products, quotient equations and regularized zeros
 #print axioms ArithmeticJets.DedekindEuler.summable_ideal_cpow
 #print axioms ArithmeticJets.DedekindEuler.dedekind_eq_ideal_tsum
@@ -144,6 +151,16 @@ import Achievements
 #print axioms ArithmeticJets.DedekindEuler.regularized_at_one
 #print axioms ArithmeticJets.DedekindEuler.regularized_zero
 #print axioms ArithmeticJets.DedekindEuler.erh_zeros_iff
+
+-- Dedekind compositum quotients over intermediate fields
+#print axioms ArithmeticJets.DedekindCompositum.zeta_eq
+#print axioms ArithmeticJets.DedekindCompositum.ratio_comm
+#print axioms ArithmeticJets.DedekindCompositum.ratio_of_le
+#print axioms ArithmeticJets.DedekindCompositum.finite_below
+#print axioms ArithmeticJets.DedekindCompositum.strict_degree
+#print axioms ArithmeticJets.DedekindCompositum.combine
+#print axioms ArithmeticJets.DedekindCompositum.ratio_of_test
+#print axioms ArithmeticJets.DedekindCompositum.compositum_iff_test
 
 -- Nonvanishing of the regularization on the boundary
 #print axioms ArithmeticJets.DedekindEuler.phase_log_nonneg
@@ -233,6 +250,31 @@ import Achievements
 #print axioms ArithmeticJets.ArtinFactors.factor_bound_on_halfPlane
 #print axioms ArithmeticJets.ArtinFactors.differentiableOn_artinProduct
 #print axioms ArithmeticJets.ArtinFactors.artin_condition_iff
+
+-- Zilber-Pink Effective-to-Qualitative and Combinatorial Habegger-Pila Reductions
+#print axioms ZilberPinkConjecture.PureShimuraBounds.abs_lie_coeff_le_triple_sum
+#print axioms ZilberPinkConjecture.PureShimuraBounds.exists_small_and_index
+#print axioms ZilberPinkConjecture.PureShimuraBounds.effectiveBound_imp_optFinite
+#print axioms ZilberPinkConjecture.MixedShimuraBounds.heightAtMost_of_vecHeight_le
+#print axioms ZilberPinkConjecture.MixedShimuraBounds.exists_small_and_index
+#print axioms ZilberPinkConjecture.MixedShimuraBounds.effectiveBound_imp_optFinite
+#print axioms ZilberPinkConjecture.HabeggerPila.chains_mono
+#print axioms ZilberPinkConjecture.HabeggerPila.chains_subset_ambient
+#print axioms ZilberPinkConjecture.HabeggerPila.chains_bddAbove
+#print axioms ZilberPinkConjecture.HabeggerPila.krullDim_le_top
+#print axioms ZilberPinkConjecture.HabeggerPila.zero_mem_chains
+#print axioms ZilberPinkConjecture.HabeggerPila.krullDim_mem_chains
+#print axioms ZilberPinkConjecture.HabeggerPila.krullDim_mono
+#print axioms ZilberPinkConjecture.HabeggerPila.krullDim_strictMono
+#print axioms ZilberPinkConjecture.HabeggerPila.defect_eq_of_isLeast
+#print axioms ZilberPinkConjecture.HabeggerPila.exists_optimal_superset
+#print axioms ZilberPinkConjecture.HabeggerPila.optFinite_imp_atypFinite
+#print axioms ZilberPinkConjecture.OptimalSubvarieties.subvariety_subset_ambient
+#print axioms ZilberPinkConjecture.OptimalSubvarieties.optFinite_imp_atypFinite
+#print axioms ZilberPinkConjecture.OptimalSubvarieties.zilberPinkHolds_iff_optFinite
+#print axioms ZilberPinkConjecture.PureShimura.subvariety_subset_hermitianDomain
+#print axioms ZilberPinkConjecture.PureShimura.optFinite_imp_atypFinite
+#print axioms ZilberPinkConjecture.zilberPink_statement_iff
 
 -- Section 6: Global All-`ℤ` Localized de Weger Certificates and Exact Optimality
 #print axioms ArithmeticJets.deWegerRes_bounds
@@ -557,6 +599,16 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.second_pair_descent
 #print axioms ArithmeticJets.FueterPolya.three_collision_size
 #print axioms ArithmeticJets.FueterPolya.three_gap_shift
+
+-- Squared center congruences
+#print axioms ArithmeticJets.FueterPolya.center_cube_dvd
+#print axioms ArithmeticJets.FueterPolya.three_dvd_proportional_gap
+#print axioms ArithmeticJets.FueterPolya.proportional_center_square
+#print axioms ArithmeticJets.FueterPolya.opposite_mod_three
+#print axioms ArithmeticJets.FueterPolya.center_sum_lift
+#print axioms ArithmeticJets.FueterPolya.consecutive_center_lift
+#print axioms ArithmeticJets.FueterPolya.consecutive_maximum_residue
+#print axioms ArithmeticJets.FueterPolya.small_height_three_square
 
 -- Rational collisions of odd powers
 #print axioms ArithmeticJets.FueterPolya.power_gap
