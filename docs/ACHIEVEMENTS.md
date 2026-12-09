@@ -29,6 +29,7 @@ This document records the mathematics machine-checked in Lean 4 (`v4.36.0` / Mat
 | **[How divisibility by three constrains a collision](#how-divisibility-by-three-constrains-a-collision)** | Collisions in the 3-divisible residue classes need $3^{n-1-v_3(n)} \le 2H$ | `FueterThree` | `odd_pow_mod_three`, `three_dvd_pow_gap`, `three_gap_descent` | — |
 | **[Small gaps at prime exponents](#small-gaps-at-prime-exponents)** | Off the linear relation, collisions at a prime $q \ge 5$ need $H > q$ | `FueterGaps` | `small_prime_gap`, `gap_eq_of_small_factors`, `small_power_bound` | `verify_small_prime_gaps` |
 | **[Proportional collisions of odd powers](#proportional-collisions-of-odd-powers)** | On the linear relation $a - c = 3(d - b)$, collisions need $n < H\log 3$ | `FueterCenters` | `centeredGap_even`, `centeredGap_deriv`, `centeredGap_strict` | `verify_proportional_centers` |
+| **[Missing rational values for a diagonal leading form](#missing-rational-values-for-a-diagonal-leading-form)** | $x^n + p y^n + F$ with $\deg F < n$ misses rational values, so it is not a bijection | `FueterValues` | `inverse_class_gap`, `missing_class_below`, `padic_sum_lower_bound` | `verify_fueter_values` |
 | **[Reduction of ten number field bounds to one](#reduction-of-ten-number-field-bounds-to-one)** | Ten field-counting bounds reduced to one prescribed-ramification estimate | `FieldCounts`, `FieldCountReduction`, `KummerRamification` | `statement_iff`, `five_le_six`, `multiplicity_of_unramified` | `verify_field_count_reductions` |
 | **[From fixed discriminants to prescribed ramification](#from-fixed-discriminants-to-prescribed-ramification)** | A fixed-discriminant count implies the prescribed-ramification estimate | `DiscriminantTransfer` | `exists_discriminant_patterns`, `prime_support_bound`, `discr_rpow_le` | — |
 | **[Finiteness for prescribed ramification in every degree](#finiteness-for-prescribed-ramification-in-every-degree)** | $v_p(D) \le 2d^2$, so prescribed ramification allows finitely many fields of each degree | `RamificationFinite` | `cancel_small_factor`, `dvd_pow_of_power_sums`, `trace_matrix_dvd_of_power_sums` | — |
@@ -36,6 +37,7 @@ This document records the mathematics machine-checked in Lean 4 (`v4.36.0` / Mat
 | **[Counting quadratic fields by ramification](#counting-quadratic-fields-by-ramification)** | At most $2\cdot 2^{\omega(m)}$ quadratic fields ramified only at primes dividing $m$ | `QuadraticCounting` | `exists_quadratic_generator`, `exists_signed_squarefree`, `quadratic_count` | — |
 | **[Local indices at discriminant primes](#local-indices-at-discriminant-primes)** | At every $p \mid D$ some automorphism has permutation index between $1$ and $v_p(D)$ | `LocalIndex` | `exists_index_le_discr`, `exists_inertia_on_embeddings`, `card_image_add_perm_index_le` | — |
 | **[Generation by finite-prime inertia](#generation-by-finite-prime-inertia)** | Inertia groups at finite primes generate the Galois group of every finite Galois extension of $\mathbb{Q}$ | `InertiaGeneration` | `ramificationIdx_eq_one_of_inertia_le`, `eq_top_of_inertia_le`, `inertia_le_of_liesOver` | — |
+| **[Cyclicity of tame inertia](#cyclicity-of-tame-inertia)** | Tame inertia groups of finite Galois extensions of $\mathbb{Q}$ are cyclic | `TameInertia` | `exists_inertia_character`, `exists_fixed_uniformizer`, `card_eq_one_of_fixed_uniformizer` | — |
 | **[Class-group torsion in a fixed extension](#class-group-torsion-in-a-fixed-extension)** | At most $\ell^{[L:K]}$ realized torsion classes | `KummerFibers`, `KummerCounting` | `descend_of_embeddings`, `card_le_of_radicals`, `mk0_eq_of_kummer` | — |
 | **[Local Artin Euler factors](#local-artin-euler-factors)** | Local Euler factor on inertia invariants at every finite place | `ArtinFactors` | `map_inertiaInvariants`, `exists_eulerFactor` | — |
 | **[Artin products over finite primes](#artin-products-over-finite-primes)** | Reciprocal Artin Euler product is holomorphic and nonzero for $\Re(s) > 1$ | `ArtinProduct`, `ArtinHolomorphic` | `det_estimate_of_pow_eq_one`, `summable_prime_norm`, `summable_factor_sub_one` | — |
@@ -48,6 +50,8 @@ This document records the mathematics machine-checked in Lean 4 (`v4.36.0` / Mat
 | **[Effective signs and zeros for all simple real spectra](#effective-signs-and-zeros-for-all-simple-real-spectra)** | For separable real-split recurrences each parity class has a constant sign from an explicit index $M$ | `SkolemProblem`, `SpectrumProduct`, `SpectrumAmplitude` | `nonzero_spectrum_product`, `spectrum_gap`, `spectrum_numerator` | — |
 | **[Theory Roadmap, Hankel rigidity](#theory-roadmap-hankel-rigidity-4)** | Finite polynomiality, period collapse modulo $p$, CRT rigidity, $\lambda_{\mathrm{mat}}(2)$ certificate | `HankelRigidity` | `newton_forward_expansion`, `finite_poly_iff`, `period_collapse` | — |
 | **[Theory Roadmap, Minkowski theta profiles](#theory-roadmap-minkowski-theta-profiles-61)** | Uniqueness of finite Gaussian theta profiles and their invariance under unimodular bases | `MinkowskiTheta` | `thetaProfile_ne_zero_of_nonempty`, `theta_profile_unique`, `theta_eventually_ne_of_ne` | — |
+| **[Divisoriality of logarithmic pluricanonical forms (`BombieriLangHeights.LogFormsAreDivisorial`)](#divisoriality-of-logarithmic-pluricanonical-forms-bombierilangheightslogformsaredivisorial)** | Unconditional proof of `BombieriLangHeights.LogFormsAreDivisorial` | `LogFormsDivisorial` | `IsDivisorial`, `RegularAt`, `UnitOff` | — |
+| **[Cross-archive `abc` hierarchy & quantitative Ridout-to-Roth Diophantine bridges](#cross-archive-abc-hierarchy--quantitative-ridout-to-roth-diophantine-bridges)** | Number-field and rational abc equivalences; quantitative Ridout-to-Roth transfer | `AbcAndRidoutBridges` | `abcFields_statement_iff`, `abcFields_of_abcRelative`, `absoluteLogHeight_ratEquiv` | — |
 | **[Theory Roadmap Pillar #3](#theory-roadmap-pillar-3-snc-polydisk-radial-regimes--conditional-adelic-pluricanonical-capacity-7)** | Three radial weight regimes on SNC polydisks; conditional adelic capacity comparison | `PluricanonicalCapacity` | `unweightedPoleRadial`, `singleLogRadial`, `cgRadial` | — |
 | **[Theory Roadmap Pillar #4](#theory-roadmap-pillar-4-mellinlandau-positivity-sparse-hölder-strip-sampling--bohr-means-56)** | Mellin ramp transform, Landau positivity, sparse Hölder sampling, Bohr means | `MellinLandau` | `rampMellinPrimitive`, `rampMellinPrimitive_hasDerivAt`, `ramp_mellin_integrableOn` | — |
 
@@ -176,6 +180,29 @@ This document records the mathematics machine-checked in Lean 4 (`v4.36.0` / Mat
 - **Lean 4 Kernel Declarations:** `cgRadialPrimitive`, `unweightedRadialPrimitive`, `cgRadialPrimitive_hasDerivAt`, `unweightedRadialPrimitive_hasDerivAt`, `carlson_griffiths_uniform_bound`, `unweighted_puncture_diverges`
 - **Executable CI Verification:** `verify_achievement_7_carlson_griffiths` in [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 - **Manuscript Reference:** [`ArithmeticJetTheory.pdf`](../ArithmeticJetTheory.pdf) §7, Theorem 7.2
+
+### Local pole threshold and polydisk averages
+
+For $0<R\leq 1$ and $m>0$, the radial density
+$r^{1-2a/m}/(1-\log r)^2$ is integrable on $(0,R)$ exactly when $a\leq m$.
+At equality its integral is $1/(1-\log R)$. Above the threshold, comparison
+with a divergent power proves necessity even for an arbitrarily small excess.
+
+For a holomorphic coefficient $f$ on a neighborhood of a closed affine polydisk,
+$\lvert f(x)\rvert^p$ at the center is bounded by the iterated normalized circle
+mean over the distinguished boundary of the parameter polydisk for every
+$p>0$, including $p=2/m$. The affine map can send boundary parameters to
+interior points. For example, with directions $1,1$ the parameter pair
+$(1,-1)$ maps to the center of the image disk.
+Jensen's formula and a rescaled logarithm handle zeros on the circles.
+Induction averages independent angular variables along the given directions.
+
+These are local results. Passing from angular means to weighted chart volume
+and then to global adelic heights requires further arguments. The weighted
+density differs from the unweighted mass in the Sharp Mordell specification.
+
+- **Lean 4 Kernel Declarations:** `radial_endpoint`, `radial_integrable_iff`, `radial_pole_iff`, `norm_rpow_le_circleAverage`, `norm_rpow_le_torusAverage`
+- The existing §7 numerical check now includes endpoint complements and two-variable angular means.
 
 ---
 
@@ -482,6 +509,23 @@ These conditions restrict the proportional case without excluding it. For instan
 
 ---
 
+## Missing rational values for a diagonal leading form
+
+For any prime $p$, degree $n\ge 3$, and rational polynomial $F$ of total degree less than $n$, the polynomial
+
+$$
+x^n+p y^n+F(x,y)
+$$
+
+misses rational values with arbitrarily negative $p$-adic valuation. In particular no such polynomial is a bijection from rational pairs to the rationals. This includes the proposed injective family with $p=3$ and $F=0$. The argument leaves its injectivity and the general no-bijection assertion open.
+
+The [valuation proof](../ArithmeticJets/FueterValues.lean) bounds the lower terms using the minimum $C$ of zero and the valuations of the nonzero coefficients of $F$. For a negative minimum input valuation $m$ among nonzero coordinates, a nonzero perturbation has valuation at least $C+(n-1)m$. The nonzero leading terms have distinct valuation classes $0$ and $1$ modulo $n$, so their sum has valuation at most $1+nm$. If $m<C-1$ the leading form determines the valuation. Otherwise the entire nonzero output has valuation at least $n(C-1)$, including when both inputs are integral at $p$. Hence all sufficiently large $k$ give missing values $p^{-(nk+1)}$.
+
+- **Lean 4 Kernel Declarations:** `inverse_class_gap`, `missing_class_below`, `padic_sum_lower_bound`, `eval_padic_lower_bound`, `diagonal_valuation`, `diagonal_eq_zero_iff`, `diagonal_lower`, `diagonal_upper`, `leading_valuation_classes`, `diagonal_not_surjective`, `diagonal_not_pairing`
+- The function `verify_fueter_values` checks both valuation regions, the zero coordinates and the omitted class for three primes and four degrees using exact fractions.
+
+---
+
 ## Reduction of ten number field bounds to one
 
 In [FieldCounts.lean](../ArithmeticJets/FieldCounts.lean), `statement_iff` reduces the ten bounds to three estimates with five exponentials. They count fields unramified outside a prescribed set of primes, count fields subject to Malle’s index constraint, and bound class group torsion. Fixing the absolute discriminant $D$ restricts ramification to primes dividing $D$. Summing over $1 \le D \le X$ gives the nearly linear bound. The comparison `five_le_six` also covers the torsion parameter $(d+1)\ell$ when $d,\ell \le g$.
@@ -571,6 +615,16 @@ Let $E/\mathbb Q$ be a finite Galois extension. Its inertia groups at finite pri
 [InertiaGeneration.lean](../ArithmeticJets/InertiaGeneration.lean) proves `ramificationIdx_eq_one_of_inertia_le` by comparing the inertia orders over the rationals and over the fixed field of a subgroup containing inertia. The tower formula forces the intervening ramification index to be one. If the subgroup contains all inertia groups, Minkowski's discriminant bound forces its fixed field to equal $\mathbb Q$, giving `eq_top_of_inertia_le`.
 
 Conjugacy gives `inertia_le_of_liesOver` and `eq_top_of_normal_of_inertia`. Every maximal subgroup of a finite nilpotent group is normal. Applying `eq_top_of_normal_overgroups` gives `eq_top_of_nilpotent_of_inertia` and then `exists_generators_of_cyclic_inertia`. Cyclicity of the inertia groups is an explicit hypothesis of the last result. The [verification suite](../scripts/verify_achievements.py) checks examples from cyclotomic fields and compares normal and ordinary generation in two dihedral groups.
+
+---
+
+## Cyclicity of tame inertia
+
+Let $E/\mathbb Q$ be a finite Galois extension and let $P$ be a prime above $p$. If $p$ does not divide the ramification index at $P$, then its inertia group is cyclic.
+
+[TameInertia.lean](../ArithmeticJets/TameInertia.lean) chooses $x \in P$ outside $P^2$. The action on $P/P^2$ gives a character into the multiplicative group of the residue field in `exists_inertia_character`. For its kernel $H$, the sum of the translates of $x$ is congruent to $|H|x$ modulo $P^2$. Tameness makes this an invariant element of valuation one, as shown by `exists_fixed_uniformizer`.
+
+Such an element descends to the fixed field of $H$. Its valuation is a multiple of the relative ramification index, which equals $|H|$ because $H$ lies in inertia. Thus `card_eq_one_of_fixed_uniformizer` forces the kernel to be trivial. The theorem `isCyclic_inertia_of_not_dvd` follows from cyclicity of finite multiplicative subgroups of a field. The [verification suite](../scripts/verify_achievements.py) compares tame and wild character kernels in prime-power cyclotomic fields.
 
 ---
 
@@ -814,6 +868,28 @@ computed during the scan. The cutoff can make direct execution impractical.
 - **Theorem:** In [`ArithmeticJets/MinkowskiTheta.lean`](../ArithmeticJets/MinkowskiTheta.lean), two finite Gaussian profiles $`\sum_{\ell \in S} w(\ell) e^{-\pi t \ell}`$ with nonzero weights that agree for all sufficiently large $`t \ge T_0`$ have identical squared-length supports and weights; distinct spectra differ for all $t$ above an explicit real cutoff $`T_{\mathrm{sep}}`$ (illustrated on $\{1, \sqrt{2}\}$ vs. $\{1, \sqrt{3}\}$). Under $G \mapsto G U$ with $`U \in \mathrm{GL}_n(\mathbb{Z})`$, Euclidean squared-length shells and truncated Gaussian sums are invariant (contrasting with the $10\times$ $\ell^\infty$ jump in $\mathbb{Q}(\sqrt{101})$), the cumulative norm-product Arakelov covolume step $`\frac{1}{n}\log(C_j / C_{j-1})`$ equals the Bost–Harder–Narasimhan log-transition height $\log T_j$ identically, and the single-modulus ratio records the explicit $-\frac{1}{n}\log M_{j-1}$ shift. *(Open: exhibiting an explicit arithmetically equivalent field pair with distinct trace-form squared-length spectra.)*
 - **Lean 4 Kernel Declarations:** `thetaProfile_ne_zero_of_nonempty`, `theta_profile_unique`, `theta_eventually_ne_of_ne`, `theta_separation_witness`, `sq_length_spectrum_gl_invariant`, `trunc_theta_gl_invariant`, `arakelov_theta_covolume_step`, `arakelov_cumul_covolume_step`
 - **Executable CI Verification:** [`scripts/verify_hankel_and_theta.py`](../scripts/verify_hankel_and_theta.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
+## Divisoriality of logarithmic pluricanonical forms (`BombieriLangHeights.LogFormsAreDivisorial`)
+
+In [LogFormsDivisorial.lean](../ArithmeticJets/LogFormsDivisorial.lean), the classical logarithmic-to-divisorial comparison `BombieriLangHeights.LogFormsAreDivisorial` from the `BombieriLangHeights` specification is proved unconditionally across all projective log pairs $(X, D)$ of dimension $n$ over $\mathbb{Q}$:
+
+- **Dimension $n = 0$ Vacuity & Abhyankar–Zariski DVR Theorem for Divisorial Valuations:** For $n = 0$, every pair's function field $K$ is algebraic over $\mathbb{Q}$, forcing every `ValuationSubring K` containing $\mathbb{Q}$ (the first clause of `IsDivisorial ℚ P.n O`) to equal `⊤` ($O = K$) with non-unit maximal ideal `maximalIdeal O = {0}`, contradicting `O ≠ ⊤` (`valuationSubring_eq_top_of_isAlgebraic`, `not_isDivisorial_of_n_eq_zero`). For $n = d + 1 \ge 1$, the residual transcendence witness `z : Fin d → P.K` generates the residue rational function field $`L = \mathbb{Q}(z_1, \dots, z_d) \subseteq O`$ (`residualField`, where `O.valuation` is $1$ on $`L^\times`$), and adjoining any nonzero $`s_0 \in \mathfrak{m}_O`$ produces a transcendence basis `Fin.cons s₀ z` of $K / \mathbb{Q}$ (`algebraicIndependent_cons_of_val_lt_one`) so that $K$ is a finite separable extension of $`L(s_0) = \mathrm{Frac}(L[T])`$ (`transcendenceBasis_and_finiteDimensional_over_adjoin`). Because the single-variable polynomial ring $L[T]$ (`Polynomial (residualField O z hz_val)`) is a one-dimensional principal ideal domain, its integral closure $B$ in $K$ is a Dedekind domain inside $O$ whose localization $`B_{\mathfrak{m}_O \cap B}`$ maps bijectively onto $O$ (`dvr_bijective_of_dedekind_subring`), proving `IsDiscreteValuationRing O` (`isDiscreteValuationRing_of_isDivisorial`) and `Algebra.EssFiniteType (Polynomial L) O` (`dvr_and_essFiniteType_of_val_lt_one`).
+- **Logarithmic Kähler Extension & Adapted-Basis Pole Cancellation:** At any divisorial valuation $O$ centered on projective chart $b$ (`P.chart b ⊆ O`), choosing an irreducible uniformizer $`\pi \in \mathfrak{m}_O`$ and localizing $L[T]$ at $`q_0 = \mathfrak{m}_O \cap L[T]`$ yields an unramified local extension $`R_0 \to O`$ (`Algebra.FormallyUnramified R₀ O`), so every dual basis derivation $`D_l`$ of $`u_{\mathrm{on}} = (\pi, z)`$ preserves $O$ (`derivation_mem_of_uniformizer_and_residual`) and $`\mathrm{logJacobian}(v) = \det(D_l(v_i) / v_i) \cdot c_{\det}`$ (`logJacobian_eq_det_mul_changeOfBasis`). Off the boundary ($`\exists j,\, v_O(G_j) = 1`$), choosing $`u_{\mathrm{off}} = (1 + \pi, z)`$ gives $`v_O(u_{\mathrm{off}, i}) = 1`$ while `UnitOff` forces $`w_{a,e,i} \in O^\times`$, so $`\mathrm{logJacobian}(w_{a,e}) / \mathrm{logJacobian}(u_{\mathrm{off}}) \in O`$. On the boundary ($`v_O(G_j) < 1`$ for all $j$), factoring each `UnitOff` element as $`w_{a,e,i} = v_i \pi^{k_i}`$ ($`v_i \in O^\times`$, $`k_i \in \mathbb{Z}`$) via $`D_l(v_i \pi^{k_i}) / (v_i \pi^{k_i}) = D_l(v_i)/v_i + k_i D_l(\pi)/\pi`$ (`derivation_mul_zpow_div`) isolates at most a simple $`\pi^{-1}`$ pole in column $`l_0`$ ($`\det(D_l(w_{a,e,i})/w_{a,e,i}) \in \pi^{-1} O`$), which cancels the simple $`\pi^{-1}`$ pole of $`\det(D_l(u_{\mathrm{on}, i})/u_{\mathrm{on}, i}) = (\pi \prod_r z_r)^{-1}`$ to yield $`\mathrm{logJacobian}(w_{a,e}) / \mathrm{logJacobian}(u_{\mathrm{on}}) \in O`$. Summing $`f / x_b^k = \sum_a c_a \prod_{e=1}^m \mathrm{logJacobian}(w_{a,e})`$ with `RegularAt` coefficients $`c_a \in O`$ and retaining the homogeneous chart twist $`x_b^k`$ places $`f / (x_b^k \cdot \mathrm{logJacobian}(u)^m) \in O`$, proving `IsDivisorialForm P m k f` and `BombieriLangHeights.LogFormsAreDivisorial` (`logFormsAreDivisorial`).
+- **Lean 4 Kernel Declarations:** `IsDivisorial`, `RegularAt`, `UnitOff`, `logJacobian`, `IsLogForm`, `IsDivisorialForm`, `LogFormsAreDivisorial`, `not_isDivisorial_of_n_eq_zero`, `algebraicIndependent_cons_of_val_lt_one`, `dvr_bijective_of_dedekind_subring`, `dvr_and_essFiniteType_of_val_lt_one`, `isDiscreteValuationRing_of_isDivisorial`, `derivation_mem_of_uniformizer_and_residual`, `derivation_mul_zpow_div`, `logJacobian_eq_det_mul_changeOfBasis`, `logFormsAreDivisorial`
+- **Executable CI Verification:** [`scripts/verify_log_forms_and_bridges.py`](../scripts/verify_log_forms_and_bridges.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
+## Cross-archive `abc` hierarchy & quantitative Ridout-to-Roth Diophantine bridges
+
+In [AbcAndRidoutBridges.lean](../ArithmeticJets/AbcAndRidoutBridges.lean), the implication hierarchy connecting `AbcInequalityRelative`, `AbcInequalityFields`, `AbcInequalityRationals`, and `RationalAbc.Fits`, together with the quantitative and recursion-theoretic reduction from `EffectiveRidout` to `EffectiveRoth`, are formalized unconditionally:
+
+- **Number-Field & Rational `abc` Equivalence Bridges:** `AbcInequalityFields.Statement` is a three-conjunct specification (`SharpInequalityAllDegrees ∧ SharpInequalityFixedDegree ∧ InequalityFixedDegree`); `abcFields_statement_iff` proves it is equivalent to its last two conjuncts together (`SharpInequalityFixedDegree ∧ InequalityFixedDegree`) via `sharpAll_of_sharpFixed` ($d = 0$ vacuous by `0 < finrank ℚ F`, $d \ge 1$ double- vs triple-exponential tower dominance), and `abcFields_of_abcRelative` derives all three conjuncts unconditionally from `AbcInequalityRelative.Statement` (`sharpFixed_of_relative` and `inequalityFixed_of_slopeOne`). In degree $d = 1$ (`finrank ℚ F = 1`), `ratEquivOfFinrankOne`, `absoluteLogHeight_ratEquiv`, `heightOneOfFinrankOne_absNorm_and_val`, and `logarithmicRadical_ratEquiv` identify `absoluteLogHeight` and `logarithmicRadical` at $`q \in \mathbb{Q} \setminus \{0, 1\}`$ with $`\log \max(\lvert q.\mathrm{num}\rvert, q.\mathrm{den})`$ and $`\log \mathrm{rad}(\lvert q.\mathrm{num}\rvert \cdot \lvert q.\mathrm{num} - q.\mathrm{den}\rvert \cdot q.\mathrm{den})`$, proving the zero-loss equivalence `sharpInequalityAt_one_iff` (`SharpInequalityAt 1 ε C ↔ NaturalInequalityAt ε (Real.exp C)`), `sharpAt_one_of_abcRationals`, and the global three-site Wronskian jet equivalence `sharpInequalityAt_one_iff_fits` (`RationalAbc.Fits`).
+- **Quantitative & Computable `EffectiveRidout` $\to$ `EffectiveRoth` Transfer:** Specializing `RidoutWith C` to the empty prime set (`S = ∅`) on the reduced pair $`(x', y') = (x / \gcd(x, y), y / \gcd(x, y))`$, coupled with the Cauchy root bound $`\lvert\alpha\rvert \le 1 + \lVert f\rVert_1`$ (`abs_root_le_one_add_coefficientNorm`) and the calculus-free `liouville_algebraic_bound` ($`1 \le \lvert\alpha - x'/y'\rvert`$ or $`1 \le d(2 + \lVert f\rVert_1)^d (y')^d \lvert\alpha - x'/y'\rvert`$), proves `rothWith_of_ridoutWith_bound`: `RidoutWith C` implies `RothWith C'` whenever $`1 \le C'(d, n)`$ and $`d(C(d, n) + 2) \le 2 C'(d, n)`$ for $d \ge 2$. This supplies the unconditional threshold `rothFromRidoutThreshold C d n = (d + 1) * (C d n + 3)` across all $C$ and all integer pairs $(x, y)$ including $x = 0$ (`rothWith_of_ridoutWith`), the offset-free threshold `max 2 ((d + 1) * C d n)` when $`2 \le C(d, n)`$ (`rothWith_max_two_mul_of_ridoutWith`), and `computable_roth_of_effectiveRidout` (`EffectiveRidout.Statement → ∃ C, Computable₂ C ∧ RothWith C` via `primrec_ridoutExplicit`).
+- **Lean 4 Kernel Declarations:** `abcFields_statement_iff`, `abcFields_of_abcRelative`, `absoluteLogHeight_ratEquiv`, `heightOneOfFinrankOne_absNorm_and_val`, `logarithmicRadical_ratEquiv`, `sharpInequalityAt_one_iff`, `sharpAt_one_of_abcRationals`, `sharpInequalityAt_one_iff_fits`, `effectiveRoth_statement_iff`, `abs_root_le_one_add_coefficientNorm`, `liouville_algebraic_bound`, `rothWith_of_ridoutWith_bound`, `rothWith_of_ridoutWith`, `rothWith_max_two_mul_of_ridoutWith`, `primrec_ridoutExplicit`, `computable_roth_of_effectiveRidout`
+- **Executable CI Verification:** [`scripts/verify_log_forms_and_bridges.py`](../scripts/verify_log_forms_and_bridges.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 
 ---
 

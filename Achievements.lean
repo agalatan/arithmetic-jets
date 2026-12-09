@@ -7,6 +7,7 @@ module
 public import ArithmeticJets.HankelRigidity
 public import ArithmeticJets.KummerFibers
 public import ArithmeticJets.FueterGaps
+public import ArithmeticJets.FueterValues
 public import ArithmeticJets.FueterExponents
 public import ArithmeticJets.DedekindBoundary
 public import ArithmeticJets.CMConjugation
@@ -22,14 +23,19 @@ public import ArithmeticJets.SpectrumList
 public import ArithmeticJets.Flags
 public import ArithmeticJets.InertiaGeneration
 public import ArithmeticJets.ExplicitHermite
+public import ArithmeticJets.AbcAndRidoutBridges
+public import ArithmeticJets.LogFormsDivisorial
 public import ArithmeticJets.KummerCounting
 public import ArithmeticJets.QuadraticCounting
+public import ArithmeticJets.TameInertia
 public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.FueterSearch
 public import ArithmeticJets.FueterCenters
 public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.ArtinHolomorphic
+public import ArithmeticJets.CarlsonGriffiths.Radial
+public import ArithmeticJets.CarlsonGriffiths.Submean
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import ArithmeticJets.DiscriminantTransfer
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
