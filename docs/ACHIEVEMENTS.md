@@ -349,6 +349,22 @@ height one, which also handles empty and constant configurations.
 - **Lean 4 Kernel Declarations:** `DifferenceHeight.mulHeight_map`, `logHeight_map`, `normalized_logHeight_map`, `normalized_height_map`
 - The [exact Gaussian integer checks](../scripts/verify_height_field.py) compare rational triples and their differences over $\mathbb{Q}$ and $\mathbb{Q}(i)$ under four projective scalings.
 
+### Comparing different factorizations
+
+Suppose a polynomial over $F$ factors into monic linear factors over two
+number fields $K$ and $L$, with root tuples $x$ and $y$. Their
+[normalized difference heights](../ArithmeticJets/DifferenceHeight/RootHeight.lean)
+satisfy $H_K(x)/[K:F]=H_L(y)/[L:F]$. Neither field needs to contain the other.
+
+Embed both fields over $F$ in an algebraic closure and take the compositum of
+their images. Evaluating the two products there shows that the root tuples
+have the same range. Each tuple can therefore be selected from the other,
+so the two height inequalities give equality. This also covers repeated roots
+and the empty product. The conductor bound for this common height remains open.
+
+- **Lean 4 Kernel Declarations:** `DifferenceHeight.height_eq_of_prod_eq`, `map_factorization`, `common_number_field`, `normalized_height_embedding`, `normalized_height_eq_of_factorizations`
+- The [exact factorization checks](../scripts/verify_root_height.py) expand six products in every distinct ordering, including a conjugate pair over $\mathbb{Q}(i)$.
+
 ### Comparing a tuple with its triples
 
 Write $H$ for the logarithmic height of all ordered differences. Choose two

@@ -543,6 +543,13 @@ import Achievements
 #print axioms ArithmeticJets.DifferenceHeight.logHeight_map
 #print axioms ArithmeticJets.DifferenceHeight.normalized_logHeight_map
 #print axioms ArithmeticJets.DifferenceHeight.normalized_height_map
+#print axioms ArithmeticJets.DifferenceHeight.map_factorization
+#print axioms ArithmeticJets.DifferenceHeight.common_number_field
+#print axioms ArithmeticJets.DifferenceHeight.height_le_of_range_subset
+#print axioms ArithmeticJets.DifferenceHeight.mem_range_iff_eval_prod_eq_zero
+#print axioms ArithmeticJets.DifferenceHeight.height_eq_of_prod_eq
+#print axioms ArithmeticJets.DifferenceHeight.normalized_height_embedding
+#print axioms ArithmeticJets.DifferenceHeight.normalized_height_eq_of_factorizations
 
 -- Proportional small gaps at prime exponents
 #print axioms ArithmeticJets.FueterPolya.low_degree_surjective

@@ -86,6 +86,7 @@ public import ArithmeticJets.DifferenceHeight.BaseChange
 public import ArithmeticJets.DifferenceHeight.Gap
 public import ArithmeticJets.SampledGrowth
 public import ArithmeticJets.ErdosSzemerediAndDedekind
+public import ArithmeticJets.DifferenceHeight.RootHeight
 public import ArithmeticJets.PluricanonicalCapacity
 public import ArithmeticJets.MellinLandau
 
