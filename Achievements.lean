@@ -16,6 +16,7 @@ public import ArithmeticJets.MultiPointVandermondeJets
 public import ArithmeticJets.FueterInfinity
 public import ArithmeticJets.ContinuousFrobeniusNoGo
 public import ArithmeticJets.FueterWieferich
+public import ArithmeticJets.ShiftedProgressionTrace
 public import ArithmeticJets.FueterExponents
 public import ArithmeticJets.DedekindMaximal
 public import ArithmeticJets.DedekindBoundary
@@ -29,6 +30,7 @@ public import ArithmeticJets.IntegralConformalRadius
 public import ArithmeticJets.ZilberPinkReductions
 public import ArithmeticJets.RelativeAbcAndSubspaceBridges
 public import ArithmeticJets.MinkowskiTheta
+public import ArithmeticJets.OcticSeparation
 public import ArithmeticJets.OrderTwoPositivity
 public import ArithmeticJets.DedekindFrobeniusFiltration
 public import ArithmeticJets.MordellAndLangDeductions

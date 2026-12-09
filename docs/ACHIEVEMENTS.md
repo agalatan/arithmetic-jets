@@ -1019,6 +1019,18 @@ Proving the conditions on the right remains open in this development.
 
 ---
 
+## Shifted-Progression $p$-Adic Polynomial Interpolation, Trace Moduli, and Exponential Growth
+
+- **Module:** [`ArithmeticJets/ShiftedProgressionTrace.lean`](../ArithmeticJets/ShiftedProgressionTrace.lean) (`35` `sorry`-free propositions: `31` theorems and `4` lemmas).
+- **What Is Proved:**
+  1. **Shifted-Progression Trace Moduli and Rescaled Binomial $p$-Integrality:** Defines $`C_{s, j} = \prod_{p \le j} p^{v_p(\lfloor j / p^s \rfloor !)}`$ (`traceModulus`), proves the Legendre split $`v_p(C_{s, j}) + \sum_{k = 1}^s \lfloor j / p^k \rfloor = v_p(j!)`$ (`traceModulus_factorization_add_prefix`, `traceModulus_factorization_eq_sum_gt`), proves coefficientwise divisibility of $`\prod_{i < j} ((b - i) + p^s Y)`$ by $`p^{\sum_{k = 1}^s \lfloor j / p^k \rfloor}`$ (`rescaledFallingPoly_coeff_dvd`), and deduces that $`C_{s, j} \binom{b + p^s Y}{j} \in \mathbb{Q}[Y]`$ has $p$-integral coefficients (`traceModulus_mul_rescaledBinomPoly_isPIntegral`).
+  2. **Exact $p$-Integral Progression Interpolation Equivalence (`Jet-extensions` §3.3 (2) ↔ (3)):** Proves `shifted_progression_interp_iff_traceModulus_dvd`: for any sequence $f : \mathbb{N} \to \mathbb{Z}$ and $s \ge 1$, every shifted residue progression $n \mapsto f(b + p^s n)$ ($p$ prime, $0 \le b < p^s$) admits finite-prefix interpolation by $p$-integral polynomials in $\mathbb{Q}[Y]$ if and only if $`C_{s, j} \mid \Delta^j f(0)`$ for all $j \ge 0$.
+  3. **Strict Separation Witness and Exponential Growth Rate:** For `sepWitness x = 4 * Nat.choose x 8`, proves $`f(x + p^2) \equiv f(x)\ (\mathrm{mod}\ p)`$ for every prime $p$ (`sepWitness_congr_prime_sq`), yet $`C_{1, 8} = 8 \nmid 4 = \Delta^8 f(0)`$ (`traceModulus_one_eight`, `sepWitness_fwdDiffIter_eight`, `not_traceModulus_one_eight_dvd`) and no $2$-integral polynomial interpolates $n \mapsto f(2n)$ on $\{0, 1, 2, 3, 4\}$ (`not_exists_twoIntegral_interp_sepWitness`). Proves summability and dominated-convergence convergence $`\lim_{j \to \infty} (\log C_{s, j}) / j = \sum_p \log p / (p^s (p - 1)) > 0`$ for every $s \ge 1$ (`summable_traceGrowth_term`, `tendsto_log_traceModulus_div`, `traceGrowth_limit_pos`).
+- **Lean 4 Kernel Declarations:** `traceModulus_factorization`, `traceModulus_factorization_eq_sum_gt`, `traceModulus_factorization_add_prefix`, `rescaledFallingPoly_coeff_dvd`, `traceModulus_mul_rescaledBinomPoly_isPIntegral`, `newton_expansion`, `shifted_progression_interp_iff_traceModulus_dvd`, `traceModulus_one_eight`, `sepWitness_fwdDiffIter_eight`, `not_traceModulus_one_eight_dvd`, `sepWitness_congr_prime_sq`, `not_exists_twoIntegral_interp_sepWitness`, `summable_traceGrowth_term`, `tendsto_log_traceModulus_div`, `traceGrowth_limit_pos`
+- **Executable CI Verification:** [`scripts/verify_shifted_progression_trace.py`](../scripts/verify_shifted_progression_trace.py) (invoked from [`scripts/verify_achievements.py`](../scripts/verify_achievements.py))
+
+---
+
 ## Rational marks from the divisor estimate
 
 The [marked-height implication](../ArithmeticJets/SharpMordell/MarkHeight.lean)
@@ -1911,9 +1923,24 @@ Write $P(x,y)=ax^3+bx^2y+cxy^2+dy^3$. Second differences of the determinant give
 
 ## Theory Roadmap: Minkowski theta profiles (§6.1)
 
-- **Theorem:** In [`ArithmeticJets/MinkowskiTheta.lean`](../ArithmeticJets/MinkowskiTheta.lean), two finite Gaussian profiles $`\sum_{\ell \in S} w(\ell) e^{-\pi t \ell}`$ with nonzero weights that agree for all sufficiently large $`t \ge T_0`$ have identical squared-length supports and weights; distinct spectra differ for all $t$ above an explicit real cutoff $`T_{\mathrm{sep}}`$ (illustrated on $\{1, \sqrt{2}\}$ vs. $\{1, \sqrt{3}\}$). Under $G \mapsto G U$ with $`U \in \mathrm{GL}_n(\mathbb{Z})`$, Euclidean squared-length shells and truncated Gaussian sums are invariant (contrasting with the $10\times$ $\ell^\infty$ jump in $\mathbb{Q}(\sqrt{101})$), the cumulative norm-product Arakelov covolume step $`\frac{1}{n}\log(C_j / C_{j-1})`$ equals the Bost–Harder–Narasimhan log-transition height $\log T_j$ identically, and the single-modulus ratio records the explicit $-\frac{1}{n}\log M_{j-1}$ shift. *(Open: exhibiting an explicit arithmetically equivalent field pair with distinct trace-form squared-length spectra.)*
+- **Theorem:** In [`ArithmeticJets/MinkowskiTheta.lean`](../ArithmeticJets/MinkowskiTheta.lean), two finite Gaussian profiles $`\sum_{\ell \in S} w(\ell) e^{-\pi t \ell}`$ with nonzero weights that agree for all sufficiently large $`t \ge T_0`$ have identical squared-length supports and weights; distinct spectra differ for all $t$ above an explicit real cutoff $`T_{\mathrm{sep}}`$ (illustrated on $\{1, \sqrt{2}\}$ vs. $\{1, \sqrt{3}\}$). Under $G \mapsto G U$ with $`U \in \mathrm{GL}_n(\mathbb{Z})`$, Euclidean squared-length shells and truncated Gaussian sums are invariant (contrasting with the $10\times$ $\ell^\infty$ jump in $\mathbb{Q}(\sqrt{101})$), the cumulative norm-product Arakelov covolume step $`\frac{1}{n}\log(C_j / C_{j-1})`$ equals the Bost–Harder–Narasimhan log-transition height $\log T_j$ identically, and the single-modulus ratio records the explicit $-\frac{1}{n}\log M_{j-1}$ shift.
 - **Lean 4 Kernel Declarations:** `thetaProfile_ne_zero_of_nonempty`, `theta_profile_unique`, `theta_eventually_ne_of_ne`, `theta_separation_witness`, `sq_length_spectrum_gl_invariant`, `trunc_theta_gl_invariant`, `arakelov_theta_covolume_step`, `arakelov_cumul_covolume_step`
 - **Executable CI Verification:** [`scripts/verify_hankel_and_theta.py`](../scripts/verify_hankel_and_theta.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+### Equal Dedekind zeta functions and strict theta separation
+
+For $K=\mathbb Q(\sqrt[8]{-6})$ and $L=\mathbb Q(\sqrt[8]{-96})$, use the positive form $B_F(x)=\sum_{\sigma:F\to\mathbb C}|\sigma x|^2$ with both embeddings of every complex pair. Put $\Theta_F(t)=\sum_{x\in\mathcal O_F}\exp(-\pi t B_F(x))$. The theorem [`exists_octic_separation`](../ArithmeticJets/OcticSeparation.lean) constructs both fields and proves
+
+$$
+\zeta_K=\zeta_L,\qquad \Theta_K(t)>\Theta_L(t)\quad(t>0).
+$$
+
+The fields are nonisomorphic. The squared length $8\sqrt[4]{6}$ occurs in $K$ and is absent from $L$ (`octic_shell`). The metric here is the positive Minkowski form, which differs from the indefinite algebraic trace pairing.
+
+- **Arithmetic.** Each rational automorphism of the complex numbers fixes a scaling matching the two permutation actions individually (`octic_gassmann`). Independently, `octic_above` matches prime ideals of equal norm over every prime. Reindexing the Euler products and applying uniqueness of Dirichlet series gives `octic_zeta`.
+- **Maximal orders.** Write $\alpha^8=-6$ and $\beta^8=-96$. The integral bases are $\alpha^j$ and $\beta^j/2^{\lfloor5j/8\rfloor}$ for $0\le j<8$. Eisenstein saturation applied to $\beta$ and $\beta^5/8$ yields coprime denominator bounds (`left_span`, `axis_span`).
+- **Analysis.** Rotation of the embeddings proves orthogonality (`gram_off`). For $r=\sqrt[4]{6}$ the squared weights in $K$ are $8r^j$. The second lattice replaces each pair $(a,6a)$ at indices $(1,5)$ and $(3,7)$ by $(2a,3a)$. The strict Jacobi inequality `theta_pair` and the convergent product formula `gaussian_hasSum` give `radical_lattice_strict` and `octic_strict`.
+- **Scope.** The [research note](RadicalTheta.pdf) ([source](RadicalTheta.tex)) proves the extension to degrees divisible by eight with the stated ramification condition and treats the exterior powers. Lean covers the explicit octics and the general diagonal lattice comparison. [Exact finite checks](../scripts/verify_octic_separation.py) run through [the achievement suite](../scripts/verify_achievements.py).
 
 ---
 
