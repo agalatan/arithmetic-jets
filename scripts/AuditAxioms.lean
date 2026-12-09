@@ -1068,6 +1068,23 @@ import Achievements
 #print axioms ArithmeticJets.Flags.cubic_counts_three
 #print axioms ArithmeticJets.Flags.excess_zero_iff
 
+-- Primes dividing the common value but missing the determinant
+#print axioms ArithmeticJets.FueterPolya.value_cross_eq
+#print axioms ArithmeticJets.FueterPolya.value_cross_dvd
+#print axioms ArithmeticJets.FueterPolya.escape_units
+#print axioms ArithmeticJets.FueterPolya.escape_small_indices
+#print axioms ArithmeticJets.FueterPolya.value_pair_units
+#print axioms ArithmeticJets.FueterPolya.value_three_once
+#print axioms ArithmeticJets.FueterPolya.value_determinant_lift
+#print axioms ArithmeticJets.FueterPolya.value_dvd_of_local
+#print axioms ArithmeticJets.FueterPolya.order_of_escape_prime
+#print axioms ArithmeticJets.FueterPolya.escape_three_pow
+#print axioms ArithmeticJets.FueterPolya.value_prime_bound
+#print axioms ArithmeticJets.FueterPolya.value_prime_outside
+#print axioms ArithmeticJets.FueterPolya.value_dvd_exponent_det
+#print axioms ArithmeticJets.FueterPolya.value_det_ne
+#print axioms ArithmeticJets.FueterPolya.large_value_prime
+
 -- Center and height inequalities for proportional collisions
 #print axioms ArithmeticJets.FueterPolya.centeredGap_even
 #print axioms ArithmeticJets.FueterPolya.centeredGap_deriv

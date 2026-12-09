@@ -31,6 +31,7 @@ public import ArithmeticJets.SkolemProblem
 public import ArithmeticJets.FueterCenterLift
 public import ArithmeticJets.FueterDyadicPrimes
 public import ArithmeticJets.FueterThree
+public import ArithmeticJets.FueterValuePrimes
 public import ArithmeticJets.FueterLines
 public import ArithmeticJets.FueterIntegerQuadratics
 public import ArithmeticJets.IntegerRootCutoff
