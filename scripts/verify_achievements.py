@@ -608,6 +608,35 @@ def verify_small_prime_gaps() -> None:
     print("Small-gap lifting and prime cutoff checked for nine prime exponents.")
 
 
+def verify_dyadic_endpoints() -> None:
+    """Check all odd endpoint ratios in the prime boxes through 1000."""
+    survivors = []
+    for q in sieve_primes(1000):
+        if q < 5:
+            continue
+        modulus = 1 << q
+        # Invert q modulo phi(2^q), then check the resulting root directly.
+        root = pow(3, pow(q, -1, modulus // 2), modulus)
+        assert root % 2 == 1 and pow(root, q, modulus) == 3
+        assert 2*q < modulus
+        # Simultaneous negation lets us take s positive. The determinant
+        # congruence with (root, 1) leaves at most one r in [-q, q].
+        ratios = set()
+        for s in range(1, q + 1, 2):
+            r = (root*s + modulus//2) % modulus - modulus//2
+            if abs(r) > q:
+                continue
+            assert r % 2 == 1 and (r**q - 3*s**q) % modulus == 0
+            ratios.add(Fraction(r, s))
+            survivors.append((q, r, s))
+            for v in range(1-q, q, 2):
+                u = 3*(s + v) - r
+                assert not (max(abs(r), abs(u)) == max(s, abs(v)) + 1 <= q)
+        if 2*q*q < modulus:
+            assert len(ratios) <= 1
+    assert survivors == [(5, -1, 5), (11, 7, 5)]
+
+
 def verify_minimal_exponents() -> None:
     """Check that the proposed test exponents cover every odd n by divisibility."""
     for threshold in range(2, 32):
@@ -1225,6 +1254,7 @@ def main() -> int:
     verify_real_sign()
     verify_achievement_4_depth1_vs_depth2()
     verify_small_prime_gaps()
+    verify_dyadic_endpoints()
     verify_minimal_exponents()
     verify_achievement_5_variational_and_subseq_gap()
     verify_three_gaps()
