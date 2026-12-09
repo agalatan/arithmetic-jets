@@ -647,6 +647,11 @@ import Achievements
 #print axioms ArithmeticJets.Flags.cubic_counts_three
 #print axioms ArithmeticJets.Flags.excess_zero_iff
 
+-- Primes dividing the common value but missing the determinant
+#print axioms ArithmeticJets.FueterPolya.value_cross_dvd
+#print axioms ArithmeticJets.FueterPolya.escape_units
+#print axioms ArithmeticJets.FueterPolya.escape_small_indices
+
 -- Center and height inequalities for proportional collisions
 #print axioms ArithmeticJets.FueterPolya.centeredGap_even
 #print axioms ArithmeticJets.FueterPolya.centeredGap_deriv
