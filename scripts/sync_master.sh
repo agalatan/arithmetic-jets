@@ -71,7 +71,7 @@ audit_branches() {
     gh_enabled=1
     runs="$(gh run list --workflow lean.yml --limit 100 \
       --json headBranch,headSha,conclusion,status,databaseId \
-      --jq 'group_by(.headBranch) | map(max_by(.databaseId)) | .[] | "\(.headBranch)\t\(.headSha)\t\(.status)\t\(if (.conclusion // "") == "" then "-" else .conclusion end)\t\(.databaseId)"' \
+      --jq '[.[] | select((.conclusion // "") != "skipped")] | group_by(.headBranch) | map(max_by(.databaseId)) | .[] | "\(.headBranch)\t\(.headSha)\t\(.status)\t\(if (.conclusion // "") == "" then "-" else .conclusion end)\t\(.databaseId)"' \
       2>/dev/null || true)"
     prs="$(gh pr list --state open --limit 100 \
       --json number,headRefName,isDraft,labels,headRefOid \
@@ -147,9 +147,13 @@ audit_branches() {
     elif [[ -n "$prn" ]]; then
       if [[ ",${prl}," == *,HOLD:* || ",${prl}," == *,HOLD,* ]]; then
         [[ -z "$action" ]] && action="PR #${prn} is on HOLD (${prl}): wait for the reviewer's verdict via scripts/review.sh (do NOT /land)"
-      elif [[ ",${prl}," == *,RFC,* || ",${prl}," == *,WIP,* || "$prd" == "true" ]]; then
+      elif [[ "$prd" == "true" ]]; then
         if [[ -z "$action" ]]; then
-          action="PR #${prn} is pending (draft/RFC/WIP): when ready for review, clear RFC/WIP labels and run 'gh pr ready ${prn}'"
+          action="PR #${prn} is a DRAFT (never leave PRs as drafts — draft PRs break merge/landing scripts): run 'gh pr ready ${prn}' immediately (use WIP/RFC labels if work is still unfinished)"
+        fi
+      elif [[ ",${prl}," == *,RFC,* || ",${prl}," == *,WIP,* ]]; then
+        if [[ -z "$action" ]]; then
+          action="PR #${prn} is pending (RFC/WIP): when ready for review, remove RFC/WIP labels"
         fi
       elif [[ "$verdicts" == *"failure ["* ]]; then
         [[ -z "$action" ]] && action="PR #${prn} is blocked by Independent review (${rev_summary}): address comments, push a fix, and request re-review"
@@ -165,7 +169,7 @@ audit_branches() {
         action="PR #${prn} awaits Independent review on ${tip:0:12} by a different agent family (scripts/review.sh; AGENTS.md §4)"
       fi
     elif [[ -z "$action" ]]; then
-      action="no open PR: open a ready PR against ${trunk} ('gh pr create --base ${trunk} --head ${b}') when ready, and NEVER push or merge directly into ${trunk}"
+      action="no open PR: open a non-draft ready PR against ${trunk} ('gh pr create --base ${trunk} --head ${b}', never --draft) when ready, and NEVER push or merge directly into ${trunk}"
     fi
 
     echo "  ${b} [${own}]: ${state}, ${behind} behind ${trunk}"

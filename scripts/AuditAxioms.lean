@@ -5,6 +5,20 @@ import Achievements
 -- Part I: Core Algebraic Formalization (`ArithmeticJets.lean`, 93 propositions)
 -- ============================================================================
 
+-- Exact field-counting reductions
+#print axioms ClassGroupsAndFields.Arithmetic.Variants.ExplicitInequalities.Torsion.multiplicity_of_unramified
+#print axioms ClassGroupsAndFields.AbcStatement.tower_mono
+#print axioms ClassGroupsAndFields.AbcStatement.tower_succ_input
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.five_le_six
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.transfer_count
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.six_of_five
+#print axioms ClassGroupsAndFields.Arithmetic.Variants.ExplicitInequalities.Torsion.count_cover
+#print axioms ClassGroupsAndFields.Arithmetic.Variants.ExplicitInequalities.Torsion.nearlyLinear_of_discriminantMultiplicity
+#print axioms ClassGroupsAndFields.Arithmetic.Variants.ExplicitInequalities.Torsion.support_pow_le
+#print axioms ClassGroupsAndFields.Arithmetic.Variants.ExplicitInequalities.Torsion.malle_of_local_index
+#print axioms ClassGroupsAndFields.statement_iff
+#print axioms ClassGroupsAndFields.statement_iff_of_local_index
+
 -- Section 1: Abstract Arithmetic Jets, Product Laws, and Three-Site Interpolation
 #print axioms ArithmeticJets.IsJet.dvd_apply
 #print axioms ArithmeticJets.wronskian_dvd_branches
@@ -62,6 +76,10 @@ import Achievements
 #print axioms ArithmeticJets.pow_eq_and_pow_eq_imp_mul_pow_sub_one_eq_zero
 #print axioms ArithmeticJets.dvd_coeff_zero_mul_legElemAt
 #print axioms ArithmeticJets.two_leg_scalar_intersection_iff
+
+-- Local Artin factors at finite places
+#print axioms ArithmeticJets.ArtinFactors.map_inertiaInvariants
+#print axioms ArithmeticJets.ArtinFactors.exists_eulerFactor
 
 -- Section 6: Global All-`ℤ` Localized de Weger Certificates and Exact Optimality
 #print axioms ArithmeticJets.deWegerRes_bounds

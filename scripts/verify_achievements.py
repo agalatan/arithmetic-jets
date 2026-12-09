@@ -641,6 +641,27 @@ def verify_achievement_8_cauchy_mirimanoff_and_cubic() -> None:
     print("[8/10] Cauchy-Mirimanoff exact flag equality, Cartan slack >= 2N, & rational cubic verified")
 
 
+def verify_field_count_reductions() -> None:
+    # Compare exponents before applying the five common powers of two.
+    for g in range(17):
+        for d in range(g + 1):
+            for k in (d, (d + 1) * g):
+                assert 7 * (k + 4)**4 + 6 * (g + 1) <= (g + 2)**27
+
+    # Include the empty prime support, and cutoffs just below and above 6^a.
+    primes = sieve_primes(512)
+    for a in range(1, 4):
+        for x in (1, 6**a - 1, 6**a, 6**a + 1, 512):
+            moduli = {m for m in range(1, x + 1) if m**a <= x}
+            for disc in range(1, x + 1):
+                support = [p for p in primes if disc % p == 0]
+                radical = math.prod(support)
+                if all(disc % p**a == 0 for p in support):
+                    assert disc % radical**a == 0 and radical in moduli
+            assert len(moduli)**a <= x < (len(moduli) + 1)**a
+    print("Field-counting examples passed for tower inputs and radical cutoffs")
+
+
 def verify_docs_lean_declarations() -> None:
     if not ACHIEVEMENTS_DOC.is_file():
         raise FileNotFoundError(f"missing documentation file: {ACHIEVEMENTS_DOC}")
@@ -695,6 +716,7 @@ def main() -> int:
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
     verify_skolem()
+    verify_field_count_reductions()
     verify_docs_lean_declarations()
     print("OK: all documented achievements and documentation-to-Lean sync checks passed.")
     return 0

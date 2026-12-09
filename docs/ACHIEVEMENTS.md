@@ -222,3 +222,15 @@ This last result gives threshold zero only in that case.
 - **Lean 4 Kernel Declarations:** `classFormExists`, `classFormCount`, `simpleListDominant_proof`, `statement_iff`, `shiftSpan_rank`, `classFormHankel`, `tame_of_dets`, `sign_of_dets`
 - **Executable verification.** [The exact replay](../scripts/verify_skolem.py) independently collects polynomial coefficients after sampling and checks 100 cases against integer determinants.
 - **Source fidelity.** The 38 definitions, including `Statement`, match the archive file with SHA-256 `f161819761171e2896a388ac30e9165dc46c8e72fcbc70c5ffc856c143c32fe7`. The proofs here are independent of the archive's placeholder theorem.
+
+---
+
+## Conditional reductions for number field counts
+
+In [FieldCounts.lean](../ArithmeticJets/FieldCounts.lean), `statement_iff` reduces the ten bounds to three estimates with five exponentials. They count fields unramified outside a prescribed set of primes, count fields subject to Malle’s index constraint, and bound class group torsion. Fixing the absolute discriminant $D$ restricts ramification to primes dividing $D$. Summing over $1 \le D \le X$ gives the nearly linear bound. The comparison `five_le_six` also covers the torsion parameter $(d+1)\ell$ when $d,\ell \le g$.
+
+The conditional theorem `malle_of_local_index` assumes that for each prime $p \mid D$ some automorphism $\sigma$ has $`0 < \mathrm{index}_K(\sigma) \le v_p(D)`$. If every positive index is at least $a$, then $\mathrm{rad}(D)^a \le D$. For $D \le X$, summing the unramified estimate over integers $1 \le m \le X^{1/a}$ therefore gives the Malle bound $`C(d,g) X^{1/a + 1/(g+1)}`$. The local hypothesis, unramified estimate and torsion estimate remain open.
+
+The function `verify_field_count_reductions` in [the verification suite](../scripts/verify_achievements.py) checks finite examples of the tower comparison and radical bound.
+
+- **Lean 4 Kernel Declarations:** `statement_iff`, `five_le_six`, `multiplicity_of_unramified`, `nearlyLinear_of_discriminantMultiplicity`, `support_pow_le`, `malle_of_local_index`, `statement_iff_of_local_index`
