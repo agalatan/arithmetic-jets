@@ -50,9 +50,8 @@ theorem cancel_small_factor {R : Type*} [CommRing R] [IsDomain R] [CharZero R]
     rw [he, add_mul, mul_right_comm (k : R), mul_assoc (m : R)]
     have hm : (m : R) ∣ (k : R) * a := by simpa [m] using h
     exact dvd_add (dvd_mul_of_dvd_left hm _) (dvd_mul_right _ _)
-  have hd' : (m : R) ∣ (p : R) ^ d * a := by
-    apply hd.trans
-    exact mul_dvd_mul_right (by simpa using Nat.cast_dvd_cast (α := R) hg) a
+  have hd' : (m : R) ∣ (p : R) ^ d * a :=
+    hd.trans (mul_dvd_mul_right (by simpa using Nat.cast_dvd_cast (α := R) hg) a)
   rw [show (m : R) = (p : R) ^ d * (p : R) ^ d by
     simp only [m, two_mul, pow_add, Nat.cast_mul, Nat.cast_pow]] at hd'
   exact (mul_dvd_mul_iff_left (pow_ne_zero _ (Nat.cast_ne_zero.mpr hp.ne_zero))).mp hd'

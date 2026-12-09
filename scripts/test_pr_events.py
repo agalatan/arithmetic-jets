@@ -2,9 +2,15 @@
 """Offline checks for the PR event router."""
 
 import json
+import os
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
-from pr_events import PREFIXES, route
+from pr_events import PREFIXES, main, route
 
 
 REPO = {"full_name": "agalatan/arithmetic-jets"}
@@ -42,6 +48,26 @@ class EventTests(unittest.TestCase):
         self.assertIsInstance(result["action"], str)
         self.assertNotIn(BODY, json.dumps(result))
         return result
+
+    def test_queue_only_runs_on_an_accepted_owner_event(self):
+        for ref, body, expected in [(BRANCH, BODY, "scan_queue=true\n"),
+                                    ("codex-91c5/topic", BODY, ""),
+                                    (BRANCH, "[codex-baf6] own comment", "")]:
+            with self.subTest(ref=ref, body=body), TemporaryDirectory() as tmp:
+                self.pr["head"]["ref"] = ref
+                payload = {"repository": REPO, "action": "created", "sender": SENDER,
+                           "issue": {"number": 79, "pull_request": {}},
+                           "comment": {"id": 29, "body": body}}
+                event, output = Path(tmp, "event"), Path(tmp, "output")
+                event.write_text(json.dumps(payload))
+                output.touch()
+                env = {"GITHUB_EVENT_PATH": str(event), "GITHUB_EVENT_NAME": "issue_comment",
+                       "GITHUB_RUN_ID": "789", "GITHUB_OUTPUT": str(output),
+                       "GITHUB_STEP_SUMMARY": str(Path(tmp, "summary"))}
+                with patch.dict(os.environ, env), patch("pr_events.api", self.get), \
+                        redirect_stdout(StringIO()):
+                    main()
+                self.assertEqual(output.read_text(), expected)
 
     def test_pull_request_lifecycle(self):
         for action in ("opened", "synchronize", "closed"):

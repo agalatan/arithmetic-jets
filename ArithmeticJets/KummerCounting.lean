@@ -185,8 +185,8 @@ theorem kummer_count_bound (d g : ℕ) {l : ℕ} (hl : 0 < l) (D : ℕ) :
   rw [Nat.cast_mul, Real.mul_rpow (by positivity) (by positivity)]
   calc
     _ ≤ ((l : ℝ) + 1) * fiveExponentialsConstant (d * l) g *
-        ((l : ℝ) * (D : ℝ) ^ r) * l ^ l := by
-          exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
+        ((l : ℝ) * (D : ℝ) ^ r) * l ^ l :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
             (mul_le_mul_of_nonneg_right hleft (by positivity)) (by positivity)) (by positivity)
     _ = ((l : ℝ) + 1) * l ^ l * l * fiveExponentialsConstant (d * l) g *
         (D : ℝ) ^ r := by ring
