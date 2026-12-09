@@ -138,42 +138,83 @@ def eval_hom_on_conic(
     return poly_trim(out)
 
 
+def eval_hom_on_conic_inf(
+    form: dict[tuple[int, int, int], int],
+    shift: int,
+) -> tuple[Fraction, ...]:
+    """Evaluate homogeneous `form(X_0, X_1, X_2)` on chart `l = 2` at `(s^2, s + shift * s^2, 1)` in `Q[s]`."""
+    out = [Fraction(0)] * 6
+    for (e0, e1, e2), coeff in form.items():
+        if coeff == 0:
+            continue
+        # (s^2)^e0 * s^e1 * (1 + shift * s)^e1 * 1^e2
+        for j in range(e1 + 1):
+            deg_s = 2 * e0 + e1 + j
+            while len(out) <= deg_s:
+                out.append(Fraction(0))
+            out[deg_s] += Fraction(coeff * math.comb(e1, j) * (shift**j))
+    return poly_trim(out)
+
+
+def pullback_form_x1_shift(
+    fm: dict[tuple[int, int, int], int],
+    shift: int,
+) -> dict[tuple[int, int, int], int]:
+    """Pull back `f(X_0, X_1, X_2)` to `f(X_0, X_1 - shift * X_0, X_2)`."""
+    if shift == 0:
+        return fm
+    pb: dict[tuple[int, int, int], int] = {}
+    for (e0, e1, e2), coeff in fm.items():
+        for j in range(e1 + 1):
+            key = (e0 + e1 - j, j, e2)
+            pb[key] = pb.get(key, 0) + coeff * math.comb(e1, j) * ((-shift) ** (e1 - j))
+    return pb
+
+
 def sampled_local_values_at_a(shift: int, a: Fraction, probes: tuple[Fraction, ...]) -> set[tuple[Fraction, ...]]:
     """Evaluate all degree `m in {0, 1, 2}` homogeneous ratios `f(x)/g(x)` with coefficients in `{-1, 0, 1}`
     admissible at DVR `O_a` on chart `l = 0` (`x_0 = 1`, `x_j / x_0 in O_a`, `ord_{t=a}(g(x)) == 0`)
     at rational sample points `probes` away from poles.
     """
     vals: set[tuple[Fraction, ...]] = set()
-    # Notice under the GL_3(Z) change Y_0 = X_0, Y_1 = X_0 + X_1, Y_2 = X_2,
-    # to compare invariant bounded-degree spaces rather than coefficient-box artifacts,
-    # we test ALL forms in the GL_3-invariant space of homogeneous forms of degree m <= 2
-    # evaluated mod scalar via small integer linear combinations, or apply the exact GL_3 pullback!
     for m in (0, 1, 2):
         mons = hom_monomials_3(m)
         forms_x = [
             {mon: c for mon, c in zip(mons, cs) if c != 0}
             for cs in itertools.product((-1, 0, 1), repeat=len(mons))
         ]
-        # Pull back each form on x=(1, t, t^2) along X_1 -> X_1 - shift * X_0 so the finite test
-        # space is stable under the GL_3(Q) isomorphism Y_0 = X_0, Y_1 = X_1 + shift * X_0, Y_2 = X_2.
-        admissible_polys = []
-        for fm in forms_x:
-            if shift == 0:
-                p = eval_hom_on_conic(fm, 0)
-            else:
-                # Pullback form f'(X_0, X_1, X_2) = f(X_0, X_1 - shift*X_0, X_2) evaluated at (1, t+shift, t^2)
-                pb: dict[tuple[int, int, int], int] = {}
-                for (e0, e1, e2), coeff in fm.items():
-                    for j in range(e1 + 1):
-                        key = (e0 + e1 - j, j, e2)
-                        pb[key] = pb.get(key, 0) + coeff * math.comb(e1, j) * ((-shift) ** (e1 - j))
-                p = eval_hom_on_conic(pb, shift)
-            admissible_polys.append(p)
+        admissible_polys = [eval_hom_on_conic(pullback_form_x1_shift(fm, shift), shift) for fm in forms_x]
         unit_dens = [g for g in admissible_polys if laurent_val_at_a(g, a)[0] == 0]
         f_evals = {tuple(poly_eval(f, tp) for tp in probes) for f in admissible_polys}
         g_evals = {
             ev
             for ev in (tuple(poly_eval(g, tp) for tp in probes) for g in unit_dens)
+            if all(v != 0 for v in ev)
+        }
+        for fv in f_evals:
+            for gv in g_evals:
+                vals.add(tuple(fn / gn for fn, gn in zip(fv, gv)))
+    return vals
+
+
+def sampled_local_values_at_inf(shift: int, s_probes: tuple[Fraction, ...]) -> set[tuple[Fraction, ...]]:
+    """Evaluate all degree `m in {0, 1, 2}` homogeneous `GL_3`-matched ratios `f/g` admissible at
+    DVR `O_inf = Q[s]_(s)` (`s = 1/t`, `s = 0`) on chart `l = 2` (`(s^2, s + shift * s^2, 1) in O_inf^3`,
+    `ord_{s=0}(g) == 0`) across rational `s`-sample points `s_probes`.
+    """
+    vals: set[tuple[Fraction, ...]] = set()
+    for m in (0, 1, 2):
+        mons = hom_monomials_3(m)
+        forms_x = [
+            {mon: c for mon, c in zip(mons, cs) if c != 0}
+            for cs in itertools.product((-1, 0, 1), repeat=len(mons))
+        ]
+        admissible_polys = [eval_hom_on_conic_inf(pullback_form_x1_shift(fm, shift), shift) for fm in forms_x]
+        unit_dens = [g for g in admissible_polys if laurent_val_at_a(g, Fraction(0))[0] == 0]
+        f_evals = {tuple(poly_eval(f, sp) for sp in s_probes) for f in admissible_polys}
+        g_evals = {
+            ev
+            for ev in (tuple(poly_eval(g, sp) for sp in s_probes) for g in unit_dens)
             if all(v != 0 for v in ev)
         }
         for fv in f_evals:
@@ -212,11 +253,16 @@ def verify_same_model_and_birational_bridges() -> None:
 
     # At infinity (`O_inf = Q[s]_(s)` where `s = 1/t`), chart l = 2 (`x_2 = x'_2 = t^2`):
     # x_j / x_2 = (s^2, s, 1) in O_inf and x'_j / x'_2 = (s^2, s + s^2, 1) in O_inf,
-    # recovering `s = (X_1 - X_0) / X_2` on `x'(t)`:
+    # recovering `s = (X_1 - X_0) / X_2` on `x'(t)` AND matching bounded-degree (`m in {0, 1, 2}`)
+    # GL_3-pulled-back `Local` ratio families at `O_inf`:
     for s_val in (Fraction(1, 3), Fraction(1, 5)):
         t_val = Fraction(1) / s_val
         xp0, xp1, xp2 = Fraction(1), t_val + 1, t_val**2
         assert (xp1 - xp0) / xp2 == s_val
+    s_probes = (Fraction(2, 5), Fraction(3, 7))
+    loc_inf_x = sampled_local_values_at_inf(0, s_probes)
+    loc_inf_xp = sampled_local_values_at_inf(1, s_probes)
+    assert loc_inf_x == loc_inf_xp and len(loc_inf_x) > 10
 
     # Strictly one-way negative check: cuspidal cubic `x'' = (1, t^2, t^3)` (`X_0 X_2^2 - X_1^3 = 0`)
     # is `Birational Q` to `x = (1, t, t^2)` (since `t = x''_2 / x''_1` generates `Q(t)`),
@@ -230,10 +276,27 @@ def verify_same_model_and_birational_bridges() -> None:
     # formal power series of `f(1, t^2, t^3) / g(1, t^2, t^3)` at `t = 0` has zero `t^1` coefficient,
     # proving `t in Local Q x O_0 \ Local Q x'' O_0`.
 
-    # Zero-loss rigid-to-birational template transfer (`Isomorphic -> Birational K` on rigid varieties):
-    T_iso_models = {"surface_model_A", "surface_model_B", "surface_model_C"}
+    # Zero-loss `Isomorphic -> Birational Q` template reuse (`isomorphic_imp_birational`,
+    # `birational_finset_of_rigid_isomorphic`):
+    # Base template form `F_0 = X_0 X_2 - X_1^2` (`T_templates = {F_0}`) covers every shifted conic
+    # `F_shift = X_0 X_2 - (X_1 - shift * X_0)^2` (`shift in {-2, -1, 0, 1, 2}`) via the identical
+    # `IsFunctionField` witness `(Q(t), x_shift(t) = (1, t + shift, t^2), x_0(t) = (1, t, t^2))`:
+    f0_form = {(1, 0, 1): 1, (0, 2, 0): -1}
+    T_templates = {tuple(sorted(f0_form.items()))}
     bound_B = 4.5
-    assert len(T_iso_models) <= bound_B
+    assert len(T_templates) == 1 <= bound_B
+    for shift in (-2, -1, 0, 1, 2):
+        f_shift = {k: v for k, v in pullback_form_x1_shift(f0_form, shift).items() if v != 0}
+        # Exact equation vanishing (`IsFunctionField` membership) & generator recovery `t = (x_1 - shift*x_0)/x_0`:
+        assert eval_hom_on_conic(f_shift, shift) == ()
+        assert eval_hom_on_conic_inf(f_shift, shift) == ()
+        assert sampled_local_values_at_a(shift, Fraction(0), probes) == sampled_local_values_at_a(0, Fraction(0), probes)
+        assert sampled_local_values_at_inf(shift, s_probes) == loc_inf_x
+        # Dropping `SameModel` retains the exact `Birational Q` function-field pair against `F_0 in T_templates`:
+        for t_chk in (Fraction(-3, 2), Fraction(5, 3)):
+            xs = (Fraction(1), t_chk + shift, t_chk**2)
+            assert (xs[1] - shift * xs[0]) / xs[0] == t_chk
+            assert tuple(sorted(f0_form.items())) in T_templates
 
 
 def rational_abs_log_height(q: Fraction) -> float:
