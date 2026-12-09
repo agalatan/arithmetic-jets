@@ -57,18 +57,20 @@ $S(t)>\frac23t^3-t^{5/2}$ for every integer $t\ge1$.
 \route{Answer in one line.}{Simultaneity does not help on the long grid
 $Y=t^8$: there the joint product of the zero-prefix minima \emph{is} a
 lattice determinant, with zero index slack (Theorem~\ref{sm:exact}).
-On short grids simultaneity is strictly stronger than the individual
-bounds, but its geometric loss is of order $t^4$
-(Theorem~\ref{sm:short}). On the minimal grid the loss is only
-$\log((t^2-1)!)=O(t^2\log t)$, and the target becomes a pure
-successive-minima inequality (Theorem~\ref{sm:minimal}).}
+On every grid $Y\ge D$ the individual bound $\widetilde A_k(Y)\ge M_k$
+already gives the product $\exp S(t)$ with zero loss, while on short
+grids the long-grid binomial factor fails exponentially
+(Theorem~\ref{sm:short}). Unconstrained successive minima lose at most
+$\log((t^2-1)!)=O(t^2\log t)$ on every grid, and on the minimal grid
+the target becomes a pure successive-minima inequality
+(Theorem~\ref{sm:minimal}).}
 
 \route{What is proved.}{An exact block covolume identity, the three
 regimes above, the jump identity $S(t)=\sum_{n<t}\Lambda(n)(t^2-n^2)$,
 a $\zeta$-free cubic lower bound valid for \emph{all} $t\ge1$ with
 cubic coefficient $\frac23\log2\approx0.4621$ (machine-checked), the
 classical Chebyshev improvement to $\frac23A\approx0.6142$, a one-sided
-factorial kernel reaching $0.6206$, the exact
+factorial kernel reaching $0.6206$ (Python-checked), the exact
 target for $1\le t\le25$ in the Lean kernel and for $1\le t\le 10^5$
 numerically (the integer replay of \file{docs/LcmCrossings.tex}
 reaches $10^7$).}
@@ -224,7 +226,7 @@ unconstrained Minkowski minima, is the right simultaneous object.
 
 \subsection{Regime II: short grids}
 
-\begin{theorem}[Individual collapse, collective recovery]\label{sm:short}
+\begin{theorem}[Short grids]\label{sm:short}
 Let $D<Y$ and $1\le k<D$. The polynomial
 \[
   F_{k}(x)=M_D\binom xk\binom{Y-x}{D-k}
@@ -238,11 +240,12 @@ $k=\lfloor\kappa D/2\rfloor$,
   \frac{\widetilde A_k(Y)}{T_k(Y)}
    \le\exp\Bigl(-\kappa\bigl(1-H_2(\kappa^{-1})\bigr)(\log2)\,t^2+O(t)\Bigr),
 \]
-with $H_2$ the binary entropy. On the other hand every choice of
-$f^{(k)}\in\Lambda_{t,\ge k}\setminus\Lambda_{t,\ge k+1}$,
-$1\le k\le D$, obeys
+with $H_2$ the binary entropy. On the other hand, for every grid
+$Y\ge D$ and every $1\le k\le D$ one has $\widetilde A_k(Y)\ge M_k$, so
+for every choice of $f^{(k)}\in\Lambda_{t,\ge k}\setminus\{0\}$
 \[
-  \prod_{k=1}^{D}\|f^{(k)}\|_Y\;\ge\;\frac{\exp S(t)}{D!\,2^{D(D+1)/2}} .
+  \prod_{k=1}^{D}\|f^{(k)}\|_Y\;\ge\;\prod_{k=1}^{D}\widetilde A_k(Y)
+  \;\ge\;\exp S(t).
 \]
 \end{theorem}
 \begin{proof}
@@ -257,19 +260,22 @@ $\log(M_D/M_k)=\psi(t-1)-\psi(\lfloor\sqrt k\rfloor)=O(t)$, from
 $\binom Yk=2^{Y+O(\log Y)}$, and from
 $\binom{Y+1}{D+1}=2^{YH_2(D/Y)+O(\log Y)}$, with $D\sim t^2$.
 
-For the lower bound, $|u_m|=|\Delta^mf(0)|\le2^m\|f\|_Y$ since
-$Y\ge D$. So $\mathcal B_{D,Y}$ lies in a box and
-$V_{D,Y}\le\prod_{m\le D}2^{m+1}=2^{D(D+3)/2}$. Insert in the
-left-hand inequality of \eqref{sm:mink}.
+For the lower bound let $0\ne f\in\Lambda_{t,\ge k}$ and let $m\ge k$
+be its first index with $u_m\ne0$. Then $m\le D\le Y$ and
+$f(m)=u_m$, a nonzero multiple of $M_m$, so
+$\|f\|_Y\ge M_m\ge M_k$. Multiply and use
+Proposition~\ref{sm:covol}.
 \end{proof}
 
 For $\kappa=1.2$ the exponent is $0.41997\,t^2\log 2$. Exactly,
 at $t=11$ ($D=120$, $Y=144$, $k=72$) the witness gives
 $\widetilde A_{72}(144)/T_{72}(144)\le
 3\binom{145}{121}/\binom{144}{72}<3.25\cdot10^{-15}$.
-So the individual prefix theorem genuinely fails on short grids, while
-the simultaneous bound survives. Its loss $2^{-D(D+1)/2}$ is however
-of order $e^{-0.35t^4}$, which swamps $\exp S(t)\approx e^{2t^3/3}$.
+So the long-grid value $T_k(Y)$ of the prefix theorem fails on short
+grids. The product of the individual minima still dominates
+$\exp S(t)$ with zero loss. Simultaneity is therefore not stronger than
+the individual bounds on short grids either: in every regime the
+zero-prefix filtration returns exactly the covolume.
 
 \subsection{Regime III: the minimal grid}
 
@@ -291,6 +297,20 @@ $\mathcal J_t$ in the supremum norm,
 $\det\mathcal J_t=\det\Lambda_t=\exp S(t)$ and $V_{D,D}=2^D$, which
 cancels against the $2^D$ in \eqref{sm:mink}.
 \end{proof}
+
+\begin{corollary}[All grids]\label{sm:allgrids}
+For every grid $Y\ge D$ the unconstrained successive minima of
+$\Lambda_t$ with respect to $\mathcal B_{D,Y}$ satisfy
+$\prod_r\lambda_r(\Lambda_t,\mathcal B_{D,Y})\ge\exp(S(t))/D!$.
+\end{corollary}
+\begin{proof}
+$\|f\|_Y\ge\|f\|_D$, so $\mathcal B_{D,Y}\subseteq\mathcal B_{D,D}$ and
+$\lambda_r(\Lambda_t,\mathcal B_{D,Y})\ge\lambda_r(\mathcal J_t)$.
+Apply Theorem~\ref{sm:minimal}.
+\end{proof}
+
+Together with Proposition~\ref{sm:cheb}, on $Y\ge D^3$ the unconstrained
+product lies between $\exp(S(t))/D!$ and $2^DD!\exp(S(t))\prod_kL_k(Y)$.
 
 \begin{corollary}\label{sm:equiv}
 The inequality $\sum_r\log\lambda_r(\mathcal J_t)>\frac23t^3-t^{5/2}$
@@ -390,7 +410,8 @@ with cubic coefficient $0.620606\ldots$.
 \end{proposition}
 \begin{proof}
 $\nu$ is $1260$-periodic by the zero-mean condition and constant on
-$[z,z+1)$ for integers $z$, so a check of $0\le z<1260$ gives the range.
+$[z,z+1)$ for integers $z$, so a finite check of $0\le z<1260$ gives the
+range; this enumeration is done in Python (\file{scripts/verify_simultaneous_minima.py}), not in Lean.
 Since $\nu\le1$ and $\nu(y)=0$ for $y<1$, the $p$-adic valuation
 $\sum_{k}\nu(x/p^k)$ of
 $\prod_d(\lfloor x/d\rfloor!)^{\mu_d}$ is at most $v_p(L(\lfloor x\rfloor))$.
@@ -404,7 +425,7 @@ $-\sum_d\mu_d\log d/d=c_{1260}$.
 The binomial bound is the degree-two case $P=x(1-x)$ of the
 Gelfond--Schnirelman method: for $P\in\Z[x]$ of degree $d$,
 $0<\int_0^1P^{2n}\,dx\in L(2nd+1)^{-1}\Z$. That method can never give a
-constant above $-\log t_{\Z}([0,1])<0.8644$, since the integer Chebyshev
+constant above $-\log t_{\Z}([0,1])<0.86442$, since the integer Chebyshev
 constant of $[0,1]$ exceeds $0.4213$ (Pritsker, Flammang); the
 corresponding cubic coefficient is at most $0.5763$. An explicit integer
 polynomial of degree $76$, a product of powers of $x(1-x)$, $2x-1$,
@@ -425,7 +446,7 @@ Method & cubic coefficient & loss against $\frac23t^3$ & status\\
 \midrule
 $k\binom mk\mid L(m)$ & $0.462098$ & $0.204569\,t^3$ & Lean, all $t\ge1$\\
 Chebyshev, $30$-adic & $0.614195$ & $0.052472\,t^3$ & classical\\
-one-sided, $1260$-periodic & $0.620606$ & $0.046060\,t^3$ & kernel checked\\
+one-sided, $1260$-periodic & $0.620606$ & $0.046060\,t^3$ & Python check\\
 Gelfond--Schnirelman ceiling & $\le0.5763$ & $\ge0.0904\,t^3$ & barrier\\
 elementary PNT & $\frac23$ & $o(t^3)$ & no rate\\
 target ($\Leftrightarrow$ RH) & $\frac23$ & $t^{5/2}$ & open\\
@@ -445,7 +466,7 @@ Proposition~\ref{sm:jump}, and the short-grid witness.
 The smallest absolute margin $S(t)-\frac23t^3+t^{5/2}$ is $0.3235$ at
 $t=2$, where $S(2)=0$. The normalized error
 $E(t)=(S(t)-\frac23t^3)/t^{5/2}$ is smallest at $t=2$ with
-$E(2)=-0.9428$, satisfies $E(t)>-0.58$ for $t\ge10$, and is positive at
+$E(2)=-0.9428$, satisfies $E(t)>-0.58$ for $10\le t\le10^5$, and is positive at
 $t=10^5$. Including the $(\log2\pi)t^2$ term of \eqref{sm:explicit}
 leaves residuals below $0.03$ in absolute value at
 $t=10,10^2,\ldots,10^5$, consistent with $|W|<0.1$.
