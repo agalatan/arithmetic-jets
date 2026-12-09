@@ -194,6 +194,25 @@ A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsio
 
 ---
 
+## Artin products over finite primes
+
+For any finite-dimensional complex representation and any choice of its local Artin
+factors, the reciprocal Euler product converges to a nonzero value when $\Re(s)>1$.
+This includes ramified primes and the case where inertia has no fixed vectors.
+Entire continuation for the nontrivial irreducible representations remains open.
+
+The restricted Frobenius has finite order. Its characteristic roots have modulus one,
+so a determinant in dimension at most $d$ satisfies
+$|\det(1-zA)-1|\le (2^d-1)|z|$ for $|z|<1$.
+The nonzero Dedekind zeta residue gives summability of the ideal weights in this
+half-plane. Restricting to primes and taking $z=(N\mathfrak p)^{-s}$ proves
+absolute convergence. The nonvanishing of each determinant permits inversion.
+
+- **Lean 4 Kernel Declarations:** `det_estimate_of_pow_eq_one`, `summable_prime_norm`, `summable_factor_sub_one`, `hasProd_artin`, `artin_hasProd_iff`
+- The [Lean proof](../ArithmeticJets/ArtinProduct.lean) treats every representation. The [CI replay](../scripts/verify_achievements.py) checks permutation actions by exact rational arithmetic.
+
+---
+
 ## Rational collisions of odd powers
 
 For odd $n \ge 3$, consider $a^n+3b^n=c^n+3d^n$ over $\mathbb{Q}$. A collision of distinct inputs is exactly a solution with no vanishing two-term subsum after moving all terms to the left. Indeed, odd powers are injective, and a nonzero mixed cancellation would make $3$ a rational $n$-th power.
@@ -219,3 +238,23 @@ The conditional theorem `malle_of_local_index` assumes that for each prime $p \m
 The function `verify_field_count_reductions` in [the verification suite](../scripts/verify_achievements.py) checks finite examples of the tower comparison and radical bound.
 
 - **Lean 4 Kernel Declarations:** `statement_iff`, `five_le_six`, `multiplicity_of_unramified`, `nearlyLinear_of_discriminantMultiplicity`, `support_pow_le`, `malle_of_local_index`, `statement_iff_of_local_index`, `local_index_bound`, `statement_iff_two_bounds`
+
+---
+
+## Effective Skolem algorithms
+
+For integer linear recurrences, the seven assertions of `SkolemProblem.lean` are equivalent
+to two explicit estimates. The first requires periodicity of the zero set strictly after
+the stated cutoff. The second requires both the eventual and finite sign tests for simple
+recurrences. These estimates remain open.
+
+The proof evaluates integer states by primitive recursion, padding a short initial list
+with zeros. The two list encodings use opposite coefficient orders. Reversing the
+coefficients identifies their sequences on equal-length inputs. For a cutoff $B$ and
+period $L$, record all zeros through $B$ and start one progression at each zero among
+$B+1,\ldots,B+L$. The first-zero bound itself costs no extra period. Linear dependence
+among $N+1$ states spaced $L$ steps apart extends a zero progression backwards whenever
+its preceding index is at least $NL$. This also works for singular transitions.
+
+- **Lean 4 Kernel Declarations:** `skolemStatement_iff`, `zeroTable_spec`, `primrec_recSeqList`, `listRecurrence_eq_recSeqList`, `positivityDecision_of_finite`, `orbit_zero_backstep`
+- The CI replay checks coefficient order, padding and the strict cutoff in [the achievement suite](../scripts/verify_achievements.py). The [Lean reduction](../ArithmeticJets/SkolemProblem.lean) proves the equivalence for all inputs.

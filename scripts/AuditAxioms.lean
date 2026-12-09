@@ -114,6 +114,22 @@ import Achievements
 #print axioms ArithmeticJets.ArtinFactors.map_inertiaInvariants
 #print axioms ArithmeticJets.ArtinFactors.exists_eulerFactor
 
+-- Absolute convergence and nonvanishing of the Artin product
+#print axioms ArithmeticJets.ArtinFactors.det_one_sub_smul_eq_prod
+#print axioms ArithmeticJets.ArtinFactors.norm_charpoly_root
+#print axioms ArithmeticJets.ArtinFactors.norm_prod_sub_one_le
+#print axioms ArithmeticJets.ArtinFactors.det_estimate_of_pow_eq_one
+#print axioms ArithmeticJets.ArtinFactors.dedekind_summable
+#print axioms ArithmeticJets.ArtinFactors.summable_ideal_norm
+#print axioms ArithmeticJets.ArtinFactors.summable_prime_norm
+#print axioms ArithmeticJets.ArtinFactors.prime_cpow_norm
+#print axioms ArithmeticJets.ArtinFactors.prime_cpow_lt_one
+#print axioms ArithmeticJets.ArtinFactors.restricted_pow_eq_one
+#print axioms ArithmeticJets.ArtinFactors.IsEulerFactor.estimate
+#print axioms ArithmeticJets.ArtinFactors.summable_factor_sub_one
+#print axioms ArithmeticJets.ArtinFactors.hasProd_artin
+#print axioms ArithmeticJets.ArtinFactors.artin_hasProd_iff
+
 -- Section 6: Global All-`ℤ` Localized de Weger Certificates and Exact Optimality
 #print axioms ArithmeticJets.deWegerRes_bounds
 #print axioms ArithmeticJets.twentyThree_dvd_deWegerNum
@@ -157,6 +173,39 @@ import Achievements
 #print axioms ArithmeticJets.ExplicitBounds.orbit_zero_backstep
 #print axioms ArithmeticJets.ExplicitBounds.skolemBound_of_periodic
 #print axioms ArithmeticJets.ExplicitBounds.skolemBound_explicit_of_periodic
+
+-- Skolem list evaluation and zero-set algorithms
+#print axioms ArithmeticJets.ExplicitBounds.primrec_natAbs
+#print axioms ArithmeticJets.ExplicitBounds.primrec_int_toNat
+#print axioms ArithmeticJets.ExplicitBounds.primrec_int_neg_toNat
+#print axioms ArithmeticJets.ExplicitBounds.primrec_int_sub_nat
+#print axioms ArithmeticJets.ExplicitBounds.primrec_int_add
+#print axioms ArithmeticJets.ExplicitBounds.primrec_int_mul
+#print axioms ArithmeticJets.ExplicitBounds.recDot_eq_sum
+#print axioms ArithmeticJets.ExplicitBounds.stateView_semiconj
+#print axioms ArithmeticJets.ExplicitBounds.recSeqList_eq_iterate
+#print axioms ArithmeticJets.ExplicitBounds.primrec_int_list_sum
+#print axioms ArithmeticJets.ExplicitBounds.primrec_recDot
+#print axioms ArithmeticJets.ExplicitBounds.primrec_recListStep
+#print axioms ArithmeticJets.ExplicitBounds.primrec_recSeqList
+#print axioms ArithmeticJets.ExplicitBounds.zeroTable_spec
+#print axioms ArithmeticJets.ExplicitBounds.primrec_zeroTable
+#print axioms ArithmeticJets.ExplicitBounds.primrec_inputHeight
+#print axioms ArithmeticJets.ExplicitBounds.inputHeight_bounds
+#print axioms ArithmeticJets.ExplicitBounds.skolemDecidable_of_bound
+#print axioms ArithmeticJets.ExplicitBounds.skolemZeroSet_of_periodic
+#print axioms ArithmeticJets.ExplicitBounds.primrec_skolemPeriod
+#print axioms ArithmeticJets.ExplicitBounds.skolem_algorithms_of_periodic
+
+-- List sign decisions and the two remaining Skolem estimates
+#print axioms ArithmeticJets.ExplicitBounds.listRecurrence_initial
+#print axioms ArithmeticJets.ExplicitBounds.listRecurrence_window
+#print axioms ArithmeticJets.ExplicitBounds.list_linear
+#print axioms ArithmeticJets.ExplicitBounds.IsLinearRecurrence.eq_recSeqList
+#print axioms ArithmeticJets.ExplicitBounds.listRecurrence_eq_recSeqList
+#print axioms ArithmeticJets.ExplicitBounds.primrec_signsExplicit
+#print axioms ArithmeticJets.ExplicitBounds.positivityDecision_of_finite
+#print axioms ArithmeticJets.ExplicitBounds.skolemStatement_iff
 
 -- Section 8: Flag-Truncated Cartan–Wronskian Supermodular Rearrangement Inequality
 #print axioms ArithmeticJets.min_supermodular
