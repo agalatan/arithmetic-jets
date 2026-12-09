@@ -1901,9 +1901,24 @@ Write $P(x,y)=ax^3+bx^2y+cxy^2+dy^3$. Second differences of the determinant give
 
 ## Theory Roadmap: Minkowski theta profiles (§6.1)
 
-- **Theorem:** In [`ArithmeticJets/MinkowskiTheta.lean`](../ArithmeticJets/MinkowskiTheta.lean), two finite Gaussian profiles $`\sum_{\ell \in S} w(\ell) e^{-\pi t \ell}`$ with nonzero weights that agree for all sufficiently large $`t \ge T_0`$ have identical squared-length supports and weights; distinct spectra differ for all $t$ above an explicit real cutoff $`T_{\mathrm{sep}}`$ (illustrated on $\{1, \sqrt{2}\}$ vs. $\{1, \sqrt{3}\}$). Under $G \mapsto G U$ with $`U \in \mathrm{GL}_n(\mathbb{Z})`$, Euclidean squared-length shells and truncated Gaussian sums are invariant (contrasting with the $10\times$ $\ell^\infty$ jump in $\mathbb{Q}(\sqrt{101})$), the cumulative norm-product Arakelov covolume step $`\frac{1}{n}\log(C_j / C_{j-1})`$ equals the Bost–Harder–Narasimhan log-transition height $\log T_j$ identically, and the single-modulus ratio records the explicit $-\frac{1}{n}\log M_{j-1}$ shift. *(Open: exhibiting an explicit arithmetically equivalent field pair with distinct trace-form squared-length spectra.)*
+- **Theorem:** In [`ArithmeticJets/MinkowskiTheta.lean`](../ArithmeticJets/MinkowskiTheta.lean), two finite Gaussian profiles $`\sum_{\ell \in S} w(\ell) e^{-\pi t \ell}`$ with nonzero weights that agree for all sufficiently large $`t \ge T_0`$ have identical squared-length supports and weights; distinct spectra differ for all $t$ above an explicit real cutoff $`T_{\mathrm{sep}}`$ (illustrated on $\{1, \sqrt{2}\}$ vs. $\{1, \sqrt{3}\}$). Under $G \mapsto G U$ with $`U \in \mathrm{GL}_n(\mathbb{Z})`$, Euclidean squared-length shells and truncated Gaussian sums are invariant (contrasting with the $10\times$ $\ell^\infty$ jump in $\mathbb{Q}(\sqrt{101})$), the cumulative norm-product Arakelov covolume step $`\frac{1}{n}\log(C_j / C_{j-1})`$ equals the Bost–Harder–Narasimhan log-transition height $\log T_j$ identically, and the single-modulus ratio records the explicit $-\frac{1}{n}\log M_{j-1}$ shift.
 - **Lean 4 Kernel Declarations:** `thetaProfile_ne_zero_of_nonempty`, `theta_profile_unique`, `theta_eventually_ne_of_ne`, `theta_separation_witness`, `sq_length_spectrum_gl_invariant`, `trunc_theta_gl_invariant`, `arakelov_theta_covolume_step`, `arakelov_cumul_covolume_step`
 - **Executable CI Verification:** [`scripts/verify_hankel_and_theta.py`](../scripts/verify_hankel_and_theta.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+### Equal Dedekind zeta functions and strict theta separation
+
+For $K=\mathbb Q(\sqrt[8]{-6})$ and $L=\mathbb Q(\sqrt[8]{-96})$, use the positive form $B_F(x)=\sum_{\sigma:F\to\mathbb C}|\sigma x|^2$ with both embeddings of every complex pair. Put $\Theta_F(t)=\sum_{x\in\mathcal O_F}\exp(-\pi t B_F(x))$. The theorem [`exists_octic_separation`](../ArithmeticJets/OcticSeparation.lean) constructs both fields and proves
+
+$$
+\zeta_K=\zeta_L,\qquad \Theta_K(t)>\Theta_L(t)\quad(t>0).
+$$
+
+The fields are nonisomorphic. The squared length $8\sqrt[4]{6}$ occurs in $K$ and is absent from $L$ (`octic_shell`). The metric here is the positive Minkowski form, which differs from the indefinite algebraic trace pairing.
+
+- **Arithmetic.** Each rational automorphism of the complex numbers fixes a scaling matching the two permutation actions individually (`octic_gassmann`). Independently, `octic_above` matches prime ideals of equal norm over every prime. Reindexing the Euler products and applying uniqueness of Dirichlet series gives `octic_zeta`.
+- **Maximal orders.** Write $\alpha^8=-6$ and $\beta^8=-96$. The integral bases are $\alpha^j$ and $\beta^j/2^{\lfloor5j/8\rfloor}$ for $0\le j<8$. Eisenstein saturation applied to $\beta$ and $\beta^5/8$ yields coprime denominator bounds (`left_span`, `axis_span`).
+- **Analysis.** Rotation of the embeddings proves orthogonality (`gram_off`). For $r=\sqrt[4]{6}$ the squared weights in $K$ are $8r^j$. The second lattice replaces each pair $(a,6a)$ at indices $(1,5)$ and $(3,7)$ by $(2a,3a)$. The strict Jacobi inequality `theta_pair` and the convergent product formula `gaussian_hasSum` give `radical_lattice_strict` and `octic_strict`.
+- **Scope.** The [research note](RadicalTheta.pdf) ([source](RadicalTheta.tex)) proves the extension to degrees divisible by eight with the stated ramification condition and treats the exterior powers. Lean covers the explicit octics and the general diagonal lattice comparison. [Exact finite checks](../scripts/verify_octic_separation.py) run through [the achievement suite](../scripts/verify_achievements.py).
 
 ---
 

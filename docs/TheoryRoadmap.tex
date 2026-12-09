@@ -49,12 +49,11 @@ now formalized, in the modules \file{HankelRigidity},
 states exactly what the Lean declarations prove, gives the short
 mathematical argument, and records what is still missing.
 
-\route{Scope.}{The formalized statements are elementary. The deep
-endpoints of the roadmap are \emph{not} claimed: the full $0.4832$
-finite rigidity theorem, separation of arithmetically equivalent fields
-by theta series, capacity estimates on projective varieties, and the
-analytic converse of $\mathrm{ERH}(\zeta_K)$. Each section ends with
-what is open.}
+\route{Scope.}{Section~\ref{tr:theta} now includes two explicit number
+fields with the same Dedekind zeta function and strictly ordered Minkowski
+theta functions. The full $0.4832$ finite rigidity theorem, capacity estimates
+on projective varieties and the analytic converse of $\mathrm{ERH}(\zeta_K)$
+remain open in this account.}
 
 \section{Hankel rigidity}\label{tr:hankel}
 
@@ -177,9 +176,15 @@ is the logarithm of the transition height of Section~6.1 of the
 manuscript.
 \leanref{\lean{arakelov_cumul_covolume_step}}
 
-\route{Still missing.}{An explicit pair of arithmetically equivalent
-fields whose trace-form lattices have different squared-length spectra.
-Proposition~\ref{tr:laplace} would then separate their theta series.}
+\route{Explicit separation.}{Take $K=\Q(\sqrt[8]{-6})$ and
+$L=\Q(\sqrt[8]{-96})$. For $B_F(x)=\sum_\sigma|\sigma(x)|^2$ and
+$\Theta_F(t)=\sum_{x\in\mathcal O_F}\exp(-\pi t B_F(x))$, one has
+$\zeta_K=\zeta_L$ and $\Theta_K(t)>\Theta_L(t)$ for every $t>0$.
+Only $K$ represents $8\sqrt[4]{6}$. The proof in \file{RadicalTheta.pdf}
+pairs orthogonal axes of the two maximal orders and compares the full
+convergent Gaussian sums.}
+\leanref{\lean{exists_octic_separation}, \lean{octic_shell}, \lean{octic_zeta},
+\lean{octic_strict}}
 
 \section{Pluricanonical capacity on polydisks}\label{tr:cg}
 
