@@ -6,7 +6,7 @@ module
 
 public import ArithmeticJets.KummerFibers
 public import ArithmeticJets.FueterExponents
-public import ArithmeticJets.DifferenceHeight
+public import ArithmeticJets.DifferenceHeight.Centered
 public import ArithmeticJets.CMConjugation
 public import ArithmeticJets
 public import ArithmeticJets.SkolemProblem

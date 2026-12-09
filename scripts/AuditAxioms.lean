@@ -150,6 +150,11 @@ import Achievements
 #print axioms ArithmeticJets.DifferenceHeight.small
 #print axioms ArithmeticJets.DifferenceHeight.three
 #print axioms ArithmeticJets.DifferenceHeight.three_normalized
+#print axioms ArithmeticJets.DifferenceHeight.nonarch_max
+#print axioms ArithmeticJets.DifferenceHeight.local_max_le
+#print axioms ArithmeticJets.DifferenceHeight.centered_bounds
+#print axioms ArithmeticJets.DifferenceHeight.normalized_bounds
+#print axioms ArithmeticJets.DifferenceHeight.sharp_example
 
 -- Odd exponents minimal for divisibility
 #print axioms ArithmeticJets.FueterPolya.separates_of_dvd

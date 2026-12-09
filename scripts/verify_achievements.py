@@ -800,13 +800,16 @@ def verify_difference_height() -> None:
             h = height(d)
             assert h == height(differences([Fraction(-2, 3) * y + 7 for y in ys]))
             assert height(differences(ys[1:])) <= h
+            for base in ys:
+                centered = height(y - base for y in ys)
+                assert centered <= h <= 2 * centered
             if len(set(ys)) <= 2:
                 assert h == 1
             if n == 3 and ys[1] != ys[0]:
                 z = (ys[2] - ys[0]) / (ys[1] - ys[0])
                 assert h == height([1, z, 1 - z])
                 assert height([1, z]) <= h
-    assert height(differences([0, 1, -1])) == 2
+    assert height(differences([0, 1, -1])) == 2 * height([0, 1, -1]) == 2
 
 
 def verify_kummer_ratios() -> None:

@@ -124,7 +124,15 @@ and the diagonal zeros contribute nothing extra. This reduces the first
 potentially nonzero case to a triple with a linear relation. Bounding that
 height by the conductor is still open.
 
-- **Lean 4 Kernel Declarations:** `DifferenceHeight.affine`, `restrict_le`, `ratio_le`, `signed_le`, `two_values`, `small`, `three`, `three_normalized`
+There is a [sharp comparison](../ArithmeticJets/DifferenceHeight/Centered.lean)
+for every finite tuple over a number field $K$. Fix any entry $y_o$. Replacing
+all pairwise differences by the single tuple $(y_i-y_o)_i$ decreases the
+logarithmic height by at most $[K:\mathbb{Q}]\log 2$. At each finite place the
+two maxima agree by the ultrametric inequality. At each infinite place the
+triangle inequality gives a factor of at most two. The triple $(0,1,-1)$
+with base point zero attains the upper bound over the rationals.
+
+- **Lean 4 Kernel Declarations:** `DifferenceHeight.affine`, `restrict_le`, `ratio_le`, `signed_le`, `two_values`, `small`, `three`, `three_normalized`, `centered_bounds`, `normalized_bounds`, `sharp_example`
 - The rational checks clear denominators and divide by the common gcd before comparing heights.
 
 ---
