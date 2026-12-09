@@ -5,6 +5,16 @@ import Achievements
 -- Part I: Core Algebraic Formalization (`ArithmeticJets.lean`, 93 propositions)
 -- ============================================================================
 
+-- Exact field-counting reductions
+#print axioms ClassGroupsAndFields.Arithmetic.Variants.ExplicitInequalities.Torsion.multiplicity_of_unramified
+#print axioms ClassGroupsAndFields.AbcStatement.tower_mono
+#print axioms ClassGroupsAndFields.AbcStatement.tower_succ_input
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.five_le_six
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.transfer_count
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.six_of_five
+#print axioms ClassGroupsAndFields.Arithmetic.Variants.ExplicitInequalities.Torsion.nearlyLinear_of_discriminantMultiplicity
+#print axioms ClassGroupsAndFields.statement_iff
+
 -- Section 1: Abstract Arithmetic Jets, Product Laws, and Three-Site Interpolation
 #print axioms ArithmeticJets.IsJet.dvd_apply
 #print axioms ArithmeticJets.wronskian_dvd_branches
