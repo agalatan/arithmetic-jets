@@ -41,6 +41,16 @@ import Achievements
 #print axioms ArithmeticJets.interpolate_iff
 #print axioms ArithmeticJets.three_site_poly_interp_iff
 
+-- Kummer radicals and class group fibers
+#print axioms ArithmeticJets.Kummer.descend_of_embeddings
+#print axioms ArithmeticJets.Kummer.card_le_of_radicals
+#print axioms ArithmeticJets.Kummer.mk0_eq_of_kummer
+#print axioms ArithmeticJets.Kummer.exists_adjoin_radical
+#print axioms ArithmeticJets.Kummer.pow_eq_one_of_realized
+#print axioms ArithmeticJets.Kummer.card_realizedClasses_le
+#print axioms ArithmeticJets.Kummer.exists_realizing_extension
+#print axioms ArithmeticJets.Kummer.torsion_le_of_cover
+
 -- Section 2: Machine-Verified Depth-1 Counterexample (`ℚ[X^2, X^3]`)
 #print axioms ArithmeticJets.CuspRing.natDegree_ne_one
 #print axioms ArithmeticJets.CuspRing.isUnit_of_natDegree_eq_zero
@@ -222,6 +232,22 @@ import Achievements
 #print axioms ArithmeticJets.Achievements.lcm_rh_cubic_cases_five_to_eight
 #print axioms ArithmeticJets.Achievements.lcm_rh_cubic_cases_one_to_eight
 
+-- Rational collisions of odd powers
+#print axioms ArithmeticJets.FueterPolya.power_gap
+#print axioms ArithmeticJets.FueterPolya.power_span
+#print axioms ArithmeticJets.FueterPolya.collision_gap
+#print axioms ArithmeticJets.FueterPolya.exponent_le_log
+#print axioms ArithmeticJets.FueterPolya.collision_size
+#print axioms ArithmeticJets.FueterPolya.pow_ne_three
+#print axioms ArithmeticJets.FueterPolya.eq_zero_of_pow_eq_three_mul_pow
+#print axioms ArithmeticJets.FueterPolya.offLines_iff_first
+#print axioms ArithmeticJets.FueterPolya.offLines_iff_ne
+#print axioms ArithmeticJets.FueterPolya.injective_iff_no_offLines
+#print axioms ArithmeticJets.FueterPolya.primitive_coordinates
+#print axioms ArithmeticJets.FueterPolya.offLines_height
+#print axioms ArithmeticJets.FueterPolya.injective_iff_height_bound
+#print axioms FueterPolyaExplicit.statement_iff_height_bound
+
 -- Local flag costs and path inequalities
 #print axioms ArithmeticJets.Flags.weight_multiples
 #print axioms ArithmeticJets.Flags.weight_scaled
@@ -251,6 +277,37 @@ import Achievements
 #print axioms ArithmeticJets.LcmCrossings.interval_min
 #print axioms ArithmeticJets.LcmCrossings.failure_witness
 #print axioms ArithmeticJets.LcmCrossings.all_iff_crossings
+
+-- Simultaneous jet minima, Zeta-free binomial-LCM bounds, and prime-power jump verification
+#print axioms ArithmeticJets.SimultaneousMinima.evenBlock_card
+#print axioms ArithmeticJets.SimultaneousMinima.nat_sqrt_eq_on_evenBlock
+#print axioms ArithmeticJets.SimultaneousMinima.joint_newton_covolume_prod
+#print axioms ArithmeticJets.SimultaneousMinima.joint_newton_covolume_eq_weighted_lcm
+#print axioms ArithmeticJets.SimultaneousMinima.shortGridWitness_prefix_zero
+#print axioms ArithmeticJets.SimultaneousMinima.shortGridWitness_at_k_pos
+#print axioms ArithmeticJets.SimultaneousMinima.sum_range_choose_hockey_stick
+#print axioms ArithmeticJets.SimultaneousMinima.shortGridWitness_vandermonde_sum
+#print axioms ArithmeticJets.SimultaneousMinima.shortGridWitness_le_choose
+#print axioms ArithmeticJets.SimultaneousMinima.mul_choose_add_dvd
+#print axioms ArithmeticJets.SimultaneousMinima.mul_choose_dvd_lcmUpTo
+#print axioms ArithmeticJets.SimultaneousMinima.sum_Icc_mul_choose
+#print axioms ArithmeticJets.SimultaneousMinima.two_pow_pred_le_lcmUpTo
+#print axioms ArithmeticJets.SimultaneousMinima.two_pow_le_mid_mul_choose_odd
+#print axioms ArithmeticJets.SimultaneousMinima.two_pow_le_lcmUpTo_of_ge_seven
+#print axioms ArithmeticJets.SimultaneousMinima.zeta_free_covolume_two_pow_le
+#print axioms ArithmeticJets.SimultaneousMinima.zeta_free_weighted_lcm_cubic_lower_exact
+#print axioms ArithmeticJets.SimultaneousMinima.log_two_lt_eighteen_twentyFifths
+#print axioms ArithmeticJets.SimultaneousMinima.sum_Ico_eq_sum_range_weighted_lcm
+#print axioms ArithmeticJets.SimultaneousMinima.zeta_free_weighted_lcm_cubic_lower_ge_six
+#print axioms ArithmeticJets.SimultaneousMinima.zeta_free_weighted_lcm_cubic_lower
+#print axioms ArithmeticJets.SimultaneousMinima.log_lcmUpTo_succ_sub
+#print axioms ArithmeticJets.SimultaneousMinima.lcmUpTo_succ_of_not_isPrimePow
+#print axioms ArithmeticJets.SimultaneousMinima.lcmUpTo_prime_pow
+#print axioms ArithmeticJets.SimultaneousMinima.three_fifths_lt_log_two_aux
+#print axioms ArithmeticJets.SimultaneousMinima.two_pow_lbExp_le_lcmUpTo
+#print axioms ArithmeticJets.SimultaneousMinima.lbCoeffSum_mul_le_weighted_lcm
+#print axioms ArithmeticJets.SimultaneousMinima.lt_mul_sqrt_of_sq_lt
+#print axioms ArithmeticJets.SimultaneousMinima.lcm_rh_target_one_to_twentyFive
 
 -- Inertia and rank loss at discriminant primes
 #print axioms ClassGroupsAndFields.CountingFields.pow_corank_dvd_det
