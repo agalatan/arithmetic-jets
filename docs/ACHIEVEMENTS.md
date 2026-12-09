@@ -806,6 +806,32 @@ real part of each point covers the full half-plane.
 ---
 
 
+## From Artin holomorphy to Dedekind quotients
+
+Assume the nontrivial irreducible Artin holomorphy assertion for a finite
+Galois extension $L/K$. Then for every intermediate field $M$, there is an
+entire function $g$ satisfying
+
+$$
+g(s)\zeta_K(s)=\zeta_M(s) \qquad (\Re(s)>1).
+$$
+
+[ArtinQuotient.lean](../ArithmeticJets/ArtinQuotient.lean) splits the
+permutation representation into the line of constant functions and a stable
+complement. Transitivity makes this line the full space of fixed vectors.
+At every prime the line contributes $1-z$, so its reciprocal product gives
+$\zeta_K$. The complement has no nonzero fixed vector, and the Artin hypothesis
+gives its entire function. Uniqueness of the convergent product identifies
+the product of the two functions with $\zeta_M$.
+
+This implication allows non-normal $M/K$ and the zero-dimensional complement
+when $M=K$. The Artin hypothesis remains open.
+
+- **Lean 4 Kernel Declarations:** `perm_fixed_rank`, `IsEulerFactor.trivial_line`, `quotient_of_fixed_line`, `subfield_quotient_of_artin`
+- The [CI replay](../scripts/verify_achievements.py) computes the determinant on the sum-zero subspace independently of the cycle product for all permutations on one to five points at five integer arguments, including $z=1$.
+
+---
+
 ## Permutation Artin products and subfield zeta functions
 
 For a finite Galois extension $L/K$, let $M$ be any intermediate field,

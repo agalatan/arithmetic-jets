@@ -1456,6 +1456,39 @@ def verify_dedekind_sieve() -> None:
     print("Dedekind sieve verified at ramified, split and inert Gaussian primes.")
 
 
+def verify_artin_quotient() -> None:
+    """Compare the augmentation determinant times 1-z with the full cycle product."""
+    from itertools import permutations
+
+    def det(rows):
+        if not rows:
+            return 1
+        return sum((-1)**j * a * det([row[:j] + row[j+1:] for row in rows[1:]])
+                   for j, a in enumerate(rows[0]) if a)
+
+    cases = 0
+    for n in range(1, 6):
+        for sigma in permutations(range(n)):
+            remaining = set(range(n))
+            lengths = []
+            while remaining:
+                i = min(remaining)
+                length = 0
+                while i in remaining:
+                    remaining.remove(i)
+                    i = sigma[i]
+                    length += 1
+                lengths.append(length)
+            # The sum-zero basis is e_j - e_last. For n=1 this is the empty basis.
+            for z in (-2, -1, 0, 1, 3):
+                rows = [[int(i == j) - z * (int(i == sigma[j]) - int(i == sigma[-1]))
+                         for j in range(n - 1)] for i in range(n - 1)]
+                assert det(rows) * (1 - z) == math.prod(1 - z**k for k in lengths)
+                cases += 1
+    assert cases == 765
+    print(f"Artin fixed-line factorization verified in {cases} exact determinant checks.")
+
+
 def verify_subfield_product() -> None:
     """Compare two exact partial products for Q(i)/Q at s = 2."""
     artin = Fraction(1)
@@ -1579,6 +1612,7 @@ def verify_compositum_splits() -> None:
 
     verify_prime_orbits(group, subgroups, generated)
     verify_subfield_product()
+    verify_artin_quotient()
 
     # Each field is represented by its fixing subgroup, reversing inclusion.
     def meet(X, Y):

@@ -255,6 +255,10 @@ import Achievements
 #print axioms ArithmeticJets.ArtinFactors.dedekind_by_base
 #print axioms ArithmeticJets.ArtinFactors.subfield_hasProd
 #print axioms ArithmeticJets.ArtinFactors.artinProduct_subfield
+#print axioms ArithmeticJets.ArtinFactors.perm_fixed_rank
+#print axioms ArithmeticJets.ArtinFactors.IsEulerFactor.trivial_line
+#print axioms ArithmeticJets.ArtinFactors.quotient_of_fixed_line
+#print axioms ArithmeticJets.ArtinFactors.subfield_quotient_of_artin
 
 -- Absolute convergence and nonvanishing of the Artin product
 #print axioms ArithmeticJets.ArtinFactors.det_one_sub_smul_eq_prod
