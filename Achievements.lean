@@ -19,6 +19,7 @@ public import ArithmeticJets.RankTwoTest
 public import ArithmeticJets
 public import ArithmeticJets.SkolemProblem
 public import ArithmeticJets.FueterThree
+public import ArithmeticJets.FueterLines
 public import ArithmeticJets.FueterIntegerQuadratics
 public import ArithmeticJets.IntegerRootCutoff
 public import ArithmeticJets.SpectrumList
@@ -38,6 +39,7 @@ public import ArithmeticJets.FueterCenters
 public import ArithmeticJets.RationalERH
 public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.SimultaneousMinima
+public import ArithmeticJets.SmoothedLcm
 public import ArithmeticJets.ArtinHolomorphic
 public import ArithmeticJets.CarlsonGriffiths.Radial
 public import ArithmeticJets.CarlsonGriffiths.Submean
@@ -45,7 +47,8 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import ArithmeticJets.DiscriminantTransfer
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import ArithmeticJets.RationalAbc
-public import ArithmeticJets.DifferenceHeight.Centered
+public import ArithmeticJets.DifferenceHeight.Anchored
+public import ArithmeticJets.DifferenceHeight.Gap
 public import ArithmeticJets.PluricanonicalCapacity
 public import ArithmeticJets.MellinLandau
 

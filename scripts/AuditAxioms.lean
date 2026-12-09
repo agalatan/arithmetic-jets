@@ -265,8 +265,25 @@ import Achievements
 #print axioms ArithmeticJets.DifferenceHeight.centered_bounds
 #print axioms ArithmeticJets.DifferenceHeight.normalized_bounds
 #print axioms ArithmeticJets.DifferenceHeight.sharp_example
+#print axioms ArithmeticJets.DifferenceHeight.logHeight_le_sum_logHeight₁
+#print axioms ArithmeticJets.DifferenceHeight.anchored_sum
+#print axioms ArithmeticJets.DifferenceHeight.anchored_sum_erase
+#print axioms ArithmeticJets.DifferenceHeight.quad_height
+#print axioms ArithmeticJets.DifferenceHeight.quad_lower
+#print axioms ArithmeticJets.DifferenceHeight.integral_triple_le
+#print axioms ArithmeticJets.DifferenceHeight.quad_omit_le
+#print axioms ArithmeticJets.DifferenceHeight.quad_triple_le
+#print axioms ArithmeticJets.DifferenceHeight.unbounded_triple_gap
 
 -- Proportional small gaps at prime exponents
+#print axioms ArithmeticJets.FueterPolya.low_degree_surjective
+#print axioms ArithmeticJets.FueterPolya.proper_curve_degree
+#print axioms ArithmeticJets.FueterPolya.line_injective_not_surjective
+#print axioms ArithmeticJets.FueterPolya.line_eval
+#print axioms ArithmeticJets.FueterPolya.line_degree_le
+#print axioms ArithmeticJets.FueterPolya.line_degree_ge
+#print axioms ArithmeticJets.FueterPolya.pairing_degree_ge
+#print axioms ArithmeticJets.FueterPolya.no_pairing_iff_line_test
 #print axioms ArithmeticJets.FueterPolya.inverse_class_gap
 #print axioms ArithmeticJets.FueterPolya.missing_class_below
 #print axioms ArithmeticJets.FueterPolya.padic_sum_lower_bound
@@ -802,6 +819,45 @@ import Achievements
 #print axioms ArithmeticJets.RankTwo.zeroBefore_iff
 #print axioms ArithmeticJets.RankTwo.hasZero_iff
 #print axioms ArithmeticJets.RankTwo.hasZero_correct
+
+-- Signed quadratic kernels for the weighted LCM
+#print axioms ArithmeticJets.Smoothed.shape_deriv
+#print axioms ArithmeticJets.Smoothed.slope_antitone
+#print axioms ArithmeticJets.Smoothed.shape_nonneg
+#print axioms ArithmeticJets.Smoothed.shape_one
+#print axioms ArithmeticJets.Smoothed.shape_self
+#print axioms ArithmeticJets.Smoothed.shape_floor
+#print axioms ArithmeticJets.Smoothed.log_div_half
+#print axioms ArithmeticJets.Smoothed.integral_sq_log
+#print axioms ArithmeticJets.Smoothed.integral_shape
+#print axioms ArithmeticJets.Smoothed.shape_sum_error
+#print axioms ArithmeticJets.Smoothed.weighted_log_uniform
+#print axioms ArithmeticJets.Smoothed.ramp_sum
+#print axioms ArithmeticJets.Smoothed.ramp_error
+#print axioms ArithmeticJets.Smoothed.ramp_tail
+#print axioms ArithmeticJets.Smoothed.rampSix_eq
+#print axioms ArithmeticJets.Smoothed.checkRamps_sound
+#print axioms ArithmeticJets.Smoothed.sum_from_one
+#print axioms ArithmeticJets.Smoothed.log_factorization
+#print axioms ArithmeticJets.Smoothed.log_margin
+#print axioms ArithmeticJets.Smoothed.prefix_verified
+#print axioms ArithmeticJets.Smoothed.weight_moments
+#print axioms ArithmeticJets.Smoothed.step_overshoot
+#print axioms ArithmeticJets.Smoothed.kernel_endpoint
+#print axioms ArithmeticJets.Smoothed.kernel_dilated
+#print axioms ArithmeticJets.Smoothed.weighted_log_lcm_cubic
+#print axioms ArithmeticJets.Smoothed.smoothed_lcm_lower
+#print axioms ArithmeticJets.Smoothed.sqrt_margin
+#print axioms ArithmeticJets.Smoothed.smoothed_lcm_target
+#print axioms ArithmeticJets.Smoothed.ramp_endpoint
+#print axioms ArithmeticJets.Smoothed.ramp_affine
+#print axioms ArithmeticJets.Smoothed.ramp_between
+#print axioms ArithmeticJets.Smoothed.ramp_cell
+#print axioms ArithmeticJets.Smoothed.ramp_scale
+#print axioms ArithmeticJets.Smoothed.sum_log_by_multiples
+#print axioms ArithmeticJets.Smoothed.weighted_log_lcm_lower
+#print axioms ArithmeticJets.Smoothed.trapezoid_cell
+#print axioms ArithmeticJets.Smoothed.trapezoid_sum
 
 -- Simultaneous jet minima, Zeta-free binomial-LCM bounds, and prime-power jump verification
 #print axioms ArithmeticJets.SimultaneousMinima.evenBlock_card
