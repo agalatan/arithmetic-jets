@@ -22,6 +22,8 @@ public import ArithmeticJets.SkolemProblem
 public import ArithmeticJets.FueterThree
 public import ArithmeticJets.FueterLines
 public import ArithmeticJets.IntegerRootCutoff
+public import ArithmeticJets.HeightTransfer
+public import ArithmeticJets.ThreeMarksGeneralPosition
 public import ArithmeticJets.SpectrumList
 public import ArithmeticJets.Flags
 public import ArithmeticJets.InertiaGeneration
