@@ -4,7 +4,10 @@ public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.MvPolynomial.Funext
 public import Mathlib.Algebra.Order.Archimedean.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Ring.Rat
+public import Mathlib.Algebra.Ring.Parity
 public import Mathlib.Algebra.Ring.Rat
+public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Rat.Cast.CharZero
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 public import Mathlib.Tactic.Linarith
@@ -131,5 +134,101 @@ theorem lattice_weighted_even {σ : Type*} (w : σ → ℕ) {f : MvPolynomial σ
     rfl
   rw [heq] at hr
   exact (not_lt_of_ge hr) (neg_neg_of_pos hp)
+
+/-- Changing only the constant term or negating the polynomial preserves its weighted degree. -/
+theorem weighted_degree_of_support {σ : Type*} (w : σ → ℕ) {f g : MvPolynomial σ ℚ}
+    (h : ∀ m : σ →₀ ℕ, m ≠ 0 → (f.coeff m = 0 ↔ g.coeff m = 0)) :
+    weightedTotalDegree w f = weightedTotalDegree w g := by
+  apply le_antisymm
+  · apply Finset.sup_le
+    intro m hm
+    by_cases h0 : m = 0
+    · simp [h0]
+    exact le_weightedTotalDegree w (mem_support_iff.mpr
+      (mt (h m h0).mpr (mem_support_iff.mp hm)))
+  · apply Finset.sup_le
+    intro m hm
+    by_cases h0 : m = 0
+    · simp [h0]
+    exact le_weightedTotalDegree w (mem_support_iff.mpr
+      (mt (h m h0).mp (mem_support_iff.mp hm)))
+
+/-- An odd weighted degree forces values on both sides of any prescribed rational bound. -/
+theorem odd_weighted_unbounded {σ : Type*} (w : σ → ℕ) {f : MvPolynomial σ ℚ}
+    (ho : Odd (weightedTotalDegree w f)) (b : ℚ) :
+    (∃ x : σ → ℤ, eval (fun i ↦ (x i : ℚ)) f < b) ∧
+      ∃ y : σ → ℤ, b < eval (fun i ↦ (y i : ℚ)) f := by
+  classical
+  constructor
+  · by_contra! h
+    have hu : ∀ x : σ → ℤ, 0 ≤ eval (fun i ↦ (x i : ℚ)) (f - C b) := by
+      intro x
+      rw [map_sub, eval_C]
+      exact sub_nonneg.mpr (h x)
+    have hd : weightedTotalDegree w (f - C b) = weightedTotalDegree w f := by
+      apply weighted_degree_of_support
+      intro m hm
+      simp [coeff_C, Ne.symm hm]
+    exact (Nat.not_even_iff_odd.mpr ho) (hd ▸ lattice_weighted_even w hu)
+  · by_contra! h
+    have hu : ∀ x : σ → ℤ, 0 ≤ eval (fun i ↦ (x i : ℚ)) (C b - f) := by
+      intro x
+      rw [map_sub, eval_C]
+      exact sub_nonneg.mpr (h x)
+    have hd : weightedTotalDegree w (C b - f) = weightedTotalDegree w f := by
+      apply weighted_degree_of_support
+      intro m hm
+      simp [coeff_C, Ne.symm hm]
+    exact (Nat.not_even_iff_odd.mpr ho) (hd ▸ lattice_weighted_even w hu)
+
+/-- A polynomial with precisely the natural numbers as its integer image must pass
+the parity test at every weight, in particular at the total and the two partial degrees. -/
+theorem natural_range_degrees (f : MvPolynomial (Fin 2) ℚ)
+    (hr : Set.range (fun z : ℤ × ℤ ↦ eval ![(z.1 : ℚ), (z.2 : ℚ)] f) =
+      Set.range (Nat.cast : ℕ → ℚ)) :
+    (∀ w : Fin 2 → ℕ, Even (weightedTotalDegree w f)) ∧ Even f.totalDegree ∧
+      ∀ i, Even (f.degreeOf i) := by
+  have h (x : Fin 2 → ℤ) : 0 ≤ eval (fun i ↦ (x i : ℚ)) f := by
+    have he : (fun i ↦ (x i : ℚ)) = ![(x 0 : ℚ), (x 1 : ℚ)] := by
+      funext i
+      exact Fin.cases rfl (fun j ↦ Fin.cases rfl (fun k ↦ Fin.elim0 k) j) i
+    have hm : eval ![(x 0 : ℚ), (x 1 : ℚ)] f ∈ Set.range (Nat.cast : ℕ → ℚ) := by
+      rw [← hr]
+      exact ⟨(x 0, x 1), rfl⟩
+    obtain ⟨n, hn⟩ := hm
+    rw [he, ← hn]
+    exact Nat.cast_nonneg n
+  exact ⟨fun w ↦ lattice_weighted_even w h,
+    by rw [← weightedTotalDegree_one]; exact lattice_weighted_even _ h,
+    fun i ↦ by rw [← weightedTotalDegree_piSingle]; exact lattice_weighted_even _ h⟩
+
+/-- If only one monomial attains the top weight, testing signs isolates each exponent. -/
+theorem exposed_coeff_even {σ : Type*} (w : σ → ℕ) {f : MvPolynomial σ ℚ}
+    (h : ∀ x : σ → ℤ, 0 ≤ eval (fun i ↦ (x i : ℚ))
+      (weightedHomogeneousComponent w (weightedTotalDegree w f) f))
+    {m : σ →₀ ℕ} (hm : m ∈ f.support) (ht : Finsupp.weight w m = weightedTotalDegree w f)
+    (hu : ∀ d ∈ f.support, Finsupp.weight w d = weightedTotalDegree w f → d = m) :
+    0 < f.coeff m ∧ ∀ i, Even (m i) := by
+  classical
+  have hmono (x : σ → ℤ) : 0 ≤ f.coeff m * m.prod (fun i j ↦ (x i : ℚ) ^ j) := by
+    have hh := h x
+    rw [weighted_part_eval, Finset.sum_eq_single_of_mem m hm, ite_eq_left ht] at hh
+    · exact hh
+    · intro d hd hne
+      exact ite_eq_right (fun he ↦ hne (hu d hd he))
+  have hc : 0 < f.coeff m := by
+    apply lt_of_le_of_ne _ (mem_support_iff.mp hm).symm
+    simpa [Finsupp.prod] using hmono (fun _ ↦ 1)
+  refine ⟨hc, fun i ↦ ?_⟩
+  rcases Nat.even_or_odd (m i) with hi | hi
+  · exact hi
+  have hh := hmono (fun j ↦ if j = i then -1 else 1)
+  rw [Finsupp.prod_eq_single i] at hh
+  · have hnonpos : f.coeff m ≤ 0 := by simpa [hi.neg_pow] using hh
+    exact (hc.not_ge hnonpos).elim
+  · intro j _ hji
+    simp [hji]
+  · intro _
+    exact pow_zero _
 
 end ArithmeticJets.FueterPolya

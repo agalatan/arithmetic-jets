@@ -653,6 +653,19 @@ In the first two cases, primitivity prevents the other pair from sharing a facto
 
 ---
 
+## Weighted degrees on the full integer lattice
+
+Let $f$ be a polynomial over the rationals that is nonnegative on every integer input. Assign each variable a nonnegative integer weight $w_i$. The [weighted-degree theorem](../ArithmeticJets/FueterWeightedDegrees.lean) says that the maximum of $\sum_i w_i m_i$ over exponent vectors $m$ in the support is even, with degree zero for the zero polynomial. The sum of the terms attaining that maximum is itself nonnegative on every integer input. If a single monomial attains the maximum, its coefficient is positive and each of its exponents is even.
+
+To see this, substitute $x_i t^{w_i}$ and group the terms of largest degree in $t$. Their coefficient is the highest weighted part evaluated at $x$. A negative coefficient would dominate the lower terms at a sufficiently large positive integer $t$. The integral grid detects every nonzero polynomial, so some direction gives a nonzero leading coefficient. Replacing $t$ by $-t$ then forces even degree. For a unique leading monomial, changing one coordinate sign at a time gives parity in that coordinate. The proof allows zero weights and ties at the maximum.
+
+In particular, a binary polynomial whose image on $\mathbb{Z}^2$ is exactly $\mathbb{N}$ must have even total degree and even degree in each variable. Other weights give stronger tests. For example $x^6+x^5y^2+y^8$ passes those three tests, but weights $(3,2)$ give degree $19$. An odd weighted degree forces values above and below every rational bound. These conditions leave the general natural-number range question open.
+
+- **Lean 4 Kernel Declarations:** `leading_sum_nonneg`, `weighted_ray_eval`, `weighted_part_eval`, `weighted_top_nonzero`, `weighted_top_nonneg`, `lattice_weighted_even`, `weighted_degree_of_support`, `odd_weighted_unbounded`, `natural_range_degrees`, `exposed_coeff_even`
+- The function `verify_weighted_degrees` checks the substitution and leading terms on signed inputs, including ties, zero weights and the degree-19 example.
+
+---
+
 ## Degree on every rational line
 
 If a polynomial $F$ is injective on $\mathbb{Q}^2$, its restriction $F(a+ut,b+vt)$ has degree at least three for every rational direction $(u,v)\ne(0,0)$ and every rational base point. In particular, a polynomial bijection must have total degree at least three. The line test also excludes some higher-degree polynomials. For example, $x^5-y^5+y^2$ restricts to $t^2$ on the diagonal.

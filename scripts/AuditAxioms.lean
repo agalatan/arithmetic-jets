@@ -338,6 +338,10 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.weighted_top_nonzero
 #print axioms ArithmeticJets.FueterPolya.weighted_top_nonneg
 #print axioms ArithmeticJets.FueterPolya.lattice_weighted_even
+#print axioms ArithmeticJets.FueterPolya.weighted_degree_of_support
+#print axioms ArithmeticJets.FueterPolya.odd_weighted_unbounded
+#print axioms ArithmeticJets.FueterPolya.natural_range_degrees
+#print axioms ArithmeticJets.FueterPolya.exposed_coeff_even
 
 -- Comparison of the exact rational injectivity thresholds
 #print axioms FueterPolyaConjecture.kappa10_seed

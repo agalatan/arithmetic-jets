@@ -724,6 +724,48 @@ def verify_fueter_values() -> None:
     print("Diagonal valuation obstruction checked for 12 prime and degree combinations.")
 
 
+def verify_weighted_degrees() -> None:
+    """Group weighted rays independently and check the extreme terms of sums of squares."""
+    def value(poly, x, y):
+        return sum(c*x**i*y**j for (i, j), c in poly.items())
+
+    def degree(poly, u, v):
+        return max((u*i + v*j for i, j in poly), default=0)
+
+    def squares(forms):
+        out = {}
+        for form in forms:
+            for (i, j), a in form.items():
+                for (k, l), b in form.items():
+                    key = (i+k, j+l)
+                    out[key] = out.get(key, 0) + a*b
+        return {key: c for key, c in out.items() if c}
+
+    for poly in ({}, {(0, 0): 7}, squares([{(1, 0): 1, (0, 1): -1}]),
+                 squares([{(2, 0): 2, (0, 3): -1, (0, 0): 1}, {(1, 1): 3}])):
+        for u in range(5):
+            for v in range(5):
+                d = degree(poly, u, v)
+                assert d % 2 == 0
+                top = {k: c for k, c in poly.items() if u*k[0] + v*k[1] == d}
+                if len(top) == 1:
+                    ((i, j), coeff), = top.items()
+                    assert coeff > 0 and i % 2 == j % 2 == 0
+                for x in range(-2, 3):
+                    for y in range(-2, 3):
+                        lead = value(top, x, y)
+                        assert lead >= 0
+                        for t in (-3, 0, 2):
+                            ray = sum(c*x**i*y**j*t**(u*i+v*j)
+                                      for (i, j), c in poly.items())
+                            assert ray == value(poly, x*t**u, y*t**v)
+                assert not poly or any(value(top, x, y) for x in (-1, 1) for y in (-1, 1))
+
+    example = {(6, 0): 1, (5, 2): 1, (0, 8): 1}
+    assert [degree(example, *w) for w in ((1, 1), (1, 0), (0, 1), (3, 2))] == [8, 6, 8, 19]
+    assert value(example, (-2)**3, (-2)**2) < 0 < value(example, 2**3, 2**2)
+
+
 def verify_dyadic_endpoints() -> None:
     """Check all odd endpoint ratios in the prime boxes through 1000."""
     survivors = []
@@ -1501,6 +1543,7 @@ def main() -> int:
     verify_achievement_4_depth1_vs_depth2()
     verify_small_prime_gaps()
     verify_fueter_values()
+    verify_weighted_degrees()
     verify_dyadic_endpoints()
     verify_minimal_exponents()
     verify_achievement_5_variational_and_subseq_gap()
