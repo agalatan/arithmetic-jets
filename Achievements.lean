@@ -29,6 +29,7 @@ public import ArithmeticJets.SkolemProblem
 public import ArithmeticJets.FueterCenterLift
 public import ArithmeticJets.FueterThree
 public import ArithmeticJets.FueterLines
+public import ArithmeticJets.FueterIntegerQuadratics
 public import ArithmeticJets.IntegerRootCutoff
 public import ArithmeticJets.SpectrumList
 public import ArithmeticJets.Flags
@@ -45,6 +46,7 @@ public import ArithmeticJets.TameInertia
 public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.FueterWeightedDegrees
 public import ArithmeticJets.FueterSearch
+public import ArithmeticJets.FueterBoxCertificates
 public import ArithmeticJets.FueterThreshold
 public import ArithmeticJets.FueterCenters
 public import ArithmeticJets.RationalERH
@@ -60,10 +62,13 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import ArithmeticJets.TwoFieldCount
 public import ArithmeticJets.DiscriminantTransfer
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import ArithmeticJets.SharpMordell
+public import ArithmeticJets.SharpMordell.DiscBound
 public import ArithmeticJets.RationalAbc
 public import ArithmeticJets.DifferenceHeight.Anchored
+public import ArithmeticJets.DifferenceHeight.BaseChange
 public import ArithmeticJets.DifferenceHeight.Gap
+public import ArithmeticJets.SampledGrowth
+public import ArithmeticJets.ErdosSzemerediAndDedekind
 public import ArithmeticJets.PluricanonicalCapacity
 public import ArithmeticJets.MellinLandau
 

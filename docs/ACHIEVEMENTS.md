@@ -170,6 +170,29 @@ Conjugacy gives `inertia_le_of_liesOver` and `eq_top_of_normal_of_inertia`. Ever
 
 ---
 
+## Sampled Arithmetic Jet Growth, Zero-Prefix Binomial Minima, & Sparse Mahler Series
+
+In [SampledGrowth.lean](../ArithmeticJets/SampledGrowth.lean), the algebraic modulus characterizations, degree-restricted zero-prefix binomial minima, and constructive sparse Mahler series of [the sampling supplement](SampledGrowth.tex) are formalized:
+
+- **Exact Moduli & Even-Level LCM Identity:** For $`a \ge 1`$, Frobenius binomial periodicity modulo $`p`$ shows that a single Newton term $`u \binom{x}{d}`$ satisfies $`p \mid u\bigl(\binom{x + p^a}{d} - \binom{x}{d}\bigr)`$ across all primes $`p`$ and all $`x \in \mathbb{N}`$ if and only if the squarefree first-congruence modulus $`M_{a, d}^{(1)} = \prod_{p^a \le d} p`$ divides $`u`$ (`firstCongModulus_dvd_iff`). The full-jet Mahler modulus $`M_{a, d} = \prod_{p \le d} p^{\max(0,\, \lfloor\log_p d\rfloor + 1 - a)}`$ satisfies $`M_{1, d} = \mathrm{lcm}(1, \ldots, d)`$, while the even-level prime-power modulus $`M_d^{\mathrm{even}} = \prod_{p \le d} p^{\lfloor(\log_p d) / 2\rfloor}`$ satisfies $`M_d^{\mathrm{even}} = \mathrm{lcm}(1, \ldots, \lfloor\sqrt{d}\rfloor)`$ and $`M_{j^2}^{\mathrm{even}} = \mathrm{lcm}(1, \ldots, j)`$.
+- **Zero-Prefix Binomial Extremal Theorem & Weighted LCM Product Recovery:** Among nonzero integer functions $`f`$ on $`\{0, \ldots, Y\}`$ ($`n \le Y`$) of interpolation degree at most $`n`$ ($`\Delta^{n+1} f(x) = 0`$ for $`x + n + 1 \le Y`$) that vanish on $`\{0, \ldots, n - 1\}`$ and satisfy $`M \mid \Delta^n f(0)`$ ($`M > 0`$), the supremum norm is at least $`M\binom{Y}{n}`$, with equality if and only if $`f(x) = \pm M\binom{x}{n}`$ across $`\{0, \ldots, Y\}`$ (`zero_prefix_min_sup_norm`, `zero_prefix_eq_min_iff`). In this degree-restricted model the square-degree minima are $`A_j = M_{j^2}^{\mathrm{even}}\binom{t^8}{j^2}`$ (`evenSquareMinNorm` is this closed formula), and on $`Y = t^8`$ they recover $`\prod_{1 \le j < t} \bigl(A_j / \binom{t^8}{j^2}\bigr)^{2j + 1} = \exp(S(t))`$ (`even_square_minima_recover_weighted_lcm`). Dropping the degree bound alone is false: for $`n = M = 1`$ and $`Y \ge 2`$ the function equal to $`1`$ at $`Y`$ and $`0`$ elsewhere has norm $`1 < Y`$. Minimality over all even-level jets needs the jet congruences and the growth hypothesis of the supplement, and its formalization remains open.
+- **Constructive Sparse Subsequence Mahler Series & Continuum Family:** For $`a \ge 1`$, any strictly increasing sequence $`X : \mathbb{N} \to \mathbb{N}`$ and nonzero integer weights $`c : \mathbb{N} \to \mathbb{Z}`$, $`f(x) = \sum_{r < x} c_r M_{a, X_r + 1}\binom{x}{X_r + 1}`$ vanishes at $`0`$, coincides on $`\{0, \ldots, X_r\}`$ with its stage-$`r`$ finite truncation, satisfies $`p \mid (f(x + p^a) - f(x))`$ for every prime $`p`$ and every $`x \in \mathbb{N}`$, and has $`\Delta^{X_r + 1} f(0) = c_r M_{a, X_r + 1} \ne 0`$, so $`f`$ agrees on $`\mathbb{N}`$ with no polynomial in $`\mathbb{Q}[X]`$ (`sparseJet_not_polynomial`). Varying binary signs $`\varepsilon : \mathbb{N} \to \mathrm{Bool}`$ ($`c_r = \pm 1`$) embeds injectively into distinct non-polynomial global jets (`signedSparseJet_injective`).
+- **Lean 4 Kernel Declarations:** `firstCongModulus`, `mahlerMod1`, `evenJetModulus`, `firstCongModulus_dvd_iff`, `prime_dvd_mahlerMod1_mul_choose_sub`, `mahlerMod1_one_eq_lcmUpTo`, `evenJetModulus_eq_lcmUpTo_sqrt`, `evenJetModulus_sq_eq_lcmUpTo`, `gridSupNorm`, `zero_prefix_newton_multiple`, `zero_prefix_min_sup_norm`, `zero_prefix_eq_min_iff`, `evenSquareMinNorm`, `even_square_minima_recover_weighted_lcm`, `sparseJet`, `sparseJet_eq_stage_of_le`, `sparseJet_sup_norm_le`, `sparseJet_mod_prime_period`, `sparseJet_fwdDiff_at_gap`, `sparseJet_not_polynomial`, `signedSparseJet`, `signedSparseJet_injective`, `signedSparseJet_family_properties`
+- **Executable CI Verification:** [`scripts/verify_sampled_and_sumproduct.py`](../scripts/verify_sampled_and_sumproduct.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
+## Explicit Erdős–Szemerédi `h`-Fold Reduction & Dedekind Grassmann Representation Bounds
+
+In [ErdosSzemerediAndDedekind.lean](../ArithmeticJets/ErdosSzemerediAndDedekind.lean), unconditional reductions and representation-theoretic positivity bounds are proved for the archived `ErdosSzemeredi.lean` and `DedekindConjecture.lean` statements:
+
+- **Exact `ThreeSets → ManyTerms` Lattice-Walk Reduction (`ErdosSzemeredi`):** Retaining the exact definitions and `tower 9` constants of `statements_only/ErdosSzemeredi.lean`, `manyTerms_of_threeSets` proves unconditionally that the 3-set sum-product estimate `ThreeSets` implies the $`h`$-fold estimate `ManyTerms` ($`h \ge 2`$) with exact constant $`\mathrm{tower}_9(10^9 h^4 (n + 1)^2 + d + 1)`$, yielding `statement_iff_threeSets`. Removing $`0`$ (`A' = A.erase 0`) ensures $`0 \notin \mathrm{prods}_j(A')`$ in any field $`F`$; for $`(\#A')^{h-1} \ge N_0(d, n')`$ at $`n' = (h - 1)^2(n + 1)`$ and $`N = (\#A')^{h-1}`$, a descending $`(k, j)`$ lattice pigeonhole walk from $`(1, 1)`$ reaches $`k = h`$ or $`j = h`$ in at most $`2(h - 1)`$ steps with exponent $`h - \frac{(h - 1)^2}{n' + 1} \ge h - \frac{1}{n + 1}`$, while smaller sets are absorbed by $`(\mathrm{tower}_9 X)^h \le \mathrm{tower}_9(X + 1)`$. The core 3-set statement `ThreeSets` itself remains open.
+- **Dedekind Quotient Residue Formula & Grassmann Fixed-Subspace Positivity (`DedekindConjecture`):** Retaining the exact definitions `Quotient`, `Compositum`, and `Statement` of `statements_only/DedekindConjecture.lean`, `quotient_tower_trans` and `compositum_of_le_left` / `compositum_of_le_right` establish tower transitivity and comparable-subfield composita, while `entire_quotient_eval_one` applies the Dirichlet class number formula at $`s = 1`$ to prove that any entire factor $`g(s)\zeta_k(s) = \zeta_K(s)`$ satisfies $`g(1) = \mathrm{Res}_{s=1}\zeta_K / \mathrm{Res}_{s=1}\zeta_k \ne 0`$. For any finite-dimensional $`k`$-linear representation $`V`$ of a group $`G`$ and arbitrary subgroups $`H_1, H_2 \le G`$ with subgroup join $`J = \langle H_1, H_2 \rangle`$, `fixedSubmodule_sup_eq_inf` ($`V^J = V^{H_1} \cap V^{H_2}`$) and `sup_fixedSubmodule_le_inf` ($`V^{H_1} + V^{H_2} \subseteq V^{H_1 \cap H_2}`$) combine with Grassmann's dimension formula to prove $`\dim_k V^{H_1} + \dim_k V^{H_2} \le \dim_k V^{H_1 \cap H_2} + \dim_k V^J`$ (`grassmann_fixed_finrank_le`, `rep_grassmann_fixed_finrank_le`) with exact surplus $`\dim_k V^{H_1 \cap H_2} - \dim_k(V^{H_1} + V^{H_2}) \ge 0`$, explaining via Frobenius reciprocity why $`\zeta_{KM}(s)\zeta_{K \cap M}(s) / (\zeta_K(s)\zeta_M(s))`$ has non-negative Artin multiplicities even for non-disjoint subfields. Entirety of non-abelian Artin L-functions (`Quotient` and `Compositum` in general) remains open.
+- **Lean 4 Kernel Declarations:** `tower_nine_pow_le_succ`, `add_sums_subset_sums_succ`, `mul_prods_subset_prods_succ`, `zero_notMem_prods`, `manyTerms_of_threeSets`, `statement_iff_threeSets`, `EntireFactor`, `quotient_tower_trans`, `compositum_of_le_left`, `compositum_of_le_right`, `entire_quotient_eval_one`, `fixedSubmodule`, `fixedSubmodule_sup_eq_inf`, `sup_fixedSubmodule_le_inf`, `grassmann_fixed_finrank_le`, `grassmann_fixed_finrank_deficit_eq`, `repFixedSubmodule`, `rep_grassmann_fixed_finrank_le`
+- **Executable CI Verification:** [`scripts/verify_sampled_and_sumproduct.py`](../scripts/verify_sampled_and_sumproduct.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
 ## Cyclicity of tame inertia
 
 Let $E/\mathbb Q$ be a finite Galois extension and let $P$ be a prime above $p$. If $p$ does not divide the ramification index at $P$, then its inertia group is cyclic.
@@ -266,6 +289,26 @@ with base point zero attains the upper bound over the rationals.
 - **Lean 4 Kernel Declarations:** `DifferenceHeight.affine`, `restrict_le`, `ratio_le`, `signed_le`, `two_values`, `small`, `three`, `three_normalized`, `centered_bounds`, `normalized_bounds`, `sharp_example`
 - The rational checks clear denominators and divide by the common gcd before comparing heights.
 
+### Changing the field of definition
+
+For a tower of number fields $F\subseteq K\subseteq L$ and any finite tuple
+$x$ over $K$, the [projective height formula](../ArithmeticJets/DifferenceHeight/BaseChange.lean)
+gives $h_L(x)=[L:K]h_K(x)$. Applying this to all ordered differences yields
+
+$$
+\frac{H_L(y)}{[L:F]}=\frac{H_K(y)}{[K:F]}.
+$$
+
+Thus extending the field to split a polynomial preserves the normalized
+difference height of a tuple already defined over $K$. Clear one common
+denominator. The ideal generated by the integral coordinates has absolute
+norm raised to the power $[L:K]$ after extension. At infinity each complex
+embedding has exactly $[L:K]$ extensions. The zero tuple has multiplicative
+height one, which also handles empty and constant configurations.
+
+- **Lean 4 Kernel Declarations:** `DifferenceHeight.mulHeight_map`, `logHeight_map`, `normalized_logHeight_map`, `normalized_height_map`
+- The [exact Gaussian integer checks](../scripts/verify_height_field.py) compare rational triples and their differences over $\mathbb{Q}$ and $\mathbb{Q}(i)$ under four projective scalings.
+
 ### Comparing a tuple with its triples
 
 Write $H$ for the logarithmic height of all ordered differences. Choose two
@@ -301,6 +344,17 @@ For coprime integers with $a + b = c$, [GlobalWronskian.lean](../ArithmeticJets/
 [RationalAbc.lean](../ArithmeticJets/RationalAbc.lean) uses this to compute the least error with which a non-collinear global jet fits an affine function at the sites $0, a, c$. For positive coprime $a, b$ it is exactly $\mathrm{divRadical}(abc)/(2c)$. Consequently the natural-number abc inequality with any exponent increment and constant is equivalent to a uniform three-site fit bound with the same two parameters.
 
 - **Lean 4 Kernel Declarations:** `wronskian_reflection`, `integer_wronskian_product`, `integer_global_attainment`, `fits_iff`, `naturalInequalityAt_iff`
+
+---
+
+## Prime factors after cancelling the common gap
+
+For a primitive integer collision at prime exponent $q\ge 5$, write $a-c=3x$ and $d-b=y$ with $xy\ne 0$. Suppose $3|x|<2^q$ and $3|y|<2^q$. Put $g=\gcd(|x|,|y|)$. Every prime factor of either $|x|/g$ or $|y|/g$ is congruent to one modulo $2q$. Consequently **both reduced gaps are one modulo $2q$**, even when neither gap is below the linear cutoff.
+
+The [proof](../ArithmeticJets/FueterGapFactors.lean) compares multiplicities at every prime $p$ for which $q$ does not divide $p-1$. Raising to the power $q$ permutes the residue field. If one pair has both coordinates divisible by $p$, the opposite weighted gap must absorb $p^q$ for $p\ne q$, or at least $q^{q-1}$ for $p=q$. Both exceed the allowed gaps. On the remaining pairs the linear and powered differences have equal valuations except at $q$, where lifting adds exactly one on both sides when the gaps are divisible by $q$. Cancelling the coefficient three gives matching valuations of $x$ and $y$. Only primes with $q\mid p-1$ can remain, and these are odd.
+
+- **Lean 4 Kernel Declarations:** `small_prime_coprime`, `coprime_prime_gap`, `coprime_gap_lift`, `prime_exp_gap_emultiplicity`, `prime_exp_gap_lift`, `exponential_gap_unit`, `exponential_gap_valuation`, `modEq_one_of_prime_factors`, `reduced_gap_prime`, `reduced_collision_gaps`
+- The function `verify_small_prime_gaps` checks repeated exponent factors, residue fields beyond the linear cutoff, and cancellation on normalized gaps up to 350. At $q=7$ it retains the distinct reduced values 1 and 29. These local conditions alone do not prove a collision exists.
 
 ---
 
@@ -362,7 +416,18 @@ $$
 
 The congruence holds because the powers of the even endpoints vanish modulo $2^q$. More generally, for odd $n$ any two odd pairs satisfying this congruence at exponent $n$ have determinant divisible by $2^n$. This follows by lifting the difference of the two $n$-th powers of the cross products. In a box of radius $B$ with $2B^2<2^n$, their determinant must vanish, so their rational ratios agree.
 
-The Python check `verify_dyadic_endpoints` tests every prime from 5 through 1000. Taking $s>0$ by simultaneous negation, only $(q,r,s)=(5,-1,5)$ and $(11,7,5)$ survive the congruence and the bounds $|r|,|s|\le q$. Neither satisfies the remaining conditions for any even $u,v$. Lean proves injectivity in these two exceptional boxes directly. The larger finite sweep is computational. The unbounded rational problem remains open.
+The Python check `verify_dyadic_endpoints` tests every prime from 5 through 1000. Taking $s>0$ by simultaneous negation, only $(q,r,s)=(5,-1,5)$ and $(11,7,5)$ survive the congruence and the bounds $|r|,|s|\le q$. Neither satisfies the remaining conditions for any even $u,v$. Lean proves injectivity in these two exceptional boxes directly. [Lean now proves injectivity](../ArithmeticJets/FueterBoxCertificates.lean) for **every prime from 5 through 1000** on the full signed box of radius $q$. The unbounded rational problem remains open.
+
+For each odd exponent from 13 through 999, the Lean kernel checks a triple $(k,U,V)$ of positive integers. The two odd numbers $U,V$ are coprime and satisfy
+
+$$
+k \le q,\qquad U>q,\qquad q(U+V)<2^k,\qquad 2^k \mid U^q-3V^q.
+$$
+
+At prime exponents, the odd endpoints above then give $2^k \mid rV-Us$. The strict size bound makes the determinant zero, so $U$ divides the nonzero integer $r$ despite $|r|\le q<U$. For example, $(k,U,V)=(10,31,37)$ works at $q=13$, with determinant bound $884<1024$. At seven the signed ratio $-9/5$ gives a direct contradiction, and the two earlier exceptional boxes cover five and eleven. Only the certificate checks extend to composite exponents in this interval.
+
+- **Lean 4 Kernel Declarations:** `short_odd_ratio_dvd`, `boxCert_sound`, `boxRows_sound`, `short_determinant_impossible`, `separates_box_of_cert`, `separates_box_seven`, `small_box_witness`, `separates_box_thousand`
+- The function `verify_box_certificates` regenerates all 494 rows independently and compares them with the Lean data.
 
 - **Lean 4 Kernel Declarations:** `odd_gap_endpoint`, `odd_collision_residue`, `odd_ratio_dvd`, `odd_ratio_eq`, `odd_small_gap`, `signed_endpoint_order`, `small_height_dyadic`, `eleven_endpoint_exclusion`, `separates_box_five`, `separates_box_eleven`
 
@@ -545,21 +610,38 @@ In [ZilberPinkReductions.lean](../ArithmeticJets/ZilberPinkReductions.lean), exa
 
 ## Sharp Mordell via disc heights
 
-[The Lean reduction](../ArithmeticJets/SharpMordell.lean) proves that the full
+[The strengthened reduction](../ArithmeticJets/SharpMordell/DiscBound.lean) proves that the full
 [Sharp Mordell statement](../ArithmeticJets/SharpMordell/Defs.lean) is equivalent
 to the conjunction of two groups of open inputs.
 
 - **Geometry** requires a finite cover by Weil families, splitting properties,
   finiteness of bad primes, a psi height for the four-pointed line and both
   directions of comparison between discs and Weil heights.
-- **Estimates** requires the diagonal disc inequality, the height, canonical
-  and divisor Ackermann bounds, and the point and pair inequalities over rings.
+- **Five groups of estimates** remain. These are the height, canonical and divisor
+  Ackermann bounds and the point and pair inequalities over rings.
 
 For a presentation of height $w$, the comparisons give a lower bound $w-a$
 for every admissible disc bound and a witness $w+b$. This proves the infimum
 is a greatest lower bound without requiring it to be attained. A finite cover
 makes differences of psi heights uniformly bounded for fixed genus and degree.
 A splitting witness recovers the degree whenever a height is presented.
+
+The diagonal disc bound follows from finiteness of the bad set and the height
+Ackermann bounds. For the polynomial part, a standard smooth chart is étale
+over the affine line. Its local rings are integrally closed because their maximal
+ideals are extended from principal ideals. Thus when a nonconstant monic $f$
+vanishes at a mark after evaluation at $u$, the parameter $u$ is regular there.
+The product of the minimal polynomials of its residues is divisible by $f$.
+Consequently $\deg f$ is at most the sum of the residue degrees, as required
+to apply the line estimate. The constant case has degree zero. The other part
+uses the pair estimate on precisely the bad primes.
+
+Normality also shows that if a positive power vanishes at a mark, so does the
+function itself. Hence the marked ideal in a Laurent expansion is radical and
+the polynomial cutting out the marks is squarefree. Over a perfect field this
+forces any list of roots in a linear factorization to have distinct entries.
+The rational examples check coprimality with the derivative for all eight
+subsets of marks of degrees one, two and three, including the empty subset.
 
 The diagonal disc bound then transfers to all psi heights. For a pointed family,
 the chosen finite set contains every bad prime. Multiplying by the degree over
@@ -568,7 +650,7 @@ gives the normalization in the pointed inequality. Computability of every fixed
 nested bound and its domination of the specified Ackermann term are unconditional.
 The proof keeps the original unweighted mass predicates.
 
-- **Lean 4 Kernel Declarations:** `SharpMordellConjecture.statement_iff`, `disc_sandwich`, `bounded_difference`, `pointed_of_disc`, `nested_computable`, `ack_le_nested`
+- **Lean 4 Kernel Declarations:** `statement_iff_without_disc`, `stalk_integrally_closed`, `marked_degree`, `marked_squarefree`, `marked_roots_injective`, `marked_ideal_radical`, `disc_of_heights`, `SharpMordellConjecture.statement_iff`, `disc_sandwich`, `bounded_difference`, `pointed_of_disc`, `nested_computable`, `ack_le_nested`
 - The verification suite checks the supplied definitions against a whitespace-normalized digest and tests the diagonal conversion using exact rationals.
 
 ---
@@ -893,6 +975,28 @@ Euler product to an entire function. This continuation remains open.
 For a Galois extension of number fields and a complex representation of its Galois group, [ArtinFactors.lean](../ArithmeticJets/ArtinFactors.lean) shows that an arithmetic Frobenius at a prime above any finite place stabilizes that prime, hence normalizes inertia and acts on the inertia-fixed subspace. The determinant of $1 - z\,\mathrm{Frob}$ on this subspace is a local Euler factor at every finite place, ramified places included. This proves the local existence clause of the Artin holomorphy statement.
 
 - **Lean 4 Kernel Declarations:** `map_inertiaInvariants`, `exists_eulerFactor`
+
+---
+
+## Quadratic polynomials on the full integer lattice
+
+For every rational polynomial $f(x,y)$ of total degree at most two, the [integer-lattice theorem](../ArithmeticJets/FueterIntegerQuadratics.lean) proves both of the following claims.
+
+- The image of $\mathbb{Z}^2$ under $f$ cannot equal the nonnegative integers.
+- Two distinct integer pairs have the same value of $f$. In particular, $f$ cannot give a bijection from $\mathbb{Z}^2$ to $\mathbb{Z}$.
+
+These are the degree-two restrictions of NotOntoNat and NoIntPairing in the Fueter–Pólya problem. Higher degrees remain open here. The domain includes negative coordinates, so the results are compatible with the Cantor pairings on the first quadrant.
+
+Clear denominators and write $Q=Ax^2+Bxy+Cy^2+Dx+Ey+F$. Opposite lattice points perpendicular to $(D,E)$ give the collision. For the image claim, suppose $Q$ is nonnegative everywhere. Unless it is constant, one can arrange $A>0$ by exchanging coordinates. Restricting to $(-Bt,2At)$ gives $AKt^2+Jt+F$ with $K=4AC-B^2$ and $J=2AE-BD$. Thus $K\ge0$ and $K=0$ forces $J=0$. In the positive case,
+
+$$
+4AKQ+J^2+K(D^2-4AF)=(Ky+J)^2+K(2Ax+By+D)^2.
+$$
+
+In the rank-one case $4AQ+D^2-4AF$ is a square. Either way, covering all nonnegative multiples of a positive integer would make a form $u^2+Tv^2$ with integral $T>0$ represent an entire progression $Ln+b$ of positive integral step. Choose a prime $p$ congruent to three modulo four dividing $4L^2T-1$. Then $p$ does not divide $L$, and $T$ is a nonzero square modulo $p$. Every represented multiple of $p$ must be divisible by $p^2$. Two progression terms at indices $n$ and $n+p$ can both be divisible by $p$, but their difference $Lp$ rules out divisibility of both by $p^2$.
+
+- **Lean 4 Kernel Declarations:** `anisotropic_prime`, `anisotropic_square_dvd`, `missing_norm_progression`, `nonneg_quad_coeff`, `positive_lead_misses`, `nonnegative_quadratic_misses`, `integer_quad_collision`, `integer_quadratic_form`, `integer_quad_not_onto_nat`, `integer_quad_no_pairing`
+- The function `verify_integer_quadratics` tests the prime construction, missing progression terms, both square identities and opposite-point collisions.
 
 ---
 
