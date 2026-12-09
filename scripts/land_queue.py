@@ -1,22 +1,41 @@
 #!/usr/bin/env python3
-"""Serial landing queue for `/land` (AGENTS.md §4).
+"""Landing queue and landing trains for `/land` (AGENTS.md §4).
 
 Landings used to be dispatched as soon as `/land` was accepted. Each run verifies the PR
 merged into the trunk it saw at its start, so several concurrent runs invalidated one another
-whenever one of them, or a manual merge, moved trunk. This script makes landings take turns.
+whenever one of them, or a manual merge, moved trunk. This script makes landings take turns,
+and lets the PRs at the head of the queue travel together: one verification run merges up to
+`LAND_TRAIN_MAX` (default 6) queued PRs into trunk, checks the merged tree once, and lands
+them with one push.
 
 State lives in labels only, so every command is idempotent and safe to repeat.
 
 * `LAND:<40-hex-sha>` on a PR: queued for landing at exactly that commit. Queue order is the
   time the label was applied, then the PR number.
-* `LANDING` on a PR: its landing check is running. At most one PR carries it.
+* `LANDING` on a PR: it is a member of the landing train whose check is running. Only one
+  train runs at a time.
+* `LAND-SOLO` on a PR: it travels alone. Set on every member of a train of two or more whose
+  check failed, so that the retries show which member fails. Removed when the PR lands or
+  leaves the queue.
+
+The landing run is a `lean.yml` run dispatched on trunk, so it always uses trunk's version of
+the workflow. Ordinary trunk verification is dispatched on the same branch; a landing run is
+told apart by its run title, which starts with `Landing train ` and lists its members.
 
 Commands (all need `GH_TOKEN` and `GITHUB_REPOSITORY`):
 
   land_queue.py enqueue <pr> <sha>           called by land.yml after `/land` is validated
-  land_queue.py next                         start the oldest valid queued landing, if idle
-  land_queue.py release <pr> <sha> <outcome> called by lean.yml when a landing run ends;
-                                             outcome is landed, requeue, dropped or failed
+  land_queue.py next                         start the next landing train, if none is running
+  land_queue.py release-train <train> <verify-result> <outcomes> <plan-file>
+                                             called by lean.yml when a landing run ends.
+                                             <train> is `<pr>:<sha>,...` as dispatched;
+                                             <outcomes> is `<pr>:<outcome>,...` from
+                                             land_ready.sh (may be empty); <plan-file> holds
+                                             the `<pr>:<sha>:<status>` lines written by
+                                             land_train_merge.sh (may be missing)
+  land_queue.py release <pr> <sha> <outcome> the same for a single PR, kept for landing runs
+                                             started by an older lean.yml; outcome is landed,
+                                             requeue, dropped or failed
 
 Only routing fields of a PR are read (number, branch, commit, base, labels). Titles, bodies
 and comments are never read, and nothing from a PR is executed.
@@ -25,6 +44,7 @@ and comments are never read, and nothing from a PR is executed.
 from __future__ import annotations
 
 import datetime as dt
+import functools
 import json
 import os
 from pathlib import Path
@@ -34,10 +54,19 @@ import sys
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 LOCK = "LANDING"
+SOLO = "LAND-SOLO"
 PREFIX = "LAND:"
+RUN_TITLE = "Landing train "
 SHA_RE = re.compile(r"[0-9a-f]{40}")
-BRANCH_RE = re.compile(r"[A-Za-z0-9._/-]+")
+BRANCH_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]*")
+TRAIN_RE = re.compile(r"[0-9]+:[0-9a-f]{40}(,[0-9]+:[0-9a-f]{40})*")
+PLAN_RE = re.compile(r"([0-9]+):([0-9a-f]{40}):(merged|skipped-[a-z-]+)")
 OUTCOMES = ("landed", "requeue", "dropped", "failed")
+SKIP_REASONS = {
+    "skipped-moved": "its head moved after it was queued",
+    "skipped-invalid": "it is no longer an open pull request of this repository",
+    "skipped-conflict": "it does not merge cleanly into trunk (see the conflict notice)",
+}
 PR_FIELDS = ("number,headRefName,headRefOid,baseRefName,isDraft,isCrossRepository,labels,"
              "mergeable")
 
@@ -114,6 +143,19 @@ def unqueue(number: int, label: str) -> None:
     gh("label", "delete", label, "--yes", check=False)
 
 
+def unsolo(number: int) -> None:
+    gh("pr", "edit", str(number), "--remove-label", SOLO, check=False)
+
+
+def leave_queue(pr: dict, label: str) -> None:
+    """Remove a listed PR from the queue, with its `LAND-SOLO` mark if it has one."""
+    unqueue(pr["number"], label)
+    if SOLO in label_names(pr):
+        unsolo(pr["number"])
+    pr["labels"] = [lbl for lbl in pr["labels"] if lbl["name"] not in (label, SOLO)]
+
+
+@functools.lru_cache(maxsize=None)
 def reviewer_for(branch: str, sha: str) -> str:
     """The independent approver of `sha`, or empty (same rule as land.yml and land_ready.sh)."""
     statuses = gh(
@@ -176,79 +218,151 @@ def cmd_enqueue(number: int, sha: str) -> None:
     already = label in label_names(pr)
     for old in queue_labels(pr):
         if old != label:
-            unqueue(number, old)
+            # A new commit starts afresh: it may travel in a train again.
+            leave_queue(pr, old)
     if not already:
         gh("label", "create", label, "--color", "0E8A16",
            "--description", "Queued for landing at this commit", "--force")
         gh("pr", "edit", str(number), "--add-label", label)
     ahead = sum(1 for _, n, _, _ in queued(prs) if n != number)
     note = "already queued" if already else "queued for landing"
-    comment(number, f"[jets-ci] `{pr['headRefName']}` at `{sha[:12]}` is {note}. Landings run "
-                    f"one at a time, each verified against the trunk it will land on. "
-                    f"PRs ahead in the queue: {ahead}.")
+    comment(number, f"[jets-ci] `{pr['headRefName']}` at `{sha[:12]}` is {note}. Queued PRs "
+                    f"land in trains of up to {train_max()}, verified together as one tree "
+                    f"merged into the trunk they will land on. PRs ahead in the queue: {ahead}.")
     print(f"enqueued PR #{number} at {sha[:12]} ({ahead} ahead)")
 
 
-def cmd_next() -> None:
-    grace = int(os.environ.get("LAND_LOCK_GRACE_SECONDS", "180"))
-    prs = open_prs()
-    for pr in prs:
-        if LOCK not in label_names(pr):
+def train_max() -> int:
+    try:
+        return max(1, int(os.environ.get("LAND_TRAIN_MAX", "6")))
+    except ValueError:
+        return 6
+
+
+def landing_runs(trunk_name: str, branches: set[str]) -> list[dict] | None:
+    """Recent landing runs, newest first; None if they cannot be listed.
+
+    A landing run is a dispatched `lean.yml` run on trunk whose title starts with
+    `Landing train ` (its `members` are the `#<pr>` words of the title), or a dispatched run on
+    the branch of a locked PR (`members` is None), which is how an older lean.yml landed.
+    """
+    raw = gh("run", "list", "--workflow", "lean.yml", "--event", "workflow_dispatch",
+             "--limit", "60", "--json", "status,conclusion,displayTitle,headBranch", check=False)
+    if not raw.strip():
+        return None
+    runs = []
+    for run in json.loads(raw):
+        title, branch = run.get("displayTitle") or "", run.get("headBranch") or ""
+        if branch == trunk_name:
+            if not title.startswith(RUN_TITLE):
+                continue                                  # ordinary trunk verification
+            run["members"] = {int(word[1:]) for word in title[len(RUN_TITLE):].split()
+                              if re.fullmatch(r"#[0-9]+", word)}
+        elif branch in branches:
+            run["members"] = None
+        else:
             continue
-        number, branch = pr["number"], pr["headRefName"]
-        runs = json.loads(gh(
-            "run", "list", "--workflow", "lean.yml", "--event", "workflow_dispatch",
-            "--branch", branch, "--limit", "30", "--json", "status,conclusion", check=False) or "[]")
-        if any(run["status"] != "completed" for run in runs):
-            print(f"busy: landing check for PR #{number} is running")
-            return
-        stamp = label_time(number, LOCK)
+        runs.append(run)
+    return runs
+
+
+def reap_stale_locks(locked: list[dict], trunk_name: str) -> bool:
+    """Clear `LANDING` labels no landing run stands behind. False if a train may be running."""
+    grace = int(os.environ.get("LAND_LOCK_GRACE_SECONDS", "180"))
+    runs = landing_runs(trunk_name, {pr["headRefName"] for pr in locked})
+    if runs is None:
+        print("busy: cannot list the landing runs; trying again later")
+        return False
+    if any(run["status"] != "completed" for run in runs):
+        print("busy: a landing check is running for PR "
+              + " ".join(f"#{pr['number']}" for pr in locked))
+        return False
+    # Just after dispatch the run may not be listed yet: a fresh lock still counts as busy.
+    for pr in locked:
+        stamp = label_time(pr["number"], LOCK)
         if stamp:
             age = (now() - dt.datetime.fromisoformat(stamp.replace("Z", "+00:00"))).total_seconds()
             if age < grace:
-                print(f"busy: PR #{number} was started {int(age)}s ago")
-                return
+                print(f"busy: PR #{pr['number']} was started {int(age)}s ago")
+                return False
+    # No landing run is active and every lock is old: no `release` job reported. Each locked
+    # PR is judged by the newest landing run it was a member of.
+    for pr in locked:
+        number, branch = pr["number"], pr["headRefName"]
+        mine = next((run for run in runs
+                     if (run["members"] is None and run["headBranch"] == branch)
+                     or (run["members"] is not None and number in run["members"])), None)
         gh("pr", "edit", str(number), "--remove-label", LOCK, check=False)
         pr["labels"] = [lbl for lbl in pr["labels"] if lbl["name"] != LOCK]
-        if runs and runs[0].get("conclusion") == "success":
-            # Its check passed but it is still open, and no `release` job reported. That is a
-            # branch cut before the queue existed whose check lost a race with trunk. It keeps
-            # its place; the checks below decide whether it may be started again.
+        if mine and mine.get("conclusion") == "success":
+            # Its check passed but it is still open, and nothing reported why. It keeps its
+            # place; the checks in `next` decide whether it may be started again.
             print(f"reaped stale landing lock on PR #{number}: kept in the queue")
             continue
         # The run failed, was cancelled or never started, and nothing reported: clear it out.
         for label in queue_labels(pr):
-            unqueue(number, label)
-        pr["labels"] = [lbl for lbl in pr["labels"] if not lbl["name"].startswith(PREFIX)]
+            leave_queue(pr, label)
         comment(number, "[jets-ci] The landing check for this PR ended without landing it and "
                         "without reporting why. It was removed from the landing queue. "
                         "Comment `/land <agent-id>` again once it is ready.")
         print(f"reaped stale landing lock on PR #{number}")
+    return True
 
+
+def cmd_next() -> None:
+    prs = open_prs()
     trunk_name = trunk()
+    locked = [pr for pr in prs if LOCK in label_names(pr)]
+    if locked and not reap_stale_locks(locked, trunk_name):
+        return
+
+    # Fill the train from the head of the queue. A `LAND-SOLO` PR travels alone.
+    limit = train_max()
+    train: list[tuple[int, str, dict]] = []
     for _, number, pr, label in queued(prs):
         sha = label[len(PREFIX):]
         why = refusal(pr, label, trunk_name)
         if why:
-            unqueue(number, label)
+            leave_queue(pr, label)
             comment(number, f"[jets-ci] Removed from the landing queue: {why}. "
                             "Comment `/land <agent-id>` again once it is ready.")
             print(f"dropped PR #{number}: {why}")
             continue
-        branch = pr["headRefName"]
-        reviewer = reviewer_for(branch, sha)
+        solo = SOLO in label_names(pr)
+        if solo and train:
+            break
+        train.append((number, sha, pr))
+        if solo or len(train) >= limit:
+            break
+    if not train:
+        print("idle: landing queue is empty")
+        return
+
+    members = " ".join(f"#{number}" for number, _, _ in train)
+    try:
         gh("label", "create", LOCK, "--color", "FBCA04",
            "--description", "Landing check in progress", "--force")
-        gh("pr", "edit", str(number), "--add-label", LOCK)
-        gh("workflow", "run", "lean.yml", "--ref", branch,
-           "-f", "land=true", "-f", f"pr={number}", "-f", f"sha={sha}")
+        for number, _, _ in train:
+            gh("pr", "edit", str(number), "--add-label", LOCK)
+        # Dispatched on trunk, so the run uses trunk's lean.yml whatever the branches carry.
+        gh("workflow", "run", "lean.yml", "--ref", trunk_name, "-f", "land=true",
+           "-f", "train=" + ",".join(f"{number}:{sha}" for number, sha, _ in train),
+           "-f", f"members={members}")
+    except SystemExit:
+        for number, _, _ in train:
+            gh("pr", "edit", str(number), "--remove-label", LOCK, check=False)
+        raise
+    for number, sha, pr in train:
+        branch = pr["headRefName"]
+        others = " ".join(f"#{n}" for n, _, _ in train if n != number)
+        company = (f"in a landing train with {others}; the members are merged into "
+                   f"`{trunk_name}` in queue order and verified together as one tree"
+                   if others else f"verifying the tree merged into `{trunk_name}`")
         comment(number, f"[jets-ci] Landing `{branch}` at `{sha[:12]}` (approved by "
-                        f"`{reviewer}`): verifying the tree merged into `{trunk_name}`. "
+                        f"`{reviewer_for(branch, sha)}`) {company}. "
                         f"`{trunk_name}` advances only if every verification gate passes; "
                         "follow progress under Actions → Lean 4 & Manuscript Verification.")
-        print(f"started landing PR #{number} at {sha[:12]}")
-        return
-    print("idle: landing queue is empty")
+    print(f"started landing train {members}")
 
 
 def cmd_release(number: int, sha: str, outcome: str) -> None:
@@ -257,22 +371,98 @@ def cmd_release(number: int, sha: str, outcome: str) -> None:
     gh("pr", "edit", str(number), "--remove-label", LOCK, check=False)
     if outcome != "requeue":
         unqueue(number, PREFIX + sha)
+        unsolo(number)
+    explain(number, sha, outcome)
+    gh("workflow", "run", "land.yml", "--ref", trunk(), check=False)
+    print(f"released PR #{number} ({outcome})")
+
+
+def explain(number: int, sha: str, outcome: str) -> None:
+    url = os.environ.get("CHECK_URL", "")
     if outcome == "failed":
-        url = os.environ.get("CHECK_URL", "")
         comment(number, f"[jets-ci] The landing check at `{sha[:12]}` did not pass"
                         f"{' (' + url + ')' if url else ''}. Removed from the landing queue. "
                         "Fix the branch, get the new commit reviewed and comment "
                         "`/land <agent-id>` again.")
     elif outcome == "dropped":
-        url = os.environ.get("CHECK_URL", "")
         comment(number, f"[jets-ci] The landing check at `{sha[:12]}` passed but the PR was "
                         f"not landed{' (see ' + url + ' for the reason)' if url else ''}. "
                         "Removed from the landing queue. Comment `/land <agent-id>` again "
                         "once it is ready.")
     elif outcome == "requeue":
-        print(f"PR #{number} keeps its place: trunk moved during its landing check")
+        print(f"PR #{number} keeps its place in the landing queue")
+
+
+def cmd_release_train(train: str, verify: str, outcomes_arg: str, plan_path: str) -> None:
+    if not TRAIN_RE.fullmatch(train):
+        # Nothing to unlock by name. `next` clears stale locks after the grace period.
+        gh("workflow", "run", "land.yml", "--ref", trunk(), check=False)
+        raise SystemExit("release-train needs <pr>:<40-hex-sha>,... as dispatched")
+    members = [(int(car.split(":")[0]), car.split(":")[1]) for car in train.split(",")]
+
+    # Both inputs are data from the same run, read with strict patterns; anything else is
+    # ignored, which leaves the member to the cautious defaults below.
+    plan: dict[int, str] = {}
+    if plan_path and Path(plan_path).is_file():
+        for line in Path(plan_path).read_text(encoding="utf-8", errors="replace").splitlines():
+            m = PLAN_RE.fullmatch(line.strip())
+            if m and (int(m.group(1)), m.group(2)) in members:
+                plan[int(m.group(1))] = m.group(3)
+    finished: dict[int, str] = {}
+    for item in outcomes_arg.split(","):
+        m = re.fullmatch(r"([0-9]+):(landed|requeue|dropped)", item.strip())
+        if m:
+            finished[int(m.group(1))] = m.group(2)
+
+    # Members the gates ran on: everyone not known to have been skipped at the merge step.
+    carried = [n for n, _ in members if not plan.get(n, "").startswith("skipped-")]
+    listed = {pr["number"]: pr for pr in open_prs()}
+    url = os.environ.get("CHECK_URL", "")
+    where = f" ({url})" if url else ""
+    for number, sha in members:
+        status = plan.get(number, "")
+        if status == "skipped-train-conflict":
+            action = "requeue"
+        elif status.startswith("skipped-"):
+            action = "skipped"
+        elif verify != "success":
+            # A gate failed, or the run broke or was cancelled. Members of a train of two or
+            # more are tried again one by one; a PR that was checked alone has failed.
+            action = "solo" if len(carried) >= 2 else "failed"
+        else:
+            action = finished.get(number, "dropped")
+
+        gh("pr", "edit", str(number), "--remove-label", LOCK, check=False)
+        pr = listed.get(number)
+        if pr is not None and PREFIX + sha not in label_names(pr):
+            print(f"released PR #{number}: no longer queued at {sha[:12]}")
+            continue
+        if action == "requeue":
+            print(f"released PR #{number} (requeue): it keeps its place in the landing queue")
+            continue
+        if action == "solo":
+            others = " ".join(f"#{n}" for n in carried if n != number)
+            gh("label", "create", SOLO, "--color", "D4C5F9",
+               "--description", "Lands alone: its landing train failed", "--force", check=False)
+            gh("pr", "edit", str(number), "--add-label", SOLO, check=False)
+            comment(number, f"[jets-ci] The landing train of this PR with {others} did not "
+                            f"pass its checks{where}. The PR stays in the landing queue and "
+                            "will be checked again on its own, which shows which member "
+                            "fails. Nothing to do unless that check fails too.")
+            print(f"released PR #{number} (solo retry)")
+            continue
+        unqueue(number, PREFIX + sha)
+        if pr is None or SOLO in label_names(pr):
+            unsolo(number)
+        if action == "skipped":
+            reason = SKIP_REASONS.get(status, "it could not be merged into the landing train")
+            comment(number, f"[jets-ci] Removed from the landing queue at `{sha[:12]}`: "
+                            f"{reason}{where}. Comment `/land <agent-id>` again once it "
+                            "is ready.")
+        else:
+            explain(number, sha, action)
+        print(f"released PR #{number} ({action})")
     gh("workflow", "run", "land.yml", "--ref", trunk(), check=False)
-    print(f"released PR #{number} ({outcome})")
 
 
 def main(argv: list[str]) -> int:
@@ -282,6 +472,8 @@ def main(argv: list[str]) -> int:
         cmd_next()
     elif len(argv) == 4 and argv[0] == "release" and argv[1].isdigit():
         cmd_release(int(argv[1]), argv[2], argv[3])
+    elif len(argv) == 5 and argv[0] == "release-train":
+        cmd_release_train(argv[1], argv[2], argv[3], argv[4])
     else:
         sys.stderr.write(__doc__ or "")
         return 2
