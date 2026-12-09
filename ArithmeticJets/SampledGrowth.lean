@@ -17,7 +17,7 @@ subsequence theorems of `docs/SampledGrowth.tex` (`README.md`, "Sampling arithme
 
 1. **Exact Mahler Moduli, Frobenius Binomial Periodicity, & Even-Level LCM Identity**:
    - `firstCongModulus`, `mahlerMod1`, & `evenJetModulus`: defines the first-congruence modulus
-     `∏_{p^a ≤ d} p`, the full-jet Mahler modulus `∏_{p ≤ d} p^((⌊log_p d⌋ + 1) - a)`, and the
+     `∏_{p^a ≤ d} p`, the full-jet Mahler modulus `∏_{p ≤ d} p^max(0, ⌊log_p d⌋ + 1 - a)`, and the
      even-level prime-power modulus `∏_{p ≤ d} p^(⌊(log_p d) / 2⌋)`.
    - `prime_dvd_choose_add_prime_pow_sub`, `firstCongModulus_dvd_iff`, &
      `prime_dvd_mahlerMod1_mul_choose_sub`: proves Frobenius binomial periodicity modulo `p` for
@@ -35,7 +35,8 @@ subsequence theorems of `docs/SampledGrowth.tex` (`README.md`, "Sampling arithme
      `∏_{1 ≤ j < t} (A_j / binom(t^8, j^2))^(2j + 1) = exp(S(t))` (`SampledGrowth.tex`, §2.5).
 3. **Constructive Sparse Subsequence Mahler Series & Continuum Non-Polynomial Family**:
    - `sparseJet`, `sparseJet_eq_stage_of_le`, `sparseJet_mod_prime_period`, &
-     `sparseJet_fwdDiff_at_gap`: for any `StrictMono X` and nonzero integer weights `c`, constructs
+     `sparseJet_fwdDiff_at_gap`: for `a ≥ 1`, any `StrictMono X` and nonzero integer weights `c`,
+     constructs
      the convergent Mahler series `∑_{r < x} c_r M_{X_r + 1} binom(x, X_r + 1)` with exact stage-`r`
      truncation on `{0, ..., X_r}`, global mod-`p` period `p^a` at every prime `p`, and exact
      `(X_r + 1)`-th forward difference `c_r * M_{X_r + 1} ≠ 0` at `0`.
@@ -64,7 +65,7 @@ lemma fwdDiff_apply {R : Type*} [AddCommGroup R] (f : ℕ → R) (x : ℕ) :
 def firstCongModulus (a d : ℕ) : ℕ :=
   ∏ p ∈ (Icc 1 d).filter (fun p ↦ p.Prime ∧ p ^ a ≤ d), p
 
-/-- Full-jet Mahler Newton modulus `∏_{p ≤ d prime} p^((⌊log_p d⌋ + 1) - a)`. -/
+/-- Full-jet Mahler Newton modulus `∏_{p ≤ d prime} p^max(0, ⌊log_p d⌋ + 1 - a)`. -/
 def mahlerMod1 (a d : ℕ) : ℕ :=
   ∏ p ∈ (Icc 1 d).filter Nat.Prime, p ^ ((Nat.log p d + 1) - a)
 
@@ -482,8 +483,11 @@ theorem zero_prefix_eq_min_iff {f : ℕ → ℤ} {n Y M : ℕ} (hM : 0 < M) (hnY
         exact Nat.mul_le_mul_left M (Nat.choose_le_choose n hxY)
       · exact zero_prefix_min_sup_norm hnY hpre hdeg hdvd hnz
 
-/-- Minimum zero-prefix supremum norm `A_j(Y) = M_{j^2} * binom(Y, j^2)` for even-level square
-degree `j^2` (`SampledGrowth.tex`, §2.5). -/
+/-- Closed-form value `A_j(Y) = M_{j^2} * binom(Y, j^2)` for even-level square degree `j^2`.
+It is the minimum zero-prefix supremum norm in the degree-restricted model (maps of
+interpolation degree at most `j^2`, see `zero_prefix_min_sup_norm`). Minimality over all
+even-level jets needs the jet congruences and the growth hypothesis of
+`SampledGrowth.tex`, §2.5; the degree bound cannot simply be dropped. -/
 def evenSquareMinNorm (j Y : ℕ) : ℕ :=
   evenJetModulus (j ^ 2) * Y.choose (j ^ 2)
 

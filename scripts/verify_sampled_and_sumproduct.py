@@ -164,7 +164,7 @@ def verify_sampled_growth() -> None:
             expected = bits[r] * mahler_mod1(a, deg)
             assert diff0 == expected and diff0 != 0
     assert len(seen_tables) == 2 ** len(X)
-    print("  sparseJet stage truncation, mod-p^2 periodicity, gap Δ^(X_r+1), & 16-sign injectivity: OK")
+    print("  sparseJet stage truncation, period p^2 modulo p, gap Δ^(X_r+1), & 16-sign injectivity: OK")
 
 
 def verify_erdos_szemeredi_and_dedekind() -> None:
