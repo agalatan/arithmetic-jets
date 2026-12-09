@@ -194,7 +194,7 @@ If $n=mk$ is odd, first raise both coordinates to the power $k$, then apply the 
 ## Artin products over finite primes
 
 For any finite-dimensional complex representation and any choice of its local Artin
-factors, the reciprocal Euler product converges to a nonzero value when $\Re(s)>1$.
+factors, the reciprocal Euler product is holomorphic and nonzero when $\Re(s)>1$.
 This includes ramified primes and the case where inertia has no fixed vectors.
 Entire continuation for the nontrivial irreducible representations remains open.
 
@@ -203,10 +203,14 @@ so a determinant in dimension at most $d$ satisfies
 $|\det(1-zA)-1|\le (2^d-1)|z|$ for $|z|<1$.
 The nonzero Dedekind zeta residue gives summability of the ideal weights in this
 half-plane. Restricting to primes and taking $z=(N\mathfrak p)^{-s}$ proves
-absolute convergence. The nonvanishing of each determinant permits inversion.
+absolute convergence. For any $a>1$, the same argument gives the common
+summable bound $(2^d-1)(N\mathfrak p)^{-a}$ on $\Re(s)>a$.
+The forward products of entire local factors therefore converge locally uniformly.
+Their nonzero limit has a holomorphic reciprocal. Taking $a$ between one and the
+real part of each point covers the full half-plane.
 
-- **Lean 4 Kernel Declarations:** `det_estimate_of_pow_eq_one`, `summable_prime_norm`, `summable_factor_sub_one`, `hasProd_artin`, `artin_hasProd_iff`
-- The [Lean proof](../ArithmeticJets/ArtinProduct.lean) treats every representation. The [CI replay](../scripts/verify_achievements.py) checks permutation actions by exact rational arithmetic.
+- **Lean 4 Kernel Declarations:** `det_estimate_of_pow_eq_one`, `summable_prime_norm`, `summable_factor_sub_one`, `hasProd_artin`, `artin_hasProd_iff`, `factor_bound_on_halfPlane`, `differentiableOn_artinProduct`, `artin_condition_iff`
+- The [convergence proof](../ArithmeticJets/ArtinProduct.lean) and [holomorphy proof](../ArithmeticJets/ArtinHolomorphic.lean) treat every representation. The [CI replay](../scripts/verify_achievements.py) checks permutation actions by exact rational arithmetic.
 
 ---
 
