@@ -156,8 +156,9 @@ class Harness:
     def labels(self, number: int) -> list[str]:
         return self.read()["prs"][str(number)]["labels"]
 
-    def finish_run(self, branch: str) -> None:
-        self.edit(lambda d: [r.update(status="completed") for r in d["runs"].get(branch, [])])
+    def finish_run(self, branch: str, conclusion: str = "failure") -> None:
+        self.edit(lambda d: [r.update(status="completed", conclusion=conclusion)
+                             for r in d["runs"].get(branch, []) if r["status"] != "completed"])
 
 
 def test_fifo_lock_release_and_requeue(tmp: Path) -> None:
@@ -209,13 +210,16 @@ def test_refusals_drop_from_queue(tmp: Path) -> None:
     h.add_pr(24, "codex-aaaa/held", sha("4"), "gemini-cc8d")
     h.add_pr(25, "codex-aaaa/stacked", sha("5"), "gemini-cc8d", baseRefName="codex-aaaa/held")
     h.add_pr(26, "codex-aaaa/blocked", sha("6"), "gemini-cc8d")
-    h.add_pr(27, "codex-aaaa/good", sha("7"), "claude-64ee")
-    for n, c in ((21, "1"), (22, "2"), (23, "3"), (24, "4"), (25, "5"), (26, "6"), (27, "7")):
+    h.add_pr(27, "codex-aaaa/good", sha("7"), "claude-64ee", mergeable="MERGEABLE")
+    h.add_pr(28, "codex-aaaa/conflict", sha("8"), "gemini-cc8d")
+    for n, c in ((21, "1"), (22, "2"), (23, "3"), (24, "4"), (25, "5"), (26, "6"), (28, "8"),
+                 (27, "7")):
         h.run("enqueue", str(n), sha(c))
 
     def spoil(d: dict) -> None:
         d["prs"]["21"]["headRefOid"] = sha("9")                     # pushed after /land
         d["prs"]["24"]["labels"].append("HOLD:gemini-cc8d")
+        d["prs"]["28"]["mergeable"] = "CONFLICTING"           # trunk moved after /land
         d["statuses"][sha("6")].insert(0, {"context": "Independent review", "state": "failure",
                                            "description": "[claude-64ee] block: wrong"})
     h.edit(spoil)
@@ -223,12 +227,13 @@ def test_refusals_drop_from_queue(tmp: Path) -> None:
     assert "started landing PR #27" in h.run("next")
     assert h.lean_dispatches() == ["pr=27"]
     dropped = {n: body for n, body in h.read()["comments"] if "Removed from the landing" in body}
-    assert sorted(dropped) == [21, 22, 23, 24, 25, 26], sorted(dropped)
+    assert sorted(dropped) == [21, 22, 23, 24, 25, 26, 28], sorted(dropped)
+    assert "conflicts with" in dropped[28]
     assert "head moved" in dropped[21]
     assert "Independent review" in dropped[22] and "Independent review" in dropped[23]
     assert "HOLD:gemini-cc8d" in dropped[24]
     assert "not trunk" in dropped[25]
-    for n in (21, 22, 23, 25, 26):
+    for n in (21, 22, 23, 25, 26, 28):
         assert h.labels(n) == [], (n, h.labels(n))
     assert h.labels(24) == ["HOLD:gemini-cc8d"]
 
@@ -267,9 +272,30 @@ def test_stale_lock_is_reaped(tmp: Path) -> None:
     assert any(n == 41 and "ended without landing" in body for n, body in h.read()["comments"])
 
 
+def test_stale_lock_after_green_check_keeps_place(tmp: Path) -> None:
+    h = Harness(tmp)
+    h.add_pr(51, "codex-aaaa/old-branch", sha("a"), "gemini-cc8d")
+    h.add_pr(52, "codex-aaaa/waiting", sha("b"), "gemini-cc8d")
+    h.run("enqueue", "51", sha("a"))
+    h.run("enqueue", "52", sha("b"))
+    assert "started landing PR #51" in h.run("next")
+    # A branch without the release job: its check passed, trunk had moved, nothing reported.
+    h.finish_run("codex-aaaa/old-branch", "success")
+    out = h.run("next", now="2026-01-01T00:10:00Z")
+    assert "kept in the queue" in out and "started landing PR #51" in out, out
+    assert h.labels(51) == ["LAND:" + sha("a"), "LANDING"]
+    assert h.lean_dispatches() == ["pr=51", "pr=51"]
+    # If it has since become unlandable, the usual checks drop it and the queue moves on.
+    h.finish_run("codex-aaaa/old-branch", "success")
+    h.edit(lambda d: d["prs"]["51"]["labels"].append("WIP"))
+    out = h.run("next", now="2026-01-01T00:20:00Z")
+    assert "dropped PR #51" in out and "started landing PR #52" in out, out
+
+
 def main() -> int:
     tests = (test_fifo_lock_release_and_requeue, test_refusals_drop_from_queue,
-             test_enqueue_supersedes_and_validates, test_stale_lock_is_reaped)
+             test_enqueue_supersedes_and_validates, test_stale_lock_is_reaped,
+             test_stale_lock_after_green_check_keeps_place)
     for test in tests:
         with tempfile.TemporaryDirectory(prefix="aj_land_queue_") as tmp:
             test(Path(tmp))

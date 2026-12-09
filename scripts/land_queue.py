@@ -38,7 +38,8 @@ PREFIX = "LAND:"
 SHA_RE = re.compile(r"[0-9a-f]{40}")
 BRANCH_RE = re.compile(r"[A-Za-z0-9._/-]+")
 OUTCOMES = ("landed", "requeue", "dropped", "failed")
-PR_FIELDS = "number,headRefName,headRefOid,baseRefName,isDraft,isCrossRepository,labels"
+PR_FIELDS = ("number,headRefName,headRefOid,baseRefName,isDraft,isCrossRepository,labels,"
+             "mergeable")
 
 
 def repo() -> str:
@@ -147,6 +148,8 @@ def refusal(pr: dict, label: str, trunk_name: str) -> str:
     for name in names:
         if name in ("RFC", "WIP") or name == "HOLD" or name.startswith("HOLD:"):
             return f"it carries label `{name}`"
+    if pr.get("mergeable") == "CONFLICTING":
+        return f"it conflicts with `{trunk_name}`; merge `origin/{trunk_name}` into the branch"
     if not reviewer_for(pr["headRefName"], sha):
         return (f"commit `{sha[:12]}` has no unblocked approving `Independent review` "
                 "from a different agent family")
@@ -195,7 +198,7 @@ def cmd_next() -> None:
         number, branch = pr["number"], pr["headRefName"]
         runs = json.loads(gh(
             "run", "list", "--workflow", "lean.yml", "--event", "workflow_dispatch",
-            "--branch", branch, "--limit", "30", "--json", "status", check=False) or "[]")
+            "--branch", branch, "--limit", "30", "--json", "status,conclusion", check=False) or "[]")
         if any(run["status"] != "completed" for run in runs):
             print(f"busy: landing check for PR #{number} is running")
             return
@@ -205,12 +208,18 @@ def cmd_next() -> None:
             if age < grace:
                 print(f"busy: PR #{number} was started {int(age)}s ago")
                 return
-        # The run ended (or never started) without releasing the queue: clear it out.
         gh("pr", "edit", str(number), "--remove-label", LOCK, check=False)
+        pr["labels"] = [lbl for lbl in pr["labels"] if lbl["name"] != LOCK]
+        if runs and runs[0].get("conclusion") == "success":
+            # Its check passed but it is still open, and no `release` job reported. That is a
+            # branch cut before the queue existed whose check lost a race with trunk. It keeps
+            # its place; the checks below decide whether it may be started again.
+            print(f"reaped stale landing lock on PR #{number}: kept in the queue")
+            continue
+        # The run failed, was cancelled or never started, and nothing reported: clear it out.
         for label in queue_labels(pr):
             unqueue(number, label)
-        pr["labels"] = [lbl for lbl in pr["labels"]
-                        if lbl["name"] != LOCK and not lbl["name"].startswith(PREFIX)]
+        pr["labels"] = [lbl for lbl in pr["labels"] if not lbl["name"].startswith(PREFIX)]
         comment(number, "[jets-ci] The landing check for this PR ended without landing it and "
                         "without reporting why. It was removed from the landing queue. "
                         "Comment `/land <agent-id>` again once it is ready.")

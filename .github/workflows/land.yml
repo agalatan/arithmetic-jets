@@ -20,6 +20,12 @@ on:
   issue_comment:
     types: [created]
   workflow_dispatch:
+  # Every landing run that ends, whatever version of lean.yml its branch carries. A branch cut
+  # before the queue existed has no `release` job, so without this the queue would sit idle
+  # until the timer after each such landing.
+  workflow_run:
+    workflows: ["Lean 4 & Manuscript Verification"]
+    types: [completed]
   schedule:
     - cron: '*/10 * * * *'
 
@@ -117,8 +123,14 @@ jobs:
     name: Start the next queued landing
     needs: [land]
     # Runs after an accepted /land, after a landing run ends, and on the timer. Not after
-    # unrelated comments (the land job is skipped) or refused requests (it fails).
-    if: ${{ always() && (github.event_name != 'issue_comment' || needs.land.result == 'success') }}
+    # unrelated comments (the land job is skipped), refused requests (it fails), or ordinary
+    # push and pull-request verification runs.
+    if: >-
+      ${{ always() && (
+        (github.event_name == 'issue_comment' && needs.land.result == 'success') ||
+        (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'workflow_dispatch') ||
+        (github.event_name != 'issue_comment' && github.event_name != 'workflow_run')
+      ) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     # One dispatcher at a time. A newer pending run may replace an older pending one; that is
