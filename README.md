@@ -77,11 +77,11 @@ Run `node scripts/triangles.js` to check all 646,422 maximal minors in odd dimen
 
 Lean reduces the seven Skolem assertions to the explicit zero-periodicity and sign estimates. The proof constructs a finite zero-set description and implements the search in both coefficient conventions. [Proof and remaining estimates](docs/ACHIEVEMENTS.md#effective-skolem-algorithms) · [Lean](ArithmeticJets/SkolemProblem.lean)
 
-For simple recurrences with distinct integer roots, Lean gives a [finite sign and zero test](docs/ACHIEVEMENTS.md#a-square-root-height-bound-for-integral-characteristic-roots) through index $O(k\sqrt H\log(1+kH))$ for positive order $k$ and height bound $H$.
+For simple integer recurrences of any order with nonzero constant coefficient and **all roots real**, Lean proves [explicit sign stabilization and zero periodicity](docs/ACHIEVEMENTS.md#effective-signs-and-zeros-for-all-simple-real-spectra). [One executable scan](ArithmeticJets/SpectrumList.lean) decides global and ultimate nonnegativity and the existence of a zero on these inputs. For integral roots the [sharper cutoff](docs/ACHIEVEMENTS.md#a-square-root-height-bound-for-integral-characteristic-roots) is $O(k\sqrt H\log(1+kH))$ for positive order $k$ and height bound $H$.
 
 ## Dedekind zeta
 
-Lean proves the number-field Euler product and nonvanishing for $\Re(s)>1$. Both [Dedekind quotients](docs/ACHIEVEMENTS.md#dedekind-zeta-and-its-quotients) are holomorphic there. Their entire continuation remains open.
+Lean proves the number-field Euler product and nonvanishing for $\Re(s)>1$. Both [Dedekind quotients](docs/ACHIEVEMENTS.md#dedekind-zeta-and-its-quotients) are holomorphic there. Their entire continuation remains open. Any entire extension of $(s-1)\zeta_K(s)$ is [nonzero on $\Re(s)=1$](docs/ACHIEVEMENTS.md#no-zeros-on-the-right-boundary-of-the-critical-strip), so the ERH zero test reduces to the open critical strip.
 
 ## Sampling arithmetic jets
 
