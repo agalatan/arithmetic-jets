@@ -15,7 +15,7 @@ public import ArithmeticJets.FueterCollisions
 public import ArithmeticJets.OrderTwoPositivity
 public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.SimultaneousMinima
-public import ArithmeticJets.ArtinFactors
+public import ArithmeticJets.ArtinProduct
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import ArithmeticJets.RationalAbc

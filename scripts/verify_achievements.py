@@ -697,6 +697,19 @@ def verify_achievement_8_cauchy_mirimanoff_and_cubic() -> None:
     print("[8/10] Cauchy-Mirimanoff exact flag equality, Cartan slack >= 2N, & rational cubic verified")
 
 
+def verify_artin_factors() -> None:
+    """A permutation cycle of length m contributes 1 - z**m to the determinant."""
+    for cycles in ((), (1,), (2,), (1, 1, 1), (2, 3), (1, 3, 5)):
+        dimension = sum(cycles)
+        for q in (2, 3, 4, 5, 7, 9, 11, 13):
+            for sign in (-1, 1):
+                z = Fraction(sign, q**2)
+                det = math.prod(1 - z**m for m in cycles)
+                if det == 0 or abs(det - 1) > (2**dimension - 1) * abs(z):
+                    raise AssertionError((cycles, z, det))
+    print("Artin determinant bounds verified on permutation cycles.")
+
+
 def verify_kummer_ratios() -> None:
     # Nonzero elements of F9 are powers of a generator of order 8.
     # F3* has exponents 0 and 4. Frobenius sends exponent i to 3i.
@@ -846,9 +859,10 @@ def main() -> int:
     verify_achievement_6_lcm_erh_and_decoder()
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
-    verify_skolem()
+    verify_artin_factors()
     verify_kummer_ratios()
     verify_field_count_reductions()
+    verify_skolem()
     verify_skolem_algorithms()
     verify_docs_lean_declarations()
     verify_issue2_simultaneous_minima()
