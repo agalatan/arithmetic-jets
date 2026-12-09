@@ -98,6 +98,16 @@ Consequently, a lower bound $a$ on every positive index implies $\mathrm{rad}(D)
 
 ---
 
+## Fields whose normal closures have 2-power degree
+
+For $d,m>0$, the number of degree $d$ fields in $\overline{\mathbb Q}$ ramified only at prime divisors of $m$ and whose normal closures have 2-power degree is at most $(d!)^{1+\omega(m)}$. Here $\omega(m)$ counts distinct prime divisors. This proves the original prescribed-ramification bound for this family in every degree, including non-Galois fields. The hypothesis on the normal closure is stronger than asking that $d$ be a power of two.
+
+[TwoFieldCount.lean](../ArithmeticJets/TwoFieldCount.lean) embeds the finite family in a single Galois 2-extension with the same restriction on ramification. The equivalence `subfieldsEquivIndex` gives `finite_subfields_le` and `ncard_subfields_eq_index`, counting conjugate subfields separately. Discriminant divisibility and the quadratic bound give `ncard_quadratic_le_of_support`. The resulting limit on the number of index-two subgroups gives `two_group_field_count` via the subgroup bound.
+
+For each prime $p \ge (d!)^{2(g+1)}$, the factor $d!$ is at most $p^{1/(2(g+1))}$. The lemmas `factorial_small_prime_cost` and `factorial_pow_le_five` absorb the other factors into the original fivefold tower. The theorem `unramified_two_group` concludes the estimate. The [verification suite](../scripts/verify_achievements.py) counts intermediate fields in multiquadratic examples and checks the prime split with integer powers.
+
+---
+
 ## Counting quadratic fields by ramification
 
 For $m\ge 1$, at most $2\cdot 2^{\omega(m)}$ quadratic subfields of $\overline{\mathbb Q}$ ramify only at primes dividing $m$, where $\omega(m)$ counts distinct prime factors. The [Lean proof](../ArithmeticJets/QuadraticCounting.lean) works with the actual subfields inside the fixed algebraic closure.
@@ -641,31 +651,79 @@ To search, maximize $A$ subject to the integer knot constraints and the reciproc
 - **Lean 4 Kernel Declarations:** `smoothed_lcm_target`, `smoothed_lcm_lower`, `sqrt_margin`, `weighted_log_lcm_cubic`, `weighted_log_lcm_lower`, `sum_log_by_multiples`, `weighted_log_uniform`, `shape_sum_error`, `trapezoid_sum`, `trapezoid_cell`, `kernel_dilated`, `kernel_endpoint`, `prefix_verified`, `checkRamps_sound`, `step_overshoot`, `weight_moments`, `log_margin`, `ramp_scale`, `ramp_tail`, `ramp_error`
 - Run `python3 scripts/verify_smoothed_lcm.py` or the [achievement suite](../scripts/verify_achievements.py).
 
-### Why one fixed kernel cannot finish the argument
+### Möbius rigidity and the number of weights
 
-The following additional obstruction is a written proof. Write $H(y)=y^2-1-y^2G(y)/Q\ge0$. Then
-
-$$
-\frac23-A=\int_1^\infty H(y)y^{-4}\,dy
-=\sum_{n\ge2}\frac{4H(n)}{(n^2-1)(4n^2-1)}.
-$$
-
-Indeed $K(v)=2v/3+O(1)$ by monotone rectangles. Integrate first to a common cutoff $R\ge D$.
-After substituting $v=y/d$, the integral from 1 to $R$ of each $K(y/d)y^{-2}$ equals
-$`d^{-1}((2/3)\log(R/d)+C+O(d/R))`$ with the same $C$.
-The zero reciprocal moment cancels the divergent part and $C$.
-For the series, interpolate $H$ linearly in $y^2$ on each unit interval.
-The function supported on $[n-1,n+1]$ with knot values $0,1,0$ has integral against $y^{-4}$ equal to the displayed coefficient, by integrating its two affine pieces. All terms are nonnegative and $H(1)=0$.
-
-In fact let $b=a_1/Q\le1$. For any prime $p>\max(D,2)$ the slope in $y^2$ drops by $b$ at $p$.
-Since both adjacent knot values are nonnegative,
-$`b\le H(p)(1/(2p-1)+1/(2p+1))`$.
-The knot at two contributes $4(1-b)/15$ since $H(2)=3(1-b)$.
-Using $`\sum_{n\ge3}1/(n(n^2-1))=1/12`$ now gives
+[Lean proves](../ArithmeticJets/KernelRigidity.lean) a quantitative obstruction for [#160](https://github.com/agalatan/arithmetic-jets/issues/160). In this subsection divide the coefficients by $Q$, so that $Q=1$. Extend $a$ by zero outside a nonempty finite set $s$ of positive integers and put $K=|s|$. The two hypotheses are $\sum_d a_d/d=0$ and the integer inequalities
 
 $$
-\frac23-A\ge\sum_{p>\max(D,2),\ p\ \mathrm{prime}}\frac{1}{p(p^2-1)}>0.
+H(n)=n^2-1-\sum_d a_d\sum_{1\le j\le n/d}(n^2-d^2j^2)\ge0
+\qquad(n\ge1).
 $$
+
+Write $\delta=2/3-A$ for the deficit in the cubic coefficient and $\mu$ for the ordinary Möbius function. For **every** positive integer $N$,
+
+$$
+\sum_{n=1}^N\frac{|a_n-\mu(n)|}{n^3}\le\frac{105}{16}\delta,
+\qquad
+\delta\ge\frac{8}{2835K^2}.
+$$
+
+In particular, for a sequence whose cubic coefficients approach $2/3$, every fixed coefficient $a_n$ must converge to $\mu(n)$. The second bound holds even if the indices are arbitrarily large. If $B\ge0$ and $At^3-Bt^2$ itself strictly exceeds the target at $t>0$, then
+
+$$
+t<\left(\frac{2835}{8} K^2\right)^2.
+$$
+
+This restricts the signed-kernel method with this comparison. It gives no upper bound on the heights where the LCM inequality is true.
+
+**Positive series.** Set $e_0=e_1=0$ and $`e_n=4H(n)/((n^2-1)(4n^2-1))`$ for $n\ge2$.
+The [exact series](../ArithmeticJets/KernelDeficit.lean) is $\delta=\sum_{n\ge2}e_n$.
+For the discrete proof, assign the values at $n,n+1$ on each cell the two positive weights
+
+$$
+\frac{3n+1}{3n^3(n+1)(2n+1)},\qquad
+\frac{3n+2}{3n(n+1)^3(2n+1)}.
+$$
+
+The [interior coefficients](../ArithmeticJets/KernelMass.lean) add up to the factor multiplying $H(n)$ above. Summed from 1 to an endpoint $R$ over the cells with $n<R$, the mass of a single ramp $`\max(0,n^2-k^2)`$ with $1\le k\le R$ telescopes to $`2/(3k)-1/R+k^2/(3R^3)`$.
+For $R=dm$ the ramps at multiples of $d$ therefore have total mass
+
+$$
+\frac1d\left(\frac23\sum_{j=1}^m\frac1j-\frac89+\frac1{6m}+\frac1{18m^2}\right).
+$$
+
+Pass to [common multiples](../ArithmeticJets/KernelLimit.lean) of all the indices. The reciprocal moment cancels the shared logarithm, Euler constant and constant term. Positivity identifies the limit with the full sum, including the correct endpoint weight.
+
+**Divisor variation.** Let $`b_n=\sum_{d\mid n}a_d-\mathbf{1}_{n=1}`$. The [slope drop](../ArithmeticJets/KernelSlope.lean) of $H$ in the squared variable is $b_n$. Clearing the three adjacent denominators gives the [local identity](../ArithmeticJets/KernelVariation.lean)
+
+$$
+\frac{b_n}{n^3}=
+\frac{n^2-1}{n^2}e_n-
+\frac{(n-2)(2n-3)}{4n^2}e_{n-1}-
+\frac{(n+2)(2n+3)}{4n^2}e_{n+1}.
+$$
+
+The three absolute multipliers are at most $1,1/2,15/4$ respectively. Summing costs at most $21\delta/4$. By [Möbius inversion](../ArithmeticJets/KernelConvolution.lean), $`|a_n-\mu(n)|\le\sum_{d\mid n}|b_d|`$. Summing over multiples costs at most another factor $5/4$, since $`1/k^3\le(1/(k-1)-1/k)/4`$ for $k\ge2$.
+
+**Cardinality.** At least half the integers up to $3K$ are [squarefree](../ArithmeticJets/KernelSquarefree.lean). Multiples of four cost at most a quarter, and the sum over odd squares costs at most another quarter by $`1/(2k+1)^2\le1/(4k)-1/(4(k+1))`$ for $k\ge1$. Thus at least $K/2$ squarefree indices are missing. Each contributes at least $1/(3K)^3$ to the distance, proving the stated deficit.
+
+**Prime weights.** When $1\in s$, a complementary estimate for every finite set $P$ of odd primes is
+
+$$
+\sum_{p\in P}\frac{\max(0,1+a_p)}{p(p^2-1)}\le\delta.
+$$
+
+The slope drop at $p$ is $a_1+a_p$. Nonnegative neighboring values bound its positive part using $e_p$, while $e_2=4(1-a_1)/15$ covers the total correction at one. This includes the prime tail beyond the largest index. Even within the support, the [Chebyshev block estimate](../ArithmeticJets/KernelBlock.lean) gives, for every integer $M\ge256$,
+
+$$
+\frac{M}{\log(8M)}
+\le (8M)^3\delta+
+\sum_{M<p\le8M,\ p\ \mathrm{prime}}\min(1,\max(0,-a_p)).
+$$
+
+- **Lean 4 Kernel Declarations:** `deficit_series`, `mass_gap_limit`, `mass_rampSum_mul`, `hasSum_knots`, `slope_gap_jump`, `variation_eq`, `local_variation`, `divisor_variation`, `inversion_bound`, `sum_divisor_bound`, `moebius_rigidity`, `squarefree_count`, `missing_squarefree`, `cardinal_deficit`, `cardinal_height`, `prime_budget`, `prime_tail_deficit`, `count_block`, `block_budget`
+- [Exact replay](../scripts/verify_kernel_deficit.py) checks the finite mass formula, boundary correction, three-knot identity, inverse-cube sums and prime bounds using the certificates of #137 and extra signed examples. Run `python3 scripts/verify_kernel_deficit.py` or the achievement suite.
+
 
 The open step is to construct a family whose deficit and quadratic loss work together.
 For example, on every large block $T\le t\le4T$, it would suffice to find $D\le T$ with
@@ -793,6 +851,19 @@ real part of each point covers the full half-plane.
 - **Lean 4 Kernel Declarations:** `det_estimate_of_pow_eq_one`, `summable_prime_norm`, `summable_factor_sub_one`, `hasProd_artin`, `artin_hasProd_iff`, `factor_bound_on_halfPlane`, `differentiableOn_artinProduct`, `artin_condition_iff`
 - The [convergence proof](../ArithmeticJets/ArtinProduct.lean) and [holomorphy proof](../ArithmeticJets/ArtinHolomorphic.lean) treat every representation. The [CI replay](../scripts/verify_achievements.py) checks permutation actions by exact rational arithmetic.
 
+### Independence of the local factors
+
+At every finite prime the [local determinant](../ArithmeticJets/ArtinUnique.lean)
+is unique, including at ramified primes. A Galois element carrying one prime
+above the base prime to another transports their inertia-fixed spaces. After
+this transport, the two Frobenius lifts differ by inertia. Their restricted
+operators are conjugate, so their determinants agree for all complex arguments.
+For a fixed representation, it therefore suffices to continue any one chosen
+Euler product to an entire function. This continuation remains open.
+
+- **Lean 4 Kernel Declarations:** `transport_invariants`, `IsEulerFactor.unique`, `existsUnique_eulerFactor`, `artin_condition_iff_one`
+- The [CI replay](../scripts/verify_achievements.py) checks transport of the two orbit sums for double-transposition inertia in the permutation representation of $S_4$, including lifts interchanging the orbits.
+
 ---
 
 
@@ -836,6 +907,19 @@ In the first two cases, primitivity prevents the other pair from sharing a facto
 
 ---
 
+## Weighted degrees on the full integer lattice
+
+Let $f$ be a polynomial over the rationals that is nonnegative on every integer input. Assign each variable a nonnegative integer weight $w_i$. The [weighted-degree theorem](../ArithmeticJets/FueterWeightedDegrees.lean) says that the maximum of $\sum_i w_i m_i$ over exponent vectors $m$ in the support is even, with degree zero for the zero polynomial. The sum of the terms attaining that maximum is itself nonnegative on every integer input. If a single monomial attains the maximum, its coefficient is positive and each of its exponents is even.
+
+To see this, substitute $x_i t^{w_i}$ and group the terms of largest degree in $t$. Their coefficient is the highest weighted part evaluated at $x$. A negative coefficient would dominate the lower terms at a sufficiently large positive integer $t$. The integral grid detects every nonzero polynomial, so some direction gives a nonzero leading coefficient. Replacing $t$ by $-t$ then forces even degree. For a unique leading monomial, changing one coordinate sign at a time gives parity in that coordinate. The proof allows zero weights and ties at the maximum.
+
+In particular, a binary polynomial whose image on $\mathbb{Z}^2$ is exactly $\mathbb{N}$ must have even total degree and even degree in each variable. Other weights give stronger tests. For example $x^6+x^5y^2+y^8$ passes those three tests, but weights $(3,2)$ give degree $19$. An odd weighted degree forces values above and below every rational bound. These conditions leave the general natural-number range question open.
+
+- **Lean 4 Kernel Declarations:** `leading_sum_nonneg`, `weighted_ray_eval`, `weighted_part_eval`, `weighted_top_nonzero`, `weighted_top_nonneg`, `lattice_weighted_even`, `weighted_degree_of_support`, `odd_weighted_unbounded`, `natural_range_degrees`, `exposed_coeff_even`
+- The function `verify_weighted_degrees` checks the substitution and leading terms on signed inputs, including ties, zero weights and the degree-19 example.
+
+---
+
 ## Degree on every rational line
 
 If a polynomial $F$ is injective on $\mathbb{Q}^2$, its restriction $F(a+ut,b+vt)$ has degree at least three for every rational direction $(u,v)\ne(0,0)$ and every rational base point. In particular, a polynomial bijection must have total degree at least three. The line test also excludes some higher-degree polynomials. For example, $x^5-y^5+y^2$ restricts to $t^2$ on the diagonal.
@@ -863,6 +947,19 @@ Thus it suffices to prove the no-bijection assertion for polynomials passing eve
 - **Theorem:** In [`ArithmeticJets/MinkowskiTheta.lean`](../ArithmeticJets/MinkowskiTheta.lean), two finite Gaussian profiles $`\sum_{\ell \in S} w(\ell) e^{-\pi t \ell}`$ with nonzero weights that agree for all sufficiently large $`t \ge T_0`$ have identical squared-length supports and weights; distinct spectra differ for all $t$ above an explicit real cutoff $`T_{\mathrm{sep}}`$ (illustrated on $\{1, \sqrt{2}\}$ vs. $\{1, \sqrt{3}\}$). Under $G \mapsto G U$ with $`U \in \mathrm{GL}_n(\mathbb{Z})`$, Euclidean squared-length shells and truncated Gaussian sums are invariant (contrasting with the $10\times$ $\ell^\infty$ jump in $\mathbb{Q}(\sqrt{101})$), the cumulative norm-product Arakelov covolume step $`\frac{1}{n}\log(C_j / C_{j-1})`$ equals the Bost–Harder–Narasimhan log-transition height $\log T_j$ identically, and the single-modulus ratio records the explicit $-\frac{1}{n}\log M_{j-1}$ shift. *(Open: exhibiting an explicit arithmetically equivalent field pair with distinct trace-form squared-length spectra.)*
 - **Lean 4 Kernel Declarations:** `thetaProfile_ne_zero_of_nonempty`, `theta_profile_unique`, `theta_eventually_ne_of_ne`, `theta_separation_witness`, `sq_length_spectrum_gl_invariant`, `trunc_theta_gl_invariant`, `arakelov_theta_covolume_step`, `arakelov_cumul_covolume_step`
 - **Executable CI Verification:** [`scripts/verify_hankel_and_theta.py`](../scripts/verify_hankel_and_theta.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
+## A necessary real zero at infinity for integer lattice ranges
+
+Suppose a rational polynomial $f(x,y)$ of total degree $d \ge 3$ takes every natural number as a value on $\mathbb Z^2$. Its highest homogeneous component $H$ must vanish at some real point $(u,v)$ with $\max(|u|,|v|)=1$. Consequently, if $H$ has no such zero, the range cannot equal the natural numbers and the map cannot be a bijection onto the integers. This proves both integer-lattice exclusions from Fueter–Pólya for this class of polynomials. Forms with real zeros remain outside this criterion.
+
+The [Lean proof](../ArithmeticJets/FueterInfinity.lean) chooses one preimage of each integer from $0$ through $(2B+1)^2$. The square of radius $B$ has only $(2B+1)^2$ lattice points, so some chosen pair has radius $R \ge B+1$. Its value divided by $R^d$ lies between zero and $4/R$. Homogenizing and rescaling gives a point on the unit square boundary with third coordinate $1/R$. Compactness then forces a zero at third coordinate zero, where the homogenization equals $H$.
+
+For example, the leading form $x^4+y^4$ is at least one on that boundary. In contrast, $x^4-y^4+x$ takes every natural value on the diagonal and its leading form vanishes at $(1,1)$. The theorem requires neither injectivity nor a sign condition on all values.
+
+- **Lean 4 Kernel Declarations:** `outside_lattice_box`, `compact_boundary_zero`, `scaledForm_eval`, `scaledForm_continuous`, `scaledForm_zero`, `scaled_small`, `leading_zero_of_covers_nat`, `leading_nonzero_excludes_ranges`
+- The function `verify_fueter_infinity` checks the lattice counts, normalized values and both quartic examples using exact fractions.
 
 ---
 
