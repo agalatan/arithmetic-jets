@@ -48,6 +48,7 @@ from verify_skolem import verify_skolem
 from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
 from verify_pluricanonical_and_mellin import main as verify_pluricanonical_and_mellin_main
+from verify_log_forms_and_bridges import main as verify_log_forms_and_bridges_main
 from verify_real_sign import verify_real_sign
 import verify_simultaneous_minima
 from verify_certificates import (
@@ -1195,6 +1196,8 @@ def main() -> int:
     verify_skolem()
     verify_skolem_algorithms()
     verify_pluricanonical_and_mellin_main()
+    if verify_log_forms_and_bridges_main() != 0:
+        raise SystemExit(1)
     verify_docs_lean_declarations()
     verify_issue2_simultaneous_minima()
     print("OK: all documented achievements, documentation-to-Lean sync, and Issue #2 checks passed.")

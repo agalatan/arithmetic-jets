@@ -18,6 +18,8 @@ public import ArithmeticJets.FueterThree
 public import ArithmeticJets.IntegerRootCutoff
 public import ArithmeticJets.Flags
 public import ArithmeticJets.ExplicitHermite
+public import ArithmeticJets.AbcAndRidoutBridges
+public import ArithmeticJets.LogFormsDivisorial
 public import ArithmeticJets.KummerCounting
 public import ArithmeticJets.QuadraticCounting
 public import ArithmeticJets.FieldCountReduction
