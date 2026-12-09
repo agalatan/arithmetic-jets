@@ -1141,6 +1141,39 @@ def verify_artin_factors() -> None:
     print("Artin determinant bounds verified on permutation cycles.")
 
 
+def verify_difference_height() -> None:
+    """Compare multiplicative projective heights over Q without taking logs."""
+    from itertools import product
+
+    def height(coords):
+        xs = tuple(coords)
+        den = math.lcm(*(x.denominator for x in xs))
+        nums = [abs(int(x * den)) for x in xs]
+        divisor = math.gcd(*nums)
+        return max(nums) // divisor if divisor else 1
+
+    def differences(ys):
+        return [a - b for a in ys for b in ys]
+
+    grid = (Fraction(-3, 2), Fraction(-1), Fraction(0), Fraction(1, 3), Fraction(2))
+    for n in range(5):
+        for ys in product(grid, repeat=n):
+            d = differences(ys)
+            h = height(d)
+            assert h == height(differences([Fraction(-2, 3) * y + 7 for y in ys]))
+            assert height(differences(ys[1:])) <= h
+            for base in ys:
+                centered = height(y - base for y in ys)
+                assert centered <= h <= 2 * centered
+            if len(set(ys)) <= 2:
+                assert h == 1
+            if n == 3 and ys[1] != ys[0]:
+                z = (ys[2] - ys[0]) / (ys[1] - ys[0])
+                assert h == height([1, z, 1 - z])
+                assert height([1, z]) <= h
+    assert height(differences([0, 1, -1])) == 2 * height([0, 1, -1]) == 2
+
+
 def verify_dedekind_sieve() -> None:
     """Compare norm coefficients with direct sieving of Gaussian integers up to units."""
     limit = 225
@@ -1416,6 +1449,7 @@ def main() -> int:
     verify_explicit_hermite()
     verify_rational_zeta_factor()
     verify_artin_factors()
+    verify_difference_height()
     verify_dedekind_sieve()
     verify_three_point_bound()
     verify_tame_inertia()

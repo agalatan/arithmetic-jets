@@ -188,6 +188,34 @@ A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsio
 
 ---
 
+## The first nonzero difference heights on the line
+
+The [difference height](../ArithmeticJets/DifferenceHeight.lean) in the Sharp Mordell
+line estimate is the projective logarithmic height of all ordered differences.
+It is invariant under invertible affine coordinate changes and bounds the
+height of each ratio of differences. It vanishes on any tuple taking at most
+two values, including the empty tuple. For three entries with $y_1\ne y_0$, put
+$z=(y_2-y_0)/(y_1-y_0)$. The exact height is then $h([1:z:1-z])$.
+
+Squaring the coordinates removes signs and doubles the height. Selection of
+coordinates can only decrease height, so the two orientations of each edge
+and the diagonal zeros contribute nothing extra. This reduces the first
+potentially nonzero case to a triple with a linear relation. Bounding that
+height by the conductor is still open.
+
+There is a [sharp comparison](../ArithmeticJets/DifferenceHeight/Centered.lean)
+for every finite tuple over a number field $K$. Fix any entry $y_o$. Replacing
+all pairwise differences by the single tuple $(y_i-y_o)_i$ decreases the
+logarithmic height by at most $[K:\mathbb{Q}]\log 2$. At each finite place the
+two maxima agree by the ultrametric inequality. At each infinite place the
+triangle inequality gives a factor of at most two. The triple $(0,1,-1)$
+with base point zero attains the upper bound over the rationals.
+
+- **Lean 4 Kernel Declarations:** `DifferenceHeight.affine`, `restrict_le`, `ratio_le`, `signed_le`, `two_values`, `small`, `three`, `three_normalized`, `centered_bounds`, `normalized_bounds`, `sharp_example`
+- The rational checks clear denominators and divide by the common gcd before comparing heights.
+
+---
+
 ## Small gaps at prime exponents
 
 Let $q\ge 5$ be prime and suppose $a^q+3b^q=c^q+3d^q$ over the integers. The [small-gap theorem](../ArithmeticJets/FueterGaps.lean) shows that if $|a-c|<3(2q+1)$ and $|d-b|<2q+1$, then $a-c=3(d-b)$.
