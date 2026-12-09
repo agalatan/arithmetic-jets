@@ -44,6 +44,7 @@ public import ArithmeticJets.TameInertia
 public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.FueterWeightedDegrees
 public import ArithmeticJets.FueterSearch
+public import ArithmeticJets.FueterBoxCertificates
 public import ArithmeticJets.FueterThreshold
 public import ArithmeticJets.FueterCenters
 public import ArithmeticJets.RationalERH
