@@ -19,6 +19,7 @@ public import ArithmeticJets.IntegerRootCutoff
 public import ArithmeticJets.Flags
 public import ArithmeticJets.ExplicitHermite
 public import ArithmeticJets.KummerCounting
+public import ArithmeticJets.AboveTower
 public import ArithmeticJets.QuadraticCounting
 public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.FueterSearch

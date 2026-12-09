@@ -36,6 +36,10 @@ import Achievements
 #print axioms ClassGroupsAndFields.statement_iff
 #print axioms ClassGroupsAndFields.statement_iff_of_local_index
 
+-- Prescribed ramification through a fourfold tower
+#print axioms ClassGroupsAndFields.unramified_below_tower
+#print axioms ClassGroupsAndFields.statement_iff_above_tower
+
 -- Quadratic fields with prescribed ramification
 #print axioms ClassGroupsAndFields.CountingFields.exists_quadratic_generator
 #print axioms ClassGroupsAndFields.CountingFields.exists_signed_squarefree

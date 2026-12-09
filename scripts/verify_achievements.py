@@ -102,6 +102,30 @@ def verify_fueter_collisions() -> None:
     print(f"Fueter–Pólya height checks passed, including {cubic} primitive cubic collisions.")
 
 
+def verify_above_tower() -> None:
+    # Use small inputs for the exact fourfold iteration so both endpoints are executable.
+    for seed, cutoff in ((0, 16), (1, 65536)):
+        value = seed
+        for _ in range(4):
+            value = 2**value
+        assert value == cutoff
+        for d in range(6):
+            for m in (1, cutoff - 1, cutoff, cutoff + 1):
+                covered = m <= value or d <= 2
+                assert (not covered) == (d >= 3 and m == cutoff + 1)
+
+    # Every support constraint on D is unchanged when m is replaced by its radical.
+    # Since 2**7 > 120, the seventh power covers every prime exponent in these D.
+    for m in range(1, 121):
+        primes = [p for p in range(2, m + 1)
+                  if m % p == 0 and all(p % q for q in range(2, math.isqrt(p) + 1))]
+        radical = math.prod(primes)
+        assert m % radical == 0 and 1 <= radical <= m
+        for D in range(1, 121):
+            assert (pow(m, 7, D) == 0) == (pow(radical, 7, D) == 0)
+    print("Checked the degree and tower endpoints and reduction to squarefree moduli.")
+
+
 def verify_quadratic_counts() -> None:
     primes = sieve_primes(512)
     # A signed squarefree radicand r gives discriminant r or 4r.
@@ -1109,6 +1133,7 @@ def verify_issue2_simultaneous_minima() -> None:
 
 def main() -> int:
     verify_fueter_collisions()
+    verify_above_tower()
     verify_quadratic_counts()
     verify_discriminant_rank_loss()
     verify_discriminant_transfer()

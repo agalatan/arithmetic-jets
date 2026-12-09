@@ -53,6 +53,16 @@ Write $T_j$ for $j$ iterations of $x \mapsto 2^x$ and put $b=2^{7(d+4)^4}(g+1)^6
 
 ---
 
+## The remaining range for prescribed ramification
+
+Put $b=2^{7(d+4)^4}(g+1)^6$ and let $T_j$ denote $j$ iterations of $x \mapsto 2^x$. For every degree $d$ and precision parameter $g$, the number of degree $d$ subfields of $\overline{\mathbb Q}$ ramified only at primes dividing $m$ is at most $T_5(b)m^{1/(g+1)}$ whenever $1 \le m \le T_4(b)$.
+
+In [AboveTower.lean](../ArithmeticJets/AboveTower.lean), `unramified_below_tower` places all these fields inside the Hermite count with discriminant cutoff $m^{2d^2}$. The Hermite bound already fits inside $T_5(b)$, and the remaining factor is at least one.
+
+The theorem `statement_iff_above_tower` combines this with the quadratic count and the reduction to squarefree moduli. The ten original bounds are together equivalent to the same numerical inequality restricted to $d \ge 3$ and squarefree $m > T_4(b)$. This restricted inequality remains open. The [verification suite](../scripts/verify_achievements.py) checks the endpoints on small tower inputs and tests reduction to the radical.
+
+---
+
 ## Local indices at discriminant primes
 
 Let $D$ be the absolute discriminant of a number field $K$. For every prime $p$ dividing $D$, [the local index theorem](../ArithmeticJets/LocalIndex.lean) gives an automorphism of the algebraic closure whose action on the embeddings of $K$ has index between $1$ and $v_p(D)$, inclusive. The index sums $n-1$ over cycles of length $n$.
