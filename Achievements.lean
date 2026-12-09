@@ -64,6 +64,8 @@ public import ArithmeticJets.SharpMordell
 public import ArithmeticJets.RationalAbc
 public import ArithmeticJets.DifferenceHeight.Anchored
 public import ArithmeticJets.DifferenceHeight.Gap
+public import ArithmeticJets.SampledGrowth
+public import ArithmeticJets.ErdosSzemerediAndDedekind
 public import ArithmeticJets.PluricanonicalCapacity
 public import ArithmeticJets.MellinLandau
 

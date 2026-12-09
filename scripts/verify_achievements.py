@@ -47,6 +47,7 @@ import sys
 from verify_order_two import verify_order_two
 from verify_zilber_pink import main as verify_zilber_pink_main
 from verify_skolem import verify_skolem
+from verify_sampled_and_sumproduct import main as verify_sampled_and_sumproduct_main
 from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
 import verify_hankel_and_theta
@@ -1927,6 +1928,7 @@ def main() -> int:
     verify_maximal_subfields()
     verify_dedekind_sieve()
     verify_compositum_splits()
+    verify_sampled_and_sumproduct_main()
     verify_three_point_bound()
     from verify_mordell_and_lang import main as verify_mordell_and_lang_main
     if verify_mordell_and_lang_main() != 0:
