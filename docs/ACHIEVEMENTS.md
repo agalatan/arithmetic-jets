@@ -273,6 +273,23 @@ Consequently $\deg f$ is at most the sum of the residue degrees, as required
 to apply the line estimate. The constant case has degree zero. The other part
 uses the pair estimate on precisely the bad primes.
 
+The [splitting degree theorem](../ArithmeticJets/SharpMordell/SplitDegree.lean)
+settles the size of **every** supplied splitting in characteristic zero.
+After passing to an algebraic closure of the splitting field, count the points
+above the marked support in two ways. The pullback lifts each geometric
+point uniquely, and a lift centred on a rational section factors through it.
+Thus the listed sections enumerate all these points exactly once. Over a
+closed mark the points correspond to embeddings of its residue field, so
+separability makes their number equal to the residue degree. Hence the list
+length equals the sum of those degrees, including for empty support.
+
+The archived splitting condition now requires only existence of a splitting
+over some further number field. Its list length need not be prescribed.
+Constructing this extension and splitting remains open here.
+
+- **Lean 4 Kernel Declarations:** `section_unique`, `centre_injective`, `residue_structure_map`, `split_points`, `geometric_fiber_card`, `split_degree`, `splitting_iff_exists`
+- The finite-field check counts Frobenius orbits of lengths one, two, three and six and tests when all their geometric points become rational.
+
 Normality also shows that if a positive power vanishes at a mark, so does the
 function itself. Hence the marked ideal in a Laurent expansion is radical and
 the polynomial cutting out the marks is squarefree. Over a perfect field this

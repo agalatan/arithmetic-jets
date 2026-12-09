@@ -668,6 +668,14 @@ import Achievements
 #print axioms SharpMordellConjecture.stalk_constants
 #print axioms SharpMordellConjecture.local_relation
 #print axioms SharpMordellConjecture.polynomial_degree_le
+#print axioms SharpMordellConjecture.count_fibers
+#print axioms SharpMordellConjecture.section_unique
+#print axioms SharpMordellConjecture.centre_injective
+#print axioms SharpMordellConjecture.residue_structure_map
+#print axioms SharpMordellConjecture.split_points
+#print axioms SharpMordellConjecture.geometric_fiber_card
+#print axioms SharpMordellConjecture.split_degree
+#print axioms SharpMordellConjecture.splitting_iff_exists
 #print axioms SharpMordellConjecture.divisor_height_mono
 #print axioms SharpMordellConjecture.bound_bad
 #print axioms SharpMordellConjecture.root_count
