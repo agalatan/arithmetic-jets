@@ -412,6 +412,39 @@ height one, which also handles empty and constant configurations.
 - **Lean 4 Kernel Declarations:** `DifferenceHeight.mulHeight_map`, `logHeight_map`, `normalized_logHeight_map`, `normalized_height_map`
 - The [exact Gaussian integer checks](../scripts/verify_height_field.py) compare rational triples and their differences over $\mathbb{Q}$ and $\mathbb{Q}(i)$ under four projective scalings.
 
+### Comparing different factorizations
+
+Suppose a polynomial over $F$ factors into monic linear factors over two
+number fields $K$ and $L$, with root tuples $x$ and $y$. Their
+[normalized difference heights](../ArithmeticJets/DifferenceHeight/RootHeight.lean)
+satisfy $H_K(x)/[K:F]=H_L(y)/[L:F]$. Neither field needs to contain the other.
+
+Embed both fields over $F$ in an algebraic closure and take the compositum of
+their images. Evaluating the two products there shows that the root tuples
+have the same range. Each tuple can therefore be selected from the other,
+so the two height inequalities give equality. This also covers repeated roots
+and the empty product. The conductor bound for this common height remains open.
+
+- **Lean 4 Kernel Declarations:** `DifferenceHeight.height_eq_of_prod_eq`, `map_factorization`, `common_number_field`, `normalized_height_embedding`, `normalized_height_eq_of_factorizations`
+- The [exact factorization checks](../scripts/verify_root_height.py) expand six products in every distinct ordering, including a conjugate pair over $\mathbb{Q}(i)$.
+
+### Bounding the degree needed to test root heights
+
+For a separable polynomial with a full factorization of length $n$, testing
+a normalized difference-height bound over all number fields above $F$ is
+[equivalent](../ArithmeticJets/DifferenceHeight/RootDegree.lean) to testing it
+over extensions whose degree divides $n!$. The right-hand side is unchanged.
+
+Indeed, the Galois group of the splitting field acts faithfully on the $n$
+roots, so its order divides $n!$. Enumerating the roots there gives a second
+factorization of the same length and the same normalized height. For example,
+$X^2-2$ splits over $\mathbb{Q}(\sqrt{2},\sqrt{3})$ of degree four, but
+$\mathbb{Q}(\sqrt{2})$ of degree two suffices. This reduction leaves the
+numerical height estimate open.
+
+- **Lean 4 Kernel Declarations:** `DifferenceHeight.splitting_degree_dvd_factorial`, `exists_root_list`, `exists_factorization_of_degree_dvd`, `root_height_bound_iff_degree_dvd`
+- The [permutation checks](../scripts/verify_root_degree.py) compute images, kernels and cosets for the two sign changes and the full symmetric group on three letters.
+
 ### Comparing a tuple with its triples
 
 Write $H$ for the logarithmic height of all ordered differences. Choose two
@@ -474,6 +507,40 @@ Write $x=(a-c)/3$ and $y=d-b$. For each prime $p<2q+1$, raising to $q$ is inject
 
 ---
 
+## Recovering residues at the exponent prime
+
+Let $q\ge 5$ be prime and put $F(a,b)=a^q+3b^q$ for integers $a,b$.
+Fermat reduction gives $q\mid F(a,b)$ exactly on the line $q\mid a+3b$.
+On that line the [lift modulo the square](../ArithmeticJets/FueterWieferich.lean) is
+
+$$
+q^2\mid F(a,b)+3(3^{q-1}-1)b^q.
+$$
+
+Indeed, the difference of two $q$-th powers of congruent integers gains a second
+factor of $q$ from the geometric sum. Apply this to $a$ and $-3b$.
+For a base-three Wieferich prime, meaning $q^2\mid 3^{q-1}-1$, the whole line lifts
+to zero. For instance, $121\mid F(-3,1)$ at $q=11$.
+
+Otherwise, when $q\mid F(a,b)$, agreement with $F(c,d)$ modulo $q^2$ is equivalent
+to agreement of both coordinates modulo $q$. In particular, divisibility by $q^2$
+forces both inputs to be multiples of $q$. Removing that common factor divides the
+value by $q^q$, so for every $k\ge 0$ we have
+
+$$
+q^{qk+2}\mid F(a,b)\quad\text{if and only if}\quad
+q^{k+1}\mid a\ \text{ and }\ q^{k+1}\mid b.
+$$
+
+Thus any nonzero value has valuation congruent to zero or one modulo $q$, and equal
+values have identical common powers of $q$ in their two representations. This local
+condition leaves rational injectivity open.
+
+- **Lean 4 Kernel Declarations:** `pow_shift_sq`, `prime_pow_reduction`, `wieferich_cancel`, `value_dvd_iff_line`, `value_next_digit`, `value_square_iff`, `value_residues_iff`, `value_power_descent`, `value_power_iff`, `collision_common_powers`, `value_power_jump`, `eleven_zero_lift`
+- The function `verify_fueter_wieferich` checks every lift of the line modulo $q^2$ for primes from 5 through 31 and tests signed inputs at four scales.
+
+---
+
 ## Which odd endpoints can survive a collision?
 
 Suppose distinct integer pairs satisfy $a^q+3b^q=c^q+3d^q$ at a prime $q\ge 5$, with all coordinates of absolute value at most $q$. The [dyadic reduction](../ArithmeticJets/FueterDyadic.lean) orders the signed pairs $(a,-c)$ and $(d,-b)$ as $(r,u)$ and $(s,v)$ with $r,s$ odd and $u,v$ even. Indeed, the gaps are proportional, and an even gap would force the two consecutive maxima to have the same parity by the local unit test at two. The reordered endpoints satisfy
@@ -523,6 +590,17 @@ For $B\ge 2$, injectivity of $x^n+3y^n$ on rational pairs for all odd $n\ge B$ i
 If $n=mk$ is odd, first raise both coordinates to the power $k$, then apply the map at exponent $m$. Both steps preserve injectivity if the map at $m$ is injective. Consequently a least failing exponent has no proper divisor in range. If composite, it is the product of two proper divisors, giving the strict upper bound. [The proof](../ArithmeticJets/FueterExponents.lean) treats the sixfold tower threshold and the strict rational threshold without any height hypothesis. Proving injectivity at the remaining exponents is open. The function `verify_minimal_exponents` checks the divisor reduction on small intervals.
 
 - **Lean 4 Kernel Declarations:** `separates_of_dvd`, `minimal_exponents`, `strict_threshold`, `tower_threshold`
+
+---
+
+## Relative `abc` All-Degrees Diagonal Deductions and Effective Subspace-to-Roth Bridges
+
+In [RelativeAbcAndSubspaceBridges.lean](../ArithmeticJets/RelativeAbcAndSubspaceBridges.lean), the verbatim specification of `EffectiveSubspace` is formalized alongside `AbcInequalityRelative` and `AbcInequalityRationals` (from [AbcAndRidoutBridges.lean](../ArithmeticJets/AbcAndRidoutBridges.lean)), proving unconditional diagonal `SlopeOneWith` deductions, explicit tower computability, adelic height comparisons, and the $r = 2$ Subspace-to-Roth hyperplane height and Northcott finiteness bridge (leaving the underlying open `abc` and Subspace conjectures themselves open):
+
+- **Diagonal $r = 1$ All-Degrees `SlopeOneWith` Deduction & Rational `abc` (`AbcInequalityRelative`):** Specializing `RelativeForm.RelativeAt 1 n C E` along the identity algebra $k := F$ (`Algebra.id F`, `Module.finrank F F = 1`) across every number field $F$ of arbitrary degree $[F : \mathbb{Q}]$ yields `ConstantSlope.AllFieldsAt (1 + 1 / ((n : ℝ) + 1)) (1 + 1 / ((n : ℝ) + 1) + C) C E` (`relativeAt_one_imp_allFieldsAt_tight`), and hence `AllFieldsAt (1 + 1 / ((n : ℝ) + 1)) (C + 2) C E` (`relativeAt_one_imp_allFieldsAt`, tight at $n = 0$ where $1 + 1/(0 + 1) + C = C + 2$) via $`0 \le \log|\mathrm{discr}(F)| / [F : \mathbb{Q}]`$ (`discrLogRatio_nonneg`). Consequently, the $r = 1$ slice of `FixedDegree.AbcRelativeFixedDegree` alone implies uniform all-degrees `SlopeOneWith diagSlopeOneB diagSlopeOneC diagSlopeOneE` (`abcRelativeFixedDegree_imp_slopeOneWith`). Moreover, `AllFieldsAt A B C E` is monotone in all four parameters (`allFieldsAt_mono`, `slopeOneWith_mono`, `slopeTwoWith_mono`), all explicit tower functions in `AbcInequalityRelative` are primitive recursive and computable (`primrec_relFixedConstC`, `primrec_relFixedConstE`, `primrec_slopeTwoExplicitC`, `primrec_slopeOneExplicitB`, `primrec_slopeOneExplicitC`, `computable_abcRelative_towers`), and specializing `AllFieldsAt (1 + ε) B C E` or `RelativeAt 1 n C E` at $F = \mathbb{Q}$ (`finrank ℚ ℚ = 1`, `discr ℚ = 1`) yields `AbcInequalityRationals.AbcStatement.NaturalInequalityAt` and `AbcInequalityFields.AbcStatement.SharpInequalityAt 1` (`allFieldsAt_imp_naturalInequalityAt`, `relativeAt_one_imp_naturalInequalityAt`).
+- **`EffectiveSubspace` Computability, Adelic Heights, & $r = 2$ Subspace-to-Roth Hyperplane Finiteness:** A one-step power-threshold recurrence `log2Rec` (`log2Rec_eq_nat_log2`) proves `Primrec (Nat.log 2)` (`primrec_nat_log2`) and hence `Primrec` and `Computable` for `EffectiveSubspace.Arithmetic.Roth.Subspace.singleBound` (`primrec_singleBound_uncurried`, `computable_singleBound_uncurried`, `primrec₂_singleBound`, `computable₂_singleBound`). For every nonzero $x : \mathrm{Fin}\;n \to K$, `relativeLogHeight x` agrees with `Height.mulHeight x` (`relativeLogHeight_eq_mulHeight`, `one_le_relativeLogHeight_of_ne_zero`, `affineHeight_eq_logHeight_div`) and vanishes at $x = 0$ (`relativeLogHeight_zero`), establishing unconditional nonnegativity of `infiniteNorm`, `finiteNorm`, `relativeLogHeight`, `affineHeight`, `formHeight`, and `listHeight` across all $n, R \ge 0$. At $r = 2$, for any $x : \mathrm{Fin}\;2 \to K$ with $x_0 \ne 0$, every nonzero orthogonal form $y$ ($y \cdot x = 0$) satisfies $y_1 \ne 0$, $x_1 / x_0 = -y_0 / y_1$, and the exact height identity `Height.logHeight₁ (x 1 / x 0) = (finrank ℚ K : ℝ) * affineHeight y` (`hyperplane_orth_ratio_logHeight₁_eq`, `hyperplane_orth_ratio_logHeight₁_le`), confining bounded-height hyperplane ratios to a Northcott-finite set (`finite_ratios_of_hyperplane_bound`) and proving that under `EffectiveSubspace.Statement`, for any $r = 2$ frame $(L, T, f_I, f_F)$, the entire set of projective ratios $x_1 / x_0 \in K$ of solutions ($x_0 \ne 0$) to the $r = 2$ Subspace inequality is finite (`effectiveSubspace_r2_imp_finite_approx_ratios`).
+- **Lean 4 Kernel Declarations:** `relativeAt_one_imp_allFieldsAt_tight`, `relativeAt_one_imp_allFieldsAt`, `diagSlopeOneB`, `diagSlopeOneC`, `diagSlopeOneE`, `abcRelativeFixedDegree_imp_slopeOneWith`, `allFieldsAt_mono`, `slopeOneWith_mono`, `slopeTwoWith_mono`, `computable_abcRelative_towers`, `allFieldsAt_imp_naturalInequalityAt`, `relativeAt_one_imp_naturalInequalityAt`, `log2Rec`, `primrec_nat_log2`, `primrec_singleBound_uncurried`, `computable_singleBound_uncurried`, `primrec₂_singleBound`, `computable₂_singleBound`, `infiniteNorm_nonneg`, `infiniteNorm_pos_of_ne_zero`, `finiteNorm_nonneg`, `finiteNorm_pos_of_ne_zero`, `relativeLogHeight_eq_mulHeight`, `one_le_relativeLogHeight_of_ne_zero`, `relativeLogHeight_nonneg`, `affineHeight_eq_logHeight_div`, `affineHeight_nonneg`, `formHeight_nonneg`, `listHeight_nonneg`, `hyperplane_orth_ratio_logHeight₁_eq`, `hyperplane_orth_ratio_logHeight₁_le`, `finite_ratios_of_hyperplane_bound`, `effectiveSubspace_r2_imp_finite_approx_ratios`
+- **Executable CI Verification:** [`scripts/verify_relative_abc_and_subspace.py`](../scripts/verify_relative_abc_and_subspace.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 
 ---
 
@@ -737,11 +815,34 @@ or the exceptional set.
 [Sharp Mordell statement](../ArithmeticJets/SharpMordell/Defs.lean) is equivalent
 to the conjunction of two groups of open inputs.
 
-- **Geometry** requires a finite cover by Weil families, splitting properties,
+- **Geometry** requires a finite cover by Weil families,
   finiteness of bad primes, a psi height for the four-pointed line and both
   directions of comparison between discs and Weil heights.
 - **Four groups of estimates** remain. These are the height and divisor
   Ackermann bounds and the point and pair inequalities over rings.
+
+The [degree-zero pair argument](../ArithmeticJets/SharpMordell/PairedBounds.lean)
+removes two unmarked estimates from the height Ackermann bounds. For any
+genus, degree budget, error and additive constant, the degree-zero pair
+estimate is equivalent to the disc estimate. The zero-pole estimate is
+equivalent to the pluriform estimate with both coefficients equal to
+$1+\varepsilon$.
+
+To keep the same set of bad primes, extend the distinguished point to a
+section of the proper model by the valuative criterion. The section is a
+closed immersion, its composite with the structure map is the identity,
+and its generic fibre consists of exactly the distinguished point.
+An empty divisor has unit ideal, so its quotient has dimension zero.
+Finite linear combinations of disc witnesses then have no character
+conditions. For polar forms, the constant one clears poles on empty
+support, and exponent zero suffices in the reverse direction.
+
+Specializing at degree zero preserves $g \le s$, the extension degree,
+and the two additive terms $A(19,s+5)$ and $A(19,s+5)+4s$, where $A$
+is the Ackermann function. The line, pair and pole bounds still need proofs.
+
+- **Lean 4 Kernel Declarations:** `section_reduction`, `empty_good_iff`, `divisor_height_top_iff`, `polar_forms_empty_iff`, `pair_zero_iff`, `pole_zero_iff`, `height_bounds_iff_paired`, `statement_iff_paired`
+- The finite checks reduce primitive projective coordinates modulo prime powers and compare the affine bound coefficients using exact fractions.
 
 The canonical estimate follows from the divisor estimate over the **given**
 extension. Every closed mark contributes a positive residue degree. When the
@@ -775,6 +876,38 @@ Consequently $\deg f$ is at most the sum of the residue degrees, as required
 to apply the line estimate. The constant case has degree zero. The other part
 uses the pair estimate on precisely the bad primes.
 
+The [splitting degree theorem](../ArithmeticJets/SharpMordell/SplitDegree.lean)
+settles the size of **every** supplied splitting in characteristic zero.
+After passing to an algebraic closure of the splitting field, count the points
+above the marked support in two ways. The pullback lifts each geometric
+point uniquely, and a lift centred on a rational section factors through it.
+Thus the listed sections enumerate all these points exactly once. Over a
+closed mark the points correspond to embeddings of its residue field, so
+separability makes their number equal to the residue degree. Hence the list
+length equals the sum of those degrees, including for empty support.
+
+The [existence proof](../ArithmeticJets/SharpMordell/Splitting.lean) completes
+both clauses of the archived splitting condition. In an algebraic closure of
+the ground field, take the compositum of the normal closures of the prescribed
+extension and all marked residue fields. This is a number field containing
+an embedded copy of the prescribed extension. It realizes every embedding
+of every marked residue field. Passing to a larger field cannot add embeddings,
+since their number already equals the degree.
+
+Take any point in the pulled-back support and use its own residue field as
+the larger field. Its map to the original curve descends to a point over the
+compositum. The pullback property lifts this point to a rational section with
+the specified centre. The projection is finite, so the support is finite.
+Enumerating it gives distinct sections, also when the list is empty. The
+degree theorem above supplies the exact length. This removes splitting from
+the geometric hypotheses without changing the height estimates.
+
+- **Lean 4 Kernel Declarations:** `common_field`, `embeddings_descend`, `lift_section`, `change_curve`, `rational_over_mark`, `split_of_rational_support`, `splitting_exists`, `splitting_properties`, `geometry_iff_remaining`, `statement_iff_without_splitting`
+- The finite-field model checks five choices of initial field and support, comparing every embedding on every element before and after extension to the field of order 64.
+
+- **Lean 4 Kernel Declarations:** `section_unique`, `centre_injective`, `residue_structure_map`, `split_points`, `geometric_fiber_card`, `split_degree`, `splitting_iff_exists`
+- The finite-field check counts Frobenius orbits of lengths one, two, three and six and tests when all their geometric points become rational.
+
 Normality also shows that if a positive power vanishes at a mark, so does the
 function itself. Hence the marked ideal in a Laurent expansion is radical and
 the polynomial cutting out the marks is squarefree. Over a perfect field this
@@ -791,6 +924,26 @@ The proof keeps the original unweighted mass predicates.
 
 - **Lean 4 Kernel Declarations:** `statement_iff_without_disc`, `stalk_integrally_closed`, `marked_degree`, `marked_squarefree`, `marked_roots_injective`, `marked_ideal_radical`, `disc_of_heights`, `SharpMordellConjecture.statement_iff`, `disc_sandwich`, `bounded_difference`, `pointed_of_disc`, `nested_computable`, `ack_le_nested`
 - The verification suite checks the supplied definitions against a whitespace-normalized digest and tests the diagonal conversion using exact rationals.
+
+---
+
+## Testing the Sharp Mordell disc condition at finite places
+
+In the [disc condition](../ArithmeticJets/SharpMordell/Defs.lean), keep the embedding,
+scale, order and leading-coefficient identities fixed. At a nonarchimedean place
+[Lean proves](../ArithmeticJets/SharpMordell/FiniteDisc.lean) that it suffices to find
+monic poles with all coefficients of absolute value at most one for $2g\le k<4g$.
+For $g>0$ this is equivalent to having such poles for every $k\ge 2g$.
+In genus zero the original interval contains only zero, witnessed by one at every place.
+
+Products stay in the same scalar span. Pole orders add, and the ultrametric inequality
+bounds each finite coefficient sum by one. Subtracting $2g$ from any $k\ge 4g$
+reduces the order until it lies in the initial interval. Constructing the initial
+bounded witnesses remains open. The product argument fails for the ordinary absolute
+value since the coefficient of $X$ in $(1+X)^2$ is two.
+
+- **Lean 4 Kernel Declarations:** `disc_coeff_one`, `disc_coeff_mul`, `disc_span_mul`, `disc_window`, `disc_window_endpoint`, `bounded_disc_pole_zero`, `bounded_disc_pole_add`, `isDisc_zero_iff`, `isDisc_iff_short`, `isDisc_iff_all`, `finite_place_disc_iff`
+- The [exact rational checks](../scripts/verify_finite_disc.py) test 1,200 positive-genus Laurent witnesses at four primes, cancellation at negative exponents and the genus-zero witness.
 
 ---
 
@@ -974,6 +1127,61 @@ This would make $`(2/3-A)t+B<\sqrt t`$ throughout the block. The finite certific
 
 ---
 
+## Unconditional CM Torsion Conjugation, Szpiro Tower Computability, and Sharp-to-Tower Domination
+
+In [TorsionAndSzpiroReductions.lean](../ArithmeticJets/TorsionAndSzpiroReductions.lean), we preserve
+the specification definitions of `TorsionConjecture` and `SzpiroConjecture`, cross-referencing
+[CMConjugation.lean](../ArithmeticJets/CMConjugation.lean),
+[ExplicitBounds.lean](../ArithmeticJets/ExplicitBounds.lean), and
+[SzpiroAndSerreReductions.lean](../ArithmeticJets/SzpiroAndSerreReductions.lean) to discharge the
+second top-level conjunct of each specification unconditionally and establish Kodaira–Ogg–Tate and
+`SzpiroConjectureSharp` bridges:
+
+1. **Unconditional `TorsionConjecture.TorsionPoints.CMFieldProperties` and Galois Scheme Action:**
+   - Identifying `TorsionPoints.IsCM` with `ArithmeticJets.CMConjugation.IsCM`
+     (`isCM_iff_cmConjugation`) yields `isCM_of_isOfFinOrder` and
+     `isCM_of_mem_totallyReal_or_cmField`, proving `cmFieldProperties_holds` unconditionally and
+     eliminating `CMFieldProperties` from `TorsionConjecture.Statement`
+     (`torsionConjecture_statement_iff`; the uniform torsion bound `TorsionConjecture.Torsion`
+     remains open).
+   - On `GeometricPoint A`, we prove `TorsionPoints.arithmeticAction_refl`, contravariant
+     composition `TorsionPoints.arithmeticAction_trans`, and Galois invariance
+     `TorsionPoints.arithmeticAction_baseChangePoint` for every $K$-rational point lifted via
+     `TorsionPoints.baseChangePoint`, together with `TorsionPoints.TorsionCM.mono`,
+     `TorsionPoints.bound_mono` (including $d_1 = 0$), `primrec₂_bound`, and `computable₂_bound`.
+
+2. **Unconditional `SzpiroConjecture.ConstantComputable`, Kodaira–Ogg–Tate Bounds, and
+   `SzpiroConjectureSharp.OverField → SzpiroConjecture.OverField`:**
+   - Transporting primitive recursiveness from `ArithmeticJets.ExplicitBounds` via
+     `tower_eq_explicitBounds`, `sharpConstant_eq_explicitBounds`, and
+     `szpiroFieldSharpConst_eq_explicitBounds` proves `primrec₂_tower`, `computable₂_tower`,
+     `primrec_integerConstant`, `computable_integerConstant`, `primrec₂_sharpConstant`,
+     `computable₂_sharpConstant`, `primrec_szpiroIndex`, `primrec₂_szpiroFieldSharpConst_sharp`,
+     and `constantComputable_holds`, eliminating `ConstantComputable` from
+     `SzpiroConjecture.Statement` (`szpiroConjecture_statement_iff`; `OverField` and
+     `OverRationals` remain open).
+   - For the local Kodaira–Ogg–Tate invariants in `ConductorCount` and `Corollaries`, we prove
+     `KodairaSymbol.one_le_componentCount`, classify single-component symbols (`I₀, I₁, II`) in
+     `KodairaSymbol.componentCount_eq_one_iff`, bound Ogg values and Tate-model conductor exponents
+     (`oggValues_le_disc_valuation`, `conductorExponent_le_of_tateForm`,
+     `conductorExponent_eq_zero_of_good_tateForm`,
+     `conductorExponent_le_one_of_multiplicative_tateForm`), and combine `condExp_le_two_mul_minDiscOrd`
+     with `SzpiroConjectureSharp.Corollaries.finite_support_minDiscOrd` to prove
+     `logMinDisc_nonneg`, `logTameCond_nonneg`, and `logTameCond_le_two_mul_logMinDisc`
+     ($\log N_{\mathrm{tame}}(W) \le 2 \log \Delta_{\min}(W)$ whenever $\Delta_W \neq 0$).
+   - Proving $(d + 3)!^{160} (36 m + 42)^2 \le \mathrm{tower}(3,\; d + 36 m + 40)$
+     (`sharpOverField_inner_le_tower3`, with $100(d + 1) = 2 + (100 d + 98)$) establishes
+     `sharpOverFieldConst_le_szpiroConst`:
+     $7 \cdot 2^{2^{(d+3)!^{160}(36m+42)^2}} + 72 \le 7 \cdot \mathrm{sharpConstant}(d, 36m + 40) + 72$
+     for all $d, m \in \mathbb{N}$, yielding direct bridges `overField_of_sharpFieldConst`,
+     `overField_of_szpiroConjectureSharp`, and `overField_of_generalisedSzpiroSharp` from
+     `SzpiroConjectureSharp.OverField` to `SzpiroConjecture.OverField`.
+
+- **Lean 4 Kernel Declarations:** `TorsionConjecture.isCM_of_isOfFinOrder`, `TorsionConjecture.isCM_of_mem_totallyReal_or_cmField`, `TorsionConjecture.cmFieldProperties_holds`, `TorsionConjecture.torsionConjecture_statement_iff`, `TorsionConjecture.TorsionPoints.arithmeticAction_refl`, `TorsionConjecture.TorsionPoints.arithmeticAction_trans`, `TorsionConjecture.TorsionPoints.arithmeticAction_baseChangePoint`, `TorsionConjecture.TorsionPoints.TorsionCM.mono`, `TorsionConjecture.TorsionPoints.bound_mono`, `TorsionConjecture.primrec₂_bound`, `TorsionConjecture.computable₂_bound`, `SzpiroConjecture.primrec₂_tower`, `SzpiroConjecture.computable₂_tower`, `SzpiroConjecture.primrec_integerConstant`, `SzpiroConjecture.computable_integerConstant`, `SzpiroConjecture.primrec₂_sharpConstant`, `SzpiroConjecture.computable₂_sharpConstant`, `SzpiroConjecture.constantComputable_holds`, `SzpiroConjecture.szpiroConjecture_statement_iff`, `SzpiroConjecture.ConductorCount.KodairaSymbol.one_le_componentCount`, `SzpiroConjecture.ConductorCount.KodairaSymbol.componentCount_eq_one_iff`, `SzpiroConjecture.ConductorCount.oggValues_le_disc_valuation`, `SzpiroConjecture.ConductorCount.conductorExponent_le_of_tateForm`, `SzpiroConjecture.ConductorCount.conductorExponent_eq_zero_of_good_tateForm`, `SzpiroConjecture.ConductorCount.conductorExponent_le_one_of_multiplicative_tateForm`, `SzpiroConjecture.Corollaries.condExp_le_two`, `SzpiroConjecture.Corollaries.condExp_eq_zero_iff`, `SzpiroConjecture.Corollaries.condExp_le_two_mul_minDiscOrd`, `SzpiroConjecture.Corollaries.logMinDisc_nonneg`, `SzpiroConjecture.Corollaries.logTameCond_nonneg`, `SzpiroConjecture.Corollaries.logTameCond_le_two_mul_logMinDisc`, `SzpiroConjecture.tower_mono`, `SzpiroConjecture.sharpConstant_mono`, `SzpiroConjecture.sharpConstant_le_szpiroFieldSharpConst`, `SzpiroConjecture.SzpiroFieldSharpWith.mono`, `SzpiroConjecture.primrec₂_sharpOverFieldConst`, `SzpiroConjecture.computable₂_sharpOverFieldConst`, `SzpiroConjecture.sharpOverFieldConst_le_szpiroConst`, `SzpiroConjecture.overField_of_sharpFieldConst`, `SzpiroConjecture.overField_of_szpiroConjectureSharp`, `SzpiroConjecture.overField_of_generalisedSzpiroSharp`
+- **Executable CI Verification:** [`scripts/verify_torsion_and_szpiro.py`](../scripts/verify_torsion_and_szpiro.py) tests root-of-unity inverse conjugation across $1 \le n \le 24$, uniform conjugation on $\mathbb{Q}(\sqrt{2})$ and $\mathbb{Q}(\sqrt{2}, i)$ alongside the non-CM counterexample $\mathbb{Q}(\sqrt[3]{2})$, positive-base surrogate monotonicity for `TorsionPoints.bound` (including $d = 0$), Kodaira component-count and Ogg-valuation inequalities across all 8 Kodaira symbol families, local/global tame-conductor vs minimal-discriminant bounds, every inequality step of `sharpOverFieldConst_le_szpiroConst` across $0 \le d \le 8$, $0 \le m \le 10$, and exact 1-to-1 `AuditAxioms.lean` coverage across all 56 propositions.
+
+---
+
 ## Simultaneous jet minima and the weighted LCM sum
 
 Let $L(j) = \mathrm{lcm}(1, \ldots, j)$ and $`S(t) = \sum_{1 \le j < t} (2j+1)\log L(j)`$. For the even-level congruences $f(x + p^{2i}) \equiv f(x)$ modulo $p^i$, the Newton modulus at $k$ is $L(\lfloor\sqrt{k}\rfloor)$. The block $[j^2, (j+1)^2)$ has $2j+1$ elements, so the Newton lattice of degree below $t^2$ has covolume exactly $\exp S(t)$. On the long grid $Y = t^8$ the binomially normalized product of the zero-prefix minima equals this covolume. On every grid $Y \ge t^2 - 1$ the unnormalized product has it as a lower bound. The bound is strict when $t \ge 2$ and $Y > t^2 - 1$, since the last minimum alone is $M_{t^2-1}\binom{Y}{t^2-1}$. On the minimal grid it is an equality at $t = 2$ but strict at $t = 4$, where $Y = 15$ gives $8\exp S(4)$. On the minimal grid the target becomes a successive-minima inequality up to $\log((t^2-1)!)$.
@@ -988,6 +1196,17 @@ The exponent-one target $S(t) > \frac{2}{3}t^3 - t^{5/2}$ is proved in the kerne
 
 - **Lean 4 Kernel Declarations:** `joint_newton_covolume_prod`, `joint_newton_covolume_eq_weighted_lcm`, `shortGridWitness_vandermonde_sum`, `mul_choose_dvd_lcmUpTo`, `two_pow_pred_le_lcmUpTo`, `zeta_free_weighted_lcm_cubic_lower_exact`, `log_lcmUpTo_succ_sub`, `lcm_rh_target_one_to_twentyFive`
 - **Executable CI Verification:** `verify_issue2_simultaneous_minima` runs [`scripts/verify_simultaneous_minima.py`](../scripts/verify_simultaneous_minima.py) for $1 \le t \le 10^5$ and checks the note's Lean citations.
+
+---
+
+## Zilber–Pink model-height reductions & Néron–semiabelian abelian height bridges
+
+In [ZilberPinkHeightsAndAbelianHeights.lean](../ArithmeticJets/ZilberPinkHeightsAndAbelianHeights.lean), the specification definitions of `ZilberPinkHeights` (`PureShimura`, `OptimalSubvarieties`, `MixedShimura`, `PureShimuraBounds`, `MixedShimuraBounds`, `MixedShimuraBounds.Models`) and `HeightConjecture` (`TopFormModel`, `AbelianVariety`, `IsCompositum`, `Neron`, `Dual`, `Semiabelian`) are formalized verbatim and connected by unconditional structural, recursion-theoretic, and cross-archive reductions:
+
+- **`ZilberPinkHeights` $\to$ `ZilberPinkConjecture` Pure & Mixed Shimura Deductions:** Proves upward parameter monotonicity for `PureShimuraBounds.SizeAtMost`, `CutOutOverIntegers`, and `ProjectiveModel` and for `MixedShimuraBounds.HeightAtMost`, `Small`, `Index`, `Models.SizeAtMost`, `Models.AlgebraicOfSize`, `Models.CutOutOverIntegers`, and `Models.Model`, together with primitive recursiveness and computability of every fixed-level Ackermann slice `ack m` (`primrec_ack_slice`), `iteratedTower` (`primrec_iteratedTower`), `towerBound` (`primrec_towerBound`), and both `ackermannBound` functions (`primrec_ackermannBound_iter12`). Identifying `ZilberPinkHeights.PureShimura` with `ZilberPinkConjecture.PureShimura` (`ofConjectureLattice`, `optimal_ofConjecture_iff`), specializing `PureShimuraBounds.ModelHeights` at $M = 3$, $`s = \max(s_0, 3)`$, and $e = 1$ proves, for every period point $`J_0 \in \mathrm{periodPoints}(L)`$ and arithmetic subgroup $\Gamma$ (`Arithmetic L J₀ Γ`), finiteness of optimal subvarieties on every closed locus and subvariety (`modelHeights_imp_closed_optFinite`, `modelHeights_imp_pure_optFinite`) and deduces `ZilberPinkConjecture.PureShimura.AtypFinite` under `WellDefined` (`modelHeights_imp_pure_atypFinite`, `statement_imp_pure_zilberPink`). For any mixed Shimura datum $D$, Noetherian finite generation of $D.u$ supplies an unconditional `MixedShimuraBounds.Small D s₀` bound (`exists_small_datum`), and for every period point $`\mu_0 \in \mathrm{periodPoints}(D)`$ and congruence level $N > 0$, `MixedShimuraBounds.Models.Heights` produces an arithmetic level $N$ subgroup $\Lambda$ (`Index.toArithmetic`) and finite coordinate map $\theta$ (`Fintype κ`) such that every arithmetic overgroup $\Gamma \ge \Lambda$ (in particular $\Gamma = \Lambda$) has finitely many optimal subvarieties `{W | OptimalWithin D μ₀ Γ V W}` inside every `Closed` locus $V$ satisfying `CutOutOverIntegers D μ₀ θ b V` (`heights_imp_exists_level_model_optFinite`). The effective height conjectures `ZilberPinkHeights.Statement` and structural `WellDefined` axioms themselves remain open.
+- **`HeightConjecture` Monotonicity, Conductor-Discriminant Positivity, & Néron–Semiabelian Model-Independence:** Proves upward monotonicity of `Neron.DegreeBelow`, `Neron.Eventually`, `Semiabelian.bounds` (`bounds_upward_closed`), `Semiabelian.StableHeightWith`, and `Dual.StableNeronHeightWith`, primitive recursiveness and computability of $(g, n, d) \mapsto \mathrm{ack}(28, g + n + d + 5)$ (`primrec_heightConjectureConst`, `computable_heightConjectureConst`), and unconditional nonnegativity of the normalized bad-reduction and discriminant logarithmic factor $`L_S(K) = (\sum_{w \in S} \log N(w) + \log\lvert\mathrm{discr}\;K\rvert) / [K : \mathbb{Q}] \ge 0`$ (`conductorDiscrLog_nonneg`), making the slope term $`(g / 2 + 1 / (n + 1)) L_S(K)`$ antitone in $n$ (`forAllVarieties_mainTerm_antitone`). Under `Semiabelian.DegreeIsStable`, for every regular top-form model $m$ (`m.Regular`) and compositum base change $(L, A')$ admitting semiabelian-reduction models $`\mathcal{G}_1, \mathcal{G}_2`$, all smooth models $`\mathcal{N}_1, \mathcal{N}_2`$ satisfying $`\mathcal{N}_i.\mathrm{IsNeron} \lor \mathcal{N}_i = \mathcal{G}_i`$ share the identical `DegreeBelow` interval $`[\mathrm{stableHeight}(m), \infty)`$ (`degreeBelow_set_eq_Ici`, `degreeBelow_model_iff`), attaining their least element and `sInf` at `stableHeight m` (`isLeast_degreeBelow`, `sInf_degreeBelow_eq`), and `DegreeIsStable ∧ StableHeightWith C` implies the explicit Néron/semiabelian `DegreeBelow` upper bound across all base changes admitting semiabelian reduction (`degreeBelow_of_stable`). The five top-level clauses of `HeightConjecture.Statement` themselves remain open.
+- **Lean 4 Kernel Declarations:** `primrec_ack_slice`, `iteratedTower`, `ProjectiveModel`, `ModelBound`, `ModelHeights`, `HeightsAtMost`, `primrec_iteratedTower`, `primrec_towerBound`, `primrec_ackermannBound_iter12`, `ofConjectureLattice`, `optimal_ofConjecture_iff`, `modelHeights_imp_closed_optFinite`, `modelHeights_imp_pure_optFinite`, `modelHeights_imp_pure_atypFinite`, `statement_imp_pure_zilberPink`, `exists_small_datum`, `heights_imp_exists_level_model_optFinite`, `TopFormModel`, `AbelianVariety`, `SmoothModel`, `DegreeBelow`, `HasSemiabelianReduction`, `DegreeIsStable`, `StableHeightWith`, `StableNeronHeightWith`, `conductorDiscrLog_nonneg`, `forAllVarieties_mainTerm_antitone`, `bounds_upward_closed`, `degreeBelow_set_eq_Ici`, `degreeBelow_model_iff`, `isLeast_degreeBelow`, `sInf_degreeBelow_eq`, `degreeBelow_of_stable`, `primrec_heightConjectureConst`, `computable_heightConjectureConst`
+- **Executable CI Verification:** [`scripts/verify_zilber_pink_heights_and_abelian.py`](../scripts/verify_zilber_pink_heights_and_abelian.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 
 ---
 
@@ -1085,6 +1304,27 @@ existence of such quotients over $\mathbb Q$. It leaves RH and the quotient zero
 
 ---
 
+## Artin holomorphy for representations without fixed vectors
+
+For each finite Galois extension $L/K$, the [direct-sum argument](../ArithmeticJets/ArtinSplitting.lean)
+proves that the archived Artin conjecture for this extension is equivalent to
+entire continuation for every finite-dimensional complex representation $V$
+whose only vector fixed by **all** group elements is zero.
+
+For a stable decomposition $V=U\oplus W$, uniqueness of the two components
+splits the inertia-fixed space at each prime. Using the same prime and
+Frobenius lift in both summands makes the local determinant a product.
+Multiplying the two entire witnesses gives the required product identity on
+$\Re(s)>1$. Maschke's theorem now gives induction on dimension. The zero
+space contributes the constant one. Conversely, the fixed subspace of a
+nontrivial irreducible action must vanish. Entire continuation for those
+irreducible actions remains open.
+
+- **Lean 4 Kernel Declarations:** `split_eulerFactor`, `entireFactors_of_split`, `entireFactors_zero`, `entireFactors_of_no_fixed`, `artin_iff_no_fixed`
+- The [CI replay](../scripts/verify_achievements.py) checks the sign-twisted permutation representation of $S_3$ on the sign line and sum-zero plane for every cyclic inertia generator and every normalizing lift.
+
+---
+
 ## Artin products over finite primes
 
 For any finite-dimensional complex representation and any choice of its local Artin
@@ -1122,11 +1362,58 @@ Euler product to an entire function. This continuation remains open.
 ---
 
 
+## Frobenius cycles and primes of an intermediate field
+
+Let $L/K$ be a Galois extension of number fields, $M$ an intermediate field,
+$G=\mathrm{Gal}(L/K)$ and $H=\mathrm{Gal}(L/M)$. Fix a prime $Q$ of $L$ above
+a finite prime $v$ of $K$, with inertia group $I$ and decomposition group $D$.
+The Frobenius cycles on the set of $I$-orbits in $G/H$ are in bijection with
+the primes of $M$ above $v$. This holds even when $v$ ramifies or $M/K$ is not Galois.
+
+[ArtinPrimes.lean](../ArithmeticJets/ArtinPrimes.lean) sends $gH$ to the contraction
+of $g^{-1}Q$ to $M$. Transitivity on primes over the same base prime proves
+surjectivity and identifies each fiber with a single $D$-orbit. On residue fields,
+Frobenius generates the finite Galois group. Its lift therefore generates $D$ modulo
+$I$, giving the cycle description. The comparison of cycle lengths with residue degrees
+is a separate step.
+
+- **Lean 4 Kernel Declarations:** `sameCycle_iff_decomposition`, `stabilizer_eq_inertia_mul_pow`, `IsFrobeniusAt.exists_inertia_mul_pow`, `under_inv_smul_eq_iff`, `primeOfCoset_mk`, `primeOfCoset_surjective`, `primeOfCoset_eq_iff`, `primeOfInertia_surjective`, `IsFrobeniusAt.prime_eq_iff`, `IsFrobeniusAt.cycleEquiv`
+- The [CI replay](../scripts/verify_achievements.py) compares the cycles with $H$-orbits on $G/D$ for all eligible subgroups and lifts in $S_4$, giving 7,920 cases.
+
+---
+
 ## Local Artin Euler factors
 
 For a Galois extension of number fields and a complex representation of its Galois group, [ArtinFactors.lean](../ArithmeticJets/ArtinFactors.lean) shows that an arithmetic Frobenius at a prime above any finite place stabilizes that prime, hence normalizes inertia and acts on the inertia-fixed subspace. The determinant of $1 - z\,\mathrm{Frob}$ on this subspace is a local Euler factor at every finite place, ramified places included. This proves the local existence clause of the Artin holomorphy statement.
 
 - **Lean 4 Kernel Declarations:** `map_inertiaInvariants`, `exists_eulerFactor`
+
+---
+
+## Artin factors of permutation representations
+
+Let $X$ be a finite Galois set and $I$ the inertia group at a prime above a finite
+place. For the permutation representation on complex functions on $X$, every local
+factor in the supplied Artin statement has the form
+
+$$
+P(z)=\prod_C (1-z^{|C|}),
+$$
+
+where $C$ ranges over the cycles of arithmetic Frobenius on the set of $I$-orbits
+in $X$. Each fixed orbit contributes $1-z$. The empty set gives the constant one.
+This includes ramified places. Identifying the cycles with primes of an intermediate
+field is a separate arithmetic step.
+
+[The determinant proof](../ArithmeticJets/ArtinCycles.lean) splits the matrix into
+blocks using any labels that distinguish exactly the cycles. On a nonsingleton cycle,
+a nonzero term in the determinant expansion must use either every diagonal entry or
+every cyclic shift. [The application](../ArithmeticJets/ArtinOrbits.lean) identifies
+invariant functions with functions on the orbit set and transports the given
+Frobenius restriction along this equivalence.
+
+- **Lean 4 Kernel Declarations:** `det_single`, `det_by_orbits`, `det_perm_action`, `det_cycle_product`, `det_orbit_action`, `IsEulerFactor.permutation`
+- The [CI replay](../scripts/verify_achievements.py) compares restricted determinants with cycle products for every cyclic inertia generator and normalizing permutation on up to five letters.
 
 ---
 
@@ -1208,6 +1495,26 @@ Thus it suffices to prove the no-bijection assertion for polynomials passing eve
 - **Lean 4 Kernel Declarations:** `low_degree_surjective`, `proper_curve_degree`, `line_injective_not_surjective`, `line_eval`, `line_degree_le`, `line_degree_ge`, `pairing_degree_ge`, `no_pairing_iff_line_test`
 - The function `verify_fueter_lines` checks rational reflection and affine collisions, including degree drops along a diagonal.
 
+### Rational cubic obstruction
+
+Every polynomial injection from $\mathbb{Q}^2$ to $\mathbb{Q}$ has total degree at least four. The [proof for cubics](../ArithmeticJets/FueterRationalCubics.lean) also rules out forms such as $x^3+3y^3$ whose degree stays three on every rational line.
+
+Suppose a polynomial of degree at most three is injective. At any rational base point write its translated polynomial as a constant plus the linear, quadratic and cubic forms $L,Q,P$. The line test gives $P(v)\ne 0$ in every nonzero rational direction. Choose such a $v$ with $L(v)=0$. Comparing the base point with the line in direction $v$ forces $Q(v)=0$, since otherwise the parameter $-Q(v)/P(v)$ gives a collision.
+
+Now compare directions $tw+v$ and $tw$ at a common parameter $s$. Their value difference is
+
+$$
+s^2 t B(w,v)+s^3(P(tw+v)-P(tw)),
+\qquad B(w,v)=Q(w+v)-Q(w)-Q(v).
+$$
+
+If $B(w,v)\ne 0$, injectivity forces the cubic difference to vanish at $t=1,-1,2$. It has degree at most two in $t$, yet its constant term is $P(v)\ne 0$. Thus $v$ belongs to the kernel of the Hessian at the base point, and the Hessian determinant vanishes everywhere.
+
+Write $P(x,y)=ax^3+bx^2y+cxy^2+dy^3$. Second differences of the determinant give $3ac=b^2$ and $9ad=bc$. If $a=0$, then $P(1,0)=0$. Otherwise $P(-b,3a)=0$. Either direction contradicts the line test. This reduces the rational no-pairing clause of `FueterPolyaConjecture` to total degree at least four. The higher-degree case remains open.
+
+- **Lean 4 Kernel Declarations:** `cubic_expansion`, `cubic_top_ne`, `cubic_det_direction`, `ray_coeff_dichotomy`, `cubic_tangent_kernel`, `cubic_hessian_zero`, `cubic_not_injective`, `rational_injection_degree`, `no_pairing_iff_degree_four`
+- The function `verify_rational_cubics` constructs distinct rational inputs of equal value for all 19,683 choices of the nine nonconstant coefficients in $\{-1,0,1\}$ with constant term seven. It checks each equality by exact substitution.
+
 ---
 
 ## Theory Roadmap: Hankel rigidity (§4)
@@ -1244,15 +1551,23 @@ For example, the leading form $x^4+y^4$ is at least one on that boundary. In con
 
 For odd $n \ge 3$, consider $a^n+3b^n=c^n+3d^n$ over $\mathbb{Q}$. A collision of distinct inputs is exactly a solution with no vanishing two-term subsum after moving all terms to the left. Indeed, odd powers are injective, and a nonzero mixed cancellation would make $3$ a rational $n$-th power.
 
-[FueterCollisions.lean](../ArithmeticJets/FueterCollisions.lean) clears a common denominator and divides out the gcd. For these primitive integer coordinates, let $H$ be the largest absolute coordinate. This is the multiplicative projective height. If the first coordinate pair has larger maximum, its power difference is at least $H^n-(H-1)^n$, while the weighted second difference is at most $6(H-1)^n$. Otherwise the weighted gap is at least $3(H^n-(H-1)^n)$ and the first difference is at most $2H^n$. Thus
+[FueterCollisions.lean](../ArithmeticJets/FueterCollisions.lean) clears a common denominator and divides out the gcd. The largest absolute coordinate $H$ of this primitive representative is its multiplicative projective height. The initial comparison of the two power differences gives $H^n \le 7(H-1)^n$. The [sharper bound](../ArithmeticJets/FueterLogFour.lean) holds for every odd $n\ge 3$, including composite exponents.
 
 $$
-H^n \le 7(H-1)^n, \qquad n \le H\log 7 < 2H.
+n < H\log 4.
 $$
 
-This rules out all collisions with $2H \le n$. For the exact sixfold tower threshold in `FueterPolyaExplicit`, it remains to prove an upper bound $2H \le n$ for every such off-line solution, or otherwise exclude the large-height case. The finite checks in `verify_fueter_collisions` include primitive cubic collisions and all 3,721 inputs in $[-30,30]^2$ at $n=61$.
+If $b$ or $d$ attains $H$, its coefficient gives $H^n\le 3(H-1)^n$. Otherwise $3\mid a-c$, so the absolute first power difference is at least $H^n-(H-2)^n$. Unless both $|b|$ and $|d|$ equal $H-1$, their power difference is at most $(H-1)^n+(H-2)^n$. Hence
 
-- **Lean 4 Kernel Declarations:** `power_gap`, `collision_gap`, `exponent_le_log`, `collision_size`, `injective_iff_no_offLines`, `primitive_coordinates`, `offLines_height`, `statement_iff_height_bound`
+$$
+H^n \le 3(H-1)^n+4(H-2)^n.
+$$
+
+Since $H(H-2)<(H-1)^2$, this implies $H^n<4(H-1)^n$. Taking logarithms gives the strict bound above. In the tied case $d=-b$, and $a,c$ have the same parity. If both were even, then $b$ would be odd and $4$ would divide $6b^n$. Thus $a,c$ are odd and $b$ is even. Lifting at two gives $2^n\mid a-c$, so $H\ge 2^{n-1}\ge n$.
+
+At the exact sixfold tower threshold in `FueterPolyaExplicit`, it now suffices to prove $H\log 4\le n$ for every off-line solution. That upper bound remains open. The function `verify_fueter_collisions` checks the new inequalities on the signed grid, including primitive cubic collisions. It also checks all 3,721 inputs in $[-30,30]^2$ at exponents 43, 45 and 61.
+
+- **Lean 4 Kernel Declarations:** `power_gap`, `collision_gap`, `exponent_le_log`, `collision_size`, `injective_iff_no_offLines`, `primitive_coordinates`, `offLines_integer_collision`, `offLines_height`, `statement_iff_height_bound`, `second_dominates_four`, `two_step_gap`, `untied_span`, `three_step_four`, `gap_log_four`, `tied_second_large`, `first_untied_four`, `collision_log_four`, `offLines_log_four`, `injective_iff_log_four`, `statement_iff_log_four`
 
 ### Finite test conditional on the four-term height bound
 
@@ -1263,6 +1578,23 @@ For a threshold $B\ge 7$, set $R=\lceil\exp(C/B)\rceil$ and $T=\lceil C\rceil$, 
 The theorem `explicit_iff_box` retains the sixfold tower at 421. The four-term hypothesis remains unproved. Lean treats the real ceilings symbolically. The finite test has not been evaluated at these constants, and the bound gives no practical runtime guarantee.
 
 - **Lean 4 Kernel Declarations:** `height_budget`, `exponent_budget`, `exponent_lt_ceiling`, `eventual_injectivity`, `height_le_radius`, `injective_iff_box`, `explicit_iff_box`
+
+### Testing two sets of power differences
+
+For odd $n\ge 3$ and an integer radius $R\ge 0$, form the [finite set](../ArithmeticJets/FueterDifferenceSearch.lean)
+
+$$
+D_n(R)=\{x^n-y^n:1\le x\le R,\ -x\le y<x,\ x,y\in\mathbb{Z}\}.
+$$
+
+Every positive difference in the signed box occurs here. When $x+y<0$, replace $(x,y)$ by $(-y,-x)$. The difference stays fixed and the new pair belongs to the displayed triangle. This leaves $R(R+1)$ candidate pairs before removing repetitions.
+
+The map $a^n+3b^n$ separates the signed box exactly when $D_n(R)$ and $3D_n(R)$ are disjoint. A collision can be oriented so $a>c$ and then $d>b$, giving a common element. Conversely two witnesses for a common element give such a collision. For example, $D_3(3)$ contains $9$ and $27$, giving $3^3+3(-1)^3=0^3+3(2^3)$. Testing all radii characterizes rational injectivity unconditionally, by clearing a common denominator.
+
+Under the same four-term hypothesis, take $B\ge 7$ and $T=\lceil C\rceil$. For each odd $B\le n<T$ with all proper divisors below $B$, use the individual radius $R_n=\lceil\exp(C/n)\rceil$. Test only when $n<2R_n$. The reduction to minimal exponents uses rational injectivity before restricting the coordinates. The original sixfold tower at 421 is retained. Neither the four-term estimate nor success of this finite search at the stated constants is proved here.
+
+- **Lean 4 Kernel Declarations:** `offLines_integer_collision`, `mem_positiveGaps`, `positiveGaps_card_le`, `gapTest_iff`, `exceptional_box_failure`, `separates_gapTest`, `exceptional_not_gapTest`, `separates_iff_gapTests`, `injective_iff_differenceSearch`, `explicit_iff_differenceSearch`
+- The function `verify_difference_search` compares both sets with all signed differences and full images on 315 grids, checks the cubic obstruction and tests the exponent cutoffs.
 
 ---
 
@@ -1313,6 +1645,24 @@ These conditions restrict the proportional case without excluding it. For instan
 
 - **Lean 4 Kernel Declarations:** `centeredGap_even`, `centeredGap_deriv`, `centeredGap_strict`, `even_strict_center`, `even_center_mono`, `center_average`, `proportional_centers`, `proportional_separation`, `oriented_power_sum`, `proportional_dominance`, `gap_log_three`, `proportional_height`, `prime_collision_height`, `consecutive_maxima`
 - The function `verify_proportional_centers` checks the three-term inequality for five exponents and the endpoint bounds on 81 signed cubic examples in both orientations. It also checks the consecutive maxima implication for primes from 5 through 97.
+
+---
+
+## A large prime dividing the common value
+
+Suppose distinct integer pairs satisfy $F=a^q+3b^q=c^q+3d^q$ for a prime $q\ge 5$. Write $D=ad-bc$. If $\gcd(a,b)=\gcd(c,d)=1$ and $|F|>q|D|$, the [common-value theorem](../ArithmeticJets/FueterValuePrimes.lean) gives a prime $p$ with
+
+$$
+p\mid F,\qquad p\nmid D,\qquad q\mid p-1,\qquad
+p\mid 3^{(p-1)/q}-1,\qquad p\ge 8q+1.
+$$
+
+The identity $(ad)^q-(bc)^q=F(d^q-b^q)$ explains the two cases. At a prime dividing both $F$ and $D$, lifting on the two cross products bounds the multiplicity in $F$ by that in $qD$. At three, divisibility of $F$ forces exactly one factor of three by coprimality. If every prime of $F$ divided $D$, then $F$ would divide $qD$. The determinant is nonzero for distinct pairs with nonzero common value.
+
+For any prime dividing $F$ but missing $D$, the ratio of the two cross products has order $q$ and $(-a/b)^q$ is three modulo $p$. These conclusions require no coprimality assumptions. The positive even index $(p-1)/q$ cannot be two, four or six by factoring $3^2-1$, $3^4-1$ and $3^6-1$. At $q=5$ and $p=41$, the pairs $(3,1)$ and $(7,1)$ show the local bound is sharp. Their integer values differ. The result imposes no height cutoff and leaves unrestricted rational injectivity open.
+
+- **Lean 4 Kernel Declarations:** `value_cross_eq`, `value_cross_dvd`, `escape_units`, `escape_small_indices`, `value_pair_units`, `value_three_once`, `value_determinant_lift`, `value_dvd_of_local`, `order_of_escape_prime`, `escape_three_pow`, `value_prime_bound`, `value_prime_outside`, `value_dvd_exponent_det`, `value_det_ne`, `large_value_prime`
+- The function `verify_value_primes` tests the local multiplicities, the power residue condition and the boundary example.
 
 ---
 
@@ -1368,6 +1718,29 @@ Let $q$ count the index-two subgroups of a finite 2-group $G$. Then $G$ has a ge
 [TwoGroupCount.lean](../ArithmeticJets/TwoGroupCount.lean) starts with a minimal generating set. Omitting one element leaves a subgroup contained in a maximal subgroup of index two. Its sign character distinguishes the omitted generator from all the others. Products over distinct subsets give distinct characters, and each nontrivial character is determined by its kernel. The second bound labels the cosets so that the identity coset has label zero. The permutations of the generators determine the stabilizer of zero, recovering the subgroup even when it is not normal.
 
 The proof uses `exists_separating_generators`, `pow_card_le_characters`, `card_characters_le`, `index_count_of_generators`, `exists_generators_card_le` and `index_count_le`. The [verification suite](../scripts/verify_achievements.py) enumerates all subgroups of three groups of order eight and of the trivial group.
+
+---
+
+## End-to-end finite and global subexponential polynomial rigidity
+
+In [FiniteRigidityBootstrap.lean](../ArithmeticJets/FiniteRigidityBootstrap.lean), the algebraic elimination and CRT kernel of [HankelRigidity.lean](../ArithmeticJets/HankelRigidity.lean) is coupled with finite box pigeonhole, Hasse-derivative `(X - 1)^r` stripping, and an elementary Chebyshev primorial lower bound to close the end-to-end finite-window and global polynomial rigidity bootstrap:
+
+- **Integer and modular pigeonhole recurrences (`pigeonhole_int_recurrence`, `pigeonhole_mod_primorial_recurrence`):** For $`f : \mathbb{N} \to \mathbb{Z}`$ satisfying $`\lvert f(n) \rvert \le H`$ for all $`n \le M + L`$ and $`(2(L + 1) A H + 1)^M < (A + 1)^{L + 1}`$, finite box pigeonhole on $`\{0, \dots, A\}^{L + 1}`$ produces a nonzero $`Q \in \mathbb{Z}[X]`$ with $`\deg Q \le L`$ and $`\lVert Q \rVert_1 \le (L + 1) A`$ annihilating $f$ on $`\{0, \dots, M - 1\}`$ (without the height bound $`\lvert f(n) \rvert \le H`$, $`L = 0, M = A = 1, H = 0, f \equiv 1`$ satisfies $`1 < 2`$ with no nonzero constant annihilator). Binary pigeonhole into $`\prod_{p \le P_0} (\mathrm{Fin}(p^k) \to \mathbb{Z}/p\mathbb{Z})`$ produces a nonzero $`Q \in \mathbb{Z}[X]`$ of degree $`\le L`$ and $`\ell^1`$ norm $`\le L + 1`$ annihilating $f$ modulo every prime $`p \le P_0`$ across $`\{0, \dots, p^k - 1\}`$ whenever $`2 P_0^{k + 1} \le L`$.
+- **Monic $(X - 1)^r$ stripping and Hasse bad-prime bound (`strip_X_sub_one_pow`, `hasseDeriv_eval_one_eq_stripped`, `stripped_eval_one_abs_le`):** Every nonzero $`Q \in \mathbb{Z}[X]`$ factors as $`Q = (X - 1)^r B`$ with $`B(1) \ne 0`$ and $`r + \deg B = \deg Q`$. Evaluating the $r$-th Hasse derivative at $`X = 1`$ gives $`(\mathcal{D}^{[r]} Q)(1) = B(1)`$ and $`0 < \lvert B(1) \rvert \le 2^{\deg Q} \lVert Q \rVert_1`$.
+- **Primorial lower bound and finite/global polynomial rigidity (`two_pow_div_six_lt_primorial`, `finite_interval_polynomial_rigidity`, `finite_window_full_period_rigidity`, `global_subexponential_polynomial_rigidity`, `global_period_p_polynomial_rigidity`):** Using `Chebyshev.theta_ge`, $`2^{\lfloor P / 6 \rfloor} < \mathrm{primorial}(P)`$ holds for all $`P \ge 5184`$. For $`k \ge 1`$, $`P_0 \ge 5184`$, $`L = 2 P_0^{k + 1}`$, $`P_1 = 60 P_0^{k + 1}`$, and $`P_1^k \le N'`$ (respectively $`P_1^k \le N' + 1`$ in `finite_window_full_period_rigidity`), if $f$ has period $`p^k`$ modulo every prime $`p \le P_1`$ and satisfies $`\lvert f(n) \rvert \le H`$ for all $`n \le N' + P_1^k + L`$ (respectively $`n \le N' + L`$) with $`(L + 1) H < 2^{\lfloor P_0 / 6 \rfloor}`$, two-scale elimination cancels all prime divisors of $`B(1)`$ and produces $`r \le L`$ such that $`(\Delta^r f)(x) = 0`$ for all $`x + r \le N'`$, every contiguous $`(r + 1) \times (r + 1)`$ Hankel minor at $`x_0 + 2r \le N'`$ vanishes (`finite_interval_polynomial_rigidity`), and $f$ agrees on $`\{0, \dots, N'\}`$ with `newtonPoly f r`. Because consecutive scales satisfy $`2 (P_0 + 1)^{k + 1} \le (60 P_0^{k + 1})^k`$ (`step_degree_le_prev_horizon`) for all $`k \ge 1`$ and $`P_0 \ge 1`$, adjacent finite windows lock onto one fixed Newton polynomial (`newtonPoly_lock_of_overlap`), proving global $`\mathbb{Q}[X]`$ polynomiality whenever $f$ has period $`p^k`$ modulo every prime $p$ and subcritical growth $`\log(1 + \lvert f(n) \rvert) = o(n^{1 / (k(k + 1))})`$ ($`o(\sqrt{n})`$ at $`k = 1`$).
+
+- **Lean 4 Kernel Declarations:** `pigeonhole_int_recurrence`, `pigeonhole_mod_primorial_recurrence`, `strip_X_sub_one_pow`, `hasseDeriv_eval_one_eq_stripped`, `stripped_eval_one_abs_le`, `two_pow_div_six_lt_primorial`, `finite_interval_polynomial_rigidity`, `finite_window_full_period_rigidity`, `step_degree_le_prev_horizon`, `global_subexponential_polynomial_rigidity`, `global_period_p_polynomial_rigidity`
+
+## Arbitrary-dimension three-mark flag counts and rational `abc` equivalence
+
+In [ThreeMarksAbcEquivalence.lean](../ArithmeticJets/ThreeMarksAbcEquivalence.lean), Theorem 1.3 (§1.2) of `docs/ThreeMarks.tex` is formalized across every $`r \in \mathbb{N}`$ ($`n = 2r + 1`$, $`q = 3r + 3`$) and every Boolean selection `choice : Fin r -> Bool` among the $`2^r`$ odd-dimensional three-mark hyperplane arrangements on the Veronese curve $`\iota_n([a : b]) = (a^{n - k} b^k)_{0 \le k \le n}`$ for coprime $`a, b > 0`$:
+
+- **Veronese hyperplane realization and coordinate primitivity (`veronese_hyperplane_eval_eq`, `veronesePoint_primitive`):** Each binary form $`X^{e_X} Y^{e_Y} (X + Y)^{e_Z}`$ evaluates on coprime $`(a, b)`$ via the explicit binomial hyperplane linear form `threeMarkHyperplaneCoeff` in the primitive projective tuple `veronesePoint (2 * r + 1) a b`.
+- **Sorted valuation profile and uniform flag-counting identity (`sortedValuations_eq_target`, `localFlagCost_eq`, `flagCount_eq_choose_mul_log_radical`):** For every prime $`p \mid a b (a + b)`$ with $`e = v_p(a b (a + b)) \ge 1`$, sorting the $`3r + 3`$ form valuations in decreasing order yields $`[(2r + 1) e, 2r e, \dots, e, 0, \dots, 0]`$, so the flag-truncated multiplicity $`\sum_{i = 0}^{3r + 2} \min((2r + 1 - i)_+, e_{p, i})`$ equals $`\binom{2r + 2}{2}`$ independently of $e$ and `choice` (and $0$ for $`p \nmid a b (a + b)`$), giving $`N_{\mathrm{flag}}(P, D) = \binom{2r + 2}{2} \log \mathrm{rad}(a b (a + b))`$.
+- **Veronese height and equivalence to the open rational `abc` conjecture (`veroneseHeight_eq_choose_mul_log_max`, `log_max_add_sandwich`, `threeMarks_flag_ineq_at_const_iff_max_abc`, `threeMarks_flag_ineq_iff_abc`, `threeMarks_all_arrangements_uniform`):** Since $`(q - n - 1) h(\iota_n([a : b])) = (r + 1)(2r + 1) \log \max(a, b) = \binom{2r + 2}{2} \log \max(a, b)`$ and $`\log \max(a, b) \le \log(a + b) \le \log \max(a, b) + \log 2`$, dividing by $`\binom{2r + 2}{2} > 0`$ proves `ThreeMarksVojtaConjecture r choice <-> ThreeMarksAbcEquivalence.RationalAbcConjecture` (defined via `RationalAbc.NaturalInequalityAt`) for each fixed $`(r, \mathrm{choice})`$ (`threeMarks_all_arrangements_uniform`). No single dimension-independent additive constant $C$ can work uniformly across all $r$: at $`(a, b, c) = (1, 242, 243)`$ with $`\mathrm{rad}(a b c) = 66`$ and $`\varepsilon = 0.1`$, the positive difference $`\log 242 - 1.1 \log 66 > 0`$ scales by $`\binom{2r + 2}{2}`$. Both the qualitative rational `abc` conjecture and any explicit tower bound on the additive constant remain open.
+
+- **Lean 4 Kernel Declarations:** `veronese_hyperplane_eval_eq`, `veronesePoint_primitive`, `sortedValuations_eq_target`, `localFlagCost_eq`, `flagCount_eq_choose_mul_log_radical`, `veroneseHeight_eq_choose_mul_log_max`, `log_max_add_sandwich`, `threeMarks_flag_ineq_at_const_iff_max_abc`, `threeMarks_flag_ineq_iff_abc`, `threeMarks_all_arrangements_uniform`
+- **Verification.** [The standalone suite](../scripts/verify_rigidity_and_threemarks_abc.py) checks box pigeonhole recurrences (including the $`L = 0, M = A = 1, H = 0, f \equiv 1`$ omission counterexample), Hasse bad-prime bounds, primorial thresholds, 100 terms of the non-polynomial factorial-jet negative witness $`g(n) = \sum_{m = 0}^n m! \binom{n}{m}`$, all $`31`$ three-mark arrangements across $`r \in \{0, 1, 2, 3, 4\}`$ (including $`\binom{2r + 2}{2}`$ growth of the additive constant at $`(1, 242, 243)`$), and exact 1-to-1 `AuditAxioms.lean` coverage across all 47 propositions.
 
 ---
 
@@ -1442,6 +1815,57 @@ open ArithmeticJets.OrderTwo
 
 - **Lean 4 Kernel Declarations:** `roots_test`, `nonreal_test`, `parity_roots`, `surd_correct`, `algorithm_primrec`, `test_correct`, `positivityOrderTwo`
 - **Verification.** [The integer replay](../scripts/verify_order_two.py) checks 7,644 recurrences and four special cases, including sign changes after $10^{100}$ steps. The finite comparisons are regression tests. The infinite conclusions follow from the Lean proofs.
+
+
+### Effective Faltings Coset Bounds, Vojta Regime Reduction, and Polar Sector Cones
+
+In [EffectiveFaltingsAndCosets.lean](../ArithmeticJets/EffectiveFaltingsAndCosets.lean), we preserve
+the specification definitions of `EffectiveFaltingsCosets` and `EffectiveFaltings` and discharge the
+first two conjuncts of `EffectiveFaltingsCosets.ExplicitWith vojtaConst` unconditionally:
+
+1. **Primitive Recursiveness and Computability of `jump`-Iterates:** Closing `Primrec` under
+   exponentiation (`primrec₂_nat_pow`), bounded range sums (`primrec_sum_range_succ`), and the
+   self-iterated operator `jump G b = (G^[(G^[99]) b]) b` (`primrec_jump`) establishes
+   `primrec_vojtaConst` and `computable_jump_iter_vojtaConst`, proving
+   $\forall j \in \mathbb{N},\; \mathrm{Computable}(\mathrm{jump}^{[j]}\ \mathrm{vojtaConst})$.
+2. **Uniform Ackermann Bound via the 4-Fold Iteration Invariant:** Using $\mathrm{ack}(3, x) = 2^{x+3} - 3$
+   (`DomBy`) gives $\mathrm{baseBound}\ \mathrm{constantZero}\ \mathrm{blockSize}\ k \le (\mathrm{ack}\ 4)^{[4]}(k)$.
+   For every $m \ge 4$, $\mathrm{ack}(m+1, 0) \ge \mathrm{ack}(5, 0) = 65533 > 4 \times 99$ supplies the
+   single-step bound $b + 396 \le \mathrm{ack}(m+1, b)$ closing the inductive step
+   $(\forall x,\; G(x) \le (\mathrm{ack}\ m)^{[4]}(x)) \to (\forall b,\; \mathrm{jump}\ G\ b \le (\mathrm{ack}\ (m+1))^{[4]}(b))$
+   (`jump_le_ack_succ_iter4`). (At $m = 3$, $396 > \mathrm{ack}(4, 0) = 13$ falsifies only that single-step
+   shortcut $b + 396 \le \mathrm{ack}(4, b)$, whereas the 4-fold invariant itself still holds via
+   $b + 397 \le (\mathrm{ack}\ 4)^{[2]}(b)$ and $b + 4 N \le 5\,\mathrm{ack}(4, b + 396) \le \mathrm{ack}(4, b + 397) \le (\mathrm{ack}\ 4)^{[3]}(b)$.)
+   By contrast, naive single-level $G(x) \le \mathrm{ack}(m, x + 5) \implies \mathrm{jump}\ G\ b \le \mathrm{ack}(m + 1, b + 5)$
+   genuinely fails at $b = 0$ for every $m \ge 1$: setting $G(x) := \mathrm{ack}(m, x + 5)$ gives
+   $\mathrm{jump}\ G\ 0 = (G^{[G^{[99]}(0)]})(0) \ge (\mathrm{ack}\ m)^{[100]}(5) > (\mathrm{ack}\ m)^{[6]}(1) = \mathrm{ack}(m + 1, 5)$
+   (e.g. $4851 > 13$ at $m = 1$). This proves `jump_iter_vojtaConst_le_ack`:
+   $\forall j, b \in \mathbb{N},\; (\mathrm{jump}^{[j]}\ \mathrm{vojtaConst})(b) \le (\mathrm{ack}\ (11 + j))^{[4]}(b) \le \mathrm{ack}(12 + j,\; b + 5)$.
+3. **Elimination of `AckermannBounds` and Cross-File `EffectiveFaltings` Deductions:** Proving
+   nonnegativity of `coeffHeight`, `boundaryCount` (via `finsum_nonneg` and positive prime-ideal
+   norms), and $1 + \log |\mathrm{discr}(F)|$ yields `OffCosetsWith.mono` and `CosetListWith.mono`.
+   Specializing at $j = 5$ ($12 + 5 = 17$) and $j = 6$ ($12 + 6 = 18$) proves
+   `explicitWith_imp_ackermannBounds` (`effectiveFaltingsCosets_statement_iff` eliminates
+   `AckermannBounds` from `EffectiveFaltingsCosets.Statement`), `cutOutInWeight_imp_ackermannOffCosets`,
+   and the cross-archive implications `effectiveFaltings_of_explicitWith`,
+   `effectiveFaltings_of_statement`, and `effectiveFaltings_of_ackermann_and_laws`.
+
+In [VojtaAndSectorBridges.lean](../ArithmeticJets/VojtaAndSectorBridges.lean), we preserve the
+specification definitions of `VojtaConjecture` and `PolynomialValues` and prove two reductions:
+
+1. **Unconditional `VojtaExplicitWith` to `VojtaBothDegrees` Reduction:** Packaging the proper closed
+   locus `Data.exceptionalCloseds` at cutoffs $\max(G(g), T(g + r [k : \mathbb{Q}], \lfloor \varepsilon^{-1} \rfloor_+))$
+   and $\max(G(g), T(g, \lfloor \varepsilon^{-1} \rfloor_+))$ proves `vojtaBothDegrees_of_vojtaExplicitWith`
+   for arbitrary $G$ and $T$, eliminating the second top-level conjunct of `VojtaConjecture.Statement`
+   (`vojtaConjecture_statement_iff`).
+2. **Polar Sector Characterization for Positive Slopes:** For every $\alpha > 0$,
+   `mem_sector_zero_arctan_iff` identifies $(x, y) \in \mathrm{sector}(0, \mathrm{arctan}(\alpha))$ with
+   $0 \le x$, $0 \le y$, and $y \le \alpha x$ via $r = x \sqrt{1 + (y/x)^2}$ and $\theta = \mathrm{arctan}(y/x)$.
+   Transporting lattice bijections between $\mathbb{N}^2$ cones and $\mathbb{Z}^2$ sectors proves
+   `degreeTwo_imp_sectorPacking_totalDegree` and `sectors_iff_degreeTwo_and_not_irrational`.
+
+- **Lean 4 Kernel Declarations:** `EffectiveFaltingsCosets.primrec_vojtaConst`, `EffectiveFaltingsCosets.computable_jump_iter_vojtaConst`, `EffectiveFaltingsCosets.jump_le_ack_succ_iter4`, `EffectiveFaltingsCosets.jump_iter_vojtaConst_le_ack`, `EffectiveFaltingsCosets.OffCosetsWith.mono`, `EffectiveFaltingsCosets.CosetListWith.mono`, `EffectiveFaltingsCosets.explicitWith_imp_ackermannBounds`, `EffectiveFaltingsCosets.cutOutInWeight_imp_ackermannOffCosets`, `EffectiveFaltingsCosets.effectiveFaltingsCosets_statement_iff`, `EffectiveFaltingsCosets.explicitWith_vojtaConst_iff`, `EffectiveFaltingsBridge.effectiveFaltings_of_explicitWith`, `EffectiveFaltingsBridge.effectiveFaltings_of_statement`, `EffectiveFaltingsBridge.effectiveFaltings_of_ackermann_and_laws`, `VojtaConjecture.Arithmetic.TowerBounds.vojtaBothDegrees_of_vojtaExplicitWith`, `VojtaConjecture.vojtaConjecture_statement_iff`, `PolynomialValues.mem_sector_zero_arctan_iff`, `PolynomialValues.degreeTwo_imp_sectorPacking_totalDegree`, `PolynomialValues.sectors_iff_degreeTwo_and_not_irrational`
+- **Verification.** [scripts/verify_faltings_and_vojta.py](../scripts/verify_faltings_and_vojta.py) exercises the `ack 3` closure lemmas on bounded grids, evaluates `blockSize` ($k = 0\dots 15$) and `comparisonConstantDiagonal` ($k = 0\dots 3$), checks the $m = 3, b = 0$ single-step shortcut failure $396 > \mathrm{ack}(4, 0)$ alongside two-step $(\mathrm{ack}\ 4)^{[2]}$ validity and the genuine $b = 0$ counterexamples to single-level `ack m (b + 5)` jump induction ($4851 > 13$ at $m = 1$ and $(\mathrm{ack}\ 4)^{[100]}(5) > (\mathrm{ack}\ 4)^{[6]}(1) = \mathrm{ack}(5, 5)$ at $m = 4$), tests `OffCosetsWith`/`CosetListWith` monotonicity and `VojtaExplicitWith` error-term factorization, checks `sector(0, arctan alpha)` via `atan2` over $[-20, 20]^2$ and consecutive-slice prefix bijections of $f_m(a, b) = m a(a-1)/2 + a + b$ ($m \in \{1, 2, 3\}$, $0 \le a \le 45$), and verifies exact 1-to-1 `AuditAxioms.lean` coverage across all 83 propositions.
 
 
 ### Computing the multiplicity without finding roots
@@ -1690,6 +2114,29 @@ In [AbcAndRidoutBridges.lean](../ArithmeticJets/AbcAndRidoutBridges.lean), the i
 
 ---
 
+## Arbitrary-dimension three-mark hyperplane general position (§8)
+
+In [ThreeMarksGeneralPosition.lean](../ArithmeticJets/ThreeMarksGeneralPosition.lean), the arbitrary-dimension general-position criterion for degree $n$ three-mark edge forms $`X^{\mathrm{expX}} Y^{\mathrm{expY}} (X + Y)^{\mathrm{expZ}}`$ ($\mathrm{expX} + \mathrm{expY} + \mathrm{expZ} = n$ with at least one exponent $0$, `EdgeForm`) and the general-position theorem for all $2^r$ odd-dimensional three-mark radical arrangements ($n = 2r + 1$, $q = 3r + 3$) are proved unconditionally by induction on $n$ via rectangular Cauchy–Binet expansion:
+
+- **Rectangular Cauchy–Binet $(1 + X)$-Factorization & Multiplicity-Guarded Positivity:** For any commutative ring $R$, any $m \times n$ matrix $A$, and any $n \times m$ matrix $B$, `det_mul_rect` expands $\det(AB)$ into the sum of products of maximal $m \times m$ minors across all $m$-element subsets (`det_single_one_col`, `det_mul_noninjective_zero`). For the lower-bidiagonal $(1 + X)$-multiplication matrix ($`T_{r,k} = 1`$ if $`u_k = y_r`$ or $`u_k + 1 = y_r`$, else $0$, along strictly increasing row and column selections $y, u$), `bidiag_minor_det` proves $\det T[y, u] = 1$ when $`u_k \le y_k \le u_k + 1`$ for all $k$ and $\det T[y, u] = 0$ otherwise. Factoring the reduced Type-B/Type-C submatrix $`M_n(y; s, h)`$ through one $(1 + X)$ step into the divided degree $(n - 1)$ matrix $`\widetilde{M}_{n-1}`$ (`edgeSubmatrix_eq_mul_divided`) and peeling boundary zero-exponent columns (`dividedSub_peel_left`, `dividedSub_peel_right`) proves universal total nonnegativity $\det M_n \ge 0$ (`edgeSubmatrix_det_nonneg`) and strict positivity $\det M_n \ge 1$ under the reduced threshold bounds (`edgeSubmatrix_det_pos`). Consequently, `edgeFormMatrix_det_ne_zero` proves $\det(\mathrm{edgeFormMatrix}\;F) \ne 0$ for every $(n + 1)$-tuple $F$ of pairwise distinct degree $n$ edge forms (`Function.Injective F`) satisfying all **three exponent-threshold multiplicity bounds** $`\#\{l \in \mathrm{Fin}(n + 1) : t \le W(F_l)\} \le n + 1 - t`$ for every $1 \le t \le n$ and each mark $W \in \{\mathrm{expX}, \mathrm{expY}, \mathrm{expZ}\}$ (distinctness alone does not suffice: at $n = 3$, $`X^3, Y^3, X^2 Y, X^2(X + Y)`$ violate the $X$-threshold at $t = 2$ and satisfy $`X^2(X + Y) = X^3 + X^2 Y`$).
+- **Unconditional $2^r$ Odd-Dimensional Three-Mark Radical Arrangements:** For every $r \in \mathbb{N}$ and every Boolean choice $\mathrm{choice} : \mathrm{Fin}\;r \to \mathrm{Bool}$, `oddRadicalForm r choice` defines the $q = 3r + 3$ degree $(2r + 1)$ edge forms of the selected three-mark radical arrangement in $\mathbb{P}^{2r + 1}$. `oddRadicalForm_injective` proves pairwise distinctness and `oddRadicalForm_mark_count` proves the three exponent-threshold multiplicity bounds $`\#\{m \in \mathrm{Fin}(3r + 3) : t \le W(\mathrm{oddRadicalForm}\;r\;\mathrm{choice}\;m)\} \le (2r + 1) + 1 - t`$ for all $1 \le t \le 2r + 1$ and $W \in \{\mathrm{expX}, \mathrm{expY}, \mathrm{expZ}\}$, proving that every $(2r + 2)$-form selection has nonzero determinant over $\mathbb{Z}$ and $\mathbb{Q}$ (`odd_radical_arrangement_det_ne_zero`, `odd_radical_arrangement_rat_det_ne_zero`).
+- **Lean 4 Kernel Declarations:** `EdgeForm`, `edgeCoeff`, `edgeFormMatrix`, `oddRadicalForm`, `det_mul_rect`, `bidiag_minor_det`, `edgeSubmatrix_eq_mul_divided`, `edgeSubmatrix_det_pos`, `edgeFormMatrix_det_ne_zero`, `oddRadicalForm_injective`, `oddRadicalForm_mark_count`, `odd_radical_arrangement_det_ne_zero`, `odd_radical_arrangement_rat_det_ne_zero`
+- **Executable CI Verification:** [`scripts/verify_height_transfer_and_flags.py`](../scripts/verify_height_transfer_and_flags.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py) (exhaustively checks all $5{,}946$ $(n + 1)$-subsets for $1 \le n \le 5$, all maximal minors of all $2^r$ odd arrangements for $n \in \{3, 5\}$, and sampled maximal minors and divided-matrix witness slices $`\det M_n \ge \det \widetilde{M}_{n-1}[S_1] \ge 1`$ across every integer $n \in \{6, \dots, 20\}$)
+
+---
+
+## Function-field `Site` height-transfer & unconditional Fueter–Pólya Diophantine bridges (§§7–8)
+
+In [HeightTransfer.lean](../ArithmeticJets/HeightTransfer.lean), the specification interfaces of `BombieriLangHeights` (`Bounded`, `Exceptional`, `Site`, `Site.Size`, `Site.volume`), `FueterPolyaConjecture` (`PairingUnique`, `RatInjective`), `PolynomialValues` (`sector`, `DegreeTwo`), `FourTermEquation` (`primeLogCount`, `HeightLe`, `OffLines`), and `FueterPolyaExplicit` (`InjectiveFrom`) are formalized inside `ArithmeticJets.HeightTransfer` and connected by three unconditional bridges:
+
+- **Explicit Function-Field `abcSite` & Bounded Specialization Equivalence:** Over $`K = \mathbb{Q}(t)`$ (`RatFunc ℚ`), `abcSite : Site 2` equips the projective triple $`x = [1, t, 1 - t]`$ with transcendence basis $T = [t]$ (`isTranscendenceBasis_ratFunc_X`) and unique dual derivation $\frac{d}{dt}$ (`derivation_ratFunc_eq_smul`, `ratFuncDerivBasis_zero`). Its algebraic size threshold satisfies `abcSite.Size g ↔ 2 ≤ g` (`abcSite_size_iff`), every coprime integer triple $a + b = c$ ($c \ne 0$, $\gcd(a, c) = 1$) satisfies `Specialises abcSite.x ![1, (a : ℚ) / c, (b : ℚ) / c]` (`abcSite_specialises`), and $\ell^1$-norm submultiplicativity on $`t^i(1 - t)^j`$ (`polyL1_X_pow_one_sub_X_pow`) proves the exact Liouville zero-transfer theorem `abcSite_bounded_eval_zero_iff`: for every `Bounded g P` and coprime $a + b = c$ with $4^g < \lvert c\rvert$, $`P(1, a/c, b/c) = 0 \iff P(1, t, 1 - t) = 0`$.
+- **Unconditional Quadratic Fueter–Pólya Theorem & Polar Sector Bridge:** For every $`f \in \mathbb{R}[X_0, X_1]`$ of total degree $\le 2$ inducing a bijection $e : \mathbb{N} \times \mathbb{N} \simeq \mathbb{N}$, `fueter_polya_quadratic` proves unconditionally that $`2 f = (X_0 + X_1)^2 + 3 X_0 + X_1`$ or $`2 f = (X_0 + X_1)^2 + X_0 + 3 X_1`$: it extracts an integer quadratic representation `quadFormInt` (`mvPoly_fin2_deg2_eq_quadForm`), proves $a > 0$ and $c > 0$ (`quadFormInt_pos_lead`), proves discriminant vanishing $`a c - B_0^2 = 0`$ (`quadFormInt_cayley_disc_zero`) via an explicit algebraic Cayley/Brahmagupta collision on $\mathbb{N}^2$ (`quadFormInt_cayley_collision`), pinches the leading coefficients to $(1, 1, 1)$ by disjoint rectangle packing in a triangle (`quad_packing_contradiction`, `quadFormInt_lead_eq_one`), and pins the linear and constant terms via explicit axis/diagonal collisions and values at $e^{-1}(0), e^{-1}(1), e^{-1}(2)$. Combined with the first-quadrant polar equivalence `sector_zero_pi_div_two_iff` ($`(u, v) \in \mathrm{sector}\;0\;(\pi/2) \iff 0 \le u \land 0 \le v`$, handling $(0, 0)$ directly at $(r, \theta) = (0, 0)$ and nonzero points via `Real.arccos` at $`u / \sqrt{u^2 + v^2}`$), `degreeTwo_imp_pairingUnique` proves `DegreeTwo → PairingUnique`.
+- **Unconditional Diophantine Reduction `OffLines → InjectiveFrom (ack 13 30)`:** For odd $n \ge 3$ and any distinct rational pair $p \ne q$ in $\mathbb{Q}^2$ with $`p_1^n + 3 p_2^n = q_1^n + 3 q_2^n`$, `fueter_fourTerm_offLines` proves all six two-term subsums of $c = [1, 3, -1, -3]$ and $`x = [p_1, p_2, q_1, q_2]`$ are nonzero (combining odd-power injectivity on $\mathbb{Q}$ with $3$-adic descent `rat_pow_pm_three_eq_zero`), while `fueter_collision_logHeight_ge_log_two` clears denominators and uses balanced-ternary distinctness on $\{-1, 0, 1\}^2$ to prove $`\mathrm{logHeight}\;[p_1, p_2, q_1, q_2] \ge \log 2`$. Bounding the prime-log sum `primeLogCount` on $\{1, 3, -1, -3\}$ over $\mathbb{Q}$ by $\log 3$ (`primeLogCount_fueter_coeffs_le`) and comparing $n \cdot \mathrm{logHeight}(x)$ against `OffLines` (`HeightLe 29 n c x` for odd $n \ge 7$, where $`\mathrm{finrank}_{\mathbb{Q}}\mathbb{Q} + 29 = 30`$) proves `offLines_imp_injectiveFrom` (`OffLines → InjectiveFrom (ack 13 30)`), `offLines_imp_exists_injectiveFrom`, and `offLines_imp_exists_ratInjective` unconditionally. Both `OffLines` itself and the sharper archive cutoff `InjectiveFrom 421` remain open.
+- **Lean 4 Kernel Declarations:** `Bounded`, `Exceptional`, `Site`, `Site.Size`, `Site.volume`, `abcSite`, `abcSite_size_iff`, `abcSite_specialises`, `abcSite_bounded_eval_zero_iff`, `PairingUnique`, `RatInjective`, `DegreeTwo`, `fueter_polya_quadratic`, `sector_zero_pi_div_two_iff`, `degreeTwo_imp_pairingUnique`, `primeLogCount`, `primeLogCount_fueter_coeffs_le`, `OffLines`, `InjectiveFrom`, `fueter_fourTerm_offLines`, `fueter_collision_logHeight_ge_log_two`, `offLines_imp_injectiveFrom`, `offLines_imp_exists_injectiveFrom`, `offLines_imp_exists_ratInjective`
+- **Executable CI Verification:** [`scripts/verify_height_transfer_and_flags.py`](../scripts/verify_height_transfer_and_flags.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
 ## Theory Roadmap Pillar #3: SNC Polydisk Radial Regimes & Conditional Adelic Pluricanonical Capacity (§7)
 
 In [PluricanonicalCapacity.lean](../ArithmeticJets/PluricanonicalCapacity.lean), the three logarithmic radial weight regimes at a full order $m$ boundary pole after angular integration — exponent $0$ (truly unweighted pole density $`\int_r^1 \frac{dt}{t} = -\log r`$), exponent $1$ (borderline single-logarithmic weight $`\int_r^1 \frac{dt}{t(1 - \log t)} = \log(1 - \log r)`$), and exponent $2$ (Carlson–Griffiths Poincaré weight $`c(r) = \int_r^1 \frac{dt}{t(1 - \log t)^2} = 1 - \frac{1}{1 - \log r}`$) — are compared across arbitrary codimension $s$ simple-normal-crossings polydisks $(0, 1]^s$ and coupled conditionally to `Height.logHeight`:
@@ -1698,6 +2145,17 @@ In [PluricanonicalCapacity.lean](../ArithmeticJets/PluricanonicalCapacity.lean),
 - **Conditional Annulus Submean & Conditional Adelic `Height.logHeight` Comparison:** On any compact away-from-boundary annulus $`[r_{\min}, r_{\max}]^s \subset (0, 1]^s`$, the multi-divisor Poincaré weight lies between $`(1 - \log r_{\min})^{-2s}`$ and $`(1 - \log r_{\max})^{-2s}`$, yielding `cg_submean_annulus_eval_le` *assuming* a submean inequality on the annulus. Over any field $K$ carrying `Height.AdmissibleAbsValues K`, `adelicLogCapacity_smul_eq` proves projective scale-invariance for homogeneous archimedean families $`B_{\mathrm{arch}}`$, and `adelicLogCapacity_sub_logHeight_bounds` / `adelicLogCapacity_rat_puncture` prove the *conditional* height bound: *assuming* $`c_1 \sup_i v(x_i) \le B_{\mathrm{arch}, v}(x) \le c_2 \sup_i v(x_i)`$ at the supplied tuple $x$ (such as $[1 : c]$ on $\mathbb{P}^1(\mathbb{Q})$), `adelicLogCapacity` differs from `Height.logHeight` by at most $`(\#\mathrm{archAbsVal})\max(\lvert\log c_1\rvert, \lvert\log c_2\rvert)`$. Constructing one geometric pluricanonical section-supremum model satisfying those bounds with constants fixed uniformly across all points and tensor powers $m$ remains open.
 - **Lean 4 Kernel Declarations:** `unweightedPoleRadial`, `singleLogRadial`, `cgRadial`, `radial_weight_hierarchy`, `unweightedPoleRadial_intervalIntegral`, `singleLogRadial_intervalIntegral`, `cgRadial_intervalIntegral`, `cg_polydisk_bound`, `cg_polydisk_pos_iff`, `cg_polydisk_integral_product`, `singleLog_polydisk_tendsto_atTop`, `unweightedPole_polydisk_tendsto_atTop`, `singleLog_polydisk_unbounded`, `cg_annulus_weight_bounds`, `cg_submean_annulus_eval_le`, `adelicMulCapacity`, `adelicLogCapacity`, `adelicLogCapacity_smul_eq`, `adelicLogCapacity_sub_logHeight_bounds`, `adelicLogCapacity_rat_puncture`
 - **Executable CI Verification:** [`scripts/verify_pluricanonical_and_mellin.py`](../scripts/verify_pluricanonical_and_mellin.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
+## Unconditional `BombieriLangHypersurface.SizedDataExist` & cross-archive `BombieriLangConjecture` deductions
+
+In [BombieriLangSizedData.lean](../ArithmeticJets/BombieriLangSizedData.lean), the verbatim specification definitions of `BombieriLangHypersurface` and `BombieriLangConjecture` are preserved side-by-side, the third top-level conjunct `BombieriLangHypersurface.Arithmetic.VojtaInequality.SchemeSetting.SizedDataExist` of `BombieriLangHypersurface.Statement` is proved unconditionally for all dimensions $n \ge 0$, and the cross-archive implications from `BombieriLangHypersurface` to `BombieriLangConjecture` are established:
+
+- **Coordinate Transcendence Basis, `PluriForm` One-Dimensionality, & Uniform Size Bounds (`sizedDataExist`):** For any number field $k$ and projective variety $V \subset \mathbb{P}^M_k$ with `IsGeneralType k V.functionField n`, `Field.exists_primitive_element` extracts $\theta \in k$ with $\mathbb{Q}(\theta) = k$ and `V.relevant` supplies $X_b \notin I(V)$ whose affine ratios $`u_i = \mathrm{coord}_i / \mathrm{coord}_b`$ generate `V.functionField` over $k$ (`adjoin_indeterminateValues_some_eq_top`). Extracting a transcendence basis $`t_l = u_{T(l)}`$ (`exists_coord_transcendenceBasis`) yields `AlgebraicIndependent ℚ t` (`algebraicIndependent_rat_iff_base`, proved as an exact $\mathbb{Q}$ vs. $k$ equivalence via integrality of $`k[X]`$ over $`\mathbb{Q}[X]`$), induces a $`k(V)`$-basis $`l \mapsto d t_l`$ of $`\Omega_{k(V)/k}`$ (`kaehlerBasisOfTranscendenceBasis`), spans `⋀[k(V)]^n Ω[k(V)⁄k]` by `wedgeD k n t` (`wedgeD_span_eq_top`) and `PluriForm k V.functionField n m` by `(dt₁ ∧ ⋯ ∧ dt_n)^{⊗ m}` (`pluriForm_eq_smul_tprod_wedgeD`), and normalizes the general-type pluricanonical tuple into `BigDivisorial k m t f`. Denominator clearing across $\mathbb{Q}[t]$-relations (`exists_algOfSize_of_isAlgebraic`) and subfield closure of $\mathbb{Z}[w]$-quotients (`exists_quotOfSize_of_primitive_and_relevant`) produce a uniform threshold $g_0$ above which `V.M + m ≤ g`, `∀ o, AlgOfSize g t (w o)`, `∀ i, QuotOfSize g w (f i)`, and `BigDivisorial k m t f` all hold, reducing `BombieriLangHypersurface.Statement` to `WithForms ∧ FromEquations` (`bombieriLangHypersurface_statement_iff`).
+- **Cross-Archive `BombieriLangHypersurface` $\to$ `BombieriLangConjecture` Bridges:** Combining our unconditional `sizedDataExist` with either `DivisorialModels.OneHypersurface G` (`bombieriLang_of_oneHypersurface`, in particular `bombieriLang_of_withForms`) or `ProjectiveHeights.OneHypersurfaceOver G` (`bombieriLang_of_oneHypersurfaceOver`, in particular `bombieriLang_of_fromEquations`) at $`d = [F : \mathbb{Q}]`$ and $`D = \lvert\mathrm{discr}(F)\rvert`$ maps the resulting homogeneous integer polynomial $\Psi \notin I(V)$ via `Int.castRingHom k` (`pointsNotDense_of_int_hypersurface`) to prove `BombieriLangConjecture.Arithmetic.VojtaInequality.SchemeSetting.BombieriLang`. Conversely, under `AlgebraicIndependent ℚ t` and `∀ o, AlgOfSize g t (w o)`, `isTranscendenceBasis_of_algOfSize_coords` recovers `IsTranscendenceBasis k t`, proving `ProjectiveHeights.GeneralOver G → BombieriLangWith G` (`bombieriLangWith_of_generalOver`), growth monotonicity (`bombieriLangWith_mono`), `fromEquations_imp_bombieriLang_and_with`, and `bombieriLangBound_of_withForms_and_generalOver`.
+- **Lean 4 Kernel Declarations:** `SizedDataExist`, `OneHypersurface`, `GeneralOver`, `OneHypersurfaceOver`, `PointsNotDense`, `BombieriLang`, `BombieriLangWith`, `BombieriLangBound`, `polySizeThreshold`, `adjoin_indeterminateValues_some_eq_top`, `exists_coord_transcendenceBasis`, `algebraicIndependent_rat_iff_base`, `exists_algOfSize_of_isAlgebraic`, `exists_quotOfSize_of_primitive_and_relevant`, `wedgeD_span_eq_top`, `pluriForm_eq_smul_tprod_wedgeD`, `sizedDataExist`, `bombieriLangHypersurface_statement_iff`, `pointsNotDense_of_int_hypersurface`, `bombieriLang_of_oneHypersurface`, `bombieriLang_of_withForms`, `bombieriLang_of_oneHypersurfaceOver`, `bombieriLang_of_fromEquations`, `isTranscendenceBasis_of_algOfSize_coords`, `bombieriLangWith_of_generalOver`, `bombieriLangWith_mono`, `fromEquations_imp_bombieriLang_and_with`, `bombieriLangBound_of_withForms_and_generalOver`
+- **Executable CI Verification:** [`scripts/verify_bombieri_lang_sized_data.py`](../scripts/verify_bombieri_lang_sized_data.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 
 ---
 
