@@ -2744,6 +2744,9 @@ def main() -> int:
     verify_field_count_reductions()
     from verify_continuous_frobenius_nogo import main as verify_continuous_frobenius_nogo_main
     verify_continuous_frobenius_nogo_main()
+    from verify_no_go_obstructions import main as verify_no_go_obstructions_main
+    if verify_no_go_obstructions_main() != 0:
+        return 1
     verify_mark_interpolation()
     from verify_shifted_progression_trace import main as verify_shifted_progression_trace_main
     verify_shifted_progression_trace_main()

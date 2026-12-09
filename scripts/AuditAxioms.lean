@@ -1504,6 +1504,80 @@ import Achievements
 #print axioms ArithmeticJets.ContinuousFrobeniusNoGo.nnrat_monoidAlgebra_radical_ideal_pow_eq_self
 #print axioms ArithmeticJets.ContinuousFrobeniusNoGo.polynomial_span_X_isRadical_and_sq_ne
 
+-- NoGoObstructions: Leibniz, Buium, degree-barrier, perfect-ring and evasion no-go (Issue #306)
+#print axioms ArithmeticJets.NoGoObstructions.derivation_int_eq_zero
+#print axioms ArithmeticJets.NoGoObstructions.additive_leibniz_int_eq_zero
+#print axioms ArithmeticJets.NoGoObstructions.wronskian_eq_zero_of_additive
+#print axioms ArithmeticJets.NoGoObstructions.qInt_derivative_eval_one
+#print axioms ArithmeticJets.NoGoObstructions.sum_range_cast_mul_two
+#print axioms ArithmeticJets.NoGoObstructions.buiumDeriv_two_eq_neg_qDeriv
+#print axioms ArithmeticJets.NoGoObstructions.two_mul_wronskian_buiumDeriv_two_int
+#print axioms ArithmeticJets.NoGoObstructions.buium_two_wronskian_dvd_iff_of_odd
+#print axioms ArithmeticJets.NoGoObstructions.prime_mul_wronskian_buiumDeriv
+#print axioms ArithmeticJets.NoGoObstructions.HasHeightExponent.mono
+#print axioms ArithmeticJets.NoGoObstructions.exists_nat_rpow_gt
+#print axioms ArithmeticJets.NoGoObstructions.not_hasHeightExponent_of_eventually_ge
+#print axioms ArithmeticJets.NoGoObstructions.natWronskian_buium
+#print axioms ArithmeticJets.NoGoObstructions.buium_two_hasHeightExponent_one
+#print axioms ArithmeticJets.NoGoObstructions.buium_two_not_hasHeightExponent_of_lt_one
+#print axioms ArithmeticJets.NoGoObstructions.buium_hasHeightExponent_pred
+#print axioms ArithmeticJets.NoGoObstructions.buium_not_hasHeightExponent_of_lt
+#print axioms ArithmeticJets.NoGoObstructions.choose_add_prime_modEq
+#print axioms ArithmeticJets.NoGoObstructions.newtonPoly_add_prime_dvd
+#print axioms ArithmeticJets.NoGoObstructions.window_poly_add_prime_dvd
+#print axioms ArithmeticJets.NoGoObstructions.buiumDeriv_add_prime_sub
+#print axioms ArithmeticJets.NoGoObstructions.hasBuiumDefect_of_modEq_buium
+#print axioms ArithmeticJets.NoGoObstructions.degree_barrier
+#print axioms ArithmeticJets.NoGoObstructions.prime_factor_lt_of_buium_defects
+#print axioms ArithmeticJets.NoGoObstructions.rigidity_collision
+#print axioms ArithmeticJets.NoGoObstructions.derivation_eq_zero_of_frobenius_surjective
+#print axioms ArithmeticJets.NoGoObstructions.kaehler_subsingleton_of_frobenius_surjective
+#print axioms ArithmeticJets.NoGoObstructions.nnrat_monoidAlgebra_derivation_eq_zero
+#print axioms ArithmeticJets.NoGoObstructions.nnrat_monoidAlgebra_kaehler_subsingleton
+#print axioms ArithmeticJets.NoGoObstructions.polynomial_derivative_ne_zero
+#print axioms ArithmeticJets.NoGoObstructions.perfect_monoid_collapse
+#print axioms ArithmeticJets.NoGoObstructions.depth_one_wronskian_failure
+#print axioms ArithmeticJets.NoGoObstructions.wronskian_dvd_of_inJetLattice
+#print axioms ArithmeticJets.NoGoObstructions.exists_inJetLattice_wronskian_eq
+#print axioms ArithmeticJets.NoGoObstructions.inJetLattice_wronskian_iff
+#print axioms ArithmeticJets.NoGoObstructions.inJetLattice_ker_iff
+#print axioms ArithmeticJets.NoGoObstructions.abc_dvd_poly_wronskian
+#print axioms ArithmeticJets.NoGoObstructions.polyJet_degenerate_of_hasHeightExponent
+#print axioms ArithmeticJets.NoGoObstructions.ratPolyJet_degenerate_of_hasHeightExponent
+#print axioms ArithmeticJets.NoGoObstructions.evasion_disjunction
+#print axioms ArithmeticJets.NoGoObstructions.evasion_disjunction_of_nondegenerate
+
+-- GateFourObstructions: Eisenstein towers and the sextic pole above 17 (Issue #306)
+#print axioms ArithmeticJets.GateFourObstructions.IsLogDeriv.map_one
+#print axioms ArithmeticJets.GateFourObstructions.IsLogDeriv.map_pow
+#print axioms ArithmeticJets.GateFourObstructions.IsLogDeriv.map_neg_one
+#print axioms ArithmeticJets.GateFourObstructions.IsLogDeriv.map_neg
+#print axioms ArithmeticJets.GateFourObstructions.alpha_ne_zero
+#print axioms ArithmeticJets.GateFourObstructions.one_add_alpha_ne_zero
+#print axioms ArithmeticJets.GateFourObstructions.eisenstein_logDeriv_identity
+#print axioms ArithmeticJets.GateFourObstructions.unit_logDeriv_mul_derivative
+#print axioms ArithmeticJets.GateFourObstructions.unit_logDeriv_mul_z
+#print axioms ArithmeticJets.GateFourObstructions.archimedean_unit_bound
+#print axioms ArithmeticJets.GateFourObstructions.archimedean_logDeriv_unit_bound
+#print axioms ArithmeticJets.GateFourObstructions.RestrictsTo.val_prime_pow
+#print axioms ArithmeticJets.GateFourObstructions.RestrictsTo.val_intCast_nonneg
+#print axioms ArithmeticJets.GateFourObstructions.RestrictsTo.val_intCast_eq_zero
+#print axioms ArithmeticJets.GateFourObstructions.eisenstein_derivative_val
+#print axioms ArithmeticJets.GateFourObstructions.eisenstein_unit_cancellation
+#print axioms ArithmeticJets.GateFourObstructions.eisenstein_val_bound
+#print axioms ArithmeticJets.GateFourObstructions.eq_zero_of_val_unbounded
+#print axioms ArithmeticJets.GateFourObstructions.prime_eq_zero_of_eisenstein_tower
+#print axioms ArithmeticJets.GateFourObstructions.rat_logDeriv_eq_zero_of_primes
+#print axioms ArithmeticJets.GateFourObstructions.rat_logDeriv_eq_zero_of_eisenstein_towers
+#print axioms ArithmeticJets.GateFourObstructions.sextic_values
+#print axioms ArithmeticJets.GateFourObstructions.sextic_scaled_identity
+#print axioms ArithmeticJets.GateFourObstructions.sextic_scaled_reduction
+#print axioms ArithmeticJets.GateFourObstructions.sextic_derivative_identity
+#print axioms ArithmeticJets.GateFourObstructions.sextic_reduction_no_root
+#print axioms ArithmeticJets.GateFourObstructions.val_sum_nonneg
+#print axioms ArithmeticJets.GateFourObstructions.sextic_place
+#print axioms ArithmeticJets.GateFourObstructions.sextic_forbidden_pole
+
 -- Real directions at infinity for polynomials covering all natural numbers
 #print axioms ArithmeticJets.FueterPolya.outside_lattice_box
 
