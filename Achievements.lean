@@ -125,6 +125,7 @@ public import ArithmeticJets.DifferenceHeight.RootDegree
 public import ArithmeticJets.PluricanonicalCapacity
 public import ArithmeticJets.SkolemAndErhReductions
 public import ArithmeticJets.MellinLandau
+public import ArithmeticJets.DiscPluriformStepanov
 
 /-!
 # Flagship Proven Achievements in Arithmetic Jet Theory
