@@ -733,6 +733,26 @@ Under `FueterPolyaExplicit.Statement`, the full rational case is therefore equiv
 
 ---
 
+## Three local derivative conditions and the exact lattice image
+
+[HeightControl](../ArithmeticJets/HeightControl.lean) isolates the height argument in Mason–Stothers. On a primitive nonzero triple with nonvanishing Wronskian, require the three Wronskian presentations to agree, simple logarithmic poles, and $h(Dx)\le h(x)+\eta H+C$ when $D x\ne0$, where $H$ is the maximum input height. For an additive height on nonzero products with triangle cost $\tau$ and $\eta<1$, `abc_exponent` gives
+
+$$
+e^H\le e^{(C+\tau)/(1-\eta)}\left(e^{h(\mathrm{rad}(abc))}\right)^{1/(1-\eta)}.
+$$
+
+The polynomial instance `polynomial_control` gives the sharp one-degree saving outside the inseparable case. The existing `mason_stothers` uses that instance. The integer instance `integer_bound` has $\tau=\log 2$. Even the Wronskian identity on every $(1,n,n+1)$ forces a single integer-valued operator to be linear on positive inputs (`one_branch_linear`, `no_fixed_scalar`).
+
+For a primitive positive triple let $A,B,C$ generate the possible prime-deformation derivative values at $a,b,c$ respectively. [PastenImage](../ArithmeticJets/PastenImage.lean) proves that the additive deformations attain exactly the Wronskians in
+
+$$
+\frac{\gcd(cAB,bAC,aBC)}{\gcd(A,B,C)}\mathbb Z .
+$$
+
+The result `step_dvd_iff` includes the rank-one boundary and the zero image at $(1,1,2)$. The proof uses a three-variable Bézout identity in `plane_image` and disjoint prime supports in `three_values`. The [candidate report](DerivativeCandidates.md) separates this image from the minimum metric cost and records which conditions remain open. The [independent verification](../scripts/verify_abc_candidates.py) is part of the achievement suite.
+
+---
+
 ## Pasten's multiplicative prime-deformation derivatives and full-exponent rational `abc` equivalence
 
 For any prime-weight assignment $`\psi : \mathbb{N} \to \mathbb{Z}`$, the [multiplicative prime-deformation formalism](../ArithmeticJets/PastenLogDerivativeAbc.lean) defines $`D_\psi(n) = \sum_{p \in \mathrm{primeFactors}(n)} v_p(n)\,(n / p)\,\psi(p)`$ and proves exact Leibniz multiplicativity $`D_\psi(mn) = m D_\psi(n) + n D_\psi(m)`$ for $`m, n \ne 0`$, prime and prime-power evaluations $`D_\psi(p^k) = k p^{k - 1}\psi(p)`$, and local valuation divisibility $`p^{v_p(n) - 1} \mid D_\psi(n)`$. For every primitive positive triple $`a + b = c`$ ($`\gcd(a, b) = 1`$, $`a, b > 0`$) and every additive deformation $`D_\psi(a) + D_\psi(b) = D_\psi(c)`$, the arithmetic Wronskian $`W_\psi(a, b) = a D_\psi(b) - b D_\psi(a)`$ satisfies $`(abc / \mathrm{rad}(abc)) \mid W_\psi(a, b)`$ in $`\mathbb{Z}`$. Whenever $`W_\psi(a, b) \ne 0`$ and $`S`$ contains the prime factors of $`ab`$,
