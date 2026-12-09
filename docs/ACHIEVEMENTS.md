@@ -255,6 +255,23 @@ Write $x=(a-c)/3$ and $y=d-b$. For each prime $p<2q+1$, raising to $q$ is inject
 
 ---
 
+## Which odd endpoints can survive a collision?
+
+Suppose distinct integer pairs satisfy $a^q+3b^q=c^q+3d^q$ at a prime $q\ge 5$, with all coordinates of absolute value at most $q$. The [dyadic reduction](../ArithmeticJets/FueterDyadic.lean) orders the signed pairs $(a,-c)$ and $(d,-b)$ as $(r,u)$ and $(s,v)$ with $r,s$ odd and $u,v$ even. Indeed, the gaps are proportional, and an even gap would force the two consecutive maxima to have the same parity by the local unit test at two. The reordered endpoints satisfy
+
+$$
+r+u=3(s+v),\qquad \max(|r|,|u|)=1+\max(|s|,|v|)\le q,\qquad
+2^q\mid r^q-3s^q.
+$$
+
+The congruence holds because the powers of the even endpoints vanish modulo $2^q$. More generally, for odd $n$ any two odd pairs satisfying this congruence at exponent $n$ have determinant divisible by $2^n$. This follows by lifting the difference of the two $n$-th powers of the cross products. In a box of radius $B$ with $2B^2<2^n$, their determinant must vanish, so their rational ratios agree.
+
+The Python check `verify_dyadic_endpoints` tests every prime from 5 through 1000. Taking $s>0$ by simultaneous negation, only $(q,r,s)=(5,-1,5)$ and $(11,7,5)$ survive the congruence and the bounds $|r|,|s|\le q$. Neither satisfies the remaining conditions for any even $u,v$. Lean proves injectivity in these two exceptional boxes directly. The larger finite sweep is computational. The unbounded rational problem remains open.
+
+- **Lean 4 Kernel Declarations:** `odd_gap_endpoint`, `odd_collision_residue`, `odd_ratio_dvd`, `odd_ratio_eq`, `odd_small_gap`, `signed_endpoint_order`, `small_height_dyadic`, `eleven_endpoint_exclusion`, `separates_box_five`, `separates_box_eleven`
+
+---
+
 ## Which odd exponents need an injectivity proof?
 
 For $B\ge 2$, injectivity of $x^n+3y^n$ on rational pairs for all odd $n\ge B$ is equivalent to checking the odd primes in range and the odd composites $B\le n<B^2$ whose proper divisors are all below $B$. For example, when $B=10$, the exponent $15$ needs checking but $33$ follows from $11$.
