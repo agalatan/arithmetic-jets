@@ -5,8 +5,8 @@
 #
 #   scripts/publish_trunk_build.sh [--no-fetch]
 #
-# Uses copy-on-write (`cp -c -R` on macOS APFS, `cp --reflink=auto -R` on Linux when supported)
-# and skips invoking Lake when no Lean-relevant files changed since the last published snapshot.
+# Validates that any pre-existing `$JETS_BUILDER` is a dedicated, clean linked git worktree of
+# `<main-checkout>` before building so dirty sources can never be stamped with a clean trunk SHA.
 
 set -euo pipefail
 
@@ -49,6 +49,45 @@ lean_relevant_changed() {
     grep -qE '^(ArithmeticJets\.lean$|Achievements\.lean$|ArithmeticJets/|Achievements/|lakefile\.(toml|lean)$|lake-manifest\.json$|lean-toolchain$)'
 }
 
+validate_existing_builder() {
+  local main_dir="$1" builder_dir="$2"
+  if [[ -L "$builder_dir" || ! -d "$builder_dir" ]]; then
+    echo "refusing: builder path ${builder_dir} is not a real directory" >&2
+    exit 1
+  fi
+  local builder_real main_git builder_common
+  builder_real="$(cd "$builder_dir" && pwd -P)"
+  if [[ "$builder_real" == "$main_dir" || "$builder_real" == "${main_dir}/"* ]]; then
+    echo "refusing: builder ${builder_real} aliases or lies inside main checkout ${main_dir}" >&2
+    exit 1
+  fi
+  if [[ ! -f "${builder_real}/.git" ]]; then
+    echo "refusing: existing builder ${builder_real} is not a linked git worktree (.git file missing)" >&2
+    exit 1
+  fi
+  main_git="$(cd "${main_dir}/.git" && pwd -P)"
+  builder_common="$(git -C "$builder_real" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)"
+  if [[ -z "$builder_common" || ! -d "$builder_common" || "$(cd "$builder_common" && pwd -P)" != "$main_git" ]]; then
+    echo "refusing: existing builder ${builder_real} is not a worktree of ${main_dir}" >&2
+    exit 1
+  fi
+  if [[ -n "$(git -C "$builder_real" symbolic-ref -q HEAD || true)" ]]; then
+    echo "refusing: existing builder ${builder_real} has an attached branch; dedicated builder must be detached" >&2
+    exit 1
+  fi
+  if [[ -L "${builder_real}/.lake" ]]; then
+    echo "refusing: ${builder_real}/.lake is a symlink" >&2
+    exit 1
+  fi
+  local dirty
+  dirty="$(git -C "$builder_real" status --porcelain --untracked-files=all)"
+  if [[ -n "$dirty" ]]; then
+    echo "refusing: builder worktree ${builder_real} has uncommitted or untracked changes:" >&2
+    printf '%s\n' "$dirty" >&2
+    exit 1
+  fi
+}
+
 MAIN="$(detect_main_checkout)"
 BUILDER="${JETS_BUILDER:-$(dirname "$MAIN")/arithmetic-jets-trunk-build}"
 mkdir -p "${MAIN}/.lake"
@@ -81,6 +120,12 @@ if [[ "$BUILT" == "$TARGET" && -d "$CACHE_DIR" ]]; then
   exit 0
 fi
 
+# Validate any pre-existing builder even before fast-forwarding `built-commit`, so a corrupted or
+# dirty builder is flagged immediately.
+if [[ -e "$BUILDER" || -L "$BUILDER" ]]; then
+  validate_existing_builder "$MAIN" "$BUILDER"
+fi
+
 if [[ -n "$BUILT" && -d "$CACHE_DIR" ]] \
    && git -C "$MAIN" cat-file -e "${BUILT}^{commit}" 2>/dev/null \
    && ! lean_relevant_changed "$BUILT" "$TARGET"; then
@@ -93,7 +138,17 @@ if [[ -n "$BUILT" && -d "$CACHE_DIR" ]] \
   exit 0
 fi
 
-if [[ ! -d "$BUILDER" ]]; then
+if [[ ! -e "$BUILDER" ]]; then
+  python3 - "$MAIN" "$BUILDER" <<'PY'
+from pathlib import Path
+import sys
+
+main = Path(sys.argv[1]).resolve()
+builder_parent = Path(sys.argv[2]).expanduser().parent.resolve()
+cand = builder_parent / Path(sys.argv[2]).name
+if cand == main or main in cand.parents:
+    sys.exit(f"refusing: builder path {cand} aliases or lies inside {main}")
+PY
   git -C "$MAIN" worktree add --detach "$BUILDER" "$TARGET"
   mkdir -p "${BUILDER}/.lake"
   if [[ -d "$CACHE_DIR" ]]; then
@@ -103,15 +158,14 @@ if [[ ! -d "$BUILDER" ]]; then
   fi
 fi
 
+validate_existing_builder "$MAIN" "$BUILDER"
 cd "$BUILDER"
 git checkout -q --detach "$TARGET"
 
-if [[ "${SKIP_PACKAGE_STORE:-0}" != "1" ]]; then
-  if [[ -f "${SCRIPT_DIR}/package_store.sh" ]]; then
-    bash "${SCRIPT_DIR}/package_store.sh" --if-needed
-  elif [[ -e "${MAIN}/.lake/packages" && ! -e .lake/packages ]]; then
-    ln -s "${MAIN}/.lake/packages" .lake/packages
-  fi
+if [[ -f "${SCRIPT_DIR}/package_store.sh" ]]; then
+  bash "${SCRIPT_DIR}/package_store.sh" --if-needed
+elif [[ -e "${MAIN}/.lake/packages" && ! -e .lake/packages ]]; then
+  ln -s "${MAIN}/.lake/packages" .lake/packages
 fi
 
 rm -f .lake/build/built-commit

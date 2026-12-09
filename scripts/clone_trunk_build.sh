@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Seed a git worktree (or isolated build directory) with the manifest-keyed `.lake/packages` store
-# and a copy-on-write / reflink clone of the published trunk `.lake/trunk-cache` snapshot so Lake
+# Seed a git worktree (or isolated build directory) with a validated `.lake/packages` tree and a
+# copy-on-write / reflink clone of the published trunk `.lake/trunk-cache` snapshot so Lake
 # recompiles only what the branch changed (adapted from `grothendieck-lean/scripts/clone_master_build.sh`).
 #
 #   scripts/clone_trunk_build.sh <worktree>            # worktree without `.lake/build` yet
-#   scripts/clone_trunk_build.sh --replace <worktree>  # replace an existing `.lake/build`
+#   scripts/clone_trunk_build.sh --replace <worktree>  # replace an existing private `.lake/build`
 
 set -euo pipefail
 
@@ -40,12 +40,41 @@ clone_tree() {
 }
 
 MAIN="$(detect_main_checkout)"
-WT="$(cd "$1" && pwd -P)"
-
-if [[ "$WT" == "$MAIN" ]]; then
-  echo "refusing: ${WT} is the main checkout" >&2
+if [[ ! -d "$1" ]]; then
+  echo "refusing: target directory $1 does not exist" >&2
   exit 1
 fi
+WT="$(cd "$1" && pwd -P)"
+
+# 1. Strict physical containment and symlink/alias validation BEFORE any filesystem mutation.
+python3 - "$MAIN" "$WT" <<'PY'
+from pathlib import Path
+import sys
+
+main = Path(sys.argv[1]).resolve()
+wt = Path(sys.argv[2]).resolve()
+
+if wt == main:
+    sys.exit(f"refusing: {wt} is the main checkout")
+if main in wt.parents:
+    sys.exit(f"refusing: {wt} lies inside the main checkout {main}")
+
+wt_lake = Path(sys.argv[2]) / ".lake"
+if wt_lake.is_symlink():
+    sys.exit(f"refusing: {wt_lake} is a symlink; worktree .lake must be a private directory")
+if wt_lake.exists():
+    lake_real = wt_lake.resolve()
+    if lake_real != wt / ".lake" or lake_real == main / ".lake" or main in lake_real.parents:
+        sys.exit(f"refusing: {wt_lake} resolves to {lake_real}, outside private worktree containment")
+
+wt_build = wt_lake / "build"
+if wt_build.is_symlink():
+    sys.exit(f"refusing: {wt_build} is a symlink; refusing to follow or replace aliased build path")
+if wt_build.exists():
+    build_real = wt_build.resolve()
+    if build_real != wt / ".lake" / "build" or main in build_real.parents:
+        sys.exit(f"refusing: {wt_build} resolves to {build_real}, outside private worktree containment")
+PY
 
 if [[ -d "${MAIN}/.lake/trunk-cache" && -f "${MAIN}/.lake/trunk-cache/built-commit" ]]; then
   SRC="${MAIN}/.lake/trunk-cache"
@@ -56,24 +85,45 @@ else
   exit 1
 fi
 
-mkdir -p "${WT}/.lake"
-if [[ -f "${WT}/lake-manifest.json" && "${SKIP_PACKAGE_STORE:-0}" != "1" ]]; then
-  if [[ -f "${SCRIPT_DIR}/package_store.sh" && ( -d "${MAIN}/.lake/packages" || -n "${PACKAGE_STORE_ROOT:-}" ) ]]; then
-    if [[ -d "${MAIN}/.lake/packages" && ! -L "${MAIN}/.lake/packages" && -z "${PACKAGE_STORE_ROOT:-}" ]]; then
-      ln -sfn "${MAIN}/.lake/packages" "${WT}/.lake/packages"
-    else
-      (cd "$WT" && bash "${SCRIPT_DIR}/package_store.sh" --if-needed)
-    fi
-  fi
-fi
-
+# 2. Check existing `.lake/build` refusal BEFORE creating `.lake` or touching `.lake/packages`.
 if [[ -e "${WT}/.lake/build" ]]; then
-  if [[ "$REPLACE" == "yes" ]]; then
-    rm -rf "${WT}/.lake/build"
-  else
+  if [[ "$REPLACE" != "yes" ]]; then
     echo "refusing: ${WT}/.lake/build already exists (pass --replace to refresh)" >&2
     exit 1
   fi
+fi
+
+# 3. Validate or provision `.lake/packages` safely (preserving private directories and checking pins).
+if [[ -f "${WT}/lake-manifest.json" ]]; then
+  if [[ -d "${WT}/.lake/packages" && ! -L "${WT}/.lake/packages" ]]; then
+    # Preserve private `.lake/packages` directory untouched; validate its pins before cloning build.
+    bash "${SCRIPT_DIR}/package_store.sh" --check-pins "$WT"
+  elif [[ -n "${PACKAGE_STORE_ROOT:-}" ]]; then
+    mkdir -p "${WT}/.lake"
+    (cd "$WT" && bash "${SCRIPT_DIR}/package_store.sh" --if-needed)
+  elif [[ -e "${MAIN}/.lake/packages" ]]; then
+    if [[ ! -f "${MAIN}/lake-manifest.json" ]] || ! cmp -s "${WT}/lake-manifest.json" "${MAIN}/lake-manifest.json"; then
+      echo "refusing: ${WT}/lake-manifest.json differs from ${MAIN}/lake-manifest.json; run scripts/package_store.sh instead" >&2
+      exit 1
+    fi
+    if [[ ! -f "${WT}/lean-toolchain" || ! -f "${MAIN}/lean-toolchain" ]] || ! cmp -s "${WT}/lean-toolchain" "${MAIN}/lean-toolchain"; then
+      echo "refusing: ${WT}/lean-toolchain differs from ${MAIN}/lean-toolchain; run scripts/package_store.sh instead" >&2
+      exit 1
+    fi
+    bash "${SCRIPT_DIR}/package_store.sh" --check-pins "$MAIN"
+    mkdir -p "${WT}/.lake"
+    # Note: `${WT}/.lake/packages` is guaranteed here to be either absent or a symlink (never a real dir).
+    rm -f "${WT}/.lake/packages"
+    ln -s "${MAIN}/.lake/packages" "${WT}/.lake/packages"
+  else
+    # Validate empty-package manifests cleanly; fails if git packages are required but absent.
+    bash "${SCRIPT_DIR}/package_store.sh" --check-pins "$WT"
+  fi
+fi
+
+mkdir -p "${WT}/.lake"
+if [[ -e "${WT}/.lake/build" ]]; then
+  rm -rf "${WT}/.lake/build"
 fi
 
 clone_tree "$SRC" "${WT}/.lake/build"

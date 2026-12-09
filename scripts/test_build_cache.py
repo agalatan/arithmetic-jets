@@ -2,17 +2,24 @@
 """Unit tests for the grothendieck-lean-style Lean build cache in CI and worktrees.
 
 Verifies:
-1. `.github/workflows/lean.yml` uses matching archive paths and hash keys across all
-   `actions/cache`, `actions/cache/restore`, and `actions/cache/save` steps (`verify` and
-   `keepalive`), restricts `.lake/build` cache writes strictly to non-landing trunk runs,
-   prunes superseded trunk caches, and wires the exact-tree landing handoff (`lean-build-tree-`).
+1. `.github/workflows/lean.yml` splits `lean-pkgs-v1-*` from the rolling `lake-build-v1-*` cache
+   with identical `.lake/build` archive paths across restore and save, restricts `.lake/build`
+   cache writes strictly to non-landing trunk runs, prunes superseded trunk caches, preserves
+   scheduled trunk verification, and contains no cross-run artifact handoff into `.lake`.
 2. `scripts/package_store.sh --check-pins` validates pinned git revisions against
    `lake-manifest.json` and rejects drifted or missing dependencies.
-3. `scripts/clone_trunk_build.sh` clones `.lake/trunk-cache` into a worktree, refuses to target
-   the main checkout or overwrite an existing `.lake/build` without `--replace`, and refreshes
-   with `--replace`.
-4. `scripts/publish_trunk_build.sh --no-fetch` fast-forwards `trunk-cache/built-commit` without
-   invoking `lake` when only non-Lean files changed on trunk.
+3. `scripts/clone_trunk_build.sh` (tested WITHOUT any `SKIP_PACKAGE_STORE` bypass):
+   - refuses main checkout, symlinked `.lake`, or symlinked `.lake/build` (protecting sentinel
+     files in main's `.lake/trunk-cache` and `.lake/build` even under `--replace`);
+   - refuses an existing `.lake/build` without `--replace` BEFORE mutating `.lake/packages`;
+   - preserves a private real `.lake/packages` directory without nesting `packages/packages`;
+   - validates matching `lake-manifest.json`, `lean-toolchain`, and pinned git revisions before
+     linking `.lake/packages` to main.
+4. `scripts/publish_trunk_build.sh --no-fetch`:
+   - refuses a non-worktree builder directory, an attached-branch worktree, or a dirty detached
+     builder worktree (modified tracked or untracked source files);
+   - fast-forwards `trunk-cache/built-commit` without invoking `lake` when only non-Lean files
+     changed on trunk.
 """
 
 from __future__ import annotations
@@ -43,42 +50,35 @@ class WorkflowCacheInvariantsTest(unittest.TestCase):
         self.text = WORKFLOW.read_text(encoding="utf-8")
 
     def test_split_packages_and_rolling_build_caches(self) -> None:
-        # Old monolithic `.lake` cache key must be gone so `.lake/build` is never frozen at day 1.
         self.assertNotIn(
             "key: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}",
             self.text,
         )
-        # Package cache appears in `verify` (actions/cache@v4) and `keepalive` (restore@v4).
-        self.assertEqual(self.text.count(f"key: {PKGS_KEY}"), 2)
-        # Rolling `.lake/build` primary key appears in `verify` restore, `verify` save, and `keepalive`.
-        self.assertEqual(self.text.count(f"key: {BUILD_PRIMARY_KEY}"), 3)
+        self.assertEqual(self.text.count(f"key: {PKGS_KEY}"), 1)
+        self.assertEqual(self.text.count(f"key: {BUILD_PRIMARY_KEY}"), 2)
 
     def test_build_cache_archive_path_is_identical_everywhere(self) -> None:
-        # Every `lake-build-v1-` cache block must use the exact archive path `.lake/build`.
         blocks = re.findall(
-            r"uses: actions/cache(?:/(?:restore|save))?@v4\n((?:\s+.*\n)+?)(?=\s*- name:|\n  \w+:|\Z)",
+            r"uses: actions/cache(?:/(?:restore|save))?@v4\n((?:\s+.*\n)+?)(?=\s*- name:|\s*# |\n  \w+:|\Z)",
             self.text,
         )
         build_blocks = [b for b in blocks if "lake-build-v1-" in b]
-        self.assertEqual(len(build_blocks), 3, build_blocks)
+        self.assertEqual(len(build_blocks), 2, build_blocks)
         for block in build_blocks:
             self.assertRegex(block, r"(?m)^\s+path: \.lake/build\s*$")
 
-    def test_only_trunk_non_landing_runs_save_lake_build_cache(self) -> None:
+    def test_only_trunk_non_landing_runs_save_and_no_untrusted_handoff(self) -> None:
         save_pos = self.text.index("uses: actions/cache/save@v4")
-        header = self.text[max(0, save_pos - 450) : save_pos]
+        header = self.text[max(0, save_pos - 360) : save_pos]
         self.assertIn("github.ref_name == 'main' || github.ref_name == 'master'", header)
         self.assertIn("!inputs.land", header)
-        # Must save even when `lake-build-cache` was skipped due to an exact-tree handoff hit!
-        self.assertIn("steps.handoff-lookup.outputs.handoff_run != ''", header)
         self.assertEqual(self.text.count("uses: actions/cache/save@v4"), 1)
-
-    def test_exact_tree_handoff_and_pruning_wired(self) -> None:
-        self.assertEqual(self.text.count('lean-build-tree-$(git rev-parse \'HEAD^{tree}\')'), 2)
-        self.assertIn("tar -I 'zstd -T0 -3' -cf \"${RUNNER_TEMP}/build.tar.zst\" -C .lake build", self.text)
-        self.assertIn("tar -I zstd -xf \"${RUNNER_TEMP}/handoff-build/build.tar.zst\" -C .lake", self.text)
+        # No cross-branch / cross-run compiled `.lake/build` artifact handoff.
+        self.assertNotIn("lean-build-tree-", self.text)
+        self.assertNotIn("handoff-build", self.text)
+        # Superseded trunk caches pruned; weekly schedule still runs full `verify`.
         self.assertIn("key=lake-build-v1-&sort=created_at&direction=desc", self.text)
-        self.assertIn("if: github.event_name == 'schedule'", self.text)
+        self.assertNotIn("github.event_name != 'schedule'", self.text)
 
 
 class WorktreeCacheScriptsTest(unittest.TestCase):
@@ -92,24 +92,51 @@ class WorktreeCacheScriptsTest(unittest.TestCase):
         )
         return res.stdout.strip()
 
+    def _init_dep_checkout(self, path: Path, content: str = "ok\n") -> str:
+        path.mkdir(parents=True)
+        self._git(path, "init", "-q")
+        self._git(path, "config", "user.email", "test@example.com")
+        self._git(path, "config", "user.name", "Test")
+        (path / "README").write_text(content, encoding="utf-8")
+        self._git(path, "add", "README")
+        self._git(path, "commit", "-q", "-m", "init")
+        return self._git(path, "rev-parse", "HEAD")
+
+    def _setup_fixture_repo(self, base: Path) -> tuple[Path, str, str]:
+        main_repo = base / "main-repo"
+        main_repo.mkdir()
+        self._git(main_repo, "init", "-q", "-b", "main")
+        self._git(main_repo, "config", "user.email", "test@example.com")
+        self._git(main_repo, "config", "user.name", "Test")
+
+        dep_rev = self._init_dep_checkout(main_repo / ".lake" / "packages" / "dummydep")
+        manifest = {"version": "1.1.0", "packages": [{"name": "dummydep", "type": "git", "rev": dep_rev}]}
+
+        (main_repo / ".gitignore").write_text("/.lake/\n", encoding="utf-8")
+        (main_repo / "lean-toolchain").write_text("leanprover/lean4:v4.36.0\n", encoding="utf-8")
+        (main_repo / "lake-manifest.json").write_text(json.dumps(manifest) + "\n", encoding="utf-8")
+        (main_repo / "ArithmeticJets.lean").write_text("-- stub\n", encoding="utf-8")
+        (main_repo / "README.md").write_text("v1\n", encoding="utf-8")
+        self._git(main_repo, "add", ".")
+        self._git(main_repo, "commit", "-q", "-m", "c1")
+        c1 = self._git(main_repo, "rev-parse", "HEAD")
+
+        cache_dir = main_repo / ".lake" / "trunk-cache"
+        (cache_dir / "lib" / "lean").mkdir(parents=True)
+        (cache_dir / "lib" / "lean" / "ArithmeticJets.olean").write_text("olean-bytes", encoding="utf-8")
+        (cache_dir / "sentinel.txt").write_text("main-trunk-cache-sentinel", encoding="utf-8")
+        (cache_dir / "built-commit").write_text(c1 + "\n", encoding="utf-8")
+
+        primary_build = main_repo / ".lake" / "build"
+        primary_build.mkdir(parents=True)
+        (primary_build / "sentinel.txt").write_text("main-primary-build-sentinel", encoding="utf-8")
+        return main_repo, c1, dep_rev
+
     def test_package_store_check_pins(self) -> None:
         with tempfile.TemporaryDirectory(prefix="aj_pkg_pins_") as tmp:
-            root = Path(tmp)
-            dep = root / ".lake" / "packages" / "dummydep"
-            dep.mkdir(parents=True)
-            self._git(dep, "init", "-q")
-            self._git(dep, "config", "user.email", "test@example.com")
-            self._git(dep, "config", "user.name", "Test")
-            (dep / "README").write_text("ok\n", encoding="utf-8")
-            self._git(dep, "add", "README")
-            self._git(dep, "commit", "-q", "-m", "init")
-            rev = self._git(dep, "rev-parse", "HEAD")
-
-            manifest = {"version": "1.1.0", "packages": [{"name": "dummydep", "type": "git", "rev": rev}]}
-            (root / "lake-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
-
+            main_repo, _, _ = self._setup_fixture_repo(Path(tmp))
             ok = subprocess.run(
-                ["bash", str(PACKAGE_STORE), "--check-pins", str(root)],
+                ["bash", str(PACKAGE_STORE), "--check-pins", str(main_repo)],
                 capture_output=True,
                 text=True,
             )
@@ -119,100 +146,169 @@ class WorktreeCacheScriptsTest(unittest.TestCase):
                 "version": "1.1.0",
                 "packages": [{"name": "dummydep", "type": "git", "rev": "0" * 40}],
             }
-            (root / "lake-manifest.json").write_text(json.dumps(bad_manifest), encoding="utf-8")
+            (main_repo / "lake-manifest.json").write_text(json.dumps(bad_manifest), encoding="utf-8")
             bad = subprocess.run(
-                ["bash", str(PACKAGE_STORE), "--check-pins", str(root)],
+                ["bash", str(PACKAGE_STORE), "--check-pins", str(main_repo)],
                 capture_output=True,
                 text=True,
             )
             self.assertNotEqual(bad.returncode, 0)
             self.assertIn("manifest pins", bad.stderr)
 
-    def test_clone_and_publish_non_lean_fast_forward(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="aj_trunk_cache_") as tmp:
+    def test_clone_containment_and_package_safety_without_skip_env(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="aj_clone_safe_") as tmp:
             base = Path(tmp)
-            main_repo = base / "main-repo"
-            main_repo.mkdir()
-            self._git(main_repo, "init", "-q", "-b", "main")
-            self._git(main_repo, "config", "user.email", "test@example.com")
-            self._git(main_repo, "config", "user.name", "Test")
-            (main_repo / "lean-toolchain").write_text("leanprover/lean4:v4.36.0\n", encoding="utf-8")
-            (main_repo / "lake-manifest.json").write_text('{"packages":[]}\n', encoding="utf-8")
-            (main_repo / "ArithmeticJets.lean").write_text("-- stub\n", encoding="utf-8")
-            (main_repo / "README.md").write_text("v1\n", encoding="utf-8")
-            self._git(main_repo, "add", ".")
-            self._git(main_repo, "commit", "-q", "-m", "c1")
-            c1 = self._git(main_repo, "rev-parse", "HEAD")
+            main_repo, _, dep_rev = self._setup_fixture_repo(base)
+            env = {k: v for k, v in os.environ.items() if k != "SKIP_PACKAGE_STORE"}
+            env["JETS_MAIN"] = str(main_repo)
 
-            # Seed a synthetic published `.lake/trunk-cache` at c1.
-            cache_dir = main_repo / ".lake" / "trunk-cache"
-            (cache_dir / "lib" / "lean").mkdir(parents=True)
-            (cache_dir / "lib" / "lean" / "ArithmeticJets.olean").write_text("olean-bytes", encoding="utf-8")
-            (cache_dir / "built-commit").write_text(c1 + "\n", encoding="utf-8")
-
-            wt = base / "wt-agent"
-            self._git(main_repo, "worktree", "add", "-q", "--no-track", "-b", "gemini-cc8d/test", str(wt), "main")
-
-            env = {**os.environ, "JETS_MAIN": str(main_repo), "SKIP_PACKAGE_STORE": "1"}
-
-            # Refuses to overwrite main checkout itself.
-            refuse_main = subprocess.run(
-                ["bash", str(CLONE_TRUNK), str(main_repo)],
+            # 1. Refuses main checkout itself.
+            r_main = subprocess.run(
+                ["bash", str(CLONE_TRUNK), "--replace", str(main_repo)],
                 env=env,
                 capture_output=True,
                 text=True,
             )
-            self.assertNotEqual(refuse_main.returncode, 0)
+            self.assertNotEqual(r_main.returncode, 0)
 
-            # Clones trunk-cache into worktree `.lake/build`.
-            clone1 = subprocess.run(
+            # 2. Refuses aliased/symlinked `.lake` -> `main/.lake` even with `--replace`,
+            #    preserving main's sentinels untouched!
+            wt_alias = base / "wt-alias"
+            self._git(main_repo, "worktree", "add", "-q", "--no-track", "-b", "gemini-cc8d/alias", str(wt_alias), "main")
+            (wt_alias / ".lake").symlink_to(main_repo / ".lake")
+            r_alias = subprocess.run(
+                ["bash", str(CLONE_TRUNK), "--replace", str(wt_alias)],
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(r_alias.returncode, 0)
+            self.assertTrue((main_repo / ".lake" / "build" / "sentinel.txt").is_file())
+            self.assertTrue((main_repo / ".lake" / "trunk-cache" / "sentinel.txt").is_file())
+
+            # 3. Refuses aliased `.lake/build` symlink -> `main/.lake/build` even with `--replace`.
+            wt_build_alias = base / "wt-build-alias"
+            self._git(
+                main_repo, "worktree", "add", "-q", "--no-track", "-b", "gemini-cc8d/balias", str(wt_build_alias), "main"
+            )
+            (wt_build_alias / ".lake").mkdir()
+            (wt_build_alias / ".lake" / "build").symlink_to(main_repo / ".lake" / "build")
+            r_balias = subprocess.run(
+                ["bash", str(CLONE_TRUNK), "--replace", str(wt_build_alias)],
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(r_balias.returncode, 0)
+            self.assertTrue((main_repo / ".lake" / "build" / "sentinel.txt").is_file())
+
+            # 4. Existing `.lake/build` without `--replace` refuses BEFORE mutating `.lake/packages`.
+            wt = base / "wt-clean"
+            self._git(main_repo, "worktree", "add", "-q", "--no-track", "-b", "gemini-cc8d/clean", str(wt), "main")
+            (wt / ".lake" / "build").mkdir(parents=True)
+            r_exists = subprocess.run(
                 ["bash", str(CLONE_TRUNK), str(wt)],
                 env=env,
                 capture_output=True,
                 text=True,
             )
-            self.assertEqual(clone1.returncode, 0, clone1.stderr)
-            self.assertEqual(
-                (wt / ".lake" / "build" / "lib" / "lean" / "ArithmeticJets.olean").read_text(encoding="utf-8"),
-                "olean-bytes",
-            )
+            self.assertNotEqual(r_exists.returncode, 0)
+            self.assertFalse((wt / ".lake" / "packages").exists())
+            self.assertFalse((wt / ".lake" / "packages").is_symlink())
 
-            # Refuses second clone without --replace, succeeds with --replace.
-            clone_dup = subprocess.run(
-                ["bash", str(CLONE_TRUNK), str(wt)],
-                env=env,
-                capture_output=True,
-                text=True,
-            )
-            self.assertNotEqual(clone_dup.returncode, 0)
-
-            clone_rep = subprocess.run(
+            # 5. `--replace` succeeds, links `.lake/packages` to main after verifying pins, and clones build.
+            r_ok = subprocess.run(
                 ["bash", str(CLONE_TRUNK), "--replace", str(wt)],
                 env=env,
                 capture_output=True,
                 text=True,
             )
-            self.assertEqual(clone_rep.returncode, 0, clone_rep.stderr)
+            self.assertEqual(r_ok.returncode, 0, r_ok.stderr)
+            self.assertTrue((wt / ".lake" / "packages").is_symlink())
+            self.assertEqual(
+                (wt / ".lake" / "build" / "lib" / "lean" / "ArithmeticJets.olean").read_text(encoding="utf-8"),
+                "olean-bytes",
+            )
 
-            # Advance `main` with a docs-only commit (`README.md`) and verify `publish_trunk_build.sh --no-fetch`
-            # advances `built-commit` without invoking `lake` (even with `lake` absent from PATH!).
+            # 6. Private real directory `.lake/packages` is preserved without creating `packages/packages`.
+            wt_priv = base / "wt-priv"
+            self._git(main_repo, "worktree", "add", "-q", "--no-track", "-b", "gemini-cc8d/priv", str(wt_priv), "main")
+            priv_dep_rev = self._init_dep_checkout(wt_priv / ".lake" / "packages" / "dummydep")
+            self.assertEqual(priv_dep_rev, dep_rev)
+            r_priv = subprocess.run(
+                ["bash", str(CLONE_TRUNK), str(wt_priv)],
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(r_priv.returncode, 0, r_priv.stderr)
+            self.assertTrue((wt_priv / ".lake" / "packages").is_dir())
+            self.assertFalse((wt_priv / ".lake" / "packages").is_symlink())
+            self.assertFalse((wt_priv / ".lake" / "packages" / "packages").exists())
+
+            # 7. Refuses when `lean-toolchain` or `lake-manifest.json` differs from main.
+            wt_mismatch = base / "wt-mismatch"
+            self._git(
+                main_repo, "worktree", "add", "-q", "--no-track", "-b", "gemini-cc8d/mismatch", str(wt_mismatch), "main"
+            )
+            (wt_mismatch / "lean-toolchain").write_text("leanprover/lean4:v4.35.0\n", encoding="utf-8")
+            r_mis = subprocess.run(
+                ["bash", str(CLONE_TRUNK), str(wt_mismatch)],
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(r_mis.returncode, 0)
+            self.assertIn("lean-toolchain differs", r_mis.stderr)
+
+    def test_publish_builder_validation_and_non_lean_fast_forward(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="aj_pub_safe_") as tmp:
+            base = Path(tmp)
+            main_repo, _, _ = self._setup_fixture_repo(base)
+
             (main_repo / "README.md").write_text("v2\n", encoding="utf-8")
             self._git(main_repo, "add", "README.md")
             self._git(main_repo, "commit", "-q", "-m", "docs only")
             c2 = self._git(main_repo, "rev-parse", "HEAD")
 
-            pub_env = {
-                **env,
-                "JETS_BUILDER": str(base / "trunk-builder"),
-            }
-            pub = subprocess.run(
+            # 1. Refuses a plain non-worktree directory at JETS_BUILDER.
+            rogue_dir = base / "rogue-builder"
+            rogue_dir.mkdir()
+            r_rogue = subprocess.run(
                 ["bash", str(PUBLISH_TRUNK), "--no-fetch"],
-                env=pub_env,
+                env={**os.environ, "JETS_MAIN": str(main_repo), "JETS_BUILDER": str(rogue_dir)},
                 capture_output=True,
                 text=True,
             )
-            self.assertEqual(pub.returncode, 0, pub.stderr + pub.stdout)
-            self.assertEqual((cache_dir / "built-commit").read_text(encoding="utf-8").strip(), c2)
+            self.assertNotEqual(r_rogue.returncode, 0)
+            self.assertIn("not a linked git worktree", r_rogue.stderr)
+
+            # 2. Refuses a dirty detached builder worktree (untracked source file).
+            builder = base / "clean-builder"
+            self._git(main_repo, "worktree", "add", "-q", "--detach", str(builder), "main")
+            (builder / "Rogue.lean").write_text("-- dirty\n", encoding="utf-8")
+            r_dirty = subprocess.run(
+                ["bash", str(PUBLISH_TRUNK), "--no-fetch"],
+                env={**os.environ, "JETS_MAIN": str(main_repo), "JETS_BUILDER": str(builder)},
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(r_dirty.returncode, 0)
+            self.assertIn("uncommitted or untracked changes", r_dirty.stderr)
+
+            # 3. Clean detached builder worktree succeeds and advances `built-commit` to c2.
+            (builder / "Rogue.lean").unlink()
+            r_ok = subprocess.run(
+                ["bash", str(PUBLISH_TRUNK), "--no-fetch"],
+                env={**os.environ, "JETS_MAIN": str(main_repo), "JETS_BUILDER": str(builder)},
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(r_ok.returncode, 0, r_ok.stderr + r_ok.stdout)
+            self.assertEqual(
+                (main_repo / ".lake" / "trunk-cache" / "built-commit").read_text(encoding="utf-8").strip(),
+                c2,
+            )
 
 
 if __name__ == "__main__":
