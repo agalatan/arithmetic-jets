@@ -265,6 +265,15 @@ import Achievements
 #print axioms ArithmeticJets.DifferenceHeight.centered_bounds
 #print axioms ArithmeticJets.DifferenceHeight.normalized_bounds
 #print axioms ArithmeticJets.DifferenceHeight.sharp_example
+#print axioms ArithmeticJets.DifferenceHeight.logHeight_le_sum_logHeight₁
+#print axioms ArithmeticJets.DifferenceHeight.anchored_sum
+#print axioms ArithmeticJets.DifferenceHeight.anchored_sum_erase
+#print axioms ArithmeticJets.DifferenceHeight.quad_height
+#print axioms ArithmeticJets.DifferenceHeight.quad_lower
+#print axioms ArithmeticJets.DifferenceHeight.integral_triple_le
+#print axioms ArithmeticJets.DifferenceHeight.quad_omit_le
+#print axioms ArithmeticJets.DifferenceHeight.quad_triple_le
+#print axioms ArithmeticJets.DifferenceHeight.unbounded_triple_gap
 
 -- Proportional small gaps at prime exponents
 #print axioms ArithmeticJets.FueterPolya.inverse_class_gap

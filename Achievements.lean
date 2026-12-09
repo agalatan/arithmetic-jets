@@ -44,7 +44,8 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import ArithmeticJets.DiscriminantTransfer
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import ArithmeticJets.RationalAbc
-public import ArithmeticJets.DifferenceHeight.Centered
+public import ArithmeticJets.DifferenceHeight.Anchored
+public import ArithmeticJets.DifferenceHeight.Gap
 public import ArithmeticJets.PluricanonicalCapacity
 public import ArithmeticJets.MellinLandau
 
