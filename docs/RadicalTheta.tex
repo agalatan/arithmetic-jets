@@ -1,0 +1,254 @@
+% docs/RadicalTheta.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[margin=26mm,headheight=15pt]{geometry}
+\usepackage{xcolor,fancyhdr,titlesec}
+\definecolor{blue}{HTML}{145980}
+\definecolor{deep}{HTML}{142F44}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue,
+ pdftitle={Equal Dedekind zeta functions and strictly ordered theta series}]{hyperref}
+\titleformat{\section}{\normalfont\Large\sffamily\bfseries\color{deep}}{\thesection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{blue} Arithmetic Jets\quad /\quad Minkowski lattices}
+\fancyhead[R]{\small\sffamily\color{blue} December 2026}
+\fancyfoot[R]{\small\sffamily\color{deep}\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2em}\raggedbottom
+\newcommand{\Q}{\mathbb Q}\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\ord}{\mathcal O}
+\newcommand{\tagline}[1]{\par\medskip{\color{blue}\sffamily\bfseries #1}\quad}
+\newcommand{\lean}[1]{\textcolor{blue}{\nolinkurl{#1}}}
+\begin{document}
+{\LARGE\bfseries\sffamily\color{deep} Equal Dedekind zeta functions and\\[3pt]
+strictly ordered theta series\par}
+\medskip
+Two number fields can have the same number of ideals at every positive norm
+while their rings of integers have different Gaussian masses at \emph{every}
+positive scale. In the first example, the entire comparison reduces to
+replacing two pairs of squared lengths $(a,6a)$ by $(2a,3a)$.
+
+For a number field $F$, use the Euclidean lattice $\ord_F$ with
+\[
+ B_F(x)=\sum_{\sigma:F\hookrightarrow\C}|\sigma(x)|^2,
+ \qquad \Theta_F(t)=\sum_{x\in\ord_F}e^{-\pi t B_F(x)}.
+\]
+Both embeddings in a complex pair contribute. This is the positive Minkowski
+metric. The algebraic quadratic form $\operatorname{Tr}_{F/\Q}(x^2)$
+can be indefinite.
+
+\tagline{Theorem.}
+Let $8\mid d$, $d>0$, and put $h=d/2$. Suppose $m\ge6$ is even and
+squarefree, and every prime divisor of $d$ divides $m$. Set
+\[
+ \alpha^d=-m,\qquad \beta^d=-2^h m,\qquad
+ K=\Q(\alpha),\qquad L=\Q(\beta).
+\]
+Then $K$ and $L$ are nonisomorphic Gassmann-equivalent fields of degree $d$.
+They satisfy
+\[
+ \boxed{\quad\zeta_K=\zeta_L,\qquad
+         \Theta_K(t)>\Theta_L(t)\quad\text{for all }t>0.\quad}
+\]
+The same strict inequality holds for the induced Euclidean lattices
+$\bigwedge^k\ord_K$ and $\bigwedge^k\ord_L$ for every $1\le k<d$.
+In particular, all degrees $2^n$ with $n\ge3$ work for every such $m$.
+
+\tagline{The first example.}
+Take $d=8$ and $m=6$, so $\beta^8=-96$. Put $r=\sqrt[4]{6}$.
+The table gives orthogonal integral bases and their squared lengths divided by eight.
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Index $j$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7\\\midrule
+$K$ basis & $1$ & $\alpha$ & $\alpha^2$ & $\alpha^3$ & $\alpha^4$
+ & $\alpha^5$ & $\alpha^6$ & $\alpha^7$\\
+$L$ basis & $1$ & $\beta$ & $\beta^2/2$ & $\beta^3/2$ & $\beta^4/4$
+ & $\beta^5/8$ & $\beta^6/8$ & $\beta^7/16$\\\midrule
+$B_K/8$ & $1$ & $r$ & $r^2$ & $r^3$ & $6$ & $6r$ & $6r^2$ & $6r^3$\\
+$B_L/8$ & $1$ & $2r$ & $r^2$ & $2r^3$ & $6$ & $3r$ & $6r^2$ & $3r^3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The vectors $\pm\alpha$ have squared length $8r$. In $L$ every vector off
+the rational axis has squared length greater than $8r$, and $1<r<2$ rules
+out the rational axis. This already distinguishes the two spectra.
+
+\tagline{Formal scope.}
+The Lean theorem \lean{exists_octic_separation} proves the complete
+field statement and this missing shell for $(8,6)$. The diagonal comparison
+is formalized in variable dimension. The general arithmetic and exterior
+power arguments below are paper proofs.
+\newpage
+\section{Two generators and the maximal orders}
+Write $m=2b$. The odd squarefree integer $b>1$ has a prime divisor at which
+both defining polynomials are Eisenstein. Thus each has degree $d$ and
+each root gives a power basis over $\Q$. Write $s=h+1$. The key identity is
+\[
+ s^2=1+d(h/2+1).
+\]
+In particular $s$ is relatively prime to $d$. For $0\le j<d$ put
+$q_j=\lfloor sj/d\rfloor$, $r_j=sj-dq_j$ and $e_j=\beta^j/2^{q_j}$.
+Then
+\[
+ e_j^d=(-b)^j 2^{r_j},\qquad
+ \gamma=\beta^s/2^{h/2+1},\qquad
+ \gamma^d=-2b^s,\qquad \gamma^j=(-b)^{q_j}e_{r_j}.
+\]
+Indeed $q_{r_j}=(h/2+1)j-sq_j$ follows by substituting $r_j=sj-dq_j$.
+Thus every $e_j$ is integral, and $j\mapsto r_j$ is a permutation.
+The polynomial for $\gamma$ is Eisenstein at two.
+
+\tagline{Maximality.}
+The integral bases are $(\alpha^j)_j$ and $(e_j)_j$. To see this locally,
+recall why a root $y$ of an Eisenstein polynomial of degree $d$ generates
+the full local ring of integers. In the valuation normalized by $v(p)=1$,
+the nonzero terms of $\sum_{j<d}c_j y^j$, $c_j\in\Q_p$, have pairwise
+distinct valuations $v(c_j)+j/d$. Their minimum is nonnegative precisely
+when all $c_j$ are integral.
+
+At odd primes dividing $b$ use $\alpha$ and $\beta$, since all denominators
+$2^{q_j}$ are units. At two use $\alpha$ and $\gamma$, since the displayed
+formula for $\gamma^j$ changes the $e_j$ by a permutation and units.
+At the remaining primes both original power orders have unit discriminant:
+for $X^d-A$ its absolute discriminant is $d^d|A|^{d-1}$, and every prime
+of $d$ divides $m$. Equality locally at all primes proves the assertion.
+
+\tagline{The integral computation in Lean.}
+For $(d,m)=(8,6)$, the discriminant of the $\beta$ power basis has
+absolute value $2^{59}3^7$, and the $\gamma$ power basis has discriminant
+of absolute value $2^{31}3^{35}$. The discriminant clears denominators.
+Eisenstein saturation at three for $\beta$ and at two for $\gamma$ gives
+\[
+ 2^{59}\ord_L\subseteq\Z[\beta],\qquad
+ 3^{35}\ord_L\subseteq\Z[\gamma].
+\]
+Both orders lie in the $\Z$-span of the $e_j$, so B\'ezout gives the
+entire maximal order. For $\alpha$ both prime factors can be removed
+directly. These steps are \lean{axis_span} and \lean{left_span}.
+
+\tagline{Galois permutations.}
+Every automorphism of $\overline{\Q}$ fixes at least one of
+$\sqrt2$, $i\sqrt2$, $1+i$. Indeed if it negates both $i$ and $\sqrt2$,
+it fixes their product. Each candidate $u$ has $u^8=16$, hence $u^d=2^h$.
+Multiplication by this fixed $u$ intertwines the automorphism's permutations
+on the two root sets. The bijection may depend on the automorphism.
+This gives equality of permutation characters.
+\newpage
+\section{Euler factors and Gaussian factors}
+\tagline{A direct proof at every prime.}
+At two both fields are totally ramified by the Eisenstein descriptions.
+For odd $p$, Frobenius on $\overline{\mathbb F}_p$ fixes one of the same
+three scalings, by the sign argument on the preceding page. Thus some
+$u\in\mathbb F_p^\times$ satisfies $u^d=2^h$. Substitution $X\mapsto uX$
+identifies the factorizations of the two defining polynomials modulo $p$
+up to units. Both power orders are maximal there. Kummer--Dedekind matches
+the primes above $p$ with the same residue degrees, including when $p\mid b$.
+All Euler factors agree, giving $\zeta_K=\zeta_L$. For the octics,
+\lean{octic_zeta} reindexes the absolutely convergent products and uses
+uniqueness of Dirichlet series to identify the coefficients.
+
+\tagline{Orthogonal axes.}
+Put $r=m^{1/h}$. The embeddings evaluate the generator at its $d$ roots.
+For distinct indices $j,k$ the Hermitian inner product of the two monomials
+has a factor $\sum_{\ell=0}^{d-1}\exp(2\pi i\ell(j-k)/d)=0$.
+Consequently
+\[
+ B_K(\alpha^j)=d r^j,\qquad
+ B_L(e_j)=d r^j 2^{j-2q_j}
+ = d r^j\begin{cases}
+ 1 & j\ \text{even},\\
+ 2 & j\ \text{odd},\ j<h,\\
+ 1/2 & j\ \text{odd},\ j\ge h.
+ \end{cases}
+\]
+For each odd $j<h$ the pair $j,j+h$ changes from $(a,ma)$ to
+$(2a,ma/2)$, with $a=d r^j$. The determinants therefore agree.
+
+\tagline{One-variable inequality.}
+Let $M_k(x)=\sum_{n\in\Z} n^{2k}e^{-\pi x n^2}$ with $M_0=\vartheta$,
+and set $S(x)=x\vartheta'(x)/\vartheta(x)$. The strict increase of $S$
+is the refined convexity inequality of Faulhuber and Steinerberger~\cite{FS}.
+Here is a short proof. Gaussian decay permits termwise differentiation
+on every compact subinterval of $(0,\infty)$. Poisson summation gives
+$S(x)+S(1/x)=-1/2$. Since $S<0$, we obtain $\pi xM_1<M_0/2$.
+For $x\ge1$, the inequality $M_2\ge M_1>0$ now yields
+\[
+ S'(x)=\frac{\pi}{M_0^2}
+ \left[(\pi x M_2-M_1)M_0-\pi x M_1^2\right]
+ >\frac{\pi M_1}{M_0}(\pi x-3/2)>0.
+\]
+Reflection gives strict increase below one as well. Hence for $c>1$
+the function $x\mapsto\log\vartheta(cx)-\log\vartheta(x)$ increases
+strictly. Comparing its values at $a$ and $b/c$ gives
+\[
+ \vartheta(ca)\vartheta(b/c)<\vartheta(a)\vartheta(b)
+ \qquad (a>0,\ ca<b).
+\]
+Apply this with $c=2$ to each pair after multiplying both entries by $t$.
+The Gaussian sum factors by Tonelli in the orthogonal integral bases.
+Every unchanged factor is positive, proving strict separation at every scale.
+A field isomorphism preserves all embeddings and the integral lattice, so
+the strict inequality also proves nonisomorphism.
+\newpage
+\section{Exterior powers and the Mellin transform}
+\tagline{Exterior powers.}
+Equip the exterior power of each Euclidean lattice with the determinant
+inner product. An orthogonal basis with squared lengths $w_1,\ldots,w_d$
+induces an orthogonal integral wedge basis with squared lengths
+$\prod_{i\in I}w_i$ indexed by the $k$-element subsets $I$.
+
+Perform the pair replacements one at a time. Fix the two indices of one
+replacement $(a,ma)\mapsto(2a,ma/2)$. A subset containing both or neither
+keeps its weight. Subsets containing exactly one are paired by interchanging
+the two indices. For each $(k-1)$-subset of the other $d-2$ indices,
+let $w$ be the product of its current weights. This pair changes by
+\[
+   (wa,wma)\longmapsto (2wa,wma/2).
+\]
+There are $\binom{d-2}{k-1}>0$ such pairs whenever $1\le k<d$. The same
+strict Jacobi inequality therefore applies at each step. For $k=d$ only
+the determinant remains, and the two theta functions coincide.
+
+\tagline{A positive entire difference on the real axis.}
+Let $A$ and $B$ be the two lattices in any one of these ranks, in the order
+$K,L$, and let $N$ denote their common dimension. For $\Re s>N/2$ put
+$Z_A(s)=\sum_{0\ne x\in A}\|x\|^{-2s}$. Then
+\[
+ D(s)=\pi^{-s}\Gamma(s)\bigl(Z_A(s)-Z_B(s)\bigr)
+     =\int_0^\infty (\Theta_A(t)-\Theta_B(t))t^{s-1}\,dt .
+\]
+The constant terms cancel at infinity. The wedge covolumes coincide
+because each pair replacement preserves the product of all wedge weights.
+Poisson summation on the dual lattices thus bounds the difference near zero
+by $O(t^{-N/2}e^{-c/t})$ for some $c>0$. The integral extends $D$ to an
+entire function, with $D(s)>0$ for every real $s$. In particular the
+Epstein zeta derivatives satisfy $Z_A'(0)>Z_B'(0)$, since $1/\Gamma(s)$
+has a simple zero of derivative one at the origin.
+
+\tagline{Context and verification.}
+The pure octic arithmetic equivalence is classical~\cite{dS}.
+Vermeulen~\cite{V} studies the successive minima of arithmetically
+equivalent fields. Here the comparison concerns every positive scale
+of the full lattice sum. The Lean modules are in
+\lean{ArithmeticJets/} under the namespace \lean{ArithmeticJets.RadicalTheta}.
+The entry point is \lean{OcticSeparation.lean}. The exterior power and
+Mellin arguments in this section are outside the formalization.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{dS} B. de Smit,
+\href{https://pub.math.leidenuniv.nl/~smitbde/papers/2001-desmit-brauerkuroda.pdf}
+{Brauer--Kuroda relations for $S$-class numbers},
+\emph{Acta Arith.} 98 (2001), 133--146, \S5.
+\bibitem{FS} M. Faulhuber and S. Steinerberger,
+\href{https://arxiv.org/abs/1601.02972}{Optimal Gabor frame bounds for separable
+lattices and estimates for Jacobi theta functions}, Theorem 2.3.
+\bibitem{V} F. Vermeulen, \href{https://arxiv.org/abs/2206.13855}
+{Arithmetically equivalent number fields have approximately the same successive minima}.
+\end{thebibliography}
+\endgroup
+\end{document}
