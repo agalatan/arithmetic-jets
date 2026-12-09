@@ -118,6 +118,16 @@ For any $g\ge 0$, each prime $p\ge 2^{g+1}$ contributes a factor $2\le p^{1/(g+1
 
 ---
 
+## Cyclicity of tame inertia
+
+Let $E/\mathbb Q$ be a finite Galois extension and let $P$ be a prime above $p$. If $p$ does not divide the ramification index at $P$, then its inertia group is cyclic.
+
+[TameInertia.lean](../ArithmeticJets/TameInertia.lean) chooses $x \in P$ outside $P^2$. The action on $P/P^2$ gives a character into the multiplicative group of the residue field in `exists_inertia_character`. For its kernel $H$, the sum of the translates of $x$ is congruent to $|H|x$ modulo $P^2$. Tameness makes this an invariant element of valuation one, as shown by `exists_fixed_uniformizer`.
+
+Such an element descends to the fixed field of $H$. Its valuation is a multiple of the relative ramification index, which equals $|H|$ because $H$ lies in inertia. Thus `card_eq_one_of_fixed_uniformizer` forces the kernel to be trivial. The theorem `isCyclic_inertia_of_not_dvd` follows from cyclicity of finite multiplicative subgroups of a field. The [verification suite](../scripts/verify_achievements.py) compares tame and wild character kernels in prime-power cyclotomic fields.
+
+---
+
 ## Class-group torsion in a fixed extension
 
 For $\ell\ge 1$, call an ideal class realized in $L/K$ if some representative $I$ satisfies $I^\ell=(x)$ with $x=a^\ell$ for $a\in L$. Every $\ell$-torsion class is realized in an extension of degree at most $\ell$, by adjoining a root of $T^\ell-x$.

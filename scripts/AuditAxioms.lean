@@ -717,6 +717,12 @@ import Achievements
 #print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.transfer_cost
 #print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.unramified_of_multiplicity
 
+-- Cyclicity of tame inertia
+#print axioms ClassGroupsAndFields.CountingFields.exists_inertia_character
+#print axioms ClassGroupsAndFields.CountingFields.exists_fixed_uniformizer
+#print axioms ClassGroupsAndFields.CountingFields.card_eq_one_of_fixed_uniformizer
+#print axioms ClassGroupsAndFields.CountingFields.isCyclic_inertia_of_not_dvd
+
 -- Discriminant upper bounds and finiteness with prescribed ramification
 #print axioms ClassGroupsAndFields.CountingFields.cancel_small_factor
 #print axioms ArithmeticJets.Newton.dvd_mul_esymm

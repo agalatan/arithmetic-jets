@@ -1006,6 +1006,29 @@ def verify_three_point_bound() -> None:
     print("Three-point Euler inequality verified at exact rational phases.")
 
 
+def verify_tame_inertia() -> None:
+    # In Q(zeta_(p^r)), take x = zeta - 1. Modulo x^2, the coefficient
+    # of x in (1+x)^a - 1 is a, reduced in the residue field F_p.
+    for p, r in ((3, 1), (5, 1), (7, 1), (11, 1), (2, 3), (3, 2), (5, 2)):
+        n = p**r
+        units = [a for a in range(n) if a % p]
+        character = {a: math.comb(a, 1) % p for a in units}
+        assert all(character[a*b % n] == character[a]*character[b] % p
+                   for a in units for b in units)
+        kernel = [a for a in units if character[a] == 1]
+        assert len(kernel) == p**(r - 1)
+        assert sum(character[a] for a in kernel) % p == len(kernel) % p
+        if len(units) % p:
+            assert kernel == [1]
+            assert any(len({pow(a, k, n) for k in range(len(units))}) == len(units)
+                       for a in units)
+        else:
+            assert sum(character[a] for a in kernel) % p == 0
+            if n == 8:
+                assert len(units) == 4 and all(a*a % n == 1 for a in units)
+    print("Checked tame and wild inertia characters for seven cyclotomic fields.")
+
+
 def verify_kummer_ratios() -> None:
     # Nonzero elements of F9 are powers of a generator of order 8.
     # F3* has exponents 0 and 4. Frobenius sends exponent i to 3i.
@@ -1189,6 +1212,7 @@ def main() -> int:
     verify_artin_factors()
     verify_dedekind_sieve()
     verify_three_point_bound()
+    verify_tame_inertia()
     verify_kummer_ratios()
     verify_kummer_ramification()
     verify_field_count_reductions()

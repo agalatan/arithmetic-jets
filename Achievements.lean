@@ -22,6 +22,7 @@ public import ArithmeticJets.Flags
 public import ArithmeticJets.ExplicitHermite
 public import ArithmeticJets.KummerCounting
 public import ArithmeticJets.QuadraticCounting
+public import ArithmeticJets.TameInertia
 public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.FueterSearch
 public import ArithmeticJets.FueterCenters
