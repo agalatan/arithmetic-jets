@@ -991,6 +991,21 @@ def verify_dedekind_sieve() -> None:
     print("Dedekind sieve verified at ramified, split and inert Gaussian primes.")
 
 
+def verify_three_point_bound() -> None:
+    """Square the local inequality and check it using rational points of the unit circle."""
+    for q in (2, 3, 5, 9, 25, 49):
+        a = Fraction(1, q**2)
+        # Real parts of (1 + it)/(1 - it), t = j/6, together with the point at infinity.
+        phases = [Fraction(36 - j*j, 36 + j*j) for j in range(25)]
+        for c in phases + [Fraction(-1)]:
+            d1 = 1 - 2*a*c + a*a
+            d2 = 1 - 2*a*(2*c*c - 1) + a*a
+            squared = (1 - a)**6 * d1**4 * d2
+            if not 0 < squared <= 1:
+                raise AssertionError((q, c, squared))
+    print("Three-point Euler inequality verified at exact rational phases.")
+
+
 def verify_kummer_ratios() -> None:
     # Nonzero elements of F9 are powers of a generator of order 8.
     # F3* has exponents 0 and 4. Frobenius sends exponent i to 3i.
@@ -1173,6 +1188,7 @@ def main() -> int:
     verify_explicit_hermite()
     verify_artin_factors()
     verify_dedekind_sieve()
+    verify_three_point_bound()
     verify_kummer_ratios()
     verify_kummer_ramification()
     verify_field_count_reductions()
