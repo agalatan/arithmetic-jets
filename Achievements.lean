@@ -16,6 +16,7 @@ public import ArithmeticJets.DedekindBoundary
 public import ArithmeticJets.DedekindCompositum
 public import ArithmeticJets.CMConjugation
 public import ArithmeticJets.ZilberPinkReductions
+public import ArithmeticJets.RelativeAbcAndSubspaceBridges
 public import ArithmeticJets.MinkowskiTheta
 public import ArithmeticJets.OrderTwoPositivity
 public import ArithmeticJets.MordellAndLangDeductions

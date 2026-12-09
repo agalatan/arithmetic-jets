@@ -1711,6 +1711,9 @@ def main() -> int:
     verify_common_closure()
     verify_explicit_hermite()
     verify_rational_zeta_factor()
+    from verify_relative_abc_and_subspace import main as verify_relative_abc_and_subspace_main
+    if verify_relative_abc_and_subspace_main() != 0:
+        raise SystemExit(1)
     verify_artin_factors()
     verify_difference_height()
     verify_maximal_subfields()
