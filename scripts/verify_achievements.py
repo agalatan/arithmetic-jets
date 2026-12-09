@@ -435,6 +435,21 @@ def verify_achievement_4_depth1_vs_depth2() -> None:
     print("[4/9] Depth-1 vs Depth-2 transition verified: 12*binom(x,4) & CuspRing vs 24 | Delta^4 in Z[X]")
 
 
+def verify_minimal_exponents() -> None:
+    """Check that the proposed test exponents cover every odd n by divisibility."""
+    for threshold in range(2, 32):
+        minimal = []
+        for n in range(threshold, 2*threshold**2 + 1):
+            if n % 2 == 0:
+                continue
+            divisors = [d for d in range(1, n) if n % d == 0]
+            if len(divisors) == 1 or (n < threshold**2 and max(divisors) < threshold):
+                minimal.append(n)
+            assert any(n % d == 0 for d in minimal)
+        if threshold == 10:
+            assert 15 in minimal and 11 in minimal and 33 not in minimal
+
+
 def verify_achievement_5_variational_and_subseq_gap() -> None:
     def phi(k_ord: int, x: float) -> float:
         return 2.0 * x + (8.0 * x) / (k_ord * (x * x - 1.0))
@@ -694,6 +709,19 @@ def verify_achievement_8_cauchy_mirimanoff_and_cubic() -> None:
     print("[8/9] Cauchy-Mirimanoff exact flag equality, Cartan slack >= 2N, & rational cubic verified")
 
 
+def verify_artin_factors() -> None:
+    """A permutation cycle of length m contributes 1 - z**m to the determinant."""
+    for cycles in ((), (1,), (2,), (1, 1, 1), (2, 3), (1, 3, 5)):
+        dimension = sum(cycles)
+        for q in (2, 3, 4, 5, 7, 9, 11, 13):
+            for sign in (-1, 1):
+                z = Fraction(sign, q**2)
+                det = math.prod(1 - z**m for m in cycles)
+                if det == 0 or abs(det - 1) > (2**dimension - 1) * abs(z):
+                    raise AssertionError((cycles, z, det))
+    print("Artin determinant bounds verified on permutation cycles.")
+
+
 def verify_kummer_ratios() -> None:
     # Nonzero elements of F9 are powers of a generator of order 8.
     # F3* has exponents 0 and 4. Frobenius sends exponent i to 3i.
@@ -860,10 +888,12 @@ def main() -> int:
     verify_achievement_2_q101_and_gassmann()
     verify_achievement_3_finite_rigidity_and_dead_zone()
     verify_achievement_4_depth1_vs_depth2()
+    verify_minimal_exponents()
     verify_achievement_5_variational_and_subseq_gap()
     verify_achievement_6_lcm_erh_and_decoder()
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
+    verify_artin_factors()
     verify_kummer_ratios()
     verify_kummer_ramification()
     verify_field_count_reductions()

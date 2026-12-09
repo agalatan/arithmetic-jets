@@ -119,6 +119,22 @@ import Achievements
 #print axioms ArithmeticJets.ArtinFactors.map_inertiaInvariants
 #print axioms ArithmeticJets.ArtinFactors.exists_eulerFactor
 
+-- Absolute convergence and nonvanishing of the Artin product
+#print axioms ArithmeticJets.ArtinFactors.det_one_sub_smul_eq_prod
+#print axioms ArithmeticJets.ArtinFactors.norm_charpoly_root
+#print axioms ArithmeticJets.ArtinFactors.norm_prod_sub_one_le
+#print axioms ArithmeticJets.ArtinFactors.det_estimate_of_pow_eq_one
+#print axioms ArithmeticJets.ArtinFactors.dedekind_summable
+#print axioms ArithmeticJets.ArtinFactors.summable_ideal_norm
+#print axioms ArithmeticJets.ArtinFactors.summable_prime_norm
+#print axioms ArithmeticJets.ArtinFactors.prime_cpow_norm
+#print axioms ArithmeticJets.ArtinFactors.prime_cpow_lt_one
+#print axioms ArithmeticJets.ArtinFactors.restricted_pow_eq_one
+#print axioms ArithmeticJets.ArtinFactors.IsEulerFactor.estimate
+#print axioms ArithmeticJets.ArtinFactors.summable_factor_sub_one
+#print axioms ArithmeticJets.ArtinFactors.hasProd_artin
+#print axioms ArithmeticJets.ArtinFactors.artin_hasProd_iff
+
 -- Section 6: Global All-`ℤ` Localized de Weger Certificates and Exact Optimality
 #print axioms ArithmeticJets.deWegerRes_bounds
 #print axioms ArithmeticJets.twentyThree_dvd_deWegerNum
@@ -141,6 +157,12 @@ import Achievements
 #print axioms ArithmeticJets.deWegerTwoPrimeJet_jet_twentyThree
 #print axioms ArithmeticJets.deWegerTwoPrimeJet_affine_error
 #print axioms ArithmeticJets.deWeger_two_prime_chord_lower
+
+-- Odd exponents minimal for divisibility
+#print axioms ArithmeticJets.FueterPolya.separates_of_dvd
+#print axioms ArithmeticJets.FueterPolya.minimal_exponents
+#print axioms ArithmeticJets.FueterPolya.strict_threshold
+#print axioms ArithmeticJets.FueterPolya.tower_threshold
 
 -- Section 7: Characteristic-`p` Spectral Recurrence Collapse (Hankel Rank Kernel)
 #print axioms ArithmeticJets.X_pow_char_pow_sub_one

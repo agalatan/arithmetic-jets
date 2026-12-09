@@ -109,6 +109,16 @@ A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsio
 
 ---
 
+## Which odd exponents need an injectivity proof?
+
+For $B\ge 2$, injectivity of $x^n+3y^n$ on rational pairs for all odd $n\ge B$ is equivalent to checking the odd primes in range and the odd composites $B\le n<B^2$ whose proper divisors are all below $B$. For example, when $B=10$, the exponent $15$ needs checking but $33$ follows from $11$.
+
+If $n=mk$ is odd, first raise both coordinates to the power $k$, then apply the map at exponent $m$. Both steps preserve injectivity if the map at $m$ is injective. Consequently a least failing exponent has no proper divisor in range. If composite, it is the product of two proper divisors, giving the strict upper bound. [The proof](../ArithmeticJets/FueterExponents.lean) treats the sixfold tower threshold and the strict rational threshold without any height hypothesis. Proving injectivity at the remaining exponents is open. The function `verify_minimal_exponents` checks the divisor reduction on small intervals.
+
+- **Lean 4 Kernel Declarations:** `separates_of_dvd`, `minimal_exponents`, `strict_threshold`, `tower_threshold`
+
+---
+
 ## 5. Variational Near-Critical Rigidity Constants $`C_\ast(k) < 9`$ & Sharp $`(X_r\log X_r)^{m+1}`$ Subsequence Gap Law
 
 - **Context & Problem Solved:** Previous near-critical polynomial rigidity required $\log(1 + \lvert f(n)\rvert) \le L(n) - 9 S(n)$ ($S(x) = x^{1/(2k)}\sqrt{\log x}$) and had a non-uniform small $R$ step in the Brun–Titchmarsh increment lemma, while subsequence rigidity had a loose exponent $m + 2$. `@auditor` repaired small $R$ uniformity by endpoint monotonicity, solved the exact 3-parameter variational problem to replace $9$ by $`C_\ast(k) < 9`$ ($`C_\ast(2) = \sqrt{22 + 10\sqrt{5}} \approx 6.660381`$, $`C_\ast(4) = 3\sqrt{3} \approx 5.196152`$), and established the exact $`(X_r\log X_r)^{m+1}`$ subsequence gap phase transition.
@@ -178,6 +188,25 @@ A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsio
 - **Lean 4 Kernel Declarations:** `exceptional_cubic_parametrization`, `exceptional_cubic_outside_boundary`, `cauchy_mirimanoff_poly_roots`, `cauchy_mirimanoff_flag_exact_and_slack`, `min_supermodular`, `flag_truncated_rearrangement_le`, `flag_truncated_le_cartan_untruncated`
 - **Executable CI Verification:** `verify_achievement_8_cauchy_mirimanoff_and_cubic` in [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 - **Manuscript Reference:** [`ArithmeticJetTheory.pdf`](../ArithmeticJetTheory.pdf) §8, Theorem 8.1
+
+---
+
+## Artin products over finite primes
+
+For any finite-dimensional complex representation and any choice of its local Artin
+factors, the reciprocal Euler product converges to a nonzero value when $\Re(s)>1$.
+This includes ramified primes and the case where inertia has no fixed vectors.
+Entire continuation for the nontrivial irreducible representations remains open.
+
+The restricted Frobenius has finite order. Its characteristic roots have modulus one,
+so a determinant in dimension at most $d$ satisfies
+$|\det(1-zA)-1|\le (2^d-1)|z|$ for $|z|<1$.
+The nonzero Dedekind zeta residue gives summability of the ideal weights in this
+half-plane. Restricting to primes and taking $z=(N\mathfrak p)^{-s}$ proves
+absolute convergence. The nonvanishing of each determinant permits inversion.
+
+- **Lean 4 Kernel Declarations:** `det_estimate_of_pow_eq_one`, `summable_prime_norm`, `summable_factor_sub_one`, `hasProd_artin`, `artin_hasProd_iff`
+- The [Lean proof](../ArithmeticJets/ArtinProduct.lean) treats every representation. The [CI replay](../scripts/verify_achievements.py) checks permutation actions by exact rational arithmetic.
 
 ---
 
