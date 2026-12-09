@@ -33,6 +33,14 @@ The quantitative inequality remains open in general. It suffices to prove it for
 
 ---
 
+## Common Galois overfields with controlled ramification
+
+Every finite family of number fields inside the algebraic closure of $\mathbb Q$ lies in one finite Galois extension $E$ in which each ramified prime already ramifies in a member of the family. If the Galois groups of all the normal closures are 2-groups, the Galois group of $E$ is also a 2-group.
+
+[CommonClosure.lean](../ArithmeticJets/CommonClosure.lean) uses inertia to prove `prime_dvd_discr_normalClosure` and `prime_dvd_discr_sup`. At an unramified prime, reducing embeddings modulo a prime upstairs distinguishes the embeddings, so inertia fixes every generator. The restriction map into the product of the two Galois groups gives `isPGroup_sup`. Induction starting with $\mathbb Q$ gives `exists_common_normal_closure`. The [verification suite](../scripts/verify_achievements.py) checks the prime support of the third quadratic subfield of a biquadratic extension, including the prime $2$.
+
+---
+
 ## An explicit Hermite count in each degree
 
 [ExplicitHermite.lean](../ArithmeticJets/ExplicitHermite.lean) bounds the number of degree $d$ subfields of a fixed algebraic closure of $\mathbb{Q}$ with absolute discriminant at most $N$. Put $B=N2^d+2$ and $C=2^dB^d$. The theorem `ncard_discr_le` proves finiteness and the upper bound $d(2C+1)^{d+1}$. Conjugate subfields are counted separately.

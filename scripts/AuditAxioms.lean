@@ -46,6 +46,12 @@ import Achievements
 #print axioms ArithmeticJets.interpolate_iff
 #print axioms ArithmeticJets.three_site_poly_interp_iff
 
+-- Common Galois overfields and ramification
+#print axioms ClassGroupsAndFields.CountingFields.prime_dvd_discr_normalClosure
+#print axioms ClassGroupsAndFields.CountingFields.prime_dvd_discr_sup
+#print axioms ClassGroupsAndFields.CountingFields.isPGroup_sup
+#print axioms ClassGroupsAndFields.CountingFields.exists_common_normal_closure
+
 -- An explicit Hermite count in each degree
 #print axioms ClassGroupsAndFields.CountingFields.minkowski_le_degree_bound
 #print axioms ClassGroupsAndFields.CountingFields.exists_small_primitive
