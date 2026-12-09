@@ -72,6 +72,7 @@ from verify_pole_gaps import verify_pole_gaps
 from verify_pole_generators import verify_pole_generators
 import verify_simultaneous_minima
 from verify_smoothed_lcm import verify_smoothed_lcm
+from verify_square_jet_modulus import verify_square_jet_modulus
 from verify_kernel_deficit import verify_kernel_deficit
 from verify_certificates import (
     compute_bernoulli_even,
@@ -2742,6 +2743,7 @@ def main() -> int:
     verify_docs_lean_declarations()
     verify_issue2_simultaneous_minima()
     verify_smoothed_lcm()
+    verify_square_jet_modulus()
     verify_kernel_deficit()
     if verify_hankel_and_theta.main() != 0:
         raise SystemExit(1)

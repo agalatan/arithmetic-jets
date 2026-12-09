@@ -1420,6 +1420,42 @@ The exponent-one target $S(t) > \frac{2}{3}t^3 - t^{5/2}$ is proved in the kerne
 
 ---
 
+## The exact Newton modulus of the square-shift jets
+
+Fix a grid $\{0,\ldots,Y\}$. Call $f:\mathbb N\to\mathbb Z$ a square-shift jet if
+$f(x+p^{2i})-f(x)$ is divisible by $p^i$ for every prime $p$, every $i\ge 1$ and every $x$ with
+$x+p^{2i}\le Y$. Write $L(s)=\mathrm{lcm}(1,\ldots,s)$ and $M_k=L(\lfloor\sqrt k\rfloor)$.
+[SquareJetModulus.lean](../ArithmeticJets/SquareJetModulus.lean) proves that for $k\le Y$ the
+values $f(k)$ of the jets vanishing on $0,\ldots,k-1$ are exactly the multiples of $M_k$.
+This is the modulus assumed at the start of
+[issue #2](https://github.com/agalatan/arithmetic-jets/issues/2).
+
+For necessity, if $p^i\le\sqrt k$ then $p^i$ divides $f(k)-f(k-p^{2i})=f(k)$. Every
+$n\le\sqrt k$ is a product of such prime powers. For sufficiency, take $M_k\binom{x}{k}$.
+Vandermonde's identity writes its increment under a shift by $q=p^{2i}$ as a sum of terms
+$M_k\binom{q}{j}\binom{x}{k-j}$ with $1\le j\le k$. Since $j\binom{q}{j}=q\binom{q-1}{j-1}$,
+the binomial $\binom{q}{j}$ is divisible by $q/\gcd(q,j)$. Put $e=\lfloor\log_p\sqrt k\rfloor$,
+so that $p^e\mid M_k$. The gcd is a power $p^b$ with $b\le 2i$, and $p^b\le j\le k<p^{2e+2}$
+gives $b\le 2e+1$. Hence $b\le e+i$, and $p^i$ divides $p^{e+2i-b}$.
+
+Two consequences need no bound on the degree of $f$ and hold on every grid.
+
+- A nonzero jet with zero prefix of length $k$ takes a value of absolute value at least
+  $M_k$. Indeed its first nonzero index $m$ satisfies $m\ge k$ and $M_m\mid f(m)$. On the
+  grid $\{0,\ldots,k\}$ the bound is attained.
+- Choose one such jet for each $1\le k<t^2$ on a common grid, with sup norms $A_k$. Then
+  $\prod_k A_k\ge\prod_{j<t}L(j)^{2j+1}$, and the logarithm of the right side is the weighted
+  sum $S(t)$ of the issue.
+
+The product bound loses nothing against the covolume. It gives no information on the size of
+$S(t)$ itself, and the inequality $S(t)>\frac{2}{3}t^3-t^{5/2}$ remains open. The exact minimum
+on grids longer than $k$ is not determined here.
+
+- **Lean 4 Kernel Declarations:** `IsSquareJet`, `prime_pow_dvd_of_prefix`, `dvd_of_prefix`, `lcmUpto_sqrt_dvd`, `prime_pow_dvd_lcmUpto_mul_choose`, `newton_isSquareJet`, `newton_modulus_exact`, `exists_lcmUpto_le_natAbs`, `minimal_grid_attained`, `joint_product_lower`, `weighted_lcm_le_sum_log`
+- The [exact replay](../scripts/verify_square_jet_modulus.py) checks the witness at all levels for $k\le 40$ on grids of length $k+140$, finds the modulus by direct search for $k\le 121$, and confirms that removing any prime factor from $M_k$ breaks a congruence.
+
+---
+
 ## Zilber–Pink model-height reductions & Néron–semiabelian abelian height bridges
 
 In [ZilberPinkHeightsAndAbelianHeights.lean](../ArithmeticJets/ZilberPinkHeightsAndAbelianHeights.lean), the specification definitions of `ZilberPinkHeights` (`PureShimura`, `OptimalSubvarieties`, `MixedShimura`, `PureShimuraBounds`, `MixedShimuraBounds`, `MixedShimuraBounds.Models`) and `HeightConjecture` (`TopFormModel`, `AbelianVariety`, `IsCompositum`, `Neron`, `Dual`, `Semiabelian`) are formalized verbatim and connected by unconditional structural, recursion-theoretic, and cross-archive reductions:
