@@ -464,6 +464,13 @@ import Achievements
 #print axioms ArithmeticJets.ArtinFactors.hasProd_artin
 #print axioms ArithmeticJets.ArtinFactors.artin_hasProd_iff
 
+-- Artin factors on complementary subrepresentations
+#print axioms ArithmeticJets.ArtinFactors.split_eulerFactor
+#print axioms ArithmeticJets.ArtinFactors.entireFactors_of_split
+#print axioms ArithmeticJets.ArtinFactors.entireFactors_zero
+#print axioms ArithmeticJets.ArtinFactors.entireFactors_of_no_fixed
+#print axioms ArithmeticJets.ArtinFactors.artin_iff_no_fixed
+
 -- Holomorphy on the half-plane of absolute convergence
 #print axioms ArithmeticJets.ArtinFactors.differentiableOn_tprod_of_summable
 #print axioms ArithmeticJets.ArtinFactors.IsEulerFactor.differentiable

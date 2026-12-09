@@ -76,6 +76,7 @@ public import ArithmeticJets.SmoothedLcm
 public import ArithmeticJets.KernelRigidity
 public import ArithmeticJets.ArtinOrbits
 public import ArithmeticJets.ArtinHolomorphic
+public import ArithmeticJets.ArtinSplitting
 public import ArithmeticJets.ArtinUnique
 public import ArithmeticJets.ArtinPrimes
 public import ArithmeticJets.CarlsonGriffiths.Radial
