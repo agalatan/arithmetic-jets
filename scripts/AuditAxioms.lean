@@ -109,6 +109,15 @@ import Achievements
 #print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.hermite_cost
 #print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.ncard_discr_le_tower
 
+-- Field counts for 2-power normal closures
+#print axioms ClassGroupsAndFields.CountingFields.finite_subfields_le
+#print axioms ClassGroupsAndFields.CountingFields.ncard_subfields_eq_index
+#print axioms ClassGroupsAndFields.CountingFields.ncard_quadratic_le_of_support
+#print axioms ClassGroupsAndFields.CountingFields.two_group_field_count
+#print axioms ClassGroupsAndFields.CountingFields.factorial_small_prime_cost
+#print axioms ClassGroupsAndFields.CountingFields.factorial_pow_le_five
+#print axioms ClassGroupsAndFields.CountingFields.unramified_two_group
+
 -- Kummer radicals and class group fibers
 #print axioms ArithmeticJets.Kummer.descend_of_embeddings
 #print axioms ArithmeticJets.Kummer.card_le_of_radicals

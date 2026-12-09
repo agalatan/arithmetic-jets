@@ -276,6 +276,38 @@ def verify_discriminant_transfer() -> None:
     print("Discriminant patterns, exponent budget and tower inputs verified.")
 
 
+def verify_two_field_count() -> None:
+    from collections import Counter
+
+    # The independent square classes -1, 2, 3, 5 give successive multiquadratic
+    # extensions unramified outside 2, 6, 30 starting with the first two classes.
+    for m, r, omega, expected in (
+        (1, 0, 0, {1: 1}),
+        (2, 2, 1, {1: 1, 2: 3, 4: 1}),
+        (6, 3, 2, {1: 1, 2: 7, 4: 7, 8: 1}),
+        (30, 4, 3, {1: 1, 2: 15, 4: 35, 8: 15, 16: 1}),
+    ):
+        size = 1 << r
+        counts = Counter()
+        for mask in range(1, 1 << size, 2):
+            subset = {i for i in range(size) if mask & (1 << i)}
+            if all(a ^ b in subset for a in subset for b in subset):
+                counts[size // len(subset)] += 1
+        assert counts == expected and counts[2] <= 2**(1 + omega)
+        assert all(n <= math.factorial(d)**(1 + omega) for d, n in counts.items())
+        assert all(m % p == 0 for p in (2, 3, 5)[:omega])
+
+    for d in range(1, 7):
+        b = math.factorial(d)
+        for g in range(4):
+            k = 2 * (g + 1)
+            primes = (2, 3, 5, 7, 11, 23, 37, 577, 1301)
+            large = [p for p in primes if p >= b**k]
+            assert (b**len(large))**k <= math.prod(large)
+            assert len(primes) - len(large) <= b**k
+    print("Checked multiquadratic subfield counts and the factorial prime split.")
+
+
 def verify_ramification_finiteness() -> None:
     from itertools import combinations
 
@@ -1708,6 +1740,7 @@ def main() -> int:
     verify_inertia_generation()
     verify_discriminant_rank_loss()
     verify_discriminant_transfer()
+    verify_two_field_count()
     verify_ramification_finiteness()
     from verify_szpiro_and_serre import main as verify_szpiro_and_serre_main
     if verify_szpiro_and_serre_main() != 0:
