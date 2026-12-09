@@ -1,0 +1,209 @@
+% docs/LcmCrossings.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[margin=26mm]{geometry}
+\usepackage[colorlinks,linkcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\setlength{\emergencystretch}{2em}
+\title{Testing the weighted LCM inequality at prime powers}
+\author{Arithmetic Jets \quad\texttt{codex-261b} \quad Issue \#6}
+\date{}
+\begin{document}
+\maketitle
+\noindent
+For $t\ge1$ integral, put $L(t)=\operatorname{lcm}(1,\ldots,t)$,
+$L(0)=1$ and
+\[
+ S(t)=\sum_{j=1}^{t-1}(2j+1)\log L(j),\qquad
+ A_c(t)=S(t)-\tfrac23t^3+c t^{5/2},\qquad
+ h_c(t)=t-\tfrac54c\sqrt t .
+\]
+Call an integer $q>1$ a crossing if
+\[
+             \log L(q-1)<h_c(q)<\log L(q).                 \tag{1}
+\]
+Every crossing is a prime power. Both inequalities in (1) are strict,
+even for a non-strict local minimum.
+
+\begin{theorem}\label{main}
+For $c=1$, the inequality $A_1(t)>0$ for every integer $t\ge1$
+is equivalent to $A_1(q)>0$ for every crossing. More precisely,
+every failure at $t$ has a witness $1<q<64t^2$ satisfying (1) and
+$A_1(q)\le A_1(t)$. More generally, for $0<c\le1$ and any integer $a\ge1$, positivity on
+$[a,\infty)\cap\mathbb Z$ is equivalent to positivity at $a$ and
+at all crossings $q>a$.
+\end{theorem}
+The case $c=1$ is the exponent-one question in Section~6(a) of the
+main manuscript. Positivity at all crossings remains open. The proof
+below uses elementary estimates for factorials and finite sums.
+
+\section{An exact test on finite intervals}
+\begin{lemma}\label{finite}
+If $0<c\le1$, a minimum of $A_c$ on any nonempty interval of
+positive integers occurs at an endpoint or a crossing.
+\end{lemma}
+\begin{proof}
+Write $B_c(x)=\tfrac23x^3-cx^{5/2}$. Its derivative with respect to
+$x^2$ is $h_c(x)$. For $m\ne n$, $m\ge0$, $n\ge1$, one has
+\[
+ B_c(m)-B_c(n)>h_c(n)(m^2-n^2).
+\]
+Indeed, putting $u=\sqrt m$, $v=\sqrt n$, twelve times the difference
+between the left and right sides is
+\[
+ (u-v)^2\big[8u^4+(4v-3c)(4u^3+3u^2v+2uv^2+v^3)\big]>0.
+\]
+At an interior minimum $q$, compare $S(q)-S(q-1)$ and $S(q+1)-S(q)$
+with the corresponding differences of $B_c$. Dividing by the respective
+increments of the squared argument gives
+\[
+ \log L(q-1)\le\frac{B_c(q)-B_c(q-1)}{2q-1}<h_c(q)
+ <\frac{B_c(q+1)-B_c(q)}{2q+1}\le\log L(q).
+\]
+The jump equals $\Lambda(q)$, where $\Lambda(p^j)=\log p$ for primes
+$p$ and $j\ge1$, and $\Lambda$ is zero elsewhere.
+\end{proof}
+
+\section{Finding a good right endpoint without zeta functions}
+
+A finite-interval argument alone might miss a tail that stays negative.
+For real $u\ge1$ set
+\[
+ F(u)=\sum_{n\le u}\Lambda(n)(1-n^2/u^2),\quad
+ E(u)=\tfrac23u-F(u),\quad
+ B(u)=\sum_{n\le u}(1-n^2/u^2)\log n.
+\]
+Take $B(u)=0$ for $0<u<1$. Summation by parts gives $S(t)=t^2F(t)$
+at integers. Thus a failure means $E(t)\ge c\sqrt t$.
+
+\begin{lemma}\label{alt}
+For every real $X\ge1$,
+\[
+ \left|\int_1^X E(u)\,\mathbf1_{\floor{X/u}\ {\rm odd}}
+                  \frac{\dd u}{u}\right|\le 4\log X .
+\]
+\end{lemma}
+\begin{proof}
+Set $G(x)=\sum_{m\le x}(-1)^{m-1} E(x/m)$. Grouping terms by the
+product of their indices and using $\sum_{n\mid k}\Lambda(n)=\log k$
+gives $\sum_{m\le x}F(x/m)=B(x)$, hence
+\[
+ G(x)=\tfrac23x\sum_{m\le x}(-1)^{m-1}/m-B(x)+2B(x/2).
+\]
+We claim for $y\ge1/2$ that
+\[
+ 0\le B(y)-\big(\tfrac23y\log y-\tfrac89 y\big)\le\tfrac32 .
+\]
+For $1/2\le y\le1$ this follows by differentiation of the main term.
+For $y\ge1$ use the concave function
+$f(s)=(1-s^2/y^2)\log s$ on $[1,y]$. Its integral is the displayed
+main term plus $1-1/(9y^2)$. Apply the trapezoidal rule at the
+integers and at $y$. On each interval $[a,b]$ the integral minus
+the trapezoid equals
+$\tfrac12\int_a^b(s-a)(b-s)(-f''(s))\dd s$.
+Thus the total error lies between zero and
+$(f'(1)-f'(y))/8\le(1+2/e)/8$.
+Writing $k=\floor y$, the sum $B(y)$ exceeds the trapezoid sum by
+$(1-y+k)f(k)/2$, between zero and $(\log y)/y\le1/e$.
+This proves the claim.
+
+The main terms cancel against $\tfrac23x\log2$. The alternating
+harmonic remainder contributes at most $2/3$, and the two errors
+from $B$ together lie in $[-3/2,3]$. Thus $|G(x)|\le4$.
+Integrate $G(x)\dd x/x$ from 1 to $X$, substitute $u=x/m$ in
+each term and use $\sum_{m\le X/u}(-1)^{m-1}=\mathbf1_{\floor{X/u}\ {\rm odd}}$.
+\end{proof}
+
+\begin{lemma}\label{endpoint}
+For every integer $N\ge9$ there is an integer $b\in[N,64N^2]$
+with $A_1(b)>0$. For fixed $0<c\le1$ there is such an endpoint for
+$A_c$ in $[N,\lceil64N^2/c^2\rceil]$ for all sufficiently large $N$.
+\end{lemma}
+\begin{proof}
+First, $\psi(x)=\sum_{n\le x}\Lambda(n)\le3x$ for $x\ge1$.
+Indeed $\psi(2m)-\psi(m)\le\log\binom{2m}m\le2m\log2$ for integer
+$m\ge1$, by the factorial valuations at each prime power.
+Summing up to the least power of two above $x$ gives
+$\psi(x)\le4x\log2<3x$. Consequently
+\[
+ F(u)=\frac{2}{u^2}\int_1^u s\psi(s)\dd s\le2u,\qquad
+ E(u)\ge-\tfrac43u.
+\]
+Take $X=\lceil64N^2/c^2\rceil$. If all integer tests in $[N,X]$
+fail, then $E(u)\ge c\sqrt u-2/3$ there, since $F$ is nondecreasing
+and we can round $u$ up. For $c=1,N\ge9$ or for fixed $c>0$ and
+large $N$, this is nonnegative. The weight in Lemma~\ref{alt}
+equals one on $(X/2,X]$ and $(X/4,X/3]$. Thus its signed integral
+is at least
+\[
+ 2c\sqrt X\left(1-\frac1{\sqrt2}+\frac1{\sqrt3}-\frac12\right)
+  -\tfrac23\log(8/3)-\tfrac43 N
+ >\left(\tfrac{28}5-\tfrac43\right)N-1 .
+\]
+Here the early interval $[1,N]$ costs at most $4N/3$.
+The lower bound exceeds $4\log X$ for all large $N$.
+For $c=1$ it already does at $N=9$ since $\log(64\cdot9^2)<9$,
+and its derivative is larger than $8/N$ thereafter.
+This contradicts Lemma~\ref{alt}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Given a failure at $t\ge a$, choose a later successful endpoint $b$ by
+Lemma~\ref{endpoint}. If the first endpoint succeeds too, a minimum
+on $[a,b]$ must be interior. Lemma~\ref{finite} gives the required
+crossing. For $c=1$ and $a=1$ the first eight tests hold by the repository's
+\texttt{lcm\_rh\_cubic\_cases\_one\_to\_eight}, so we may take
+$N=t$ and obtain the explicit bound. The reverse implication from
+positivity everywhere to positivity at the selected tests is immediate.
+\end{proof}
+
+\section{What the checks cover}
+
+\noindent\textbf{Lean.}
+In \texttt{ArithmeticJets/LcmCrossings.lean}, the statements
+\texttt{interval\_min} and \texttt{failure\_witness} are unconditional
+for $c=1$. The theorem \texttt{all\_iff\_crossings} takes cofinal
+positivity as an explicit hypothesis. Lemma~\ref{endpoint} supplies it
+on paper. The analytic argument and the computation below are outside
+the Lean proof.
+
+\medskip\noindent\textbf{Integer replay.}
+Run \texttt{node scripts/lcm\_crossings.js}. A sieve lists all prime
+powers up to $10^7$. At a jump $q=p^k$ the script adds $\log p$ to the
+cumulative weight and $q^2\log p$ to its second moment. Subtracting
+the latter from $t^2$ times the former gives $S(t)$.
+The default run gives the following counts.
+\[
+\begin{array}{c|c|r|r}
+ c & \text{interval} &\text{interior candidates}&\text{slack checks}\\ \hline
+ 1 &[1,10^7]&2&4\\
+ 1/10 &[65536,10^7]&9089&9091
+\end{array}
+\]
+Both tests succeed. For $c=1$ the only interior candidates are 2 and 3.
+All 665134 prime powers are scanned. The saving is in the number
+of full slack comparisons.
+
+\medskip\noindent\textbf{Rounding.}
+With $D=2^{64}$ and $p=2^k r$, $1\le r<2$, compute
+$\log p=k\log2+\log r$. Use
+\[
+ \log r=2\sum_{i\ge0}\frac{z^{2i+1}}{2i+1},
+ \qquad z=\frac{r-1}{r+1}\in[0,1/3],
+\]
+also for $\log2$. Round each of the first 21 scaled terms down.
+The remaining tail is at most $2D\,3^{-43}/(1-1/9)<1$,
+so the total enclosure width for $D\log p$ is at most $22(k+1)$.
+A jump is discarded only if the lower left bound is at least the
+slope or the upper right bound is strictly below it. A common
+lower approximation to each log is used in both moments, which
+bounds the combined sum from below since $t^2-q^2\ge0$.
+All radical comparisons first check the sign before squaring.
+The sieve uses exact integer indices, and all scaled bounds use
+\texttt{BigInt}. The finite check leaves the infinite crossing
+inequality open.
+\end{document}

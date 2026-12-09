@@ -185,3 +185,14 @@ import Achievements
 #print axioms ArithmeticJets.CMConjugation.isCM_of_isOfFinOrder
 #print axioms ArithmeticJets.CMConjugation.isCM_map
 #print axioms ArithmeticJets.CMConjugation.cmFieldProperties
+
+-- Weighted LCM minima at prime-power crossings
+#print axioms ArithmeticJets.LcmCrossings.sqrt_support
+#print axioms ArithmeticJets.LcmCrossings.target_support
+#print axioms ArithmeticJets.LcmCrossings.slack_step
+#print axioms ArithmeticJets.LcmCrossings.log_lcm_step
+#print axioms ArithmeticJets.LcmCrossings.primePower_of_crosses
+#print axioms ArithmeticJets.LcmCrossings.crosses_of_local_min
+#print axioms ArithmeticJets.LcmCrossings.interval_min
+#print axioms ArithmeticJets.LcmCrossings.failure_witness
+#print axioms ArithmeticJets.LcmCrossings.all_iff_crossings
