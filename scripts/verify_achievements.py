@@ -1074,6 +1074,8 @@ def verify_sharp_mordell() -> None:
                             assert w * degree <= (1 + eps) * mass + abs(shift) * s
     from verify_split_degree import verify_split_degree
     verify_split_degree()
+    from verify_splitting_existence import verify_splitting_existence
+    verify_splitting_existence()
 
     # Closed marks on the rational line cut out by X-1, X²+1 and X³-2.
     # Check every sub-divisor, including the empty one, in ascending coefficients.

@@ -251,7 +251,7 @@ critical-line assertion remain open here.
 [Sharp Mordell statement](../ArithmeticJets/SharpMordell/Defs.lean) is equivalent
 to the conjunction of two groups of open inputs.
 
-- **Geometry** requires a finite cover by Weil families, splitting properties,
+- **Geometry** requires a finite cover by Weil families,
   finiteness of bad primes, a psi height for the four-pointed line and both
   directions of comparison between discs and Weil heights.
 - **Five groups of estimates** remain. These are the height, canonical and divisor
@@ -283,9 +283,24 @@ closed mark the points correspond to embeddings of its residue field, so
 separability makes their number equal to the residue degree. Hence the list
 length equals the sum of those degrees, including for empty support.
 
-The archived splitting condition now requires only existence of a splitting
-over some further number field. Its list length need not be prescribed.
-Constructing this extension and splitting remains open here.
+The [existence proof](../ArithmeticJets/SharpMordell/Splitting.lean) completes
+both clauses of the archived splitting condition. In an algebraic closure of
+the ground field, take the compositum of the normal closures of the prescribed
+extension and all marked residue fields. This is a number field containing
+an embedded copy of the prescribed extension. It realizes every embedding
+of every marked residue field. Passing to a larger field cannot add embeddings,
+since their number already equals the degree.
+
+Take any point in the pulled-back support and use its own residue field as
+the larger field. Its map to the original curve descends to a point over the
+compositum. The pullback property lifts this point to a rational section with
+the specified centre. The projection is finite, so the support is finite.
+Enumerating it gives distinct sections, also when the list is empty. The
+degree theorem above supplies the exact length. This removes splitting from
+the geometric hypotheses without changing the height estimates.
+
+- **Lean 4 Kernel Declarations:** `common_field`, `embeddings_descend`, `lift_section`, `change_curve`, `rational_over_mark`, `split_of_rational_support`, `splitting_exists`, `splitting_properties`, `geometry_iff_remaining`, `statement_iff_without_splitting`
+- The finite-field model checks five choices of initial field and support, comparing every embedding on every element before and after extension to the field of order 64.
 
 - **Lean 4 Kernel Declarations:** `section_unique`, `centre_injective`, `residue_structure_map`, `split_points`, `geometric_fiber_card`, `split_degree`, `splitting_iff_exists`
 - The finite-field check counts Frobenius orbits of lengths one, two, three and six and tests when all their geometric points become rational.

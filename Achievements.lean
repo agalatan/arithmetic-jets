@@ -27,7 +27,7 @@ public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.ArtinHolomorphic
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-public import ArithmeticJets.SharpMordell.SplitDegree
+public import ArithmeticJets.SharpMordell.Splitting
 public import ArithmeticJets.DiscriminantTransfer
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import ArithmeticJets.SharpMordell.DiscBound
