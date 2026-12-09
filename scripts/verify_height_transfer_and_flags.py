@@ -22,15 +22,19 @@ Exercises and verifies all mathematical claims formalized in
      (`Delta = 0`).
    - First-quadrant sector characterization `(x, y) in sector(0, pi/2) <-> x >= 0 and y >= 0`.
    - `FourTermEquation.OffLines` specialization at `c = (1, 3, -1, -3)`: nonvanishing of all
-     six 2-term subsums, balanced-ternary injectivity on `{-1, 0, 1}^2` forcing projective
-     `logHeight >= log 2`, and rational injectivity of `x^n + 3 y^n` for odd `n`.
+     six 2-term subsums over `Q^2` for odd `n >= 3`, balanced-ternary injectivity on `{-1, 0, 1}^2`
+     forcing projective `logHeight >= log 2`, `primeLogCount <= log 3`, and rational injectivity of
+     `x^n + 3 y^n` for odd `n`.
 3. Arbitrary-dimension `ThreeMarks` general position up to `n = 20`:
-   - Lower-bidiagonal `(1 + x)` minor identity `det T[Y_0, S] in {0, 1}`.
-   - Exact Cauchy-Binet factorization `M_n = T[Y_0, 0..n-1] * M_tilde_{n-1}`, universal
-     total nonnegativity `det M_n >= 0`, and strict positivity `det M_n >= det M_{n-1}[S_1] >= 1`
-     via the explicit `u = -1` slice `S_1` exhaustively for `1 <= n <= 5` (all 5,946 subsets)
-     and across dimensions up to `n = 20` (including the `2^r` odd-dimensional radical
-     arrangements for `n = 3, 5, 7, 9, 11, 13, 15, 17, 19`).
+   - Lower-bidiagonal `(1 + x)` multiplication minor identity `det T[Y_0, S] in {0, 1}`.
+   - Exact Cauchy-Binet factorization `M_n(Y_0; s, h) = T[Y_0, 0..n-1] * M_tilde_{n-1}`, universal
+     total nonnegativity `det M_n >= 0`, and strict positivity `det M_n >= det M_tilde_{n-1}[S_1] >= 1`
+     via the explicit divided-matrix witness slice `S_1` (`det T[Y_0, S_1] = 1`), verified
+     exhaustively for `1 <= n <= 5` (all 5,946 `(n+1)`-subsets), exhaustively across all `2^r`
+     odd-dimensional radical arrangements (`q = 3r + 3`) for `n in {3, 5}` (30 and 336 maximal
+     minors), and on sampled maximal minors across every dimension `n in {6, 7, ..., 20}`
+     (`12` subsets per odd `n in {7, 9, 11, 13, 15, 17, 19}` with `q = 3r + 3`, and `15` subsets
+     per even `n in {6, 8, 10, 12, 14, 16, 18, 20}` with `q = 3r + 1`).
 
 Pure Python standard library only. Exits non-zero on any failure.
 """
@@ -442,7 +446,16 @@ def reduced_minor_and_slice(n: int, subset: tuple[EdgeForm, ...]) -> tuple[int, 
     mat_n = [[cols_n[col][y0[row]] for col in range(m)] for row in range(m)]
     d_n = det_int(mat_n)
 
-    # Explicit u = -1 witness slice S_1:
+    # Verify exact rectangular factorization M_n(Y_0; s, h) == T[Y_0, 0..n-1] * M_tilde_{n-1}:
+    for row in range(m):
+        r_idx = y0[row]
+        for col in range(m):
+            prod_entry = cols_nm1[col][r_idx] if r_idx < n else 0
+            if r_idx >= 1:
+                prod_entry += cols_nm1[col][r_idx - 1]
+            check(mat_n[row][col] == prod_entry, f"factorization M_n = T * M_tilde_{{n-1}} at n={n}")
+
+    # Explicit witness slice S_1 of the divided degree-(n-1) matrix M_tilde_{n-1} (det T[Y_0, S_1] = 1):
     s1: list[int] = []
     for idx in range(b):
         s1.append(max(0, idx, y0[idx] - 1))
@@ -515,7 +528,7 @@ def verify_three_marks_general_position() -> None:
                 adm_cnt += 1
                 dn, ds1 = reduced_minor_and_slice(n, sub)
                 check(dn >= ds1 >= 1, f"Cauchy-Binet slice positivity n={n}: {dn} vs {ds1}")
-        print(f"  n={n}: exhaustive {math.comb(3 * n, n + 1)} subsets ({adm_cnt} admissible), det M_n >= det M_{{n-1}}[S_1] >= 1: OK")
+        print(f"  n={n}: exhaustive {math.comb(3 * n, n + 1)} subsets ({adm_cnt} admissible), det M_n >= det M_tilde_{{n-1}}[S_1] >= 1: OK")
     check(total_subsets == 5946, f"expected 5,946 total subsets for n=1..5, got {total_subsets}")
 
     # (3c) High-dimension Cauchy-Binet verification up to n = 20, including all odd dimensions
@@ -545,8 +558,8 @@ def verify_three_marks_general_position() -> None:
                 check(dn >= ds1 >= 1, f"odd arrangement minor r={r}")
     print("  all 2^r odd-dimensional three-mark arrangements exhaustive maximal minors (n=3: 30, n=5: 336): OK")
 
-    # Sampled maximal minors from 2^r odd arrangements for n = 7, 9, 11, 13, 15, 17, 19
-    # plus optimal even arrangements (q = 3r + 1) at n = 8, 12, 16, 20:
+    # Sampled maximal minors from 2^r odd arrangements (q = 3r + 3) for n = 7, 9, 11, 13, 15, 17, 19
+    # plus optimal even arrangements (q = 3r + 1) for every even n = 6, 8, 10, 12, 14, 16, 18, 20:
     for r in range(3, 10):
         n_odd = 2 * r + 1
         for _ in range(12):
@@ -557,8 +570,8 @@ def verify_three_marks_general_position() -> None:
             dn, ds1 = reduced_minor_and_slice(n_odd, sub)
             check(dn >= ds1 >= 1, f"Cauchy-Binet positivity n={n_odd}: {dn} vs {ds1}")
 
-    for r_even in (3, 4, 6, 8, 10):
-        n_ev = 2 * r_even  # reaches n = 20 at r_even = 10
+    for r_even in range(3, 11):
+        n_ev = 2 * r_even  # covers every even n in {6, 8, 10, 12, 14, 16, 18, 20}
         arr_ev: list[EdgeForm] = [(n_ev, 0, 0), (0, n_ev, 0), (0, 0, n_ev), (r_even, r_even, 0)]
         for j in range(1, r_even):
             if rng.randrange(2):
@@ -576,7 +589,7 @@ def verify_three_marks_general_position() -> None:
                 min_det_ev = dn
         if n_ev == 20:
             print(f"  n=20 (q=31 edge forms): 15 sampled 21x21 minors verified, min reduced det = {min_det_ev} >= 1: OK")
-    print("  arbitrary-dimension Cauchy-Binet det M_n >= det M_{n-1}[S_1] >= 1 verified across n = 6..20: OK")
+    print("  sampled Cauchy-Binet & divided-slice det M_n >= det M_tilde_{n-1}[S_1] >= 1 across all n = 6..20 (12/odd, 15/even): OK")
 
 
 def main() -> int:

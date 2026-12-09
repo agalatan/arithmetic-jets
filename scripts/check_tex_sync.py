@@ -40,6 +40,7 @@ EXTERNAL_ALLOWLIST: dict[str, str] = {
     "HasUnitMass": "Alpöge `SharpMordellConjecture.lean` archimedean norm constraint",
     "IsLogarithmic": "Alpöge `SharpMordellConjecture.lean` non-archimedean logarithmicity",
     "LevelWith": "Alpöge `BombieriLangHeights.lean` (line 311)",
+    "count": "Alpöge `BombieriLangHeights.lean` truncated counting function",
 }
 
 IDENT = r"(?:«[^»]+»|[^\s:({⦃\[\]])+"

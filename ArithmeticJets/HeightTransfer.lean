@@ -2077,15 +2077,19 @@ theorem degreeTwo_imp_pairingUnique : DegreeTwo → PairingUnique := by
 
 /-! ## Section 3: Four-Term `OffLines` Reduction to `FueterPolyaExplicit` -/
 
-/-- Exact `FourTermEquation.Arithmetic.LevelSeven.NumberFieldForm.count` prime-norm sum. -/
-noncomputable def count {F : Type} [Field F] [NumberField F]
+/-- Exact `FourTermEquation.Arithmetic.LevelSeven.NumberFieldForm.count` prime-norm sum
+(disambiguated as `primeLogCount`, matching `FueterSearch.lean`, to distinguish it from
+`BombieriLangHeights`'s truncated point-counting function `count`). -/
+noncomputable def primeLogCount {F : Type} [Field F] [NumberField F]
     (P : HeightOneSpectrum (𝓞 F) → Prop) : ℝ :=
   ∑ᶠ (v : HeightOneSpectrum (𝓞 F)) (_ : P v), Real.log (Ideal.absNorm v.asIdeal)
 
 /-- Exact `FourTermEquation.Arithmetic.PlaneOctic.HeightLe` predicate. -/
 def HeightLe {F : Type} [Field F] [NumberField F] (n N : ℕ) (c x : Fin 4 → F) : Prop :=
-  N * logHeight x ≤ logHeight c⁻¹ + (ack 13 28 * (count fun v : HeightOneSpectrum (𝓞 F) ↦
-    ∃ i, v.valuation F (c i) ≠ 1) + ack 13 (finrank ℚ F + n) * (1 + Real.log |(discr F : ℝ)|))
+  N * logHeight x ≤ logHeight c⁻¹ +
+    (ack 13 28 * (primeLogCount fun v : HeightOneSpectrum (𝓞 F) ↦
+      ∃ i, v.valuation F (c i) ≠ 1) +
+      ack 13 (finrank ℚ F + n) * (1 + Real.log |(discr F : ℝ)|))
 
 /-- Exact `FourTermEquation.Arithmetic.PlaneOctic.OffLines` predicate. -/
 def OffLines : Prop :=
@@ -2413,8 +2417,8 @@ theorem fueter_collision_logHeight_ge_log_two {n : ℕ} (hodd : Odd n)
     exact hpq (Prod.ext (hx_eq 0 2 hW02) (hx_eq 1 3 hW13))
   exact Real.log_le_log (by norm_num) (by exact_mod_cast hmax_ge2)
 
-lemma count_fueter_coeffs_le :
-    count (fun v : HeightOneSpectrum (𝓞 ℚ) ↦
+lemma primeLogCount_fueter_coeffs_le :
+    primeLogCount (fun v : HeightOneSpectrum (𝓞 ℚ) ↦
       ∃ i : Fin 4, v.valuation ℚ (![(1 : ℚ), 3, -1, -3] i) ≠ 1) ≤ Real.log 3 := by
   let P : HeightOneSpectrum (𝓞 ℚ) → Prop := fun v ↦
     ∃ i : Fin 4, v.valuation ℚ (![(1 : ℚ), 3, -1, -3] i) ≠ 1
@@ -2484,7 +2488,7 @@ lemma count_fueter_coeffs_le :
     have hnat_dvd : Ideal.absNorm v.asIdeal ∣ 3 := by
       simpa using Int.natAbs_dvd_natAbs.mpr hdvd
     exact Nat.le_of_dvd (by omega) hnat_dvd
-  unfold count
+  unfold primeLogCount
   change (∑ᶠ (v : HeightOneSpectrum (𝓞 ℚ)) (_ : P v), Real.log (Ideal.absNorm v.asIdeal)) ≤
     Real.log 3
   by_cases hex : ∃ v : HeightOneSpectrum (𝓞 ℚ), P v
@@ -2581,8 +2585,8 @@ theorem offLines_imp_injectiveFrom : OffLines → InjectiveFrom (ack 13 30) := b
     have hsup_pos : (1 : ℤ) ≤ ⨆ i : Fin 4, |w i| :=
       le_ciSup_of_le (Finite.bddAbove_range _) (1 : Fin 4) (by norm_num [w])
     exact Real.log_le_log (by exact_mod_cast hsup_pos) (by exact_mod_cast hsup_le)
-  have hcount_le : count (fun v : HeightOneSpectrum (𝓞 ℚ) ↦
-      ∃ i, v.valuation ℚ (c i) ≠ 1) ≤ Real.log 3 := count_fueter_coeffs_le
+  have hcount_le : primeLogCount (fun v : HeightOneSpectrum (𝓞 ℚ) ↦
+      ∃ i, v.valuation ℚ (c i) ≠ 1) ≤ Real.log 3 := primeLogCount_fueter_coeffs_le
   have hfinrank_Q : finrank ℚ ℚ + 29 = 30 := by
     rw [Module.finrank_self]
   have hdiscr_Q : Real.log |(discr ℚ : ℝ)| = 0 := by
@@ -2594,10 +2598,10 @@ theorem offLines_imp_injectiveFrom : OffLines → InjectiveFrom (ack 13 30) := b
     exact_mod_cast hack_gt30.le
   rw [hfinrank_Q, hdiscr_Q, add_zero, mul_one] at hHle
   have hcount_mul_le : (ack 13 28 : ℝ) *
-      count (fun v : HeightOneSpectrum (𝓞 ℚ) ↦ ∃ i, v.valuation ℚ (c i) ≠ 1) ≤
+      primeLogCount (fun v : HeightOneSpectrum (𝓞 ℚ) ↦ ∃ i, v.valuation ℚ (c i) ≠ 1) ≤
       2 * (ack 13 30 : ℝ) := by
     have h1 : (ack 13 28 : ℝ) *
-        count (fun v : HeightOneSpectrum (𝓞 ℚ) ↦ ∃ i, v.valuation ℚ (c i) ≠ 1) ≤
+        primeLogCount (fun v : HeightOneSpectrum (𝓞 ℚ) ↦ ∃ i, v.valuation ℚ (c i) ≠ 1) ≤
         (ack 13 28 : ℝ) * 2 :=
       mul_le_mul_of_nonneg_left (le_trans hcount_le hlog3_le2) (by positivity)
     linarith

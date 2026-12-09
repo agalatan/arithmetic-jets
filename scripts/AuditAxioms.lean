@@ -1036,7 +1036,7 @@ import Achievements
 #print axioms ArithmeticJets.HeightTransfer.rat_pow_pm_three_eq_zero
 #print axioms ArithmeticJets.HeightTransfer.fueter_fourTerm_offLines
 #print axioms ArithmeticJets.HeightTransfer.fueter_collision_logHeight_ge_log_two
-#print axioms ArithmeticJets.HeightTransfer.count_fueter_coeffs_le
+#print axioms ArithmeticJets.HeightTransfer.primeLogCount_fueter_coeffs_le
 #print axioms ArithmeticJets.HeightTransfer.offLines_imp_injectiveFrom
 #print axioms ArithmeticJets.HeightTransfer.offLines_imp_exists_injectiveFrom
 #print axioms ArithmeticJets.HeightTransfer.offLines_imp_exists_ratInjective
