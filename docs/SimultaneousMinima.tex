@@ -1,0 +1,551 @@
+% docs/SimultaneousMinima.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs}
+\usepackage[a4paper,margin=26mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{xcolor,fancyhdr}
+\definecolor{blue}{HTML}{145980}
+\definecolor{deep}{HTML}{142F44}
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue,pdftitle={Simultaneous jet minima and the weighted LCM sum}]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\LARGE\sffamily\bfseries\color{deep}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\normalfont\large\sffamily\bfseries\color{blue}}{\thesubsection}{.6em}{}
+\newtheoremstyle{result}{9pt}{7pt}{\itshape}{}{\color{deep}\bfseries}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{blue} Simultaneous jet minima}
+\fancyhead[R]{\small\sffamily\color{blue} Research note \quad / \quad December 2026}
+\fancyfoot[R]{\sffamily\small\color{deep}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{1.05em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1.7em}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\raggedbottom
+\widowpenalty=10000\clubpenalty=10000
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\vol}{\operatorname{vol}}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do.}
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\newcommand{\route}[2]{\par\medskip\noindent{\sffamily\bfseries\color{blue}#1}\quad #2\par}
+\begin{document}
+\noindent{\huge\sffamily\bfseries\color{deep} Simultaneous jet minima and\\[2pt] the weighted LCM sum\par}
+\medskip
+\noindent A research supplement to Section~6 of \emph{Arithmetic Jet Theory}
+and to the final subsection of \emph{Sampling arithmetic jets}
+(\file{docs/SampledGrowth.tex}). It records our work on Issue~\#2,
+which asks whether the weighted LCM sum
+\[
+  S(t)=\sum_{1\le j<t}(2j+1)\log L(j),\qquad L(j)=\lcm(1,\ldots,j),
+\]
+can be bounded below by treating the even-level jet minima
+simultaneously rather than one degree at a time. The target is
+$S(t)>\frac23t^3-t^{5/2}$ for every integer $t\ge1$.
+
+\route{Answer in one line.}{Simultaneity does not help on the long grid
+$Y=t^8$: there the binomially normalized product
+$\prod_k\widetilde A_k(Y)/\binom Yk$ of the zero-prefix minima
+\emph{equals} the lattice determinant $\exp S(t)$, with zero index slack
+(Theorem~\ref{sm:exact}). On every grid $Y\ge D$ the individual bound
+$\widetilde A_k(Y)\ge M_k$ already gives $\exp S(t)$ as a lower bound for
+the unnormalized product, while on short
+grids the long-grid binomial factor fails exponentially
+(Theorem~\ref{sm:short}). Unconstrained successive minima lose at most
+$\log((t^2-1)!)=O(t^2\log t)$ on every grid, and on the minimal grid
+the target becomes a pure successive-minima inequality
+(Theorem~\ref{sm:minimal}).}
+
+\route{What is proved.}{An exact block covolume identity, the three
+regimes above, the jump identity $S(t)=\sum_{n<t}\Lambda(n)(t^2-n^2)$,
+a $\zeta$-free cubic lower bound valid for \emph{all} $t\ge1$ with
+cubic coefficient $\frac23\log2\approx0.4621$ (machine-checked), the
+classical Chebyshev improvement to $\frac23A\approx0.6142$, a one-sided
+factorial kernel reaching $0.6206$ (Python-checked), the exact
+target for $1\le t\le25$ in the Lean kernel and for $1\le t\le 10^5$
+numerically (the integer replay of \file{docs/LcmCrossings.tex}
+reaches $10^7$).}
+
+\route{What is not proved.}{The target for all $t$. It has the strength
+of the Riemann hypothesis. Every fixed $\zeta$-free factorial or
+polynomial kernel studied below loses a positive multiple of $t^3$,
+and the elementary prime number theorem gives $o(t^3)$ with no power
+saving (Section~\ref{sm:loss}).}
+
+\section{The block covolume identity}\label{sm:blocks}
+
+Throughout $t\ge2$, $D=t^2-1$, and all logarithms are natural.
+For the even-level class
+\[
+  f(x+p^{2i})\equiv f(x)\pmod{p^i}\qquad(p\text{ prime},\ i\ge1),
+  \qquad f(0)=0,
+\]
+the Newton coefficients $u_k$ of $f(x)=\sum_k u_k\binom xk$ are
+exactly constrained by $M_k\mid u_k$ with
+$M_k=\prod_p p^{\lfloor(\log_p k)/2\rfloor}$
+(\file{SampledGrowth.tex}, final subsection). Let
+\[
+  \Lambda_t=\bigoplus_{k=1}^{D}M_k\Z\subset\R^D,\qquad
+  \Lambda_{t,\ge k}=\bigoplus_{m=k}^{D}M_m\Z ,
+\]
+in Newton coordinates. For $j\ge1$ write
+$B_j=\{j^2,j^2+1,\ldots,(j+1)^2-1\}$.
+
+\begin{lemma}[Blocks]\label{sm:block}
+The block $B_j$ has $2j+1$ elements, $\lfloor\sqrt k\rfloor=j$ on $B_j$,
+and $M_k=L(j)$ for every $k\in B_j$.
+\end{lemma}
+\begin{proof}
+The first two claims are immediate. For a prime $p$ and $i\ge1$ we have
+$p^{2i}\le k$ if and only if $p^i\le\lfloor\sqrt k\rfloor=j$. Hence the
+exponent of $p$ in $M_k$ is $\#\{i\ge1:p^i\le j\}=v_p(L(j))$.
+\end{proof}
+
+\begin{proposition}[Covolume]\label{sm:covol}
+$\displaystyle \det\Lambda_t=\prod_{k=1}^{D}M_k
+=\prod_{j=1}^{t-1}L(j)^{2j+1}=\exp S(t)$.
+\end{proposition}
+\begin{proof}
+The blocks $B_1,\ldots,B_{t-1}$ partition $\{1,\ldots,D\}$.
+Apply Lemma~\ref{sm:block} block by block.
+\end{proof}
+
+\begin{proposition}[Jump identity]\label{sm:jump}
+$\log L(j)-\log L(j-1)=\Lambda(j)$ for $j\ge2$, so $\log L(j)=\psi(j)$
+and, for every integer $t\ge1$,
+\[
+  S(t)=\sum_{1\le n<t}\Lambda(n)\,(t^2-n^2)=2\int_1^t u\,\psi(u)\,du .
+\]
+\end{proposition}
+\begin{proof}
+$L(j)/L(j-1)$ is $p$ if $j$ is a power of the prime $p$ and $1$
+otherwise. Exchanging summations,
+$\sum_{n\le j<t}(2j+1)=t^2-n^2$. The integral form follows since
+$\psi$ is constant on $[j,j+1)$ and $\int_j^{j+1}2u\,du=2j+1$.
+\end{proof}
+
+The integral form is a first Riesz mean of $\psi$, which explains
+why $S(t)$ is so regular. In the notation of \file{docs/LcmCrossings.tex}
+(PR~\#10), $S(t)=t^2F(t)$ with $F(u)=\sum_{n\le u}\Lambda(n)(1-n^2/u^2)$;
+that note reduces the target to its values at prime-power crossings.
+The explicit formula gives
+\begin{equation}\label{sm:explicit}
+  S(t)=\tfrac23t^3-(\log2\pi)\,t^2
+      -2\sum_\rho\frac{t^{\rho+2}}{\rho(\rho+2)}+O(t\log t),
+\end{equation}
+with an absolutely convergent sum over nontrivial zeros. Under the
+Riemann hypothesis the zero sum is $t^{5/2}W(\log t)$ with
+$|W|\le 2\sum_\rho|\rho(\rho+2)|^{-1}<0.1$, and a zero off the
+critical line produces oscillations of larger order. This is the sense
+in which the target has the strength of RH; see Section~6 of the main
+manuscript for the precise constants.
+
+\section{Simultaneous minima in three regimes}\label{sm:regimes}
+
+For a grid endpoint $Y\ge D$ put $\|f\|_Y=\max_{0\le x\le Y}|f(x)|$,
+\[
+  \widetilde A_k(Y)=\min_{0\ne f\in\Lambda_{t,\ge k}}\|f\|_Y,\qquad
+  T_k(Y)=M_k\binom Yk ,
+\]
+and let $\mathcal B_{D,Y}=\{u\in\R^D:\|\sum_ku_k\binom xk\|_Y\le1\}$,
+a symmetric convex body of volume $V_{D,Y}$. Write
+$\lambda_1\le\cdots\le\lambda_D$ for the successive minima of
+$\Lambda_t$ with respect to $\mathcal B_{D,Y}$. Minkowski's second
+theorem states
+\begin{equation}\label{sm:mink}
+  \frac{2^D}{D!}\det\Lambda_t\;\le\;V_{D,Y}\,\lambda_1\cdots\lambda_D
+  \;\le\;2^D\det\Lambda_t .
+\end{equation}
+Any $D$ linearly independent vectors of $\Lambda_t$, ordered by norm,
+dominate $\lambda_1,\ldots,\lambda_D$ termwise. In particular this
+applies to any choice of $f^{(k)}\in\Lambda_{t,\ge k}\setminus
+\Lambda_{t,\ge k+1}$ for $1\le k\le D$, which is triangular with nonzero
+diagonal in Newton coordinates.
+
+\subsection{Regime I: the long grid is exact}
+
+\begin{theorem}[Zero index slack]\label{sm:exact}
+Let $Y=t^8$ and let $t$ be large. Then $\widetilde A_k(Y)=T_k(Y)$ for
+every $1\le k\le D$, the minimizers are $\pm M_k\binom xk$, and these
+form a basis of $\Lambda_t$. Consequently, for every choice of
+$f^{(k)}\in\Lambda_{t,\ge k}\setminus\{0\}$,
+\[
+  \prod_{k=1}^{D}\frac{\|f^{(k)}\|_Y}{\binom Yk}\;\ge\;\exp S(t),
+\]
+with equality for $f^{(k)}=M_k\binom xk$. Grouping by blocks this is
+the boxed identity of \file{SampledGrowth.tex}, now for all
+degrees and not only the squares.
+\end{theorem}
+\begin{proof}
+For $k\le D$ one has $\log T_k(Y)\le\log M_k+k\log Y=O(t^2\log t)
+=o(\sqrt Y)$, uniformly in $k$. The proof of the prescribed-zeros
+theorem in \file{SampledGrowth.tex} (Theorem~2.1 there) is uniform
+under this condition, so $\widetilde A_k(Y)=T_k(Y)$ with only the
+stated minimizers. They are the diagonal basis of $\Lambda_t$.
+Multiply and use Proposition~\ref{sm:covol}.
+\end{proof}
+
+The point for Issue~\#2 is negative but decisive: the simultaneous
+problem on $Y=t^8$ has the same value as the separate problems, and
+both equal the covolume. A lower bound for the joint product is
+therefore \emph{literally} a lower bound for $\exp S(t)$, and no
+geometric input can replace the arithmetic.
+
+\begin{proposition}[Dropping the prefix condition]\label{sm:cheb}
+For $Y\ge D^3$ one has
+$\lambda_1\cdots\lambda_D\le 2^D D!\,\exp(S(t))\prod_{k=1}^{D}L_k(Y)$,
+where $L_k(Y)=2(Y/4)^k/k!$. Hence
+\[
+  \prod_{k=1}^{D}\frac{T_k(Y)}{\lambda_k}
+  \;\ge\;\frac{2^{D^2-D}}{e\,D!}=2^{(1+o(1))t^4}.
+\]
+\end{proposition}
+\begin{proof}
+Let $C_k(x)=T_k(2x/Y-1)$ be the shifted Chebyshev polynomial, of
+supremum $1$ on $[0,Y]$ and Newton leading coefficient $1/L_k(Y)$.
+Then $(C_k-C_k(0))/2$ vanishes at $0$ and lies in $\mathcal B_{D,Y}$.
+Hence $\mathcal B_{D,Y}$ contains the image of the unit cross-polytope
+under a triangular map of determinant $\prod_k(2L_k(Y))^{-1}$, so
+$V_{D,Y}\ge 1/(D!\prod_kL_k(Y))$. Insert this in the right-hand
+inequality of \eqref{sm:mink}. Finally
+$\binom Yk/L_k(Y)=\tfrac12 4^k\prod_{i<k}(1-i/Y)$, and the product of
+these correction factors over $k\le D$ is at least $e^{-1}$ when
+$Y\ge D^3$.
+\end{proof}
+
+Unconstrained minima can use Chebyshev cancellation and so they are
+far smaller. This confirms that the zero-prefix filtration, not the
+unconstrained Minkowski minima, is the right simultaneous object.
+
+\subsection{Regime II: short grids}
+
+\begin{theorem}[Short grids]\label{sm:short}
+Let $D<Y$ and $1\le k<D$. The polynomial
+\[
+  F_{k}(x)=M_D\binom xk\binom{Y-x}{D-k}
+\]
+lies in $\Lambda_{t,\ge k}\setminus\Lambda_{t,\ge k+1}$ and
+satisfies
+$\widetilde A_k(Y)\le\|F_k\|_Y\le M_D\binom{Y+1}{D+1}$.
+For $Y=\lfloor\kappa D\rfloor$ with $1<\kappa<2$ and
+$k=\lfloor\kappa D/2\rfloor$,
+\[
+  \frac{\widetilde A_k(Y)}{T_k(Y)}
+   \le\exp\Bigl(-\kappa\bigl(1-H_2(\kappa^{-1})\bigr)(\log2)\,t^2+O(t)\Bigr),
+\]
+with $H_2$ the binary entropy. On the other hand, for every grid
+$Y\ge D$ and every $1\le k\le D$ one has $\widetilde A_k(Y)\ge M_k$, so
+for every choice of $f^{(k)}\in\Lambda_{t,\ge k}\setminus\{0\}$
+\[
+  \prod_{k=1}^{D}\|f^{(k)}\|_Y\;\ge\;\prod_{k=1}^{D}\widetilde A_k(Y)
+  \;\ge\;\exp S(t).
+\]
+\end{theorem}
+\begin{proof}
+$F_k$ is integer-valued of degree $D$ and vanishes on
+$0,\ldots,k-1$, so its Newton coefficients are integers times $M_D$,
+vanish below $k$, and are divisible by every $M_m$ with $m\le D$.
+Its coefficient at $k$ is $M_D\binom{Y-k}{D-k}\ne0$. The value bound
+is the Chu--Vandermonde identity
+$\sum_{x=0}^{Y}\binom xk\binom{Y-x}{D-k}=\binom{Y+1}{D+1}$ for a sum
+of nonnegative terms. The ratio estimate follows from
+$\log(M_D/M_k)=\psi(t-1)-\psi(\lfloor\sqrt k\rfloor)=O(t)$, from
+$\binom Yk=2^{Y+O(\log Y)}$, and from
+$\binom{Y+1}{D+1}=2^{YH_2(D/Y)+O(\log Y)}$, with $D\sim t^2$.
+
+For the lower bound let $0\ne f\in\Lambda_{t,\ge k}$ and let $m\ge k$
+be its first index with $u_m\ne0$. Then $m\le D\le Y$ and
+$f(m)=u_m$, a nonzero multiple of $M_m$, so
+$\|f\|_Y\ge M_m\ge M_k$. Multiply and use
+Proposition~\ref{sm:covol}.
+\end{proof}
+
+For $\kappa=1.2$ the exponent is $0.41997\,t^2\log 2$. Exactly,
+at $t=11$ ($D=120$, $Y=144$, $k=72$) the witness gives
+$\widetilde A_{72}(144)/T_{72}(144)\le
+3\binom{145}{121}/\binom{144}{72}<3.25\cdot10^{-15}$.
+So the long-grid value $T_k(Y)$ of the prefix theorem fails on short
+grids. The product of the individual minima still has $\exp S(t)$ as a
+lower bound, so simultaneity is not stronger than the individual bounds
+on short grids either: in every regime the zero-prefix filtration gives
+the covolume as a lower bound. The inequality is strict. For $Y>D$ the
+last prefix lattice is $M_D\Z\binom xD$, so
+$\widetilde A_D(Y)=M_D\binom YD$ and the product is at least
+$\binom YD\exp S(t)$. Even on the minimal grid it can be strict: for
+$t=4$, $D=Y=15$, an exhaustive search gives $\widetilde A_k(15)=2$ for
+$k\le8$ and $6$ for $9\le k\le15$, so the product is
+$2^8\cdot6^7=8\exp S(4)$.
+
+\subsection{Regime III: the minimal grid}
+
+On $\{0,\ldots,D\}$ the evaluation map
+$(u_1,\ldots,u_D)\mapsto(f(1),\ldots,f(D))$ is lower unitriangular.
+It carries $\Lambda_t$ onto the lattice $\mathcal J_t\subset\Z^D$ of
+value vectors of even-level jets on $\{0,\ldots,D\}$, and
+$\mathcal B_{D,D}$ onto the cube $[-1,1]^D$.
+
+\begin{theorem}[Successive-minima sandwich]\label{sm:minimal}
+For every integer $t\ge2$, with $\lambda_r$ the successive minima of
+$\mathcal J_t$ in the supremum norm,
+\[
+  \boxed{\quad S(t)-\log\bigl((t^2-1)!\bigr)\;\le\;
+  \sum_{r=1}^{t^2-1}\log\lambda_r(\mathcal J_t)\;\le\;S(t).\quad}
+\]
+\end{theorem}
+\begin{proof}
+$\det\mathcal J_t=\det\Lambda_t=\exp S(t)$ and $V_{D,D}=2^D$, which
+cancels against the $2^D$ in \eqref{sm:mink}.
+\end{proof}
+
+\begin{corollary}[All grids]\label{sm:allgrids}
+For every grid $Y\ge D$ the unconstrained successive minima of
+$\Lambda_t$ with respect to $\mathcal B_{D,Y}$ satisfy
+$\prod_r\lambda_r(\Lambda_t,\mathcal B_{D,Y})\ge\exp(S(t))/D!$.
+\end{corollary}
+\begin{proof}
+$\|f\|_Y\ge\|f\|_D$, so $\mathcal B_{D,Y}\subseteq\mathcal B_{D,D}$ and
+$\lambda_r(\Lambda_t,\mathcal B_{D,Y})\ge\lambda_r(\mathcal J_t)$.
+Apply Theorem~\ref{sm:minimal}.
+\end{proof}
+
+More precisely, with $h=\lfloor Y/D\rfloor$, evaluation at
+$h,2h,\ldots,Dh$ maps $\mathcal B_{D,Y}$ into $[-1,1]^D$ and has
+determinant $\det[\binom{ih}{k}]_{i,k=1}^{D}=h^{D(D+1)/2}$, so the same
+argument gives $\prod_r\lambda_r(\Lambda_t,\mathcal B_{D,Y})\ge
+h^{D(D+1)/2}\exp(S(t))/D!$. Together with Proposition~\ref{sm:cheb}, on
+$Y\ge D^3$ the unconstrained product lies between this bound and
+$2^DD!\exp(S(t))\prod_kL_k(Y)$.
+
+\begin{corollary}\label{sm:equiv}
+The inequality $\sum_r\log\lambda_r(\mathcal J_t)>\frac23t^3-t^{5/2}$
+implies the target at $t$. Conversely the target at $t$ implies it with
+the loss $\log((t^2-1)!)\le2t^2\log t$, which is $o(t^{5/2})$.
+\end{corollary}
+
+\begin{remark}[Number fields]
+The same computation works for maps
+$f:\{0,\ldots,D\}\to\mathcal O_K$ with $f(0)=0$ and
+$f(x+(\mathrm N\mathfrak p)^{2i})\equiv f(x)\pmod{\mathfrak p^i}$,
+written in a fixed integral basis. The modulus at $k\in B_j$ has norm
+$\prod_{\mathfrak p}\mathrm N\mathfrak p^{\#\{i:\mathrm N\mathfrak p^i\le j\}}
+=e^{\psi_K(j)}$, so the covolume is $\exp S_K(t)$ with
+$S_K(t)=\sum_{j<t}(2j+1)\psi_K(j)$, the cube volume cancels again, and
+$S_K(t)-\log((d_KD)!)\le\sum_r\log\lambda_r\le S_K(t)$. Via the
+analogue of \eqref{sm:explicit} for $\zeta_K$, the extended Riemann
+hypothesis for $\zeta_K$ is equivalent to
+$\sum_r\log\lambda_r\ge\frac23t^3-C_Kt^{5/2}$ for some $C_K$ and all
+$t\ge2$. The covolume step needs the one-input-at-a-time extension
+argument of \file{SampledGrowth.tex} at each prime ideal; we have
+not formalized it.
+\end{remark}
+
+\section{Zeta-free lower bounds}\label{sm:zetafree}
+
+\begin{proposition}[Binomial divisibility]\label{sm:binom}
+For $1\le k\le m$, $k\binom mk$ divides $L(m)$. Consequently
+$2^{m-1}\le L(m)$ for all $m\ge1$, and $2^m\le L(m)$ for $m\ge7$.
+\end{proposition}
+\begin{proof}
+$\int_0^1x^{k-1}(1-x)^{m-k}\,dx=1/(k\binom mk)$. Expanding $(1-x)^{m-k}$
+writes the integral as an integral combination of $1/k,\ldots,1/m$, so
+$L(m)/(k\binom mk)$ is an integer. Summing $k\binom mk\le L(m)$ over
+$k$ gives $m2^{m-1}\le mL(m)$. For the last claim, $n\binom{2n}n$
+and $(n+1)\binom{2n+1}{n+1}=(2n+1)\binom{2n}n$ both divide $L(2n+1)$,
+and $\gcd(n,2n+1)=1$, so $L(2n+1)\ge n(2n+1)\binom{2n}n\ge n4^n$
+(Nair). This is at least $2^{2n+2}$ for $n\ge4$, which covers all
+$m\ge9$ by monotonicity, and $L(7)=420$, $L(8)=840$.
+\end{proof}
+
+\begin{theorem}[Uniform $\zeta$-free cubic bound]\label{sm:cubic}
+For every integer $t\ge1$,
+\[
+  S(t)\;\ge\;\Bigl(\tfrac23t^3-\tfrac32t^2-\tfrac16t+1\Bigr)\log2 .
+\]
+Using $2^j\le L(j)$ for $j\ge7$ and the exact values below $7$, also
+$S(t)\ge(\frac23t^3-\frac12t^2-\frac16t)\log2-c$ for all $t\ge1$ with
+$c=11$, and with $c=5$ for $t\ge6$. The optimal constant for all $t\ge1$
+is $10.1481\ldots$, attained at $t=5$.
+\end{theorem}
+\begin{proof}
+$\sum_{1\le j<t}(2j+1)(j-1)=\frac23t^3-\frac32t^2-\frac16t+1$ and
+$\sum_{1\le j<t}(2j+1)j=\frac23t^3-\frac12t^2-\frac16t$. Apply
+Proposition~\ref{sm:binom} termwise. The optimal constant in the second
+form is the largest partial sum
+$\sum_{j<\min(t,7)}(2j+1)(j\log2-\log L(j))$, reached at $t=5$.
+The first form is equality for $t\le3$.
+\end{proof}
+
+\begin{proposition}[Chebyshev]\label{sm:chebyshev}
+With $A=\frac12\log2+\frac13\log3+\frac15\log5-\frac1{30}\log30
+=0.921292\ldots$, Chebyshev's inequality
+$\psi(x)>Ax-\frac52\log x-1$ gives
+\[
+  S(t)\;\ge\;\sum_{2\le j<t}(2j+1)\Bigl(Aj-\tfrac52\log j-1\Bigr)
+  =\tfrac23A\,t^3-O(t^2\log t),
+\]
+with cubic coefficient $\frac23A=0.614194\ldots$.
+\end{proposition}
+\begin{proof}
+The weight $\nu(y)=\lfloor y\rfloor-\lfloor y/2\rfloor-\lfloor y/3\rfloor
+-\lfloor y/5\rfloor+\lfloor y/30\rfloor$ takes only the values $0,1$, so
+$\psi(x)\ge\sum_n\Lambda(n)\nu(x/n)=\log\frac{\lfloor x\rfloor!\,
+\lfloor x/30\rfloor!}{\lfloor x/2\rfloor!\,\lfloor x/3\rfloor!\,
+\lfloor x/5\rfloor!}$, and Stirling's formula gives Chebyshev's bound.
+In the language above, the multinomial
+$\frac{(30n)!\,n!}{(15n)!\,(10n)!\,(6n)!}$ divides $L(30n)$.
+Sum over $j$ with weight $2j+1$.
+\end{proof}
+
+The lower bound only uses $\nu\le1$, not $\nu\ge0$. Dropping
+positivity gives a strictly better kernel.
+
+\begin{proposition}[One-sided $1260$-periodic kernel]\label{sm:mu1260}
+Let $\mu$ be supported on divisors of $1260$ with the values
+$\mu_d=+1$ at $d=1,6,14,21,35,36,60,84,90,126,210,315,420$,
+$\mu_d=+2$ at $d=1260$, $\mu_d=-1$ at $d=2,3,5,7,12,18,70,105,252$, and
+$\mu_d=-2$ at $d=42,180$. Then $\sum_d\mu_d/d=0$, the kernel
+$\nu(y)=\sum_d\mu_d\lfloor y/d\rfloor$ takes values in $[-3,1]$, and
+\[
+  \psi(x)\ge c_{1260}\,x-O(\log x),\qquad
+  c_{1260}=\tfrac{1}{1260}\bigl(544\log2+330\log3+210\log5+49\log7\bigr),
+\]
+so $c_{1260}=0.930909\ldots$ and $S(t)\ge\frac23c_{1260}t^3-O(t^2\log t)$
+with cubic coefficient $0.620606\ldots$.
+\end{proposition}
+\begin{proof}
+$\nu$ is $1260$-periodic by the zero-mean condition and constant on
+$[z,z+1)$ for integers $z$, so a finite check of $0\le z<1260$ gives the
+range; this enumeration is done in Python (\file{scripts/verify_simultaneous_minima.py}), not in Lean.
+Since $\nu\le1$ and $\nu(y)=0$ for $y<1$, the $p$-adic valuation
+$\sum_{k}\nu(x/p^k)$ of
+$\prod_d(\lfloor x/d\rfloor!)^{\mu_d}$ is at most $v_p(L(\lfloor x\rfloor))$.
+Stirling's formula gives $\sum_d\mu_d\log\lfloor x/d\rfloor!
+=-x\sum_d\mu_d\frac{\log d}{d}+O(\log x)$, and
+$-\sum_d\mu_d\log d/d=c_{1260}$.
+\end{proof}
+
+\subsection{Where the remaining loss lives}\label{sm:loss}
+
+The binomial bound is the degree-two case $P=x(1-x)$ of the
+Gelfond--Schnirelman method: for $P\in\Z[x]$ of degree $d$,
+$0<\int_0^1P^{2n}\,dx\in L(2nd+1)^{-1}\Z$. That method can never give a
+constant above $-\log t_{\Z}([0,1])<0.86442$, since the integer Chebyshev
+constant of $[0,1]$ exceeds $0.4213$ (Pritsker, Flammang); the
+corresponding cubic coefficient is at most $0.5763$. An explicit integer
+polynomial of degree $76$, a product of powers of $x(1-x)$, $2x-1$,
+$5x^2-5x+1$, $9x^2-9x+2$ and $29u^2-11u+1$ with $u=x(1-x)$, already
+realises a rate of at least $0.8392$ (certified with Markov's
+inequality on a grid, in Python). Factorial ratios do better, as the two
+propositions above show, and by Diamond and
+Erd\H{o}s they approach every constant below one, but each fixed ratio
+keeps a loss of order $t^3$. The elementary prime number theorem gives
+$S(t)=(\frac23+o(1))t^3$ without $\zeta$, with no rate. To reach
+$\frac23t^3-O(t^{5/2})$ one needs $\psi(x)=x+O(\sqrt x)$ in the first
+Riesz mean, which by \eqref{sm:explicit} is equivalent to RH.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Method & cubic coefficient & loss against $\frac23t^3$ & status\\
+\midrule
+$k\binom mk\mid L(m)$ & $0.462098$ & $0.204569\,t^3$ & Lean, all $t\ge1$\\
+Chebyshev, $30$-adic & $0.614195$ & $0.052472\,t^3$ & classical\\
+one-sided, $1260$-periodic & $0.620606$ & $0.046060\,t^3$ & Python check\\
+Gelfond--Schnirelman ceiling & $\le0.5763$ & $\ge0.0904\,t^3$ & barrier\\
+elementary PNT & $\frac23$ & $o(t^3)$ & no rate\\
+target ($\Leftrightarrow$ RH) & $\frac23$ & $t^{5/2}$ & open\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Verification}\label{sm:verify}
+
+\subsection{Numerical range}
+
+The script \file{scripts/verify_simultaneous_minima.py} is run in CI
+from \file{scripts/verify_achievements.py}. It computes $S(t)$ through
+the jump identity for $1\le t\le10^5$ and checks the target, the two
+forms of Theorem~\ref{sm:cubic}, the jump identity of
+Proposition~\ref{sm:jump}, and the short-grid witness.
+The smallest absolute margin $S(t)-\frac23t^3+t^{5/2}$ is $0.3235$ at
+$t=2$, where $S(2)=0$. The normalized error
+$E(t)=(S(t)-\frac23t^3)/t^{5/2}$ is smallest at $t=2$ with
+$E(2)=-0.9428$, satisfies $E(t)>-0.58$ for $10\le t\le10^5$, and is positive at
+$t=10^5$. Including the $(\log2\pi)t^2$ term of \eqref{sm:explicit}
+leaves residuals below $0.03$ in absolute value at
+$t=10,10^2,\ldots,10^5$, consistent with $|W|<0.1$.
+This floating-point scan is a fast CI companion. The rigorous integer
+replay of \file{docs/LcmCrossings.tex} covers $t\le10^7$.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$t$ & $S(t)$ & $E(t)$ & $E(t)+\log(2\pi)\,t^{-1/2}$\\
+\midrule
+$10$ & $490.516$ & $-0.55704$ & $0.02415$\\
+$10^2$ & $6.45527\cdot10^{5}$ & $-0.21140$ & $-0.02761$\\
+$10^3$ & $6.64227\cdot10^{8}$ & $-0.07714$ & $-0.01902$\\
+$10^4$ & $6.66523\cdot10^{11}$ & $-0.01437$ & $0.00401$\\
+$10^5$ & $6.66694\cdot10^{14}$ & $0.00865$ & $0.01446$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Lean declarations}
+
+The module \file{ArithmeticJets/SimultaneousMinima.lean} ($21$ theorems
+and $8$ lemmas) uses only the axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}; it contains no
+\texttt{sorry} and no \texttt{decide} or \texttt{native\_decide}. The
+range $t\le25$ is proved by an explicit termwise lower bound for
+$\log L(j)$, not by evaluation.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.50\textwidth}p{0.42\textwidth}@{}}
+\toprule
+Declaration & Statement\\
+\midrule
+\lean{evenBlock_card} & $B_j$ has $2j+1$ elements\\
+\lean{nat_sqrt_eq_on_evenBlock} & $\lfloor\sqrt k\rfloor=j$ on $B_j$\\
+\lean{joint_newton_covolume_prod} & $\prod_{k<t^2}L(\lfloor\sqrt k\rfloor)=\prod_{j<t}L(j)^{2j+1}$\\
+\lean{joint_newton_covolume_eq_weighted_lcm} & Proposition~\ref{sm:covol}, logarithmic form\\
+\lean{shortGridWitness_prefix_zero} & $F_k$ vanishes on $0,\ldots,k-1$\\
+\lean{shortGridWitness_at_k_pos} & $F_k(k)>0$\\
+\lean{shortGridWitness_vandermonde_sum} & Chu--Vandermonde in Theorem~\ref{sm:short}\\
+\lean{shortGridWitness_le_choose} & pointwise bound by $M\binom{Y+1}{D+1}$\\
+\lean{mul_choose_dvd_lcmUpTo} & $k\binom mk\mid L(m)$\\
+\lean{two_pow_pred_le_lcmUpTo} & $2^{m-1}\le L(m)$, $m\ge1$\\
+\lean{two_pow_le_lcmUpTo_of_ge_seven} & $2^m\le L(m)$, $m\ge7$\\
+\lean{zeta_free_covolume_two_pow_le} & $2^{\sum_{j<t}(2j+1)(j-1)}\le\exp S(t)$\\
+\lean{zeta_free_weighted_lcm_cubic_lower_exact} & Theorem~\ref{sm:cubic}, first form\\
+\lean{zeta_free_weighted_lcm_cubic_lower} & second form, $c=11$, $t\ge1$\\
+\lean{zeta_free_weighted_lcm_cubic_lower_ge_six} & second form, $c=5$, $t\ge6$\\
+\lean{log_lcmUpTo_succ_sub} & $\log L(n+1)-\log L(n)=\Lambda(n+1)$\\
+\lean{lcmUpTo_succ_of_not_isPrimePow} & $L(n+1)=L(n)$ off prime powers\\
+\lean{lcmUpTo_prime_pow} & $L(p^k)=p\,L(p^k-1)$\\
+\lean{lcm_rh_target_one_to_twentyFive} & target for $1\le t\le25$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All names live in the namespace \file{ArithmeticJets.SimultaneousMinima},
+with $L(m)$ written \lean{lcmUpTo}. The module is imported by
+\file{Achievements.lean} and every theorem and lemma in it is listed in
+\file{scripts/AuditAxioms.lean}. The citations above are checked against
+the Lean sources by \file{scripts/verify_achievements.py}.
+
+\end{document}

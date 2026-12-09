@@ -27,6 +27,10 @@ standard library (`math`, `fractions`, `decimal`) to exercise and verify:
    `Y^3 = 27 X Z (X + Y + Z)`.
 9. Documentation-to-Lean declaration sync: every Lean declaration backtick-cited in
    `docs/ACHIEVEMENTS.md` exists in `ArithmeticJets.lean` or `Achievements.lean`.
+
+Issue #2 supplement: runs `scripts/verify_simultaneous_minima.py` (simultaneous jet
+minima, zeta-free cubic bounds, target range 1 <= t <= 100000) and checks that every
+`\\lean{...}` citation in `docs/SimultaneousMinima.tex` resolves to a Lean declaration.
 """
 
 from __future__ import annotations
@@ -39,7 +43,8 @@ from pathlib import Path
 import re
 import sys
 
-from check_tex_sync import collect_lean_declarations
+from check_tex_sync import collect_lean_declarations, collect_tex_citations
+import verify_simultaneous_minima
 from verify_certificates import (
     compute_bernoulli_even,
     compute_euler_gamma,
@@ -50,6 +55,31 @@ from verify_certificates import (
 
 ROOT = Path(__file__).resolve().parent.parent
 ACHIEVEMENTS_DOC = ROOT / "docs" / "ACHIEVEMENTS.md"
+SIMULTANEOUS_MINIMA_TEX = ROOT / "docs" / "SimultaneousMinima.tex"
+
+
+def verify_fueter_collisions() -> None:
+    """Check all repeated values on signed grids, including primitive cubic examples."""
+    cubic = 0
+    for n in (3, 5, 7, 11, 61):
+        seen = {}
+        for a in range(-30, 31):
+            for b in range(-30, 31):
+                value = a**n + 3*b**n
+                for c, d in seen.setdefault(value, []):
+                    terms = (a**n, 3*b**n, -c**n, -3*d**n)
+                    assert all(terms[i] + terms[j] for i in range(4) for j in range(i))
+                    g = math.gcd(math.gcd(a, b), math.gcd(c, d))
+                    height = max(map(abs, (a, b, c, d))) // g
+                    assert height**n <= 7*(height - 1)**n
+                    assert n < 2*height
+                    if n == 3 and g == 1:
+                        cubic += 1
+                seen[value].append((a, b))
+        if n == 61:
+            assert len(seen) == 61**2
+    assert cubic > 0
+    print(f"Fueter–Pólya height checks passed, including {cubic} primitive cubic collisions.")
 
 
 def verify_discriminant_rank_loss() -> None:
@@ -682,6 +712,21 @@ def verify_achievement_8_cauchy_mirimanoff_and_cubic() -> None:
     print("[8/9] Cauchy-Mirimanoff exact flag equality, Cartan slack >= 2N, & rational cubic verified")
 
 
+def verify_kummer_ratios() -> None:
+    # Nonzero elements of F9 are powers of a generator of order 8.
+    # F3* has exponents 0 and 4. Frobenius sends exponent i to 3i.
+    for ell in range(1, 10):
+        roots = [i for i in range(8) if ell * i % 4 == 0]
+        ratios = {(0, (3 * i - i) % 8) for i in roots}
+        assert len(ratios) <= ell**2
+        for i in roots:
+            assert 2 * i * ell % 8 == 0
+            for j in roots:
+                if 2 * i % 8 == 2 * j % 8:
+                    assert (i - j) % 4 == 0
+    print("Kummer ratio descent checked over F9/F3")
+
+
 def verify_field_count_reductions() -> None:
     # Compare exponents before applying the five common powers of two.
     for g in range(17):
@@ -701,6 +746,41 @@ def verify_field_count_reductions() -> None:
                     assert disc % radical**a == 0 and radical in moduli
             assert len(moduli)**a <= x < (len(moduli) + 1)**a
     print("Field-counting examples passed for tower inputs and radical cutoffs")
+
+
+def verify_skolem_algorithms() -> None:
+    """Check the two coefficient conventions and the strict periodicity cutoff."""
+    def orbit(coefficients, initial, count):
+        order = len(coefficients)
+        window = (initial + [0] * order)[:order]
+        values = []
+        for _ in range(count):
+            if not window:
+                return [0] * count
+            values.append(window[0])
+            nxt = sum(c * x for c, x in zip(coefficients, reversed(window)))
+            window = window[1:] + [nxt]
+        return values
+
+    # In the positivity encoding [2, -1] acts from oldest to newest.
+    expected = [1, 3]
+    for _ in range(10):
+        expected.append(2 * expected[-2] - expected[-1])
+    assert orbit([-1, 2], [1, 3], 12) == expected
+    assert orbit([], [5], 4) == [0] * 4
+    assert orbit([0, 1], [4], 6) == [4, 0, 4, 0, 4, 0]
+    assert orbit([0, 1], [4, 0, 8], 6) == [4, 0, 4, 0, 4, 0]
+
+    # The zero at the cutoff belongs to the finite list. The final index of the next period is a zero.
+    cutoff, period = 2, 3
+    values = orbit([0, 0, 1, 0], [9, 1, 0, 2], 30)
+    isolated = [k for k in range(cutoff + 1) if values[k] == 0]
+    starts = [k for k in range(cutoff + 1, cutoff + period + 1) if values[k] == 0]
+    assert isolated == [2] and starts == [5]
+    for k, value in enumerate(values):
+        covered = k in isolated or any(k >= s and k % period == s % period for s in starts)
+        assert covered == (value == 0)
+    print("Skolem coefficient order, list padding and progression boundaries verified")
 
 
 def verify_docs_lean_declarations() -> None:
@@ -747,7 +827,30 @@ def verify_docs_lean_declarations() -> None:
     )
 
 
+def verify_issue2_simultaneous_minima() -> None:
+    if verify_simultaneous_minima.main() != 0:
+        raise SystemExit(1)
+    decls = collect_lean_declarations()
+    citations = collect_tex_citations(SIMULTANEOUS_MINIMA_TEX)
+    if not citations:
+        raise RuntimeError("found 0 \\lean{...} citations in docs/SimultaneousMinima.tex")
+    missing = sorted(name for name in citations if name not in decls)
+    if missing:
+        for name in missing:
+            print(
+                f"FAIL: docs/SimultaneousMinima.tex cites \\lean{{{name}}} "
+                f"(line(s) {citations[name]}), not found in Lean sources",
+                file=sys.stderr,
+            )
+        raise SystemExit(1)
+    print(
+        f"[Issue #2] Simultaneous minima suite passed and all {len(citations)} \\lean{{...}} "
+        f"citations in docs/SimultaneousMinima.tex resolve to Lean declarations."
+    )
+
+
 def main() -> int:
+    verify_fueter_collisions()
     verify_discriminant_rank_loss()
     verify_achievement_1_arakelov()
     verify_achievement_2_q101_and_gassmann()
@@ -757,9 +860,12 @@ def main() -> int:
     verify_achievement_6_lcm_erh_and_decoder()
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
+    verify_kummer_ratios()
     verify_field_count_reductions()
+    verify_skolem_algorithms()
     verify_docs_lean_declarations()
-    print("OK: all 8 major achievements and documentation-to-Lean sync checks passed.")
+    verify_issue2_simultaneous_minima()
+    print("OK: all 8 major achievements, documentation-to-Lean sync, and Issue #2 checks passed.")
     return 0
 
 

@@ -4,12 +4,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
+public import ArithmeticJets.KummerFibers
 public import ArithmeticJets.CMConjugation
 public import ArithmeticJets
-public import ArithmeticJets.SkolemPeriod
+public import ArithmeticJets.SkolemProblem
 public import ArithmeticJets.Flags
 public import ArithmeticJets.FieldCountReduction
+public import ArithmeticJets.FueterCollisions
 public import ArithmeticJets.LcmCrossings
+public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.ArtinFactors
 public import ArithmeticJets.CarlsonGriffiths.Radial
 public import ArithmeticJets.CarlsonGriffiths.Submean
