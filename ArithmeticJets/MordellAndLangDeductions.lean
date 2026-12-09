@@ -43,10 +43,12 @@ three unconditional, zero-loss logical deductions:
 3. **`UniformBombieriLang` Point-Counting Deduction & 3-to-2 Equivalence
    (`lang_imp_count`, `uniformBombieriLang_statement_iff`):**
    Proves `UniformBombieriLang.UniformPoints.PointBounds.Lang →
-   UniformBombieriLang.UniformPoints.PointBounds.Count` unconditionally: for each irreducible piece
-   `Z ∈ 𝒵` in `Lang`, `Irred X Z` makes the vanishing ideal `I(Z) ⊂ MvPolynomial (Fin N) k` prime;
-   passing to `L = FractionRing (MvPolynomial (Fin N) k ⧸ I(Z))` and coordinate classes `ξ i`,
-   `∀ e, ¬ Dominates e Z` tested at `e = N` (`a_i = X_i`, `b = 1`) forces
+   UniformBombieriLang.UniformPoints.PointBounds.Count` unconditionally: for each piece `Z ∈ 𝒵` in
+   `Lang`, `Irred X Z` makes `vanishingIdeal Z ⊂ MvPolynomial (Fin N) k` prime and `Closed X Z`
+   gives `Z ⊆ X`. Passing to `L = FractionRing (MvPolynomial (Fin N) k ⧸ vanishingIdeal Z)` and
+   coordinate classes `ξ i`, the inclusion `Z ⊆ X` ensures `ξ` annihilates `I(X)`, so `Count`'s
+   general-type premise supplies `GeneralType k (adjoin k (Set.range ξ))`; testing
+   `∀ e, ¬ Dominates e Z` at `e = N` (`a_i = X_i`, `b = 1`) then forces
    `adjoin k (Set.range ξ) = ⊥`, so every coordinate is constant on `Z` (`Z.Subsingleton`), and
    covering `points K X ⊆ ⋃₀ 𝒵` yields `(points K X).encard ≤ 𝒵.encard ≤ B`. Consequently,
    `UniformBombieriLang.Statement ↔ Uniform ∧ Lang`.
