@@ -2,12 +2,14 @@ module
 
 public import ArithmeticJets.ArtinQuotient
 public import ArithmeticJets.DedekindMaximal
+public import ArithmeticJets.ErdosSzemerediAndDedekind
 public import Mathlib.FieldTheory.Normal.Closure
 
 /-!
 # Artin holomorphy implies the Dedekind quotient clause
 
-The two specifications below retain their original definitions. The proof embeds
+The Artin specification below and the imported Dedekind specification retain
+their original definitions. The proof embeds
 the given extension into its finite normal closure over the given base. The
 subfield quotient then transfers back along the embedding onto its image.
 -/
@@ -62,27 +64,6 @@ def Statement : Prop :=
   ArtinLSeries.ArtinConjecture
 
 end ArtinHolomorphy
-
-namespace DedekindConjecture
-
-open NumberField
-
-def Quotient : Prop :=
-  ∀ (k K : Type) [Field k] [NumberField k] [Field K] [NumberField K] [Algebra k K],
-    ∃ g : ℂ → ℂ, Differentiable ℂ g ∧
-      ∀ s : ℂ, 1 < s.re → g s * dedekindZeta k s = dedekindZeta K s
-
-def Compositum : Prop :=
-  ∀ (K M : IntermediateField ℚ (AlgebraicClosure ℚ)) [NumberField K] [NumberField M]
-    [NumberField ↥(K ⊔ M)] [NumberField ↥(K ⊓ M)],
-    ∃ g : ℂ → ℂ, Differentiable ℂ g ∧
-      ∀ s : ℂ, 1 < s.re →
-        g s * (dedekindZeta K s * dedekindZeta M s) =
-          dedekindZeta ↥(K ⊔ M) s * dedekindZeta ↥(K ⊓ M) s
-
-def Statement : Prop := Quotient ∧ Compositum
-
-end DedekindConjecture
 
 namespace ArithmeticJets.ArtinFactors
 
