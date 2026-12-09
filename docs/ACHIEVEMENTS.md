@@ -845,6 +845,24 @@ These conditions restrict the proportional case without excluding it. For instan
 
 ---
 
+## A large prime dividing the common value
+
+Suppose distinct integer pairs satisfy $F=a^q+3b^q=c^q+3d^q$ for a prime $q\ge 5$. Write $D=ad-bc$. If $\gcd(a,b)=\gcd(c,d)=1$ and $|F|>q|D|$, the [common-value theorem](../ArithmeticJets/FueterValuePrimes.lean) gives a prime $p$ with
+
+$$
+p\mid F,\qquad p\nmid D,\qquad q\mid p-1,\qquad
+p\mid 3^{(p-1)/q}-1,\qquad p\ge 8q+1.
+$$
+
+The identity $(ad)^q-(bc)^q=F(d^q-b^q)$ explains the two cases. At a prime dividing both $F$ and $D$, lifting on the two cross products bounds the multiplicity in $F$ by that in $qD$. At three, divisibility of $F$ forces exactly one factor of three by coprimality. If every prime of $F$ divided $D$, then $F$ would divide $qD$. The determinant is nonzero for distinct pairs with nonzero common value.
+
+For any prime dividing $F$ but missing $D$, the ratio of the two cross products has order $q$ and $(-a/b)^q$ is three modulo $p$. These conclusions require no coprimality assumptions. The positive even index $(p-1)/q$ cannot be two, four or six by factoring $3^2-1$, $3^4-1$ and $3^6-1$. At $q=5$ and $p=41$, the pairs $(3,1)$ and $(7,1)$ show the local bound is sharp. Their integer values differ. The result imposes no height cutoff and leaves unrestricted rational injectivity open.
+
+- **Lean 4 Kernel Declarations:** `value_cross_eq`, `value_cross_dvd`, `escape_units`, `escape_small_indices`, `value_pair_units`, `value_three_once`, `value_determinant_lift`, `value_dvd_of_local`, `order_of_escape_prime`, `escape_three_pow`, `value_prime_bound`, `value_prime_outside`, `value_dvd_exponent_det`, `value_det_ne`, `large_value_prime`
+- The function `verify_value_primes` tests the local multiplicities, the power residue condition and the boundary example.
+
+---
+
 ## A squared congruence for the maximum of a proportional collision
 
 Let $a^n-c^n=3(d^n-b^n)$ with integer endpoints, $k=d-b\ne 0$ and $a-c=3k$. Write $X=a+c$ and $Y=d+b$ for twice the centers. For $n\ge 1$ the [center expansion](../ArithmeticJets/FueterCenterLift.lean) gives

@@ -819,6 +819,36 @@ def verify_achievement_5_variational_and_subseq_gap() -> None:
     )
 
 
+def verify_value_primes() -> None:
+    """Check cross-product lifting and prime restrictions on residue pairs."""
+    def valuation(z, p):
+        assert z
+        e = 0
+        while z % p == 0:
+            z //= p
+            e += 1
+        return e
+
+    for q in (5, 7, 11, 13, 17, 19):
+        for p in sieve_primes(500):
+            roots = [x for x in range(p) if (pow(x, q, p) + 3) % p == 0]
+            if len(roots) >= 2:
+                assert len(roots) == q and p >= 8*q + 1 and (p-1) % q == 0
+                assert pow(3, (p-1)//q, p) == 1
+                for x in roots:
+                    assert x and pow(x, q, p) == pow(roots[0], q, p)
+            for x in (-5, -1, 1, 2, 7):
+                if x % p:
+                    for e in (1, 2, 3):
+                        y = x + p**e
+                        assert valuation(x**q-y**q, p) == e + int(p == q)
+        for a in range(-9, 10, 3):
+            for b in (-5, -2, 1, 4):
+                assert valuation(a**q + 3*b**q, 3) == 1
+    assert (3**5 + 3) % 41 == (7**5 + 3) % 41 == 0
+    assert (3-7) % 41 and 3**5 + 3 != 7**5 + 3
+
+
 def verify_three_gaps() -> None:
     """Replay the lifted gap and both coefficient shifts on signed integers."""
     def v3(x):
@@ -1672,6 +1702,7 @@ def main() -> int:
     verify_dyadic_endpoints()
     verify_minimal_exponents()
     verify_achievement_5_variational_and_subseq_gap()
+    verify_value_primes()
     verify_three_gaps()
     verify_achievement_6_lcm_erh_and_decoder()
     verify_center_lift()
