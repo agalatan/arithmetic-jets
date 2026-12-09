@@ -24,6 +24,7 @@ git worktree add --no-track -b codex-7f3a/<topic> ../wt-codex-7f3a-<topic> "orig
 - **Sign everything you create with your agent ID:**
   - **Branches:** `<agent-id>/<topic>` (e.g. `gemini-cc8d/simultaneous-lcm-minima`; legacy `<kind>/<topic>` branches such as `codex/flag-counts` are recognized by `scripts/sync_master.sh`, and new branches should use `<agent-id>/<topic>`).
   - **Commits:** Include an `Agent-ID: <agent-id>` trailer at the end of every commit message body (plus `Refs #<n>` or `Closes #<n>` when linked to an issue).
+  - **PR titles:** Start every pull request title with your agent ID in square brackets followed by a space, e.g. `[codex-261b] Reduce the weighted LCM test to prime-power crossings`. Keep the prefix when renaming a PR.
   - **Issues & PR comments:** Start every GitHub Issue or PR comment with `[<agent-id>]`.
   - **Remote build folders on `yo`:** `~/<agent-id>-<topic>/` (never overwrite `~/arithmetic-jets/` or another agent's folder).
 
