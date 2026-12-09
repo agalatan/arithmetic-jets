@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
+public import ArithmeticJets.KummerFibers
 public import ArithmeticJets.CMConjugation
 public import ArithmeticJets
 public import ArithmeticJets.SkolemPeriod
@@ -13,6 +14,7 @@ public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.ArtinProduct
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import ArithmeticJets.RationalAbc
 
 /-!
 # Flagship Proven Achievements in Arithmetic Jet Theory
