@@ -40,6 +40,17 @@ import Achievements
 #print axioms ArithmeticJets.mason_stothers
 #print axioms ArithmeticJets.polynomial_flt
 
+-- Global Wronskian attainment for primitive integer triples
+#print axioms ArithmeticJets.wronskian_linear_combination
+#print axioms ArithmeticJets.wronskian_reflection
+#print axioms ArithmeticJets.integer_wronskian_product
+#print axioms ArithmeticJets.integer_wronskian_endpoint
+#print axioms ArithmeticJets.integer_wronskian_prime
+#print axioms ArithmeticJets.integer_wronskian_subset
+#print axioms ArithmeticJets.integer_global_attainment
+#print axioms ArithmeticJets.RationalAbc.fits_iff
+#print axioms ArithmeticJets.RationalAbc.naturalInequalityAt_iff
+
 -- Section 5: Non-Collapsing Mixed-Characteristic Flow Legs, Free Quotient, & Intersections
 #print axioms ArithmeticJets.frobenius_surjective_mod_p
 #print axioms ArithmeticJets.frobenius_bijective_mod_p
