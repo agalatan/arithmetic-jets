@@ -29,7 +29,7 @@ public import ArithmeticJets.ArtinHolomorphic
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import ArithmeticJets.DiscriminantTransfer
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import ArithmeticJets.SharpMordell.DiscBound
+public import ArithmeticJets.SharpMordell.Canonical
 public import ArithmeticJets.RationalAbc
 public import ArithmeticJets.PluricanonicalCapacity
 public import ArithmeticJets.MellinLandau

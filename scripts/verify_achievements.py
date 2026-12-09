@@ -1048,6 +1048,30 @@ def verify_field_count_reductions() -> None:
     print("Field-counting examples passed for tower inputs and radical cutoffs")
 
 
+def verify_rational_support() -> None:
+    """Check all rational supports in F_p and add one quadratic closed point."""
+    for p in (3, 7, 11):
+        # In F_p[i] with i² = -1, Frobenius takes (a, b) to (a, -b).
+        extension = {(a, b) for a in range(p) for b in range(p)}
+        quadratic = {(a, b) for a, b in extension
+                     if (a*a - b*b + 1) % p == 0 and 2*a*b % p == 0}
+        assert quadratic == {(0, 1), (0, p - 1)}
+        rational = {(a, 0) for a in range(p)}
+        for mask in range(1 << p):
+            marks = {z for z in rational if mask & (1 << z[0])}
+            for points in (marks, marks | quadratic):
+                fibers = {}
+                for a, b in points:
+                    orbit = frozenset(((a, b), (a, -b % p)))
+                    fibers.setdefault(orbit, set()).add((a, b))
+                assert all(orbit == fiber for orbit, fiber in fibers.items())
+                degree = sum(map(len, fibers))
+                assert len(fibers) <= degree == len(points)
+                assert (len(fibers) == degree) == (points == marks)
+                if len(fibers) == degree:
+                    assert {next(iter(fiber)) for fiber in fibers.values()} == marks
+
+
 def verify_sharp_mordell() -> None:
     """Guard the supplied predicates and exercise the diagonal transfer over exact rationals."""
     import hashlib
@@ -1228,6 +1252,7 @@ def main() -> int:
     verify_kummer_ratios()
     verify_kummer_ramification()
     verify_field_count_reductions()
+    verify_rational_support()
     verify_sharp_mordell()
     verify_rank_two()
     verify_skolem()

@@ -681,6 +681,17 @@ import Achievements
 #print axioms SharpMordellConjecture.disc_of_heights
 #print axioms SharpMordellConjecture.statement_iff_without_disc
 
+-- Rational support and canonical heights under base change
+#print axioms SharpMordellConjecture.card_le_degree
+#print axioms SharpMordellConjecture.card_eq_degree_iff
+#print axioms SharpMordellConjecture.section_of_degree_one
+#print axioms SharpMordellConjecture.section_fiber
+#print axioms SharpMordellConjecture.enumerate_fibers
+#print axioms SharpMordellConjecture.split_rational_support
+#print axioms SharpMordellConjecture.canonical_of_divisor_forms
+#print axioms SharpMordellConjecture.canonical_of_divisor
+#print axioms SharpMordellConjecture.statement_iff_four_estimates
+
 -- Inertia and rank loss at discriminant primes
 #print axioms ClassGroupsAndFields.CountingFields.pow_corank_dvd_det
 #print axioms ClassGroupsAndFields.CountingFields.exists_inertia_of_dvd_discr

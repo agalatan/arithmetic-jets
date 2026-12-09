@@ -247,15 +247,31 @@ critical-line assertion remain open here.
 
 ## Sharp Mordell via disc heights
 
-[The strengthened reduction](../ArithmeticJets/SharpMordell/DiscBound.lean) proves that the full
+[The strengthened reduction](../ArithmeticJets/SharpMordell/Canonical.lean) proves that the full
 [Sharp Mordell statement](../ArithmeticJets/SharpMordell/Defs.lean) is equivalent
 to the conjunction of two groups of open inputs.
 
 - **Geometry** requires a finite cover by Weil families, splitting properties,
   finiteness of bad primes, a psi height for the four-pointed line and both
   directions of comparison between discs and Weil heights.
-- **Five groups of estimates** remain. These are the height, canonical and divisor
+- **Four groups of estimates** remain. These are the height and divisor
   Ackermann bounds and the point and pair inequalities over rings.
+
+The canonical estimate follows from the divisor estimate over the **given**
+extension. Every closed mark contributes a positive residue degree. When the
+number of marks equals their total degree, every residue degree is one.
+Inverting the residue field isomorphism gives a rational section through
+each mark. Its pullback has a single centre over that mark because the
+spectrum of the extension field has just one point. Enumerating those
+centres produces the required splitting, including for empty support.
+
+This construction preserves the chosen point, base change, exceptional set,
+mass condition and every numerical constant. It proves an implication for
+arbitrary divisor bounds. It does not supply the divisor bound itself or a
+splitting for general nonrational support.
+
+- **Lean 4 Kernel Declarations:** `card_eq_degree_iff`, `section_of_degree_one`, `section_fiber`, `split_rational_support`, `canonical_of_divisor_forms`, `canonical_of_divisor`, `statement_iff_four_estimates`
+- The finite-field tests enumerate supports over three quadratic extensions, including the empty support and the two roots of a nonsplit quadratic.
 
 For a presentation of height $w$, the comparisons give a lower bound $w-a$
 for every admissible disc bound and a witness $w+b$. This proves the infimum
