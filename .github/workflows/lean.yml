@@ -42,7 +42,7 @@ on:
         default: ''
         type: string
   schedule:
-    # Weekly cache keepalive so GitHub Actions does not evict the Mathlib/Lake cache
+    # Weekly trunk verification & cache keepalive so GitHub Actions does not evict the Mathlib/Lake caches
     - cron: '17 4 * * 1'
 
 permissions:
@@ -102,19 +102,28 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      - name: Restore elan and Lake build cache
-        id: lean-cache
+      - name: Restore elan and Mathlib packages cache
+        id: lean-pkgs-cache
         uses: actions/cache@v4
         with:
           path: |
             ~/.elan
-            .lake
-          key: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+            .lake/packages
+          key: lean-pkgs-v1-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
           restore-keys: |
-            lean-${{ runner.os }}-
+            lean-pkgs-v1-${{ runner.os }}-
 
-      - name: Free unused runner disk space on cold cache build
-        if: steps.lean-cache.outputs.cache-hit != 'true'
+      - name: Restore rolling trunk Lake build cache
+        id: lake-build-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: lake-build-v1-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            lake-build-v1-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+
+      - name: Free unused runner disk space on cold Mathlib cache build
+        if: steps.lean-pkgs-cache.outputs.cache-hit != 'true'
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/powershell 2>/dev/null || true
           df -h /
@@ -136,11 +145,11 @@ jobs:
       - name: Fetch Mathlib precompiled cache if needed
         run: |
           set -euo pipefail
-          if [ "${{ steps.lean-cache.outputs.cache-hit }}" != "true" ] || [ ! -d .lake/packages/mathlib/.lake/build ]; then
+          if [ "${{ steps.lean-pkgs-cache.outputs.cache-hit }}" != "true" ] || [ ! -d .lake/packages/mathlib/.lake/build ]; then
             lake exe cache get
             rm -rf "$HOME/.cache/mathlib"
           else
-            echo "Precompiled Mathlib & Lake build cache restored (cache-hit=true)."
+            echo "Precompiled Mathlib packages restored (cache-hit=true)."
           fi
 
       - name: Compile Lean formalization (warnings as errors)
@@ -154,6 +163,7 @@ jobs:
           python3 scripts/test_sync_master.py
           python3 scripts/test_review_and_land.py
           python3 scripts/test_land_queue.py
+          python3 scripts/test_build_cache.py
 
       - name: Run 100%-coverage kernel axiom audit
         run: |
@@ -169,6 +179,33 @@ jobs:
           set -euo pipefail
           python3 scripts/check_tex_sync.py
           python3 scripts/verify_certificates.py
+
+      - name: Record built commit in trunk Lake build cache
+        if: (github.ref_name == 'main' || github.ref_name == 'master') && !inputs.land
+        run: git rev-parse HEAD > .lake/build/built-commit
+
+      - name: Save rolling trunk Lake build cache
+        if: >-
+          (github.ref_name == 'main' || github.ref_name == 'master') &&
+          !inputs.land &&
+          steps.lake-build-cache.outputs.cache-matched-key != steps.lake-build-cache.outputs.cache-primary-key
+        uses: actions/cache/save@v4
+        with:
+          path: .lake/build
+          key: lake-build-v1-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+
+      - name: Prune superseded trunk Lake build caches (keep newest 3)
+        if: (github.ref_name == 'main' || github.ref_name == 'master') && !inputs.land
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/actions/caches?ref=${GITHUB_REF}&key=lake-build-v1-&sort=created_at&direction=desc&per_page=100" \
+            --jq '.actions_caches[3:][] | .id' 2>/dev/null |
+            while IFS= read -r id; do
+              [[ -z "$id" ]] && continue
+              gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/caches/${id}" >/dev/null 2>&1 \
+                && echo "deleted superseded trunk cache ${id}" || true
+            done
 
       # Uploaded only after every gate above has passed on the merged tree.
       - name: Upload verified merge record for finish job
