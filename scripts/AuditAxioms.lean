@@ -5,6 +5,20 @@ import Achievements
 -- Part I: Core Algebraic Formalization (`ArithmeticJets.lean`, 93 propositions)
 -- ============================================================================
 
+-- Exact field-counting reductions
+#print axioms ClassGroupsAndFields.Arithmetic.Variants.ExplicitInequalities.Torsion.multiplicity_of_unramified
+#print axioms ClassGroupsAndFields.AbcStatement.tower_mono
+#print axioms ClassGroupsAndFields.AbcStatement.tower_succ_input
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.five_le_six
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.transfer_count
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.six_of_five
+#print axioms ClassGroupsAndFields.Arithmetic.Variants.ExplicitInequalities.Torsion.count_cover
+#print axioms ClassGroupsAndFields.Arithmetic.Variants.ExplicitInequalities.Torsion.nearlyLinear_of_discriminantMultiplicity
+#print axioms ClassGroupsAndFields.Arithmetic.Variants.ExplicitInequalities.Torsion.support_pow_le
+#print axioms ClassGroupsAndFields.Arithmetic.Variants.ExplicitInequalities.Torsion.malle_of_local_index
+#print axioms ClassGroupsAndFields.statement_iff
+#print axioms ClassGroupsAndFields.statement_iff_of_local_index
+
 -- Section 1: Abstract Arithmetic Jets, Product Laws, and Three-Site Interpolation
 #print axioms ArithmeticJets.IsJet.dvd_apply
 #print axioms ArithmeticJets.wronskian_dvd_branches
@@ -63,6 +77,10 @@ import Achievements
 #print axioms ArithmeticJets.dvd_coeff_zero_mul_legElemAt
 #print axioms ArithmeticJets.two_leg_scalar_intersection_iff
 
+-- Local Artin factors at finite places
+#print axioms ArithmeticJets.ArtinFactors.map_inertiaInvariants
+#print axioms ArithmeticJets.ArtinFactors.exists_eulerFactor
+
 -- Section 6: Global All-`ℤ` Localized de Weger Certificates and Exact Optimality
 #print axioms ArithmeticJets.deWegerRes_bounds
 #print axioms ArithmeticJets.twentyThree_dvd_deWegerNum
@@ -92,6 +110,20 @@ import Achievements
 #print axioms ArithmeticJets.isUnit_of_dvd_X_pow_char_pow_sub_one
 #print axioms ArithmeticJets.dvd_X_sub_one_pow_of_dvd_mul_and_period
 #print axioms ArithmeticJets.int_poly_natDegree_eq_zero_of_mod_p_period
+
+-- Explicit Skolem and Szpiro constants
+#print axioms ArithmeticJets.ExplicitBounds.primrec_pow
+#print axioms ArithmeticJets.ExplicitBounds.primrec_tower
+#print axioms ArithmeticJets.ExplicitBounds.primrec_factorial
+#print axioms ArithmeticJets.ExplicitBounds.primrec_skolemExplicit
+#print axioms ArithmeticJets.ExplicitBounds.computable_skolemExplicit
+#print axioms ArithmeticJets.ExplicitBounds.primrec_szpiroFieldSharpConst
+#print axioms ArithmeticJets.ExplicitBounds.computable_szpiroFieldSharpConst
+
+-- First zeros of eventually periodic zero sets
+#print axioms ArithmeticJets.ExplicitBounds.orbit_zero_backstep
+#print axioms ArithmeticJets.ExplicitBounds.skolemBound_of_periodic
+#print axioms ArithmeticJets.ExplicitBounds.skolemBound_explicit_of_periodic
 
 -- Section 8: Flag-Truncated Cartan–Wronskian Supermodular Rearrangement Inequality
 #print axioms ArithmeticJets.min_supermodular
