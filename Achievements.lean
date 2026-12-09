@@ -5,14 +5,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import ArithmeticJets.KummerFibers
+public import ArithmeticJets.FueterExponents
 public import ArithmeticJets.CMConjugation
+public import ArithmeticJets.OrderTwoPositivity
 public import ArithmeticJets.SkolemPositivity
 public import ArithmeticJets
 public import ArithmeticJets.SkolemProblem
 public import ArithmeticJets.Flags
 public import ArithmeticJets.FieldCountReduction
-public import ArithmeticJets.FueterCollisions
-public import ArithmeticJets.OrderTwoPositivity
+public import ArithmeticJets.FueterSearch
 public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.ArtinProduct

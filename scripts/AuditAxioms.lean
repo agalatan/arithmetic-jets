@@ -141,6 +141,12 @@ import Achievements
 #print axioms ArithmeticJets.deWegerTwoPrimeJet_affine_error
 #print axioms ArithmeticJets.deWeger_two_prime_chord_lower
 
+-- Odd exponents minimal for divisibility
+#print axioms ArithmeticJets.FueterPolya.separates_of_dvd
+#print axioms ArithmeticJets.FueterPolya.minimal_exponents
+#print axioms ArithmeticJets.FueterPolya.strict_threshold
+#print axioms ArithmeticJets.FueterPolya.tower_threshold
+
 -- Section 7: Characteristic-`p` Spectral Recurrence Collapse (Hankel Rank Kernel)
 #print axioms ArithmeticJets.X_pow_char_pow_sub_one
 #print axioms ArithmeticJets.isCoprime_X_pow_char_pow_sub_one_of_eval_one_ne_zero
@@ -284,6 +290,13 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.offLines_height
 #print axioms ArithmeticJets.FueterPolya.injective_iff_height_bound
 #print axioms FueterPolyaExplicit.statement_iff_height_bound
+#print axioms ArithmeticJets.FueterPolya.height_budget
+#print axioms ArithmeticJets.FueterPolya.exponent_budget
+#print axioms ArithmeticJets.FueterPolya.exponent_lt_ceiling
+#print axioms ArithmeticJets.FueterPolya.eventual_injectivity
+#print axioms ArithmeticJets.FueterPolya.height_le_radius
+#print axioms ArithmeticJets.FueterPolya.injective_iff_box
+#print axioms ArithmeticJets.FueterPolya.explicit_iff_box
 
 -- Local flag costs and path inequalities
 #print axioms ArithmeticJets.Flags.weight_multiples
