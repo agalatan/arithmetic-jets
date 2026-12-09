@@ -410,6 +410,16 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.leading_valuation_classes
 #print axioms ArithmeticJets.FueterPolya.diagonal_not_surjective
 #print axioms ArithmeticJets.FueterPolya.diagonal_not_pairing
+#print axioms ArithmeticJets.FueterPolya.small_prime_coprime
+#print axioms ArithmeticJets.FueterPolya.coprime_prime_gap
+#print axioms ArithmeticJets.FueterPolya.coprime_gap_lift
+#print axioms ArithmeticJets.FueterPolya.prime_exp_gap_emultiplicity
+#print axioms ArithmeticJets.FueterPolya.prime_exp_gap_lift
+#print axioms ArithmeticJets.FueterPolya.exponential_gap_unit
+#print axioms ArithmeticJets.FueterPolya.exponential_gap_valuation
+#print axioms ArithmeticJets.FueterPolya.modEq_one_of_prime_factors
+#print axioms ArithmeticJets.FueterPolya.reduced_gap_prime
+#print axioms ArithmeticJets.FueterPolya.reduced_collision_gaps
 #print axioms ArithmeticJets.FueterPolya.small_prime_gap
 #print axioms ArithmeticJets.FueterPolya.gap_eq_of_small_factors
 #print axioms ArithmeticJets.FueterPolya.small_power_bound

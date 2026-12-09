@@ -304,6 +304,17 @@ For coprime integers with $a + b = c$, [GlobalWronskian.lean](../ArithmeticJets/
 
 ---
 
+## Prime factors after cancelling the common gap
+
+For a primitive integer collision at prime exponent $q\ge 5$, write $a-c=3x$ and $d-b=y$ with $xy\ne 0$. Suppose $3|x|<2^q$ and $3|y|<2^q$. Put $g=\gcd(|x|,|y|)$. Every prime factor of either $|x|/g$ or $|y|/g$ is congruent to one modulo $2q$. Consequently **both reduced gaps are one modulo $2q$**, even when neither gap is below the linear cutoff.
+
+The [proof](../ArithmeticJets/FueterGapFactors.lean) compares multiplicities at every prime $p$ for which $q$ does not divide $p-1$. Raising to the power $q$ permutes the residue field. If one pair has both coordinates divisible by $p$, the opposite weighted gap must absorb $p^q$ for $p\ne q$, or at least $q^{q-1}$ for $p=q$. Both exceed the allowed gaps. On the remaining pairs the linear and powered differences have equal valuations except at $q$, where lifting adds exactly one on both sides when the gaps are divisible by $q$. Cancelling the coefficient three gives matching valuations of $x$ and $y$. Only primes with $q\mid p-1$ can remain, and these are odd.
+
+- **Lean 4 Kernel Declarations:** `small_prime_coprime`, `coprime_prime_gap`, `coprime_gap_lift`, `prime_exp_gap_emultiplicity`, `prime_exp_gap_lift`, `exponential_gap_unit`, `exponential_gap_valuation`, `modEq_one_of_prime_factors`, `reduced_gap_prime`, `reduced_collision_gaps`
+- The function `verify_small_prime_gaps` checks repeated exponent factors, residue fields beyond the linear cutoff, and cancellation on normalized gaps up to 350. At $q=7$ it retains the distinct reduced values 1 and 29. These local conditions alone do not prove a collision exists.
+
+---
+
 ## Small gaps at prime exponents
 
 Let $q\ge 5$ be prime and suppose $a^q+3b^q=c^q+3d^q$ over the integers. The [small-gap theorem](../ArithmeticJets/FueterGaps.lean) shows that if $|a-c|<3(2q+1)$ and $|d-b|<2q+1$, then $a-c=3(d-b)$.

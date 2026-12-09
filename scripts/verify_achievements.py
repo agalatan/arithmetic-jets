@@ -716,6 +716,35 @@ def verify_small_prime_gaps() -> None:
         if all(p % k for k in range(2, math.isqrt(p) + 1)):
             assert len({pow(x, q, p) for x in range(p)}) == 3
             assert tuple(valuation(p, r) for r in primes) in vectors
+        assert 2**q <= q**(q-1)
+        # Check lifting even when q divides a gap to order greater than one.
+        for k in (1, 2, 3):
+            assert valuation((1 + q**k)**q - 1, q) == k + 1
+        # The coprime-order test includes primes larger than the old cutoff.
+        for p in range(2*q + 1, 10*q + 2):
+            if any(p % k == 0 for k in range(2, math.isqrt(p) + 1)):
+                continue
+            image_size = len({pow(x, q, p) for x in range(p)})
+            if (p-1) % q:
+                assert image_size == p
+            else:
+                assert p % (2*q) == 1 and image_size == 1 + (p-1)//q
+        bound = min(350, (2**q-1)//3)
+        blocks = {}
+        for gap in range(1, bound + 1):
+            # Remove exactly the prime powers allowed to differ.
+            core = gap
+            for p in range(2*q + 1, gap + 1, 2*q):
+                if any(p % k == 0 for k in range(2, math.isqrt(p) + 1)):
+                    continue
+                while core % p == 0:
+                    core //= p
+            for other in blocks.setdefault(core, []):
+                g = math.gcd(gap, other)
+                assert (gap//g) % (2*q) == (other//g) % (2*q) == 1
+            blocks[core].append(gap)
+        if q == 7:
+            assert 29 in blocks[1] and 1 in blocks[1]
     print("Small-gap lifting and prime cutoff checked for nine prime exponents.")
 
 
