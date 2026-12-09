@@ -223,6 +223,14 @@ import Achievements
 #print axioms ArithmeticJets.RationalERH.field_erh_iff_of_quotient
 #print axioms ArithmeticJets.RationalERH.erh_iff_of_quotients
 
+-- Frobenius cycles on inertia orbits
+#print axioms ArithmeticJets.ArtinFactors.det_single
+#print axioms ArithmeticJets.ArtinFactors.det_by_orbits
+#print axioms ArithmeticJets.ArtinFactors.det_perm_action
+#print axioms ArithmeticJets.ArtinFactors.det_cycle_product
+#print axioms ArithmeticJets.ArtinFactors.det_orbit_action
+#print axioms ArithmeticJets.ArtinFactors.IsEulerFactor.permutation
+
 -- Local Artin factors at finite places
 #print axioms ArithmeticJets.ArtinFactors.map_inertiaInvariants
 #print axioms ArithmeticJets.ArtinFactors.exists_eulerFactor

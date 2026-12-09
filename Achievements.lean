@@ -45,6 +45,7 @@ public import ArithmeticJets.RationalERH
 public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.SmoothedLcm
+public import ArithmeticJets.ArtinOrbits
 public import ArithmeticJets.ArtinHolomorphic
 public import ArithmeticJets.ArtinPrimes
 public import ArithmeticJets.ArtinDegrees

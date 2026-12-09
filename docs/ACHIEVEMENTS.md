@@ -734,6 +734,33 @@ existence of such quotients over $\mathbb Q$. It leaves RH and the quotient zero
 
 ---
 
+## Artin factors of permutation representations
+
+Let $X$ be a finite Galois set and $I$ the inertia group at a prime above a finite
+place. For the permutation representation on complex functions on $X$, every local
+factor in the supplied Artin statement has the form
+
+$$
+P(z)=\prod_C (1-z^{|C|}),
+$$
+
+where $C$ ranges over the cycles of arithmetic Frobenius on the set of $I$-orbits
+in $X$. Each fixed orbit contributes $1-z$. The empty set gives the constant one.
+This includes ramified places. Identifying the cycles with primes of an intermediate
+field is a separate arithmetic step.
+
+[The determinant proof](../ArithmeticJets/ArtinCycles.lean) splits the matrix into
+blocks using any labels that distinguish exactly the cycles. On a nonsingleton cycle,
+a nonzero term in the determinant expansion must use either every diagonal entry or
+every cyclic shift. [The application](../ArithmeticJets/ArtinOrbits.lean) identifies
+invariant functions with functions on the orbit set and transports the given
+Frobenius restriction along this equivalence.
+
+- **Lean 4 Kernel Declarations:** `det_single`, `det_by_orbits`, `det_perm_action`, `det_cycle_product`, `det_orbit_action`, `IsEulerFactor.permutation`
+- The [CI replay](../scripts/verify_achievements.py) compares restricted determinants with cycle products for every cyclic inertia generator and normalizing permutation on up to five letters.
+
+---
+
 ## Artin products over finite primes
 
 For any finite-dimensional complex representation and any choice of its local Artin
