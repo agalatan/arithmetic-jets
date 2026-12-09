@@ -46,6 +46,8 @@ public import ArithmeticJets.ExplicitHermite
 public import ArithmeticJets.CommonClosure
 public import ArithmeticJets.SharpMordell.MarkHeight
 public import ArithmeticJets.AbcAndRidoutBridges
+public import ArithmeticJets.EffectiveFaltingsAndCosets
+public import ArithmeticJets.VojtaAndSectorBridges
 public import ArithmeticJets.LogFormsDivisorial
 public import ArithmeticJets.KummerCounting
 public import ArithmeticJets.AboveTower

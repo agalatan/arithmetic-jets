@@ -2324,6 +2324,13 @@ def verify_issue2_simultaneous_minima() -> None:
     )
 
 
+def verify_faltings_and_vojta_main() -> None:
+    import verify_faltings_and_vojta
+
+    if verify_faltings_and_vojta.main() != 0:
+        raise SystemExit(1)
+
+
 def main() -> int:
     verify_rational_cubics()
     verify_fueter_lines()
@@ -2398,6 +2405,7 @@ def main() -> int:
     verify_kummer_ratios()
     verify_two_group_count()
     verify_kummer_ramification()
+    verify_faltings_and_vojta_main()
     verify_field_count_reductions()
     verify_mark_interpolation()
     verify_sharp_mordell()
