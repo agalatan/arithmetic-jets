@@ -415,6 +415,29 @@ These conditions restrict the proportional case without excluding it. For instan
 
 ---
 
+## A squared congruence for the maximum of a proportional collision
+
+Let $a^n-c^n=3(d^n-b^n)$ with integer endpoints, $k=d-b\ne 0$ and $a-c=3k$. Write $X=a+c$ and $Y=d+b$ for twice the centers. For $n\ge 1$ the [center expansion](../ArithmeticJets/FueterCenterLift.lean) gives
+
+$$
+k^2\mid 2n(X^{n-1}-Y^{n-1}).
+$$
+
+Subtracting the linear term from $(z+h)^n-(z-h)^n$ leaves a multiple of $h^3$. Applying this at $(X,3k)$ and $(Y,k)$ cancels the original powers. Division by $3k$ gives the square modulus.
+
+Now take odd $n\ge 3$ with $n\equiv 2$ modulo three. Comparing the geometric sum on the first interval with the second power difference modulo three forces $3\mid k$. If $M=\max(|a|,|c|)=1+\max(|b|,|d|)$ and $3^e\mid k$, then
+
+$$
+3^{2e}\mid 2M-2|k|-1,\qquad 3^{2e}+2|k|+1\le 2M.
+$$
+
+Indeed $|X|-|Y|=2-2|k|$ is a unit modulo three. The two absolute centers are opposite units, so lifting the even power $n-1$ preserves the valuation of their sum. That sum is twice the positive odd integer $2M-2|k|-1$. For example, $9\mid k$ forces $M\ge 50$. At a prime exponent $q\ge 5$ in this residue class, a distinct collision of height at most $q$ automatically has proportional gaps and consecutive maxima. The bound gives a necessary condition in this range. Arbitrarily large heights remain open.
+
+- **Lean 4 Kernel Declarations:** `center_cube_dvd`, `three_dvd_proportional_gap`, `proportional_center_square`, `opposite_mod_three`, `center_sum_lift`, `consecutive_center_lift`, `consecutive_maximum_residue`, `small_height_three_square`
+- The function `verify_center_lift` checks the cubic remainder and tests full residue systems for gaps 3, 9 and 27. These modular tests use local solutions.
+
+---
+
 ## Reduction of ten number field bounds to one
 
 In [FieldCounts.lean](../ArithmeticJets/FieldCounts.lean), `statement_iff` reduces the ten bounds to three estimates with five exponentials. They count fields unramified outside a prescribed set of primes, count fields subject to Malle’s index constraint, and bound class group torsion. Fixing the absolute discriminant $D$ restricts ramification to primes dividing $D$. Summing over $1 \le D \le X$ gives the nearly linear bound. The comparison `five_le_six` also covers the torsion parameter $(d+1)\ell$ when $d,\ell \le g$.

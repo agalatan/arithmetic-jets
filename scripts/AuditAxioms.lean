@@ -448,6 +448,8 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.opposite_mod_three
 #print axioms ArithmeticJets.FueterPolya.center_sum_lift
 #print axioms ArithmeticJets.FueterPolya.consecutive_center_lift
+#print axioms ArithmeticJets.FueterPolya.consecutive_maximum_residue
+#print axioms ArithmeticJets.FueterPolya.small_height_three_square
 
 -- Rational collisions of odd powers
 #print axioms ArithmeticJets.FueterPolya.power_gap

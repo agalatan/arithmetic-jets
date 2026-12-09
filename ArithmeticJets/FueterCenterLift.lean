@@ -135,4 +135,45 @@ theorem consecutive_center_lift {n e : ℕ} (hn : Odd n) (hn3 : 3 ≤ n) (hnm : 
     emultiplicity_eq_zero.mpr hu, zero_add, ← pow_dvd_iff_le_emultiplicity] at hw
   exact hw
 
+/-- The lifted modulus constrains the actual maximum, without a primitivity assumption. -/
+theorem consecutive_maximum_residue {n e : ℕ} (hn : Odd n) (hn3 : 3 ≤ n) (hnm : n % 3 = 2)
+    {a b c d : ℤ} (he : a ^ n - c ^ n = 3 * (d ^ n - b ^ n))
+    (hg : a - c = 3 * (d - b)) (hd : d ≠ b)
+    (hm : max |a| |c| = max |b| |d| + 1) (hk : (3 : ℤ) ^ e ∣ d - b) :
+    let M := max |a| |c|
+    (3 : ℤ) ^ (2 * e) ∣ 2 * M - 2 * |d - b| - 1 ∧
+      (3 : ℤ) ^ (2 * e) + 2 * |d - b| + 1 ≤ 2 * M := by
+  dsimp only
+  have hw := consecutive_center_lift hn hn3 hnm he hg hd hm hk
+  have hid : |a + c| + |d + b| = 2 * (2 * max |a| |c| - 2 * |d - b| - 1) := by
+    simp only [abs_eq_max_neg] at hm ⊢
+    omega
+  rw [hid] at hw
+  have h3 : Prime (3 : ℤ) := by simpa using Nat.prime_iff_prime_int.mp Nat.prime_three
+  rw [pow_dvd_iff_le_emultiplicity, emultiplicity_mul h3,
+    emultiplicity_eq_zero.mpr (by norm_num : ¬ (3 : ℤ) ∣ 2), zero_add,
+    ← pow_dvd_iff_le_emultiplicity] at hw
+  have hpos : 0 < 2 * max |a| |c| - 2 * |d - b| - 1 := by
+    have := abs_nonneg (a + c)
+    have := abs_nonneg (d + b)
+    omega
+  exact ⟨hw, by have := Int.le_of_dvd hpos hw; omega⟩
+
+/-- Prime-exponent collisions in the box of radius q must pass the squared modulus test. -/
+theorem small_height_three_square {q e : ℕ} (hq : q.Prime) (hq5 : 5 ≤ q) (hqm : q % 3 = 2)
+    {a b c d : ℤ} (hne : (a, b) ≠ (c, d))
+    (he : a ^ q + 3 * b ^ q = c ^ q + 3 * d ^ q) (hs : size a b c d ≤ (q : ℤ))
+    (hk : (3 : ℤ) ^ e ∣ d - b) :
+    (3 : ℤ) ∣ d - b ∧ (3 : ℤ) ^ (2 * e) + 2 * |d - b| + 1 ≤ 2 * (q : ℤ) := by
+  have hl : a - c = 3 * (d - b) := by
+    by_contra h
+    exact hs.not_gt (nonproportional_size hq hq5 he (by omega))
+  have hd : d ≠ b := fun h ↦ hne (Prod.ext (by dsimp; omega) h.symm)
+  have he' : a ^ q - c ^ q = 3 * (d ^ q - b ^ q) := by linarith
+  have ho := hq.odd_of_ne_two (by omega)
+  have hm := consecutive_maxima hq hq5 hne he hs
+  have h := (consecutive_maximum_residue ho (by omega) hqm he' hl hd hm hk).2
+  unfold size at hs
+  exact ⟨three_dvd_proportional_gap ho (by omega) hqm he' hl, by omega⟩
+
 end ArithmeticJets.FueterPolya

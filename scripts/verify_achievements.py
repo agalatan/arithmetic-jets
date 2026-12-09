@@ -797,6 +797,38 @@ def verify_achievement_6_lcm_erh_and_decoder() -> None:
     )
 
 
+def verify_center_lift() -> None:
+    """Check the central remainder and lift against local solutions with both gap signs."""
+    for n in range(1, 21):
+        for z in range(-9, 10):
+            for h in range(-9, 10):
+                rem = (z+h)**n - (z-h)**n - 2*n*h*z**(n-1)
+                assert rem % h**3 == 0 if h else rem == 0
+
+    for n in (5, 11, 17, 23, 35):
+        for c in range(9):
+            for b in range(9):
+                for k in range(9):
+                    residual = (c+3*k)**n - c**n - 3*((b+k)**n - b**n)
+                    if residual % 9 == 0:
+                        assert k % 3 == 0
+        for gap in (3, 9, 27):
+            modulus = gap**2
+            # One full residue system for M, starting high enough for both maxima.
+            for sign in (-1, 1):
+                hits = []
+                for m in range(2*gap, 2*gap + modulus):
+                    a, c = sign*m, sign*(m-3*gap)
+                    d, b = sign*(m-1), sign*(m-1-gap)
+                    assert max(abs(a), abs(c)) == 1 + max(abs(b), abs(d)) == m
+                    residual = a**n - c**n - 3*(d**n - b**n)
+                    if residual % (3*gap*modulus) == 0:
+                        assert (2*m - 2*gap - 1) % modulus == 0
+                        assert modulus + 2*gap + 1 <= 2*m
+                        hits.append(m)
+                assert hits == [gap + (modulus + 1)//2]
+
+
 def verify_proportional_centers() -> None:
     """Check strict convexity, the telescoping sum, and both endpoint orientations."""
     for n in (3, 5, 7, 9, 15):
@@ -1231,6 +1263,7 @@ def main() -> int:
     verify_achievement_5_variational_and_subseq_gap()
     verify_three_gaps()
     verify_achievement_6_lcm_erh_and_decoder()
+    verify_center_lift()
     verify_proportional_centers()
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
