@@ -9,6 +9,8 @@ public import ArithmeticJets.CMConjugation
 public import ArithmeticJets
 public import ArithmeticJets.SkolemProblem
 public import ArithmeticJets.Flags
+public import ArithmeticJets.HankelRigidity
+public import ArithmeticJets.MinkowskiTheta
 public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.FueterCollisions
 public import ArithmeticJets.LcmCrossings

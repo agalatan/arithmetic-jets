@@ -43,6 +43,7 @@ import re
 import sys
 
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
+import verify_hankel_and_theta
 import verify_simultaneous_minima
 from verify_certificates import (
     compute_bernoulli_even,
@@ -847,6 +848,8 @@ def main() -> int:
     verify_skolem_algorithms()
     verify_docs_lean_declarations()
     verify_issue2_simultaneous_minima()
+    if verify_hankel_and_theta.main() != 0:
+        raise SystemExit(1)
     print("OK: all 8 major achievements, documentation-to-Lean sync, and Issue #2 checks passed.")
     return 0
 
