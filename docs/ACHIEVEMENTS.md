@@ -79,6 +79,16 @@ For any $g\ge 0$, each prime $p\ge 2^{g+1}$ contributes a factor $2\le p^{1/(g+1
 
 ---
 
+## Generation by finite-prime inertia
+
+Let $E/\mathbb Q$ be a finite Galois extension. Its inertia groups at finite primes generate the full Galois group. Choosing one prime of $E$ above each rational prime dividing the discriminant gives normal generation. When the Galois group is nilpotent, the selected groups already generate it. If each selected inertia group is cyclic, the Galois group therefore has a generating set of size at most the number of distinct discriminant primes.
+
+[InertiaGeneration.lean](../ArithmeticJets/InertiaGeneration.lean) proves `ramificationIdx_eq_one_of_inertia_le` by comparing the inertia orders over the rationals and over the fixed field of a subgroup containing inertia. The tower formula forces the intervening ramification index to be one. If the subgroup contains all inertia groups, Minkowski's discriminant bound forces its fixed field to equal $\mathbb Q$, giving `eq_top_of_inertia_le`.
+
+Conjugacy gives `inertia_le_of_liesOver` and `eq_top_of_normal_of_inertia`. Every maximal subgroup of a finite nilpotent group is normal. Applying `eq_top_of_normal_overgroups` gives `eq_top_of_nilpotent_of_inertia` and then `exists_generators_of_cyclic_inertia`. Cyclicity of the inertia groups is an explicit hypothesis of the last result. The [verification suite](../scripts/verify_achievements.py) checks examples from cyclotomic fields and compares normal and ordinary generation in two dihedral groups.
+
+---
+
 ## 1. Arakelov / Bost–Harder–Narasimhan Characterization of Jet Transition Heights & Two-Species Volume Cancellation
 
 - **Context & Problem Solved:** Earlier treatments introduced the polynomial-jet transition heights $`T_j = (N I_j)^{1/n} V_{j-1, N} / V_{j, N}`$ and $`U_j = Q_j (\sqrt{\lvert\Delta_K\rvert}\, N I_j)^{1/n}`$ as ad-hoc combinatorial thresholds governing lattice counts $`C_{\mathcal{L}}(N, H)`$. We identify these transitions intrinsically in Arakelov geometry as the successive Bost–Harder–Narasimhan slopes of the filtered adelic jet bundle $`\overline{\mathcal{P}_{\le 2d}}`$, explaining simultaneously why the transition piece is piecewise-linear with slopes $0, n, 2n, \ldots$ and why comparing two congruence species cancels all archimedean Newton volumes identically.

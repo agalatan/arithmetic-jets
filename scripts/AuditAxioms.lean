@@ -22,6 +22,15 @@ import Achievements
 #print axioms ClassGroupsAndFields.torsion_of_unramified
 #print axioms ClassGroupsAndFields.statement_iff_unramified
 
+-- Generation by finite-prime inertia
+#print axioms ClassGroupsAndFields.CountingFields.ramificationIdx_eq_one_of_inertia_le
+#print axioms ClassGroupsAndFields.CountingFields.inertia_le_of_liesOver
+#print axioms ClassGroupsAndFields.CountingFields.eq_top_of_normal_overgroups
+#print axioms ClassGroupsAndFields.CountingFields.eq_top_of_inertia_le
+#print axioms ClassGroupsAndFields.CountingFields.eq_top_of_normal_of_inertia
+#print axioms ClassGroupsAndFields.CountingFields.eq_top_of_nilpotent_of_inertia
+#print axioms ClassGroupsAndFields.CountingFields.exists_generators_of_cyclic_inertia
+
 -- Exact field-counting reductions
 #print axioms ClassGroupsAndFields.Arithmetic.Variants.ExplicitInequalities.Torsion.multiplicity_of_unramified
 #print axioms ClassGroupsAndFields.AbcStatement.tower_mono
