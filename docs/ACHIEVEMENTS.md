@@ -33,6 +33,16 @@ The quantitative inequality remains open in general. It suffices to prove it for
 
 ---
 
+## An explicit Hermite count in each degree
+
+[ExplicitHermite.lean](../ArithmeticJets/ExplicitHermite.lean) bounds the number of degree $d$ subfields of a fixed algebraic closure of $\mathbb{Q}$ with absolute discriminant at most $N$. Put $B=N2^d+2$ and $C=2^dB^d$. The theorem `ncard_discr_le` proves finiteness and the upper bound $d(2C+1)^{d+1}$. Conjugate subfields are counted separately.
+
+The Minkowski argument in `minkowski_le_degree_bound` and `exists_small_primitive` produces an integral primitive element whose conjugates have absolute value at most $B$. The extra unit of radius covers complex places. The lemma `bounded_generator_of_primitive` bounds each integer coefficient of its minimal polynomial by $C$. Then `ncard_of_bounded_generators` counts coefficient vectors and at most $d$ roots of each polynomial. A root determines one subfield.
+
+Write $T_j$ for $j$ iterations of $x \mapsto 2^x$ and put $b=2^{7(d+4)^4}(g+1)^6$. For $m \le T_4(b)$ and $N=m^{2d^2}$, `hermite_cost` and `ncard_discr_le_tower` bound the count by $T_5(b)$. The polynomial estimate alone does not give the desired small exponent for arbitrarily large moduli. The [verification suite](../scripts/verify_achievements.py) checks coefficient counts, root multiplicities and the exponent comparison with integer arithmetic.
+
+---
+
 ## Local indices at discriminant primes
 
 Let $D$ be the absolute discriminant of a number field $K$. For every prime $p$ dividing $D$, [the local index theorem](../ArithmeticJets/LocalIndex.lean) gives an automorphism of the algebraic closure whose action on the embeddings of $K$ has index between $1$ and $v_p(D)$, inclusive. The index sums $n-1$ over cycles of length $n$.
@@ -125,6 +135,19 @@ A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsio
 
 ---
 
+## Small gaps at prime exponents
+
+Let $q\ge 5$ be prime and suppose $a^q+3b^q=c^q+3d^q$ over the integers. The [small-gap theorem](../ArithmeticJets/FueterGaps.lean) shows that if $|a-c|<3(2q+1)$ and $|d-b|<2q+1$, then $a-c=3(d-b)$.
+
+Thus any collision off the linear relation $a+3b=c+3d$ has largest absolute coordinate $H>q$. This improves the earlier $H>q/2$ bound in this case. It does not exclude collisions on the linear relation or at large height.
+
+Write $x=(a-c)/3$ and $y=d-b$. For each prime $p<2q+1$, raising to $q$ is injective modulo $p$ because $q$ is coprime to $p-1$. In particular $x$ is integral. First remove common prime factors of all four coordinates. At $p\ne q$, powering preserves the valuation of a difference unless both endpoints are multiples of $p$. Such a pair forces the opposite weighted gap to be divisible by $p^q>6q$, impossible for a nonzero gap in range. At $p=q$, the nonzero normalized gaps have absolute value below $q^2$, so divisibility alone determines their valuations. All prime factors of $|x|$ and $|y|$ lie below the cutoff. Unique factorization gives $|x|=|y|$ and monotonicity fixes the sign.
+
+- **Lean 4 Kernel Declarations:** `small_prime_gap`, `gap_eq_of_small_factors`, `small_power_bound`, `small_gap_lift`, `small_gap_unit`, `gap_at_exponent`, `normalized_gap_valuation`, `primitive_small_gaps`, `proportional_small_gaps`, `nonproportional_size`
+- The function `verify_small_prime_gaps` checks the residue permutations, lifting on signed pairs, the strict cutoff and reconstruction of the normalized gaps.
+
+---
+
 ## Which odd exponents need an injectivity proof?
 
 For $B\ge 2$, injectivity of $x^n+3y^n$ on rational pairs for all odd $n\ge B$ is equivalent to checking the odd primes in range and the odd composites $B\le n<B^2$ whose proper divisors are all below $B$. For example, when $B=10$, the exponent $15$ needs checking but $33$ follows from $11$.
@@ -151,6 +174,31 @@ If $n=mk$ is odd, first raise both coordinates to the power $k$, then apply the 
 - **Lean 4 Kernel Declarations:** `nearCritObj`, `variational_k4_min`, `variational_k2_min`
 - **Executable CI Verification:** `verify_achievement_5_variational_and_subseq_gap` in [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 - **Manuscript Reference:** [`ArithmeticJetTheory.pdf`](../ArithmeticJetTheory.pdf) §4, Theorems 4.1(b) and 4.3
+
+---
+
+## Dedekind zeta and its quotients
+
+For every number field $K$ and $\Re(s)>1$, Lean proves
+
+$$
+\zeta_K(s)=\prod_{\mathfrak p}(1-(N\mathfrak p)^{-s})^{-1}\ne 0.
+$$
+
+The [proof](../ArithmeticJets/DedekindEuler.lean) groups ideals by norm and then removes
+multiples of each prime ideal in a finite set. Every nonunit ideal eventually disappears.
+Dominated convergence gives a limit of one for the sieved sum. This proves nonvanishing
+before any division by the zeta function.
+
+Both $\zeta_K/\zeta_k$ and $\zeta_{KM}\zeta_{K\cap M}/(\zeta_K\zeta_M)$ are holomorphic
+on this half-plane. The [quotient equations](../ArithmeticJets/DedekindQuotient.lean)
+are equivalent to entire continuation of the respective ratios. Any continuous extension of
+$(s-1)\zeta_K(s)$ takes the nonzero residue at one. Thus its positive-real-part zeros
+need only be tested in $0<\Re(s)\le 1$ with $s\ne 1$. Entire continuation and the
+critical-line assertion remain open here.
+
+- **Lean 4 Kernel Declarations:** `ideal_sieve`, `dedekind_hasProd`, `dedekind_ne_zero`, `quotient_differentiableOn`, `compositum_differentiableOn`, `quotient_iff`, `compositum_iff`, `regularized_at_one`, `erh_zeros_iff`
+- The [CI replay](../scripts/verify_achievements.py) compares Gaussian ideal counts through norm 225 after removing a ramified prime, each prime over 5, and the inert prime over 3.
 
 ---
 
@@ -435,6 +483,47 @@ import ArithmeticJets.RankTwoTest
 
 
 ---
+
+## A square-root height bound for integral characteristic roots
+
+Suppose an integer recurrence of order $k$ satisfies the simple recurrence hypotheses in
+[the Skolem statement](../ArithmeticJets/SkolemProblem.lean). The initial values and
+coefficients have absolute value at most $H$, and the constant coefficient is nonzero.
+Assume its characteristic polynomial has $k$ distinct integer roots. Put $B=1+kH$ and
+
+$$
+M=\lfloor\sqrt H\rfloor\, k\bigl(1+18(1+\lfloor\log_2 B\rfloor)\bigr).
+$$
+
+From index $2M$ onwards the sign, including zero, depends only on parity. Consequently
+global nonnegativity and the existence of a zero are decided by the prefix through
+$2M+1$ inclusive. Ultimate nonnegativity needs only the two values at $2M$ and $2M+1$.
+For $k,H>0$ the two sign conclusions and the zero-periodicity conclusion hold at the
+exact larger cutoffs and period in the archived statement.
+
+Vandermonde inversion gives the exponential expansion. On each parity, collect equal
+squares and discard cancellations, including an entire vanishing parity. For $d$ active
+squares, applying the $d-1$ shifts $E-q$ for all competing squares $q$ projects onto
+one amplitude times a nonzero product of integer gaps. This integer projection and
+the first $d$ samples bound the ratio of any two active amplitudes by $B^{2k+4d}$.
+
+The key saving comes from factoring two distinct monic linear factors over the integers.
+For magnitudes $0<s<t$ their product divides the absolute constant coefficient, so
+$s^2\le st\le H$. Thus the squared bases have ratio at least
+$1+1/\lfloor\sqrt H\rfloor$. Every block of $\lfloor\sqrt H\rfloor$ parity steps
+at least doubles the relative contribution of the largest active base. The stated
+number of blocks beats even $kB^{18k}$, giving strict dominance. Zero height and
+order zero are handled separately.
+
+For general real expansions the [conditional theorem](../ArithmeticJets/RealSignCutoff.lean)
+uses at most $k$ terms on each parity, amplitude ratios to the leading term at most
+$B^{18k}$, and a positive leading base dominating the other absolute bases by a factor
+at least $1+B^{-2(k-1)}$. It also allows identically zero parities. Deriving these
+bounds for algebraic real roots is still a [written argument in #69](https://github.com/agalatan/arithmetic-jets/issues/69).
+The general nonreal case remains open.
+
+- **Lean 4 Kernel Declarations:** `integer_stable`, `finite_tests`, `integer_explicit`, `pair_root_bound`, `integer_projection`, `collect_separated`, `explicit_tests`
+- [Lean proof](../ArithmeticJets/IntegerRootCutoff.lean) and [exact CI replay](../scripts/verify_real_sign.py) on 264 recurrences of orders one through six and eight.
 
 ## Effective Skolem algorithms
 

@@ -48,6 +48,7 @@ from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
 import verify_hankel_and_theta
 from verify_pluricanonical_and_mellin import main as verify_pluricanonical_and_mellin_main
+from verify_real_sign import verify_real_sign
 import verify_simultaneous_minima
 from verify_certificates import (
     compute_bernoulli_even,
@@ -473,6 +474,42 @@ def verify_achievement_4_depth1_vs_depth2() -> None:
     print("[4/10] Depth-1 vs Depth-2 transition verified: 12*binom(x,4) & CuspRing vs 24 | Delta^4 in Z[X]")
 
 
+def verify_small_prime_gaps() -> None:
+    """Check all local tests nonvacuously, including the boundary prime."""
+    def valuation(x, p):
+        assert x
+        v = 0
+        while x % p == 0:
+            x //= p
+            v += 1
+        return v
+
+    for q in (5, 7, 11, 13, 17, 19, 23, 29, 31):
+        primes = [p for p in range(2, 2*q + 1)
+                  if all(p % k for k in range(2, math.isqrt(p) + 1))]
+        for p in primes:
+            assert len({pow(x, q, p) for x in range(p)}) == p
+            assert p**q > 6*q
+            for x in range(-12, 13):
+                for y in range(-12, x):
+                    if x % p or y % p:
+                        v = valuation(x-y, p)
+                        assert valuation(x**q - y**q, p) == v + int(p == q and v > 0)
+        vectors = {}
+        for gap in range(1, 2*q + 1):
+            factors = tuple(valuation(gap, p) for p in primes)
+            assert factors not in vectors
+            assert factors[primes.index(q)] == int(gap % q == 0)
+            vectors[factors] = gap
+        assert vectors[tuple(0 for _ in primes)] == 1
+        # The excluded endpoint 2q+1 need not admit injective q-th powers.
+        p = 2*q + 1
+        if all(p % k for k in range(2, math.isqrt(p) + 1)):
+            assert len({pow(x, q, p) for x in range(p)}) == 3
+            assert tuple(valuation(p, r) for r in primes) in vectors
+    print("Small-gap lifting and prime cutoff checked for nine prime exponents.")
+
+
 def verify_minimal_exponents() -> None:
     """Check that the proposed test exponents cover every odd n by divisibility."""
     for threshold in range(2, 32):
@@ -789,6 +826,36 @@ def verify_achievement_8_cauchy_mirimanoff_and_cubic() -> None:
     print("[8/10] Cauchy-Mirimanoff exact flag equality, Cartan slack >= 2N, & rational cubic verified")
 
 
+def verify_explicit_hermite() -> None:
+    from itertools import product
+
+    # Distinct integer roots of low-degree polynomials, including repeated roots.
+    for d in range(4):
+        for c in range(3):
+            vectors = list(product(range(-c, c + 1), repeat=d + 1))
+            assert len(vectors) == (2 * c + 1)**(d + 1)
+            for coeff in vectors:
+                if not any(coeff):
+                    continue
+                roots = {x for x in range(-c - 1, c + 2)
+                         if sum(a * x**i for i, a in enumerate(coeff)) == 0}
+                assert len(roots) <= d
+
+    # Stand in for a large tower exponent x and check the polynomial majorant.
+    for d in range(17):
+        for x in (1, 2, 17, 100):
+            e = x * (2 * d**2) + d
+            f = (e + 2) * d + d
+            exponent = (f + 2) * (d + 1) + d
+            assert exponent <= x * 2 * (d + 4)**4
+            if d <= 4 and x <= 17:
+                for m in (1, 2**x - 1, 2**x):
+                    n = m**(2 * d**2)
+                    c = (n * 2**d + 2)**d * 2**d
+                    assert (2 * c + 1)**(d + 1) * d <= 2**exponent
+    print("Explicit Hermite count checked on coefficient boxes and binary exponents.")
+
+
 def verify_artin_factors() -> None:
     """A permutation cycle of length m contributes 1 - z**m to the determinant."""
     for cycles in ((), (1,), (2,), (1, 1, 1), (2, 3), (1, 3, 5)):
@@ -803,6 +870,31 @@ def verify_artin_factors() -> None:
                     if det == 0 or not abs(det - 1) <= pointwise <= majorant:
                         raise AssertionError((cycles, z, det))
     print("Artin determinant bounds verified on permutation cycles.")
+
+
+def verify_dedekind_sieve() -> None:
+    """Compare norm coefficients with direct sieving of Gaussian integers up to units."""
+    limit = 225
+    reps = [(a, b, a*a + b*b) for a in range(1, math.isqrt(limit) + 1)
+            for b in range(math.isqrt(limit - a*a) + 1)]
+    coeffs = [0] * (limit + 1)
+    for _, _, n in reps:
+        coeffs[n] += 1
+    # The norm-5 primes are distinct. Remove each separately to test multiplicity.
+    for q, divides in ((2, lambda a, b: (a + b) % 2 == 0),
+                       (5, lambda a, b: (a + 2*b) % 5 == 0),
+                       (5, lambda a, b: (a - 2*b) % 5 == 0),
+                       (9, lambda a, b: a % 3 == b % 3 == 0)):
+        reps = [(a, b, n) for a, b, n in reps if not divides(a, b)]
+        direct = [0] * (limit + 1)
+        for _, _, n in reps:
+            direct[n] += 1
+        # Multiplication by (1 - q^(-s)) subtracts the old coefficients shifted by q.
+        for n in range(limit // q, 0, -1):
+            coeffs[q*n] -= coeffs[n]
+        if coeffs != direct:
+            raise AssertionError(f"Incorrect Gaussian sieve at norm {q}")
+    print("Dedekind sieve verified at ramified, split and inert Gaussian primes.")
 
 
 def verify_kummer_ratios() -> None:
@@ -971,14 +1063,18 @@ def main() -> int:
     verify_achievement_1_arakelov()
     verify_achievement_2_q101_and_gassmann()
     verify_achievement_3_finite_rigidity_and_dead_zone()
+    verify_real_sign()
     verify_achievement_4_depth1_vs_depth2()
+    verify_small_prime_gaps()
     verify_minimal_exponents()
     verify_achievement_5_variational_and_subseq_gap()
     verify_three_gaps()
     verify_achievement_6_lcm_erh_and_decoder()
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
+    verify_explicit_hermite()
     verify_artin_factors()
+    verify_dedekind_sieve()
     verify_kummer_ratios()
     verify_kummer_ramification()
     verify_field_count_reductions()

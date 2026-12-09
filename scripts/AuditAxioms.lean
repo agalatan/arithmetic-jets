@@ -46,6 +46,15 @@ import Achievements
 #print axioms ArithmeticJets.interpolate_iff
 #print axioms ArithmeticJets.three_site_poly_interp_iff
 
+-- An explicit Hermite count in each degree
+#print axioms ClassGroupsAndFields.CountingFields.minkowski_le_degree_bound
+#print axioms ClassGroupsAndFields.CountingFields.exists_small_primitive
+#print axioms ClassGroupsAndFields.CountingFields.ncard_of_bounded_generators
+#print axioms ClassGroupsAndFields.CountingFields.bounded_generator_of_primitive
+#print axioms ClassGroupsAndFields.CountingFields.ncard_discr_le
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.hermite_cost
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.ncard_discr_le_tower
+
 -- Kummer radicals and class group fibers
 #print axioms ArithmeticJets.Kummer.descend_of_embeddings
 #print axioms ArithmeticJets.Kummer.card_le_of_radicals
@@ -80,6 +89,22 @@ import Achievements
 #print axioms ArithmeticJets.derivative_isJet
 #print axioms ArithmeticJets.mason_stothers
 #print axioms ArithmeticJets.polynomial_flt
+
+-- Dedekind Euler products, quotient equations and regularized zeros
+#print axioms ArithmeticJets.DedekindEuler.summable_ideal_cpow
+#print axioms ArithmeticJets.DedekindEuler.dedekind_eq_ideal_tsum
+#print axioms ArithmeticJets.DedekindEuler.ideal_sieve
+#print axioms ArithmeticJets.DedekindEuler.dedekind_ne_zero
+#print axioms ArithmeticJets.DedekindEuler.dedekind_hasProd
+#print axioms ArithmeticJets.DedekindEuler.dedekind_differentiableOn
+#print axioms ArithmeticJets.DedekindEuler.extension_iff
+#print axioms ArithmeticJets.DedekindEuler.quotient_differentiableOn
+#print axioms ArithmeticJets.DedekindEuler.compositum_differentiableOn
+#print axioms ArithmeticJets.DedekindEuler.quotient_iff
+#print axioms ArithmeticJets.DedekindEuler.compositum_iff
+#print axioms ArithmeticJets.DedekindEuler.regularized_at_one
+#print axioms ArithmeticJets.DedekindEuler.regularized_zero
+#print axioms ArithmeticJets.DedekindEuler.erh_zeros_iff
 
 -- Global Wronskian attainment for primitive integer triples
 #print axioms ArithmeticJets.wronskian_linear_combination
@@ -166,6 +191,18 @@ import Achievements
 #print axioms ArithmeticJets.deWegerTwoPrimeJet_affine_error
 #print axioms ArithmeticJets.deWeger_two_prime_chord_lower
 
+-- Proportional small gaps at prime exponents
+#print axioms ArithmeticJets.FueterPolya.small_prime_gap
+#print axioms ArithmeticJets.FueterPolya.gap_eq_of_small_factors
+#print axioms ArithmeticJets.FueterPolya.small_power_bound
+#print axioms ArithmeticJets.FueterPolya.small_gap_lift
+#print axioms ArithmeticJets.FueterPolya.small_gap_unit
+#print axioms ArithmeticJets.FueterPolya.gap_at_exponent
+#print axioms ArithmeticJets.FueterPolya.normalized_gap_valuation
+#print axioms ArithmeticJets.FueterPolya.primitive_small_gaps
+#print axioms ArithmeticJets.FueterPolya.proportional_small_gaps
+#print axioms ArithmeticJets.FueterPolya.nonproportional_size
+
 -- Odd exponents minimal for divisibility
 #print axioms ArithmeticJets.FueterPolya.separates_of_dvd
 #print axioms ArithmeticJets.FueterPolya.minimal_exponents
@@ -178,6 +215,33 @@ import Achievements
 #print axioms ArithmeticJets.isUnit_of_dvd_X_pow_char_pow_sub_one
 #print axioms ArithmeticJets.dvd_X_sub_one_pow_of_dvd_mul_and_period
 #print axioms ArithmeticJets.int_poly_natDegree_eq_zero_of_mod_p_period
+
+-- Explicit parity cutoffs for integral characteristic roots (#69)
+#print axioms ArithmeticJets.RealSign.sign_tests
+#print axioms ArithmeticJets.RealSign.zero_test
+#print axioms ArithmeticJets.RealSign.block_growth
+#print axioms ArithmeticJets.RealSign.ratio_growth
+#print axioms ArithmeticJets.RealSign.sum_dominated
+#print axioms ArithmeticJets.RealSign.sum_sign
+#print axioms ArithmeticJets.RealSign.separated_sign
+#print axioms ArithmeticJets.RealSign.signs_bound
+#print axioms ArithmeticJets.RealSign.torsion_lower
+#print axioms ArithmeticJets.RealSign.period_two
+#print axioms ArithmeticJets.RealSign.zeros_bound
+#print axioms ArithmeticJets.RealSign.same_sign
+#print axioms ArithmeticJets.RealSign.stable_of_growth
+#print axioms ArithmeticJets.RealSign.explicit_tests
+#print axioms ArithmeticJets.RealSign.integer_projection
+#print axioms ArithmeticJets.RealSign.integer_separated
+#print axioms ArithmeticJets.RealSign.collect_separated
+#print axioms ArithmeticJets.RealSign.recurrence_height
+#print axioms ArithmeticJets.RealSign.integer_root_bound
+#print axioms ArithmeticJets.RealSign.pair_root_bound
+#print axioms ArithmeticJets.RealSign.integer_expansion
+#print axioms ArithmeticJets.RealSign.integer_parities
+#print axioms ArithmeticJets.RealSign.integer_stable
+#print axioms ArithmeticJets.RealSign.finite_tests
+#print axioms ArithmeticJets.RealSign.integer_explicit
 
 -- Explicit Skolem and Szpiro constants
 #print axioms ArithmeticJets.ExplicitBounds.primrec_pow

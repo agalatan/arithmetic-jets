@@ -4,17 +4,21 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
+public import ArithmeticJets.HankelRigidity
 public import ArithmeticJets.KummerFibers
+public import ArithmeticJets.FueterGaps
 public import ArithmeticJets.FueterExponents
+public import ArithmeticJets.DedekindQuotient
 public import ArithmeticJets.CMConjugation
+public import ArithmeticJets.MinkowskiTheta
 public import ArithmeticJets.SkolemPositivity
 public import ArithmeticJets.RankTwoTest
 public import ArithmeticJets
 public import ArithmeticJets.SkolemProblem
 public import ArithmeticJets.FueterThree
+public import ArithmeticJets.IntegerRootCutoff
 public import ArithmeticJets.Flags
-public import ArithmeticJets.HankelRigidity
-public import ArithmeticJets.MinkowskiTheta
+public import ArithmeticJets.ExplicitHermite
 public import ArithmeticJets.KummerCounting
 public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.FueterSearch
