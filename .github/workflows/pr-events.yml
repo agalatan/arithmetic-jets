@@ -20,6 +20,8 @@ on:
 
 permissions:
   contents: read
+  checks: read
+  statuses: read
   pull-requests: read
 
 jobs:
@@ -47,11 +49,21 @@ jobs:
             .github/workflows/pr-events.yml
             scripts/pr_events.py
             scripts/test_pr_events.py
+            scripts/pr_queue.py
+            scripts/test_pr_queue.py
           sparse-checkout-cone-mode: false
       - name: Test event routing
         if: github.event_name == 'pull_request'
-        run: python3 scripts/test_pr_events.py
+        run: |
+          python3 scripts/test_pr_events.py
+          python3 scripts/test_pr_queue.py
       - name: Record current PR event
+        id: record
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/pr_events.py
+      - name: Check all open codex-baf6 PRs
+        if: steps.record.outputs.scan_queue == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/pr_queue.py

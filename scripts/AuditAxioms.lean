@@ -22,6 +22,23 @@ import Achievements
 #print axioms ClassGroupsAndFields.torsion_of_unramified
 #print axioms ClassGroupsAndFields.statement_iff_unramified
 
+-- Effective Mordell, Uniform Mordell Count, and Uniform Bombieri-Lang Deductions
+#print axioms EffectiveMordell.statement_imp_jointStatement
+#print axioms EffectiveMordell.plane_imp_mordellPlaneCurves
+#print axioms EffectiveMordell.effectiveMordell_imp_joint_and_planeCurves
+#print axioms UniformMordellCountSharp.self_le_iterate_of_self_le
+#print axioms UniformMordellCountSharp.apply_le_iterate_of_pos
+#print axioms UniformMordellCountSharp.le_jump_and_invariant
+#print axioms UniformMordellCountSharp.le_iterate_jump
+#print axioms UniformMordellCountSharp.ack_eleven_le_degreeBound
+#print axioms UniformMordellCountSharp.uniformMordellCountSharp_count_imp_uniformMordellCount
+#print axioms UniformMordellCountSharp.statement_imp_uniformMordellCount
+#print axioms UniformBombieriLang.closed_subset
+#print axioms UniformBombieriLang.vanishingIdeal_isPrime
+#print axioms UniformBombieriLang.subsingleton_of_irred_not_dominates
+#print axioms UniformBombieriLang.lang_imp_count
+#print axioms UniformBombieriLang.uniformBombieriLang_statement_iff
+
 -- Generation by finite-prime inertia
 #print axioms ClassGroupsAndFields.CountingFields.ramificationIdx_eq_one_of_inertia_le
 #print axioms ClassGroupsAndFields.CountingFields.inertia_le_of_liesOver
@@ -103,6 +120,37 @@ import Achievements
 #print axioms ArithmeticJets.TwoGroup.index_count_of_generators
 #print axioms ArithmeticJets.TwoGroup.exists_generators_card_le
 #print axioms ArithmeticJets.TwoGroup.index_count_le
+
+-- Zero-Loss SzpiroConjectureSharp.OverField and SerreUniformityQuestion Reductions
+#print axioms SzpiroConjectureSharp.Corollaries.logMinDisc_le_naiveCurveHeight
+#print axioms SzpiroConjectureSharp.Corollaries.jInv_variableChange
+#print axioms SzpiroConjectureSharp.Corollaries.posLog_eq_log_max_one
+#print axioms SzpiroConjectureSharp.Corollaries.arch_sum_log_max_eq_sum_infinitePlace
+#print axioms SzpiroConjectureSharp.Corollaries.integralAt_c₄_and_Δ
+#print axioms SzpiroConjectureSharp.Corollaries.exists_model_not_divAt
+#print axioms SzpiroConjectureSharp.Corollaries.posLog_adicAbv_jInv_le_minDiscOrd
+#print axioms SzpiroConjectureSharp.Corollaries.finite_gt_one_places
+#print axioms SzpiroConjectureSharp.Corollaries.finite_support_minDiscOrd
+#print axioms SzpiroConjectureSharp.Corollaries.absoluteLogHeight_jInv_le_naiveCurveHeight
+#print axioms SzpiroConjectureSharp.Corollaries.generalisedSzpiro_imp_szpiro
+#print axioms SzpiroConjectureSharp.Corollaries.generalisedSzpiro_imp_jInvariantHeight
+#print axioms SzpiroConjectureSharp.Corollaries.szpiro_three_iff_generalised
+#print axioms SzpiroConjectureSharp.overField_iff_generalised
+#print axioms SerreUniformityQuestion.full_imp_containsSpecialLinear
+#print axioms SerreUniformityQuestion.pow2_lt_pow2
+#print axioms SerreUniformityQuestion.pow2_le_pow2
+#print axioms SerreUniformityQuestion.tower_mul_self_lt_next
+#print axioms SerreUniformityQuestion.serre_threshold_lt_strong_threshold
+#print axioms SerreUniformityQuestion.largeImageAbove_imp_strongUniformity
+#print axioms SerreUniformityQuestion.serre_statement_iff
+#print axioms SerreUniformityQuestion.prime_not_dvd_discr_rat
+#print axioms SerreUniformityQuestion.largeImageAbove_imp_serreUniformityRatAbove
+#print axioms SerreUniformityQuestion.strongUniformity_imp_serreUniformityRatAbove
+#print axioms SerreUniformityQuestion.serreUniformity_imp_serreUniformityRatAbove
+#print axioms SerreUniformityQuestion.two_pow_two_pow_lt_mul
+#print axioms SerreUniformityQuestion.two_pow_two_pow_mul_lt
+#print axioms SerreUniformityQuestion.tower3_lt_tower3
+#print axioms SerreUniformityQuestion.serre_rat_threshold_hierarchy
 
 -- Section 2: Machine-Verified Depth-1 Counterexample (`ℚ[X^2, X^3]`)
 #print axioms ArithmeticJets.CuspRing.natDegree_ne_one
@@ -600,6 +648,16 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.three_collision_size
 #print axioms ArithmeticJets.FueterPolya.three_gap_shift
 
+-- Squared center congruences
+#print axioms ArithmeticJets.FueterPolya.center_cube_dvd
+#print axioms ArithmeticJets.FueterPolya.three_dvd_proportional_gap
+#print axioms ArithmeticJets.FueterPolya.proportional_center_square
+#print axioms ArithmeticJets.FueterPolya.opposite_mod_three
+#print axioms ArithmeticJets.FueterPolya.center_sum_lift
+#print axioms ArithmeticJets.FueterPolya.consecutive_center_lift
+#print axioms ArithmeticJets.FueterPolya.consecutive_maximum_residue
+#print axioms ArithmeticJets.FueterPolya.small_height_three_square
+
 -- Rational collisions of odd powers
 #print axioms ArithmeticJets.FueterPolya.power_gap
 #print axioms ArithmeticJets.FueterPolya.power_span
@@ -937,6 +995,30 @@ import Achievements
 #print axioms ArithmeticJets.SimultaneousMinima.lbCoeffSum_mul_le_weighted_lcm
 #print axioms ArithmeticJets.SimultaneousMinima.lt_mul_sqrt_of_sq_lt
 #print axioms ArithmeticJets.SimultaneousMinima.lcm_rh_target_one_to_twentyFive
+
+-- Sharp Mordell specification and reductions
+#print axioms SharpMordellConjecture.computable_iterated_bound
+#print axioms SharpMordellConjecture.nested_computable
+#print axioms SharpMordellConjecture.ack_le_nested
+#print axioms SharpMordellConjecture.conductor_mul_degree_le
+#print axioms SharpMordellConjecture.pointed_of_disc
+#print axioms SharpMordellConjecture.disc_sandwich
+#print axioms SharpMordellConjecture.least_of_comparisons
+#print axioms SharpMordellConjecture.disc_is_psi
+#print axioms SharpMordellConjecture.comparable_of_disc
+#print axioms SharpMordellConjecture.degree_of_height
+#print axioms SharpMordellConjecture.bounded_difference
+#print axioms SharpMordellConjecture.psi_exists
+#print axioms SharpMordellConjecture.psi_of_one
+#print axioms SharpMordellConjecture.conductor_nonneg
+#print axioms SharpMordellConjecture.sharp_disc
+#print axioms SharpMordellConjecture.explicit_of_disc
+#print axioms SharpMordellConjecture.all_with_of_disc
+#print axioms SharpMordellConjecture.all_of_all_with
+#print axioms SharpMordellConjecture.divisor_forms_mono
+#print axioms SharpMordellConjecture.divisor_forms_of_ack
+#print axioms SharpMordellConjecture.sharp_disc_mono
+#print axioms SharpMordellConjecture.statement_iff
 
 -- Inertia and rank loss at discriminant primes
 #print axioms ClassGroupsAndFields.CountingFields.pow_corank_dvd_det
