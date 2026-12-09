@@ -6,6 +6,7 @@ module
 
 public import ArithmeticJets.HankelRigidity
 public import ArithmeticJets.SzpiroAndSerreReductions
+public import ArithmeticJets.CubicKummer
 public import ArithmeticJets.KummerFibers
 public import ArithmeticJets.FueterGaps
 public import ArithmeticJets.BombieriLangSizedData

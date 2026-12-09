@@ -123,6 +123,15 @@ import Achievements
 #print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.hermite_cost
 #print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.ncard_discr_le_tower
 
+-- Cube classes split by an elementary abelian extension
+#print axioms ClassGroupsAndFields.CubicKummer.cube_root_in_base
+#print axioms ClassGroupsAndFields.CubicKummer.exists_root_character
+#print axioms ClassGroupsAndFields.CubicKummer.exists_character_root
+#print axioms ClassGroupsAndFields.CubicKummer.class_eq_of_character
+#print axioms ClassGroupsAndFields.CubicKummer.character_eq_of_class
+#print axioms ClassGroupsAndFields.CubicKummer.split_classes_equiv
+#print axioms ClassGroupsAndFields.CubicKummer.split_classes_card
+
 -- Field counts for 2-power normal closures
 #print axioms ClassGroupsAndFields.CountingFields.finite_subfields_le
 #print axioms ClassGroupsAndFields.CountingFields.ncard_subfields_eq_index

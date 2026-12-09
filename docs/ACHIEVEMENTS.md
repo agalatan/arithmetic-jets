@@ -301,6 +301,16 @@ In [SzpiroAndSerreReductions.lean](../ArithmeticJets/SzpiroAndSerreReductions.le
 
 ---
 
+## Cube classes split by an elementary abelian extension
+
+Let $L/K$ be a finite Galois extension with abelian group of exponent dividing three. Assume $K$ contains a primitive cube root of unity. Exactly $[L:K]$ classes in $K^\times/(K^\times)^3$ become cubes in $L$, including the trivial class. This is `split_classes_card` in [CubicKummer.lean](../ArithmeticJets/CubicKummer.lean).
+
+A root $x$ with $x^3\in K^\times$ gives the character $\sigma\mapsto\sigma(x)/x$. Conversely, Hilbert 90 supplies such an eigenvector for every character, and its cube descends to $K$. Two eigenvectors give the same character precisely when their cubes represent the same class. The bijection `split_classes_equiv` and finite abelian duality give the count. Bounding which classes can occur subject to a ramification restriction is a separate arithmetic problem.
+
+The [verification script](../scripts/verify_achievements.py) enumerates all elements of cubic extensions of the fields of orders 7, 13 and 19. It computes the Frobenius action directly and checks that all three split classes correspond to distinct characters.
+
+---
+
 ## Class-group torsion in a fixed extension
 
 For $\ell\ge 1$, call an ideal class realized in $L/K$ if some representative $I$ satisfies $I^\ell=(x)$ with $x=a^\ell$ for $a\in L$. Every $\ell$-torsion class is realized in an extension of degree at most $\ell$, by adjoining a root of $T^\ell-x$.
