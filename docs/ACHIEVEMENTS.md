@@ -109,6 +109,19 @@ A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsio
 
 ---
 
+## Small gaps at prime exponents
+
+Let $q\ge 5$ be prime and suppose $a^q+3b^q=c^q+3d^q$ over the integers. The [small-gap theorem](../ArithmeticJets/FueterGaps.lean) shows that if $|a-c|<3(2q+1)$ and $|d-b|<2q+1$, then $a-c=3(d-b)$.
+
+Thus any collision off the linear relation $a+3b=c+3d$ has largest absolute coordinate $H>q$. This improves the earlier $H>q/2$ bound in this case. It does not exclude collisions on the linear relation or at large height.
+
+Write $x=(a-c)/3$ and $y=d-b$. For each prime $p<2q+1$, raising to $q$ is injective modulo $p$ because $q$ is coprime to $p-1$. In particular $x$ is integral. First remove common prime factors of all four coordinates. At $p\ne q$, powering preserves the valuation of a difference unless both endpoints are multiples of $p$. Such a pair forces the opposite weighted gap to be divisible by $p^q>6q$, impossible for a nonzero gap in range. At $p=q$, the nonzero normalized gaps have absolute value below $q^2$, so divisibility alone determines their valuations. All prime factors of $|x|$ and $|y|$ lie below the cutoff. Unique factorization gives $|x|=|y|$ and monotonicity fixes the sign.
+
+- **Lean 4 Kernel Declarations:** `small_prime_gap`, `gap_eq_of_small_factors`, `small_power_bound`, `small_gap_lift`, `small_gap_unit`, `gap_at_exponent`, `normalized_gap_valuation`, `primitive_small_gaps`, `proportional_small_gaps`, `nonproportional_size`
+- The function `verify_small_prime_gaps` checks the residue permutations, lifting on signed pairs, the strict cutoff and reconstruction of the normalized gaps.
+
+---
+
 ## Which odd exponents need an injectivity proof?
 
 For $B\ge 2$, injectivity of $x^n+3y^n$ on rational pairs for all odd $n\ge B$ is equivalent to checking the odd primes in range and the odd composites $B\le n<B^2$ whose proper divisors are all below $B$. For example, when $B=10$, the exponent $15$ needs checking but $33$ follows from $11$.

@@ -141,6 +141,18 @@ import Achievements
 #print axioms ArithmeticJets.deWegerTwoPrimeJet_affine_error
 #print axioms ArithmeticJets.deWeger_two_prime_chord_lower
 
+-- Proportional small gaps at prime exponents
+#print axioms ArithmeticJets.FueterPolya.small_prime_gap
+#print axioms ArithmeticJets.FueterPolya.gap_eq_of_small_factors
+#print axioms ArithmeticJets.FueterPolya.small_power_bound
+#print axioms ArithmeticJets.FueterPolya.small_gap_lift
+#print axioms ArithmeticJets.FueterPolya.small_gap_unit
+#print axioms ArithmeticJets.FueterPolya.gap_at_exponent
+#print axioms ArithmeticJets.FueterPolya.normalized_gap_valuation
+#print axioms ArithmeticJets.FueterPolya.primitive_small_gaps
+#print axioms ArithmeticJets.FueterPolya.proportional_small_gaps
+#print axioms ArithmeticJets.FueterPolya.nonproportional_size
+
 -- Odd exponents minimal for divisibility
 #print axioms ArithmeticJets.FueterPolya.separates_of_dvd
 #print axioms ArithmeticJets.FueterPolya.minimal_exponents
