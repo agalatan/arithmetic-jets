@@ -72,6 +72,20 @@ def verify_fueter_collisions() -> None:
         if n == 61:
             assert len(seen) == 61**2
     assert cubic > 0
+    # Small stand-ins for the two independent strict cutoffs in boxTest.
+    def box_test(lower, radius, ceiling):
+        for n in range(lower, min(2*radius, ceiling)):
+            if n % 2:
+                side = range(-radius, radius+1)
+                values = {a**n + 3*b**n for a in side for b in side}
+                if len(values) != len(side)**2:
+                    return False
+        return True
+
+    assert box_test(3, 30, 3)
+    assert not box_test(3, 30, 4)
+    assert box_test(7, 5, 20)
+    assert box_test(7, 3, 20)
     print(f"Fueter–Pólya height checks passed, including {cubic} primitive cubic collisions.")
 
 
