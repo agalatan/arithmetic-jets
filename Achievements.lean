@@ -9,6 +9,7 @@ public import ArithmeticJets.KummerFibers
 public import ArithmeticJets.FueterGaps
 public import ArithmeticJets.FueterValues
 public import ArithmeticJets.FueterDyadic
+public import ArithmeticJets.FueterWieferich
 public import ArithmeticJets.FueterExponents
 public import ArithmeticJets.DedekindMaximal
 public import ArithmeticJets.DedekindBoundary

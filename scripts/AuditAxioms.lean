@@ -383,6 +383,10 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.separates_box_five
 #print axioms ArithmeticJets.FueterPolya.separates_box_eleven
 
+-- Zero fiber at the exponent prime
+#print axioms ArithmeticJets.FueterPolya.wieferich_cancel
+#print axioms ArithmeticJets.FueterPolya.eleven_zero_lift
+
 -- Odd exponents minimal for divisibility
 #print axioms ArithmeticJets.FueterPolya.separates_of_dvd
 #print axioms ArithmeticJets.FueterPolya.minimal_exponents
