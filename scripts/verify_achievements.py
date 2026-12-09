@@ -55,6 +55,7 @@ from verify_real_sign import verify_real_sign
 from verify_real_spectrum import verify_real_spectrum
 import verify_simultaneous_minima
 from verify_smoothed_lcm import verify_smoothed_lcm
+from verify_kernel_deficit import verify_kernel_deficit
 from verify_certificates import (
     compute_bernoulli_even,
     compute_euler_gamma,
@@ -1550,6 +1551,7 @@ def main() -> int:
     verify_docs_lean_declarations()
     verify_issue2_simultaneous_minima()
     verify_smoothed_lcm()
+    verify_kernel_deficit()
     if verify_hankel_and_theta.main() != 0:
         raise SystemExit(1)
     print("OK: all documented achievements, documentation-to-Lean sync, and Issue #2 checks passed.")

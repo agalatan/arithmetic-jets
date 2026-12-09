@@ -41,6 +41,7 @@ public import ArithmeticJets.RationalERH
 public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.SmoothedLcm
+public import ArithmeticJets.KernelRigidity
 public import ArithmeticJets.ArtinHolomorphic
 public import ArithmeticJets.CarlsonGriffiths.Radial
 public import ArithmeticJets.CarlsonGriffiths.Submean
