@@ -513,6 +513,23 @@ The proof keeps the original unweighted mass predicates.
 - **Lean 4 Kernel Declarations:** `SharpMordellConjecture.statement_iff`, `disc_sandwich`, `bounded_difference`, `pointed_of_disc`, `nested_computable`, `ack_le_nested`
 - The verification suite checks the supplied definitions against a whitespace-normalized digest and tests the diagonal conversion using exact rationals.
 
+### Pole orders in a pointed Laurent-series algebra
+
+For a pointed Laurent-series algebra with $g$ gaps, every $k\ge 2g$ has a
+[normalized pole representative](../ArithmeticJets/SharpMordell/PoleGaps.lean)
+of order $-k$ and leading coefficient one. Indeed, if $k$ were a gap, every
+pair $i,k-i$ would contain a gap since products add the orders of nonzero
+series. The gaps and their reflections would cover $k+1$ integers, forcing
+$k+1\le 2g$. At order zero the constant one works.
+
+Under the order and leading-coefficient identities in the disc predicate,
+rescaling the image gives the same normalization in its scalar span. This
+supplies the algebraic witnesses throughout $[2g,4g]$. Bounding all their
+coefficients at the given place remains open.
+
+- **Lean 4 Kernel Declarations:** `gap_lt_twice_card`, `normalize_pole`, `pole_orders_add`, `lift_monic_pole`, `pointed_monic_pole`, `disc_span_monic_pole`
+- The [finite checks](../scripts/verify_pole_gaps.py) enumerate 8,192 candidate gap sets and test two families attaining the largest possible gap $2g-1$.
+
 ---
 
 ## Direct quadratic kernels for the weighted LCM

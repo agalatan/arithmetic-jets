@@ -1003,6 +1003,12 @@ import Achievements
 #print axioms SharpMordellConjecture.conductor_mul_degree_le
 #print axioms SharpMordellConjecture.pointed_of_disc
 #print axioms SharpMordellConjecture.disc_sandwich
+#print axioms SharpMordellConjecture.gap_lt_twice_card
+#print axioms SharpMordellConjecture.normalize_pole
+#print axioms SharpMordellConjecture.pole_orders_add
+#print axioms SharpMordellConjecture.lift_monic_pole
+#print axioms SharpMordellConjecture.pointed_monic_pole
+#print axioms SharpMordellConjecture.disc_span_monic_pole
 #print axioms SharpMordellConjecture.least_of_comparisons
 #print axioms SharpMordellConjecture.disc_is_psi
 #print axioms SharpMordellConjecture.comparable_of_disc
