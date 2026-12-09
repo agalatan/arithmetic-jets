@@ -1221,6 +1221,28 @@ computed during the scan. The cutoff can make direct execution impractical.
 - **Lean 4 Kernel Declarations:** `nonzero_spectrum_product`, `spectrum_gap`, `spectrum_numerator`, `amplitude_bounds`, `real_parity_sign`, `real_stable`, `realCutoff_le`, `real_explicit`, `realTests`, `realTests_correct`
 - [Main theorem](../ArithmeticJets/RealSpectrum.lean) and [exact CI replay](../scripts/verify_real_spectrum.py) over $\mathbb Q(\sqrt5)$ on 20 recurrences with 685 samples, including opposite irrational roots and cancellations.
 
+## A finite block test for dependent phases
+
+Let $v_n=\sum_{i=1}^k c_i b_i^n$ with $|b_i|\le1$, and retain only unit
+frequencies in $f_t$. Set $J=(2(k+1)L)^2$ for a positive integer $L$.
+Take $E>0$ with $|b_i x-y|\ge1/E$ for unequal $b_i x,y$, where $x,y$
+are products of the unit frequencies with exponents from $0$ through $J$.
+[Lean proves](../ArithmeticJets/PhaseBlock.lean) that $\Re v_n\ge0$ on any
+$N>0$ consecutive indices implies, for every $t\ge0$,
+
+$$
+-\Re f_t\le\left(\sum_i|c_i|\right)\left(\frac{2EJ^k}{N}+\frac1L\right).
+$$
+
+The [kernel](../ArithmeticJets/PhaseKernel.lean) counts distinct products.
+Exact collisions contribute coherently. A negative leading value thus forces
+[bounded gaps between negative samples](../ArithmeticJets/PhaseSigns.lean).
+For a pure unit spectrum, eventual nonnegativity implies global nonnegativity.
+
+- **Lean 4 Kernel Declarations:** `box_growth`, `box_exists`, `kernel_mean`, `leading_bound`, `negative_block`, `bounded_gaps`, `eventual_leading`, `pure_iff`, `tail_bound`, `sign_tests`.
+- [Exact replay](../scripts/verify_phase_boxes.py) checks translated blocks, resonances, dependent harmonics and layer cancellation in the achievement suite.
+- [Written proof](PhaseBoxes.md) supplies the additional arithmetic estimates in specified cases. The [Lean reduction](../ArithmeticJets/PhaseCutoff.lean) leaves the margin and nonnegative-leading hypotheses explicit.
+
 ## Effective Skolem algorithms
 
 For integer linear recurrences, the seven assertions of `SkolemProblem.lean` are equivalent
