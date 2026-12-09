@@ -32,6 +32,7 @@ public import ArithmeticJets.IntegerRootCutoff
 public import ArithmeticJets.SpectrumList
 public import ArithmeticJets.Flags
 public import ArithmeticJets.InertiaGeneration
+public import ArithmeticJets.SmallPrimeCost
 public import ArithmeticJets.ExplicitHermite
 public import ArithmeticJets.CommonClosure
 public import ArithmeticJets.AbcAndRidoutBridges
@@ -52,6 +53,7 @@ public import ArithmeticJets.ArtinHolomorphic
 public import ArithmeticJets.CarlsonGriffiths.Radial
 public import ArithmeticJets.CarlsonGriffiths.Submean
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import ArithmeticJets.TwoFieldCount
 public import ArithmeticJets.DiscriminantTransfer
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import ArithmeticJets.SharpMordell
