@@ -166,9 +166,8 @@ theorem radical_eq_of_congr {l : ℕ} (hl : 0 < l) {I : (Ideal (𝓞 K))⁰}
   have hax : f a ^ l = g a ^ l := by rw [← map_pow, ← map_pow, ha, he']
   have ha0 : f a ≠ 0 := by
     intro hz
-    have hz' : a = 0 := by
-      apply RingOfIntegers.ext
-      exact φ.injective ((congrArg (fun y : 𝓞 Ω ↦ (y : Ω)) hz).trans (map_zero φ).symm)
+    have hz' : a = 0 := RingOfIntegers.ext
+      (φ.injective ((congrArg (fun y : 𝓞 Ω ↦ (y : Ω)) hz).trans (map_zero φ).symm))
     have hm := map_eq_span_of_radical hl hI ha
     have hn : (I : Ideal (𝓞 K)) ≠ ⊥ := mem_nonZeroDivisors_iff_ne_zero.mp I.property
     exact Ideal.map_ne_bot_of_ne_bot hn (hm.trans (by simp [hz']))
