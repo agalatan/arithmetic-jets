@@ -348,6 +348,15 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.inverse_endpoint_mod
 #print axioms ArithmeticJets.FueterPolya.direct_endpoint_mod
 #print axioms ArithmeticJets.FueterPolya.period_modulus
+#print axioms ArithmeticJets.FueterPolya.odd_two_power_mod
+#print axioms ArithmeticJets.FueterPolya.odd_two_power_cancel
+#print axioms ArithmeticJets.FueterPolya.three_pow_two_exact
+#print axioms ArithmeticJets.FueterPolya.mersenne_power_small
+#print axioms ArithmeticJets.FueterPolya.fermat_ratio_impossible
+#print axioms ArithmeticJets.FueterPolya.mersenne_ratio_eq
+#print axioms ArithmeticJets.FueterPolya.inverse_ratio_no_lift
+#print axioms ArithmeticJets.FueterPolya.separates_box_dyadic_primes
+#print axioms ArithmeticJets.FueterPolya.dyadic_prime_height
 
 -- Odd endpoint ratios modulo powers of two
 #print axioms ArithmeticJets.FueterPolya.odd_gap_endpoint
@@ -607,6 +616,7 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.offLines_iff_ne
 #print axioms ArithmeticJets.FueterPolya.injective_iff_no_offLines
 #print axioms ArithmeticJets.FueterPolya.primitive_coordinates
+#print axioms ArithmeticJets.FueterPolya.offLines_integer_collision
 #print axioms ArithmeticJets.FueterPolya.offLines_height
 #print axioms ArithmeticJets.FueterPolya.injective_iff_height_bound
 #print axioms FueterPolyaExplicit.statement_iff_height_bound
