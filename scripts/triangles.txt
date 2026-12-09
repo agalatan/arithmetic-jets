@@ -1,0 +1,5 @@
+n=3 choices=2 minors=30 max_abs_det=3
+n=5 choices=4 minors=336 max_abs_det=35
+n=7 choices=8 minors=3960 max_abs_det=812
+n=9 choices=16 minors=48048 max_abs_det=91773
+n=11 choices=32 minors=594048 max_abs_det=61643428
