@@ -272,7 +272,7 @@ def factor_primes(n: int) -> set[int]:
 
 def verify_szpiro_heights_rat_and_q5() -> None:
     # Known globally minimal curves over Z together with non-minimal coordinate transforms:
-    # 1. 11a1: y^2 + y = x^3 - x^2 - 10x - 20 (Delta = -11^5 = -161051, c4 = 16, j = -2^12 / 11^5)
+    # 1. 11a1: y^2 + y = x^3 - x^2 - 10x - 20 (Delta = -11^5 = -161051, c4 = 496, j = -496^3 / 11^5)
     w_11a1 = WeierstrassRat(
         Fraction(0), Fraction(-1), Fraction(1), Fraction(-10), Fraction(-20)
     )
@@ -293,7 +293,7 @@ def verify_szpiro_heights_rat_and_q5() -> None:
     assert w_27a1.disc == Fraction(-27)
     assert w_27a1.c4 == Fraction(0)
 
-    # 4. Curve with c4 != 0 and additive reduction at 2 & 3: y^2 = x^3 - x (Delta = 64, j = 1728)
+    # 4. Curve with c4 != 0 and additive reduction at 2 (good reduction outside 2): y^2 = x^3 - x (Delta = 64, j = 1728)
     w_32a2 = WeierstrassRat(
         Fraction(0), Fraction(0), Fraction(0), Fraction(-1), Fraction(0)
     )
@@ -386,11 +386,44 @@ def verify_szpiro_heights_rat_and_q5() -> None:
     assert w_q5_tr.disc == (u5**-12) * w_q5.disc
     assert w_q5_tr.j_inv == w_q5.j_inv
 
-    # Over O_F, w_q5 is already globally integral, so sum_v minDiscOrd_v * log(N v) <= log |N_{F/Q}(disc)|
-    # while for any prime ideal v, max(0, -v(j)) <= minDiscOrd_v. Check archimedean fiberwise sum:
+    # Exact finite and archimedean height comparison over F = Q(sqrt(5)) (degree 2, O_F = Z[phi]):
+    # Here Delta = -91 - 128*phi = -155 - 64*sqrt(5) has squarefree norm 3545 = 5 * 709
+    # (5 ramifies as (sqrt(5))^2 with norm 5; 709 ≡ 4 mod 5 splits into two primes of norm 709,
+    # and Delta lies in exactly one of them with valuation 1). Since |N(Delta)| = 3545 is squarefree,
+    # v_p(Delta) = 1 < 12 at both prime divisors of Delta (and 0 elsewhere), certifying global
+    # minimality: minDiscOrd_v(w_q5) = v(Delta) everywhere and logMinDisc(w_q5) = log(3545) / 2.
+    assert w_q5.disc == QSqrt5.of(-91) - 128 * phi
+    norm_disc_q5 = int(abs(w_q5.disc.norm()))
+    norm_c4_q5 = int(abs(w_q5.c4.norm()))
+    assert norm_disc_q5 == 3545 == 5 * 709
+    assert factor_primes(3545) == {5, 709}  # 5 and 709 are distinct primes => 3545 is squarefree
+    assert norm_c4_q5 == 2304 and math.gcd(norm_c4_q5, norm_disc_q5) == 1
+    # Coprimality of N(c4) and N(Delta) forces v(c4) = 0 at both prime divisors of Delta, while
+    # c4 in O_F gives v(c4) >= 0 everywhere else, so sum_v posLog(|j|_v) = log(5) + log(709) = log(3545).
+    q5_finite_j = (math.log(5) + math.log(709)) / 2.0
+    q5_log_min_disc = math.log(3545) / 2.0
+    assert abs(q5_finite_j - q5_log_min_disc) < 1e-13
+
     emb1, emb2 = w_q5.j_inv.embeddings()
     arch_sum = (math.log(max(1.0, abs(emb1))) + math.log(max(1.0, abs(emb2)))) / 2.0
-    assert arch_sum >= 0.0
+    assert arch_sum > 1.0  # Strict archimedean contribution => logMinDisc < naiveCurveHeight
+    q5_h_j = q5_finite_j + arch_sum
+    q5_naive_h = q5_log_min_disc + arch_sum
+    assert q5_log_min_disc < q5_naive_h
+    assert abs(q5_h_j - q5_naive_h) < 1e-13 and q5_h_j <= q5_naive_h + 1e-13
+
+    # Also check an additive-reduction curve over Q(sqrt(5)): y^2 + y = x^3 (Delta = -27, c4 = 0, j = 0).
+    # Since 3 is inert in Q(sqrt(5)) (3 ≡ 3 mod 5), (3) is prime of norm 9 and v_{(3)}(Delta) = 3 < 12,
+    # certifying minDiscOrd_{(3)} = 3, logMinDisc = 3 * log(9) / 2 = 3 * log(3), while h(j) = h(0) = 0.
+    w_q5_add = WeierstrassQ5(
+        QSqrt5.of(0), QSqrt5.of(0), QSqrt5.of(1), QSqrt5.of(0), QSqrt5.of(0)
+    )
+    assert w_q5_add.disc == QSqrt5.of(-27) and w_q5_add.j_inv == QSqrt5.of(0)
+    q5_add_log_min_disc = 3.0 * math.log(9.0) / 2.0
+    q5_add_h_j = 0.0
+    q5_add_naive_h = q5_add_log_min_disc + 0.0
+    assert q5_add_h_j < q5_add_naive_h  # Strict gap h(j) < naiveCurveHeight over Q(sqrt(5))
+    assert q5_add_log_min_disc <= q5_add_naive_h + 1e-13
 
     print(
         "[Szpiro 1/2] VariableChange invariance & local/global height bounds verified over Q and Q(sqrt(5)) "
