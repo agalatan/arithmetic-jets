@@ -53,6 +53,16 @@ Write $T_j$ for $j$ iterations of $x \mapsto 2^x$ and put $b=2^{7(d+4)^4}(g+1)^6
 
 ---
 
+## The remaining range for prescribed ramification
+
+Put $b=2^{7(d+4)^4}(g+1)^6$ and let $T_j$ denote $j$ iterations of $x \mapsto 2^x$. For every degree $d$ and precision parameter $g$, the number of degree $d$ subfields of $\overline{\mathbb Q}$ ramified only at primes dividing $m$ is at most $T_5(b)m^{1/(g+1)}$ whenever $1 \le m \le T_4(b)$.
+
+In [AboveTower.lean](../ArithmeticJets/AboveTower.lean), `unramified_below_tower` places all these fields inside the Hermite count with discriminant cutoff $m^{2d^2}$. The Hermite bound already fits inside $T_5(b)$, and the remaining factor is at least one.
+
+The theorem `statement_iff_above_tower` combines this with the quadratic count and the reduction to squarefree moduli. The ten original bounds are together equivalent to the same numerical inequality restricted to $d \ge 3$ and squarefree $m > T_4(b)$. This restricted inequality remains open. The [verification suite](../scripts/verify_achievements.py) checks the endpoints on small tower inputs and tests reduction to the radical.
+
+---
+
 ## Local indices at discriminant primes
 
 Let $D$ be the absolute discriminant of a number field $K$. For every prime $p$ dividing $D$, [the local index theorem](../ArithmeticJets/LocalIndex.lean) gives an automorphism of the algebraic closure whose action on the embeddings of $K$ has index between $1$ and $v_p(D)$, inclusive. The index sums $n-1$ over cycles of length $n$.
@@ -178,6 +188,60 @@ A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsio
 
 ---
 
+## The first nonzero difference heights on the line
+
+The [difference height](../ArithmeticJets/DifferenceHeight.lean) in the Sharp Mordell
+line estimate is the projective logarithmic height of all ordered differences.
+It is invariant under invertible affine coordinate changes and bounds the
+height of each ratio of differences. It vanishes on any tuple taking at most
+two values, including the empty tuple. For three entries with $y_1\ne y_0$, put
+$z=(y_2-y_0)/(y_1-y_0)$. The exact height is then $h([1:z:1-z])$.
+
+Squaring the coordinates removes signs and doubles the height. Selection of
+coordinates can only decrease height, so the two orientations of each edge
+and the diagonal zeros contribute nothing extra. This reduces the first
+potentially nonzero case to a triple with a linear relation. Bounding that
+height by the conductor is still open.
+
+There is a [sharp comparison](../ArithmeticJets/DifferenceHeight/Centered.lean)
+for every finite tuple over a number field $K$. Fix any entry $y_o$. Replacing
+all pairwise differences by the single tuple $(y_i-y_o)_i$ decreases the
+logarithmic height by at most $[K:\mathbb{Q}]\log 2$. At each finite place the
+two maxima agree by the ultrametric inequality. At each infinite place the
+triangle inequality gives a factor of at most two. The triple $(0,1,-1)$
+with base point zero attains the upper bound over the rationals.
+
+- **Lean 4 Kernel Declarations:** `DifferenceHeight.affine`, `restrict_le`, `ratio_le`, `signed_le`, `two_values`, `small`, `three`, `three_normalized`, `centered_bounds`, `normalized_bounds`, `sharp_example`
+- The rational checks clear denominators and divide by the common gcd before comparing heights.
+
+### Comparing a tuple with its triples
+
+Write $H$ for the logarithmic height of all ordered differences. Choose two
+indices $o,j$ with $y_o\ne y_j$. The [anchored sum](../ArithmeticJets/DifferenceHeight/Anchored.lean)
+satisfies
+
+$$
+H(y) \le \sum_{i\ne o,j} H(y_o,y_j,y_i) + [K:\mathbb{Q}]\log 2.
+$$
+
+After sending the anchors to zero and one, the normalized coordinates occur in
+the Segre product of the individual projective pairs. Its height is the sum of
+their heights. Passing to all differences costs the archimedean error only once.
+
+Even the largest height among **all** triples can fall arbitrarily far short.
+For integers $p\ge 2$, the [quadruple](../ArithmeticJets/DifferenceHeight/Quadruple.lean)
+$(0,p,2p-1,p(2p-1))$ has height $\log(p(2p-1))$ because the differences are
+primitive. Deleting any one entry and dividing the remaining differences by
+$p-1$, $2p-1$, $p$ or $1$, respectively, gives integers of absolute value at
+most $2p$. Thus every triple has height at most $\log(2p)$, even with repeated
+indices. The [unbounded gap](../ArithmeticJets/DifferenceHeight/Gap.lean)
+rules out a maximum plus a fixed constant. The sharp conductor bound remains open.
+
+- **Lean 4 Kernel Declarations:** `anchored_sum_erase`, `quad_height`, `quad_omit_le`, `quad_triple_le`, `unbounded_triple_gap`
+- The rational tests check all distinct anchor values on a finite grid and all 64 ordered triples for each of 100 quadruples.
+
+---
+
 ## Small gaps at prime exponents
 
 Let $q\ge 5$ be prime and suppose $a^q+3b^q=c^q+3d^q$ over the integers. The [small-gap theorem](../ArithmeticJets/FueterGaps.lean) shows that if $|a-c|<3(2q+1)$ and $|d-b|<2q+1$, then $a-c=3(d-b)$.
@@ -188,6 +252,23 @@ Write $x=(a-c)/3$ and $y=d-b$. For each prime $p<2q+1$, raising to $q$ is inject
 
 - **Lean 4 Kernel Declarations:** `small_prime_gap`, `gap_eq_of_small_factors`, `small_power_bound`, `small_gap_lift`, `small_gap_unit`, `gap_at_exponent`, `normalized_gap_valuation`, `primitive_small_gaps`, `proportional_small_gaps`, `nonproportional_size`
 - The function `verify_small_prime_gaps` checks the residue permutations, lifting on signed pairs, the strict cutoff and reconstruction of the normalized gaps.
+
+---
+
+## Which odd endpoints can survive a collision?
+
+Suppose distinct integer pairs satisfy $a^q+3b^q=c^q+3d^q$ at a prime $q\ge 5$, with all coordinates of absolute value at most $q$. The [dyadic reduction](../ArithmeticJets/FueterDyadic.lean) orders the signed pairs $(a,-c)$ and $(d,-b)$ as $(r,u)$ and $(s,v)$ with $r,s$ odd and $u,v$ even. Indeed, the gaps are proportional, and an even gap would force the two consecutive maxima to have the same parity by the local unit test at two. The reordered endpoints satisfy
+
+$$
+r+u=3(s+v),\qquad \max(|r|,|u|)=1+\max(|s|,|v|)\le q,\qquad
+2^q\mid r^q-3s^q.
+$$
+
+The congruence holds because the powers of the even endpoints vanish modulo $2^q$. More generally, for odd $n$ any two odd pairs satisfying this congruence at exponent $n$ have determinant divisible by $2^n$. This follows by lifting the difference of the two $n$-th powers of the cross products. In a box of radius $B$ with $2B^2<2^n$, their determinant must vanish, so their rational ratios agree.
+
+The Python check `verify_dyadic_endpoints` tests every prime from 5 through 1000. Taking $s>0$ by simultaneous negation, only $(q,r,s)=(5,-1,5)$ and $(11,7,5)$ survive the congruence and the bounds $|r|,|s|\le q$. Neither satisfies the remaining conditions for any even $u,v$. Lean proves injectivity in these two exceptional boxes directly. The larger finite sweep is computational. The unbounded rational problem remains open.
+
+- **Lean 4 Kernel Declarations:** `odd_gap_endpoint`, `odd_collision_residue`, `odd_ratio_dvd`, `odd_ratio_eq`, `odd_small_gap`, `signed_endpoint_order`, `small_height_dyadic`, `eleven_endpoint_exclusion`, `separates_box_five`, `separates_box_eleven`
 
 ---
 
@@ -217,6 +298,19 @@ If $n=mk$ is odd, first raise both coordinates to the power $k$, then apply the 
 - **Lean 4 Kernel Declarations:** `nearCritObj`, `variational_k4_min`, `variational_k2_min`
 - **Executable CI Verification:** `verify_achievement_5_variational_and_subseq_gap` in [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 - **Manuscript Reference:** [`ArithmeticJetTheory.pdf`](../ArithmeticJetTheory.pdf) §4, Theorems 4.1(b) and 4.3
+
+---
+
+## Comparing the two rational injectivity thresholds
+
+Let $T(x)=2^x$ and let $A$ be the supplied subspace constant `termsConst`. The [symbolic comparison](../ArithmeticJets/FueterThreshold.lean) proves unconditionally that applying $T$ six times to $421$ gives a number at most $A$. Thus the explicit injectivity statement implies the other statement's full rational injectivity clause at the strict threshold $24+2A$.
+
+The [numerical definitions](../ArithmeticJets/FueterConstants.lean) retain the original recurrence. In dimension two, the index-zero term of the sum in `kappa37` selects rank one. There the tenth constant is at least $4^5-1$, so the sixteenth supplies at least $2^{421}$ to the twenty-second. The block size preserves this bound. Three exponential layers in the size argument and two in the auxiliary constant give five further iterations. This avoids evaluating the tower.
+
+Under `FueterPolyaExplicit.Statement`, the full rational case is therefore equivalent to the assertion that no bivariate polynomial over the rationals is a bijection from rational pairs to the rationals. The explicit statement and this no-bijection assertion both remain open.
+
+- **Lean 4 Kernel Declarations:** `kappa10_seed`, `kappa2_lower`, `kappa22_seed`, `tower_mono`, `blockSize_lower`, `constantZero_tower`, `kappa37_lower`, `sumOfTwoBounds_lower`, `termsConst_lower`, `kappa41_tower`, `tower_le_termsConst`, `rational_injectivity_of_explicit`, `rationalCase_iff_of_explicit`
+- The function `verify_fueter_threshold` checks the dimension-two indices, rank-one seed and multiplier bounds.
 
 ---
 
@@ -347,6 +441,139 @@ The proof keeps the original unweighted mass predicates.
 
 ---
 
+## Direct quadratic kernels for the weighted LCM
+
+For [issue #2](https://github.com/agalatan/arithmetic-jets/issues/2) put
+$`S(t)=\sum_{1\le j<t}(2j+1)\log \mathrm{lcm}(1,\ldots,j)`$.
+[Lean proves](../ArithmeticJets/SmoothedLcm.lean) both bounds for integers in the indicated ranges.
+
+$$
+S(t)\ge\frac{33}{50}t^3-\frac{1301}{400}t^2\quad(t\ge16),
+\qquad S(t)>\frac23t^3-t^2\sqrt t\quad(1\le t\le21513).
+$$
+
+The second conclusion uses the previous small cases below 16. For the remaining interval it suffices to check
+$`t-(t/150+1301/400)^2>0`$ at the two endpoints by concavity.
+At 21514 this comparison fails. That says nothing about failure of the LCM inequality itself.
+
+### Impose the bound after summation
+
+Take signed weights $a_d$ for $1\le d\le D$ and $Q>0$, with $\sum_d a_d/d=0$.
+Let $`K(v)=\sum_{1\le j\le v}(1-j^2/v^2)`$ for $v>0$.
+The certificate requires only
+
+$$
+G(y)=\sum_d a_d K(y/d)\le Q(1-y^{-2})\qquad(y\ge1).
+$$
+
+For the [Lean certificate](../ArithmeticJets/SmoothedKernel.lean), $Q=1200$, $D=16$ and $a_d=d z_d$, with
+
+$$
+z=(1200,-600,-400,0,-240,147,-87,-34,0,43,-6,-15,-51,15,57,-29).
+$$
+
+At seven, $\sum_d a_d\lfloor 7/d\rfloor=1473>1200$.
+Thus the step-function test in [the earlier construction](SimultaneousMinima.tex) would discard this certificate. The earlier cubic coefficient was $0.620606\ldots$.
+
+The [integer check](../ArithmeticJets/SmoothedFloor.lean) covers $1\le n\le192$ by kernel reduction. For $n\ge d$, putting $r=n-d\lfloor n/d\rfloor$ gives
+
+$$
+6d\left(n^2 K(n/d)-\frac{2n^3}{3d}+\frac{n^2}{2}\right)
+=-d^2n+r(d-r)(6n+d-2r).
+$$
+
+The absolute value on the right is at most $d^2n$ since $r(d-r)\le d^2/4$.
+Consequently the tail from $N\ge D$ follows whenever
+$`M=Q+\frac12\sum_d a_d\ge0`$ and $`\sum_d |a_d|d/6+Q\le MN`$.
+Here $\sum_d a_d=-2277$ and $\sum_d |a_d|d=63925$, so $N=193$ works.
+Between consecutive integer knots the slack multiplied by $y^2$ is affine in $y^2$.
+New terms vanish at the right endpoint, giving [all intermediate scales](../ArithmeticJets/SmoothedScale.lean).
+
+### From the certificate to the cubic
+
+Apply the certificate at $y=t/u$, multiply by $t^2\Lambda(u)$ and sum over $1\le u\le t$.
+The [divisor transform](../ArithmeticJets/SmoothedTransform.lean) uses $`\sum_{u\mid m}\Lambda(u)=\log m`$ to give
+
+$$
+Q S(t)\ge t^2\sum_d a_d W(t/d),\qquad
+W(x)=\sum_{1\le m\le x}(1-m^2/x^2)\log m.
+$$
+
+For $x\ge1$, the summand $f(u)=(1-u^2/x^2)\log u$ is concave on $[1,x]$ and vanishes at both ends.
+On each cell $[a,b]$ of length at most one the secant bounds the integral from below.
+Integrating the two endpoint tangents on their respective half-cells bounds the excess over the trapezoid by
+$`(b-a)^2(f'(a)-f'(b))/8`$.
+These [errors telescope](../ArithmeticJets/SmoothedTrapezoid.lean).
+With $\theta=x-\lfloor x\rfloor$, the sum exceeds the composite trapezoid by
+$`(1-\theta)f(\lfloor x\rfloor)/2\le\theta(1-\theta)/2`$, using $\log x/x\le1/2$.
+The integral is $`x(2\log x/3-8/9)+1-1/(9x^2)`$ and the derivative drop is $`1-1/x^2+2\log x/x`$.
+This proves the [uniform estimate](../ArithmeticJets/SmoothedError.lean)
+
+$$
+\frac34\le W(x)-x\left(\frac23\log x-\frac89\right)\le\frac98.
+$$
+
+The reciprocal moment cancels both common cubic terms. Center the interval at $15/16$ to obtain, for every integer $t\ge D$,
+
+$$
+S(t)\ge At^3-Bt^2,\qquad
+A=-\frac{2}{3Q}\sum_d\frac{a_d}{d}\log d,\qquad
+B=\frac{3\sum_d|a_d|-15\sum_d a_d}{16Q}.
+$$
+
+Here $\sum_d|a_d|=9431$. Factoring the log moment into six prime logs and bounding them by rational Taylor estimates gives $A\ge33/50$ in Lean.
+
+### Larger certificates and verification
+
+The [exact Python replay](../scripts/verify_smoothed_lcm.py) checks the small certificate independently and two [larger integer vectors](../scripts/smoothed_lcm.txt). In each block the first integer is $Q$, followed by $z_1,\ldots,z_D$. It accumulates the jumps $\sum_{d\mid n}a_d$ and their second moments, then uses the same tail inequality. Rational enclosures for the logarithms come from 16 terms of the series for twice the inverse hyperbolic tangent with a geometric tail after reduction to $[1,2]$.
+
+| Support limit | Tail from | Lower bound for $A$ | Upper bound for $B$ | Strict target interval |
+|---:|---:|---:|---:|---:|
+| 16 | 193 | 0.66 | 3.2525 | 16 to 21,513 |
+| 60 | 2,988 | 0.66366 | 10 | 200 to 100,000 |
+| 880 | 382,959 | 0.666029 | 187 | 50,000 to 1,825,000 |
+
+Each cubic bound holds for every integer $t\ge D$. The last two rows are exact rational certificates outside Lean. Their overlapping intervals give a second proof through 1,825,000 together with the small cases. The earlier [crossing scan](LcmCrossings.tex) reaches ten million by a different method.
+
+To search, maximize $A$ subject to the integer knot constraints and the reciprocal moment, adding violated knots after each solve. Round $a_d/d$ on a common grid, restore the moment at index one and increase $Q$ as needed. Only the resulting integers enter verification. No solver or floating-point comparisons are needed in CI.
+
+- **Lean 4 Kernel Declarations:** `smoothed_lcm_target`, `smoothed_lcm_lower`, `sqrt_margin`, `weighted_log_lcm_cubic`, `weighted_log_lcm_lower`, `sum_log_by_multiples`, `weighted_log_uniform`, `shape_sum_error`, `trapezoid_sum`, `trapezoid_cell`, `kernel_dilated`, `kernel_endpoint`, `prefix_verified`, `checkRamps_sound`, `step_overshoot`, `weight_moments`, `log_margin`, `ramp_scale`, `ramp_tail`, `ramp_error`
+- Run `python3 scripts/verify_smoothed_lcm.py` or the [achievement suite](../scripts/verify_achievements.py).
+
+### Why one fixed kernel cannot finish the argument
+
+The following additional obstruction is a written proof. Write $H(y)=y^2-1-y^2G(y)/Q\ge0$. Then
+
+$$
+\frac23-A=\int_1^\infty H(y)y^{-4}\,dy
+=\sum_{n\ge2}\frac{4H(n)}{(n^2-1)(4n^2-1)}.
+$$
+
+Indeed $K(v)=2v/3+O(1)$ by monotone rectangles. Integrate first to a common cutoff $R\ge D$.
+After substituting $v=y/d$, the integral from 1 to $R$ of each $K(y/d)y^{-2}$ equals
+$`d^{-1}((2/3)\log(R/d)+C+O(d/R))`$ with the same $C$.
+The zero reciprocal moment cancels the divergent part and $C$.
+For the series, interpolate $H$ linearly in $y^2$ on each unit interval.
+The function supported on $[n-1,n+1]$ with knot values $0,1,0$ has integral against $y^{-4}$ equal to the displayed coefficient, by integrating its two affine pieces. All terms are nonnegative and $H(1)=0$.
+
+In fact let $b=a_1/Q\le1$. For any prime $p>\max(D,2)$ the slope in $y^2$ drops by $b$ at $p$.
+Since both adjacent knot values are nonnegative,
+$`b\le H(p)(1/(2p-1)+1/(2p+1))`$.
+The knot at two contributes $4(1-b)/15$ since $H(2)=3(1-b)$.
+Using $`\sum_{n\ge3}1/(n(n^2-1))=1/12`$ now gives
+
+$$
+\frac23-A\ge\sum_{p>\max(D,2),\ p\ \mathrm{prime}}\frac{1}{p(p^2-1)}>0.
+$$
+
+The open step is to construct a family whose deficit and quadratic loss work together.
+For example, on every large block $T\le t\le4T$, it would suffice to find $D\le T$ with
+$`2/3-A\le1/(4\sqrt T)`$ and $`B<\sqrt T/2`$.
+This would make $`(2/3-A)t+B<\sqrt t`$ throughout the block. The finite certificates supply no such uniform construction.
+
+
+---
+
 ## 7. Carlson–Griffiths / Poincaré Pluricanonical Capacity: Eliminating the Puncture Loss
 
 - **Context & Problem Solved:** Unweighted archimedean $L^{2/m}$ mass constraints $`\int_{X_v(\mathbb{C})} \lvert\omega_v\rvert^{2/m} \le 1`$ (as in Alpöge's `HasUnitMass` / `C.mass` specification) force logarithmic pluricanonical forms into $`H^0(X_v, m(K_X + D) - D)`$, incurring a $-\frac{1}{2}\log\log c$ deficit as $P = 1/c \to D$ on $\mathbb{P}^1 \setminus \{0, 1, \infty\}$ because the radial integral $`\int_\varepsilon^1 \frac{dr}{r(1 - \log r)} = \log(1 - \log\varepsilon)`$ diverges as $\varepsilon = 1/c \to 0^+$. Introducing the Carlson–Griffiths / Poincaré log-singular weight $`\prod_{i=1}^r (1 - \log\lVert s_i\rVert)^{-2}`$ makes the critical radial primitive bounded by $1$ uniformly across all $c \ge 1$, recovering $`h_{K_X + D}(P) + O(1)`$ with zero puncture loss.
@@ -403,6 +630,31 @@ density differs from the unweighted mass in the Sharp Mordell specification.
 
 ---
 
+## Extended RH over the rational field
+
+The rational-field clause of the extended Riemann hypothesis is equivalent to
+Mathlib's Riemann hypothesis. In particular, the full all-fields statement
+implies classical RH without any assumption about Dedekind quotients.
+
+Over $\mathbb Q$, there is [one integral ideal of each norm](../ArithmeticJets/RationalIdealSeries.lean).
+The series therefore agrees with Riemann zeta for $\Re(s)>1$. Assigning the residue
+$1$ at $s=1$ makes $(s-1)\zeta(s)$ [entire](../ArithmeticJets/RiemannRegularized.lean).
+The identity theorem forces any entire witness to be this function. Away from the
+pole its zeros agree with those of zeta, and the zeros with $\Re(s)\le 0$ are
+exactly the negative even integers.
+
+For any number field $K$, suppose an entire $g$ satisfies $g(s)\zeta(s)=\zeta_K(s)$
+on $\Re(s)>1$. Multiplication by the regularized Riemann zeta gives the entire
+witness for $K$. Its zero condition is equivalent to classical RH together with
+$\Re(s)=1/2$ for every zero of $g$ with positive real part.
+The [all-fields equivalence](../ArithmeticJets/RationalERH.lean) assumes the
+existence of such quotients over $\mathbb Q$. It leaves RH and the quotient zero tests open.
+
+- **Lean 4 Kernel Declarations:** `rational_ideal_count`, `rational_dedekind_eq`, `regularized_entire`, `regularized_zeros_iff`, `rational_unique`, `rational_erh_iff`, `rh_of_erh`, `field_erh_iff_of_quotient`, `erh_iff_of_quotients`
+- The [CI replay](../scripts/verify_achievements.py) checks the finite coefficient identity for $\mathbb Q(i)$ by counting Gaussian ideals directly and comparing with the divisor sum of the character modulo four.
+
+---
+
 ## Artin products over finite primes
 
 For any finite-dimensional complex representation and any choice of its local Artin
@@ -455,6 +707,19 @@ In the first two cases, primitivity prevents the other pair from sharing a facto
 
 - **Lean 4 Kernel Declarations:** `odd_pow_mod_three`, `three_dvd_pow_gap`, `three_gap_descent`, `first_pair_descent`, `second_pair_descent`, `three_collision_size`, `three_gap_shift`
 - The verification suite checks all three cases on primitive cubic collisions and tests the lifting identity for several odd exponents.
+
+---
+
+## Degree on every rational line
+
+If a polynomial $F$ is injective on $\mathbb{Q}^2$, its restriction $F(a+ut,b+vt)$ has degree at least three for every rational direction $(u,v)\ne(0,0)$ and every rational base point. In particular, a polynomial bijection must have total degree at least three. The line test also excludes some higher-degree polynomials. For example, $x^5-y^5+y^2$ restricts to $t^2$ on the diagonal.
+
+The [curve argument](../ArithmeticJets/FueterLines.lean) works on any injectively parametrized proper subset with polynomial restriction. A quadratic takes equal values at opposite offsets from its vertex. An injective restriction of degree at most two must therefore be affine with nonzero slope. It takes every rational value, including the value of a point outside the subset, contradicting injectivity.
+
+Thus it suffices to prove the no-bijection assertion for polynomials passing every line test. This remaining case of the supplied rational pairing problem is open.
+
+- **Lean 4 Kernel Declarations:** `low_degree_surjective`, `proper_curve_degree`, `line_injective_not_surjective`, `line_eval`, `line_degree_le`, `line_degree_ge`, `pairing_degree_ge`, `no_pairing_iff_line_test`
+- The function `verify_fueter_lines` checks rational reflection and affine collisions, including degree drops along a diagonal.
 
 ---
 
@@ -541,6 +806,16 @@ The function `verify_field_count_reductions` in [the verification suite](../scri
 
 - **Lean 4 Kernel Declarations:** `statement_iff`, `five_le_six`, `multiplicity_of_unramified`, `nearlyLinear_of_discriminantMultiplicity`, `support_pow_le`, `malle_of_local_index`, `statement_iff_of_local_index`, `local_index_bound`, `statement_iff_two_bounds`, `exists_integral_realizing_extension`, `reducedRows_injective_of_not_dvd_discr`, `exists_local_generator`, `eq_of_pow_eq_of_sub_mem`, `prime_dvd_discr_radical`, `exists_field_cover`, `five_kummer_slack`, `torsion_of_unramified`, `statement_iff_unramified`
 
+
+---
+
+## Counting subgroups of finite 2-groups
+
+Let $q$ count the index-two subgroups of a finite 2-group $G$. Then $G$ has a generating set of size $r$ with $2^r \le q+1$. For every $d \ge 1$ the number of subgroups of index $d$ is at most $(d!)^r$. In particular, if $q \le 2^n$ for $n \ge 1$, then $(d!)^n$ suffices. For a finite Galois extension these subgroups correspond to intermediate fields of degree $d$.
+
+[TwoGroupCount.lean](../ArithmeticJets/TwoGroupCount.lean) starts with a minimal generating set. Omitting one element leaves a subgroup contained in a maximal subgroup of index two. Its sign character distinguishes the omitted generator from all the others. Products over distinct subsets give distinct characters, and each nontrivial character is determined by its kernel. The second bound labels the cosets so that the identity coset has label zero. The permutations of the generators determine the stabilizer of zero, recovering the subgroup even when it is not normal.
+
+The proof uses `exists_separating_generators`, `pow_card_le_characters`, `card_characters_le`, `index_count_of_generators`, `exists_generators_card_le` and `index_count_le`. The [verification suite](../scripts/verify_achievements.py) enumerates all subgroups of three groups of order eight and of the trivial group.
 
 ---
 
