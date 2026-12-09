@@ -2731,6 +2731,8 @@ def main() -> int:
     verify_multipoint_vandermonde_jets_main()
     verify_field_count_reductions()
     verify_mark_interpolation()
+    from verify_shifted_progression_trace import main as verify_shifted_progression_trace_main
+    verify_shifted_progression_trace_main()
     verify_sharp_mordell()
     verify_rank_two()
     from verify_dedekind_frobenius_filtration import (
