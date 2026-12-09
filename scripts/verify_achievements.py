@@ -1745,6 +1745,11 @@ def main() -> int:
     from verify_mordell_and_lang import main as verify_mordell_and_lang_main
     if verify_mordell_and_lang_main() != 0:
         raise SystemExit(1)
+    from verify_frobenius_filtration_and_lifts import (
+        main as verify_frobenius_filtration_and_lifts_main,
+    )
+    if verify_frobenius_filtration_and_lifts_main() != 0:
+        raise SystemExit(1)
     verify_tame_inertia()
     verify_kummer_ratios()
     verify_two_group_count()

@@ -353,6 +353,22 @@ If $n=mk$ is odd, first raise both coordinates to the power $k$, then apply the 
 
 ---
 
+## Binomial-GCD Frobenius Flow Filtration, Three-Point Binomial Wronskian Image, and Extremal Function-Field Lifts
+
+In [`ArithmeticJets/FrobeniusFiltrationAndLifts.lean`](../ArithmeticJets/FrobeniusFiltrationAndLifts.lean), we formalize two unconditionally verified pillars linking the binomial-GCD Frobenius determinant filtration $`B_d(n) := \gcd_{1 \le j \le d} \binom{n}{j}`$ and initial interval least common multiple $`L(d) := \mathrm{lcm}(1, \dots, d)`$ to three-point integer-valued polynomial Wronskians and function-field tangent multipliers:
+
+1. **Unconditional Binomial-GCD Identity, Scholze Step Jumps, and Exact von Mangoldt Terminal Jump:**
+   For all $`1 \le d`$ and $`1 \le n`$, $`B_d(n) = n / \gcd(n, L(d))`$. At every prime power $`p^k`$ ($`k \ge 1`$), the step ratio $`B_{p^k - 1}(n) / B_{p^k}(n)`$ equals $`p`$ if and only if $`k \le v_p(n)`$ (equivalently $`p^k \mid n`$), and equals $`1`$ when $`v_p(n) < k`$. At the terminal step $`d = n \ge 2`$, $`B_n(n) = 1`$ and $`\log(B_{n-1}(n) / B_n(n)) = \Lambda(n)`$.
+2. **Three-Point Integer-Valued Polynomial Wronskian Image:**
+   For every primitive positive triple $`a + b = c`$ ($`\gcd(a, b) = 1`$, $`a, b > 0`$) and every $`d \ge 2`$, the binomial Wronskian generator $`G(d) := \gcd_{2 \le j \le d} \lvert c\binom{a}{j} - a\binom{c}{j}\rvert`$ satisfies $`G(d) = abc / \gcd(abc, L(d))`$. Consequently, $`abc / \mathrm{rad}(abc)`$ lies in the Wronskian lattice of integer-valued polynomials of degree at most $`d`$ ($`G(d) \mid abc / \mathrm{rad}(abc)`$) if and only if $`p \le d`$ for every prime $`p \mid abc`$, while exact generator equality $`G(d) = abc / \mathrm{rad}(abc)`$ holds if and only if $`p \le d`$ for all $`p \mid abc`$ and $`d < p^2`$ whenever $`p^2 \mid abc`$.
+3. **Function-Field Admissible Tangent Multiplier and Extremal Even Family:**
+   For $`W_0 = cu - av \ne 0`$ and $`R = \mathrm{rad}(abc)`$, $`K = (abc / R) / \gcd(abc / R, \lvert W_0\rvert)`$ is the least positive multiplier satisfying $`(abc / R) \mid K W_0`$ and yields the universal bridge $`c / R \le K \lvert W_0\rvert / (ab)`$. Along the primitive even specialization $`(2m - 1)^2 + 8m = (2m + 1)^2`$ ($`m \ge 1`$) with derivative direction $`(u, v) = (2(2m - 1), 2(2m + 1))`$, $`W_0 = 4((2m)^2 - 1)`$ divides $`abc / R`$ exactly, giving $`K = 2m((2m)^2 - 1) / R`$, exact minimal Wronskian attainment $`K W_0 = abc / R`$, and exact equality $`c / R = K \lvert W_0\rvert / (ab)`$.
+
+- **Lean 4 Kernel Declarations:** `lcmUpTo`, `binomGcd`, `binomGcd_eq_div_gcd`, `binomGcd_step_prime_pow`, `binomGcd_step_prime_pow_eq_iff`, `binomGcd_self`, `binomGcd_pred_self`, `log_binomGcd_terminal_jump`, `threePointBinomWronskian`, `threePointBinomWronskianGcd`, `threePointBinomWronskianGcd_eq`, `threePointBinomWronskianGcd_dvd_abc_div_rad_iff`, `exists_intValued_wronskian_eq_abc_div_rad_iff`, `threePointBinomWronskianGcd_eq_abc_div_rad_iff`, `threePointBinomWronskianGcd_eq_one_iff`, `liftMultiplier`, `isLeast_liftMultiplier`, `archimedean_radical_bridge`, `extremal_even_coprime_a_b`, `extremal_even_coprime_a_c`, `extremal_wronskian_eq`, `extremal_even_liftMultiplier_closed_form`, `extremal_even_attains_minimal_wronskian`, `extremal_even_archimedean_radical_eq`
+- **Executable CI Verification:** [`scripts/verify_frobenius_filtration_and_lifts.py`](../scripts/verify_frobenius_filtration_and_lifts.py)
+
+---
+
 ## Comparing the two rational injectivity thresholds
 
 Let $T(x)=2^x$ and let $A$ be the supplied subspace constant `termsConst`. The [symbolic comparison](../ArithmeticJets/FueterThreshold.lean) proves unconditionally that applying $T$ six times to $421$ gives a number at most $A$. Thus the explicit injectivity statement implies the other statement's full rational injectivity clause at the strict threshold $24+2A$.
