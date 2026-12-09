@@ -72,6 +72,7 @@ from verify_pole_gaps import verify_pole_gaps
 from verify_pole_generators import verify_pole_generators
 import verify_simultaneous_minima
 from verify_smoothed_lcm import verify_smoothed_lcm
+from verify_square_jet_modulus import verify_square_jet_modulus
 from verify_kernel_deficit import verify_kernel_deficit
 from verify_certificates import (
     compute_bernoulli_even,
@@ -2111,6 +2112,13 @@ def verify_dedekind_sieve() -> None:
     print("Dedekind sieve verified at ramified, split and inert Gaussian primes.")
 
 
+def verify_shafarevich_and_effective_curves_main() -> None:
+    import verify_shafarevich_and_effective_curves
+
+    if verify_shafarevich_and_effective_curves.main() != 0:
+        raise SystemExit(1)
+
+
 def verify_prime_orbits(group, subgroups, generated) -> None:
     """Compare Frobenius cycles on I-orbits of G/H with H-orbits of primes G/D."""
     mul = {(a, b): tuple(a[i] for i in b) for a in group for b in group}
@@ -2630,6 +2638,7 @@ def main() -> int:
     verify_zilber_pink_main()
     verify_achievement_2_q101_and_gassmann()
     verify_fueter_threshold()
+    verify_shafarevich_and_effective_curves_main()
     from verify_pasten_log_derivative_abc import main as verify_pasten_log_derivative_abc_main
     if verify_pasten_log_derivative_abc_main() != 0:
         raise SystemExit(1)
@@ -2714,6 +2723,8 @@ def main() -> int:
     verify_two_group_count()
     verify_kummer_ramification()
     verify_faltings_and_vojta_main()
+    from verify_multipoint_vandermonde_jets import main as verify_multipoint_vandermonde_jets_main
+    verify_multipoint_vandermonde_jets_main()
     verify_field_count_reductions()
     verify_mark_interpolation()
     verify_sharp_mordell()
@@ -2737,6 +2748,7 @@ def main() -> int:
     verify_docs_lean_declarations()
     verify_issue2_simultaneous_minima()
     verify_smoothed_lcm()
+    verify_square_jet_modulus()
     verify_kernel_deficit()
     if verify_hankel_and_theta.main() != 0:
         raise SystemExit(1)

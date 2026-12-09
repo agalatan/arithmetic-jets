@@ -969,6 +969,18 @@ Proving the conditions on the right remains open in this development.
 
 ---
 
+## Multi-Point Vandermonde Evaluation Indices, Binomial Superfactorial Determinants, and Jacobi Bialternants
+
+- **Module:** [`ArithmeticJets/MultiPointVandermondeJets.lean`](../ArithmeticJets/MultiPointVandermondeJets.lean) (`57` `sorry`-free propositions: `46` theorems and `11` lemmas).
+- **What Is Proved:**
+  1. **Exact $n$-Point Monomial Subring Index:** For any pairwise-distinct tuple $`x : \mathrm{Fin}\ n \to \mathbb{Z}`$ (`Function.Injective x`), the Newton evaluation vectors $`k \mapsto \prod_{i < j} (x_k - x_i)`$ form a lower-triangular free $\mathbb{Z}$-basis of `Subring.closure {x}`, proving the exact sublattice index $`[\mathbb{Z}^n : \mathbb{Z}[x]] = \prod_{i < k} |x_k - x_i| = |\det V(x)|`$ via a self-contained inductive lower-triangular index bijection (`lowerTriangular_vecSpanSubgroup_index`, `subring_closure_toAddSubgroup_eq_newtonSpan`, `monomialSubring_index_eq_vandermonde`, `monomialSubring_index_eq_natAbs_det_vandermonde`).
+  2. **Binomial Vandermonde Determinant, Superfactorial Divisibility, and $`\mathrm{Int}_{n-1}(\mathbb{Z})`$ Evaluation Index:** For every tuple $`x : \mathrm{Fin}\ n \to \mathbb{Z}`$, $`\det_{k, j < n}(\binom{x_k}{j}) \cdot \prod_{j < n} j! = \det V(x)`$ (`binomVandermonde_det_mul_superfactorial`, `binomVandermonde_transpose_det_mul_superfactorial`), yielding universal superfactorial divisibility $`(\prod_{j < n} j!) \mid \det V(x)`$ (`superfactorial_dvd_vandermonde_det`). Together with Pólya's binomial basis characterization of $`\mathrm{Int}_{m-1}(\mathbb{Z})`$ (`isIntValuedPoly_iff_mem_binom_span`), this proves for injective $`x : \mathrm{Fin}\ n \to \mathbb{Z}`$ the exact relative index $`[\mathrm{ev}_x(\mathrm{Int}_{n-1}(\mathbb{Z})) : \mathbb{Z}[x]] = \prod_{j < n} j!`$ (`monomial_relIndex_intValuedEvalSubgroup`), the absolute index $`[\mathbb{Z}^n : \mathrm{ev}_x(\mathrm{Int}_{n-1}(\mathbb{Z}))] = (\prod_{i < k} |x_k - x_i|) / (\prod_{j < n} j!)`$ (`intValuedEvalSubgroup_index`), and for $n \ge 1$ the consecutive-interval surjectivity characterization $`\mathrm{ev}_x(\mathrm{Int}_{n-1}(\mathbb{Z})) = \mathbb{Z}^n \iff \exists a \in \mathbb{Z},\ \mathrm{range}(x) = [a, a + n) \cap \mathbb{Z}`$ (`intValuedEvalSubgroup_eq_top_iff_consecutive`).
+  3. **Multi-Point Wronskian, Jacobi Bialternant Identity, and $`\mathrm{Int}_d(\mathbb{Z})`$ Wronskian GCD Bounds:** Replacing the top column of $V(x)$ ($`x : \mathrm{Fin}\ (n + 1) \to \mathbb{Z}`$) by $`i \mapsto f(x_i)`$ annihilates all polynomials of degree $< n$ (`multiWronskian_vanish_of_lt`, `multiWronskian_poly_eq_zero_of_degree_lt`), satisfies Jacobi's bialternant identity $`W_{n+1}(x; t \mapsto t^j) = \det V(x) \cdot h_{j-n}(x)`$ for all $j \ge n$ (`multiWronskian_jacobi_bialternant`), specializes at $n = 2$, $x = (0, a, c)$ to $(c - a) f(0) - W(f; a, c)$ (`multiWronskian_threePoint_eq`, `multiWronskian_threePoint_of_map_zero`), and satisfies the universal $`\mathrm{Int}_d(\mathbb{Z})`$ GCD divisibility lower bounds $`|\det V(x)| / \gcd(|\det V(x)|, \mathrm{lcm}_{n \le j \le d} j!) \mid \mathrm{multiWronskianGcd}(x, d)`$ and $`|\det V(x)| / \gcd(|\det V(x)|, (\prod_{r < n} r!) \cdot \mathrm{lcm}_{n \le j \le d} j!) \mid \mathrm{binomMultiWronskianGcd}(x, d)`$ (`vandermonde_div_gcd_dvd_multiWronskianGcd`, `vandermonde_div_superfac_gcd_dvd_binomMultiWronskianGcd`).
+- **Lean 4 Kernel Declarations:** `lowerTriangular_vecSpanSubgroup_index`, `subring_closure_toAddSubgroup_eq_newtonSpan`, `monomialSubring_index_eq_vandermonde`, `monomialSubring_index_eq_natAbs_det_vandermonde`, `binomVandermonde_det_mul_superfactorial`, `superfactorial_dvd_vandermonde_det`, `isIntValuedPoly_iff_mem_binom_span`, `monomial_relIndex_intValuedEvalSubgroup`, `intValuedEvalSubgroup_index`, `intValuedEvalSubgroup_eq_top_iff_consecutive`, `multiWronskian_vanish_of_lt`, `multiWronskian_jacobi_bialternant`, `multiWronskian_threePoint_eq`, `multiWronskian_eq_superfactorial_mul_binomMultiWronskian`, `vandermonde_div_gcd_dvd_multiWronskianGcd`, `vandermonde_div_superfac_gcd_dvd_binomMultiWronskianGcd`
+- **Executable CI Verification:** [`scripts/verify_multipoint_vandermonde_jets.py`](../scripts/verify_multipoint_vandermonde_jets.py) (invoked from [`scripts/verify_achievements.py`](../scripts/verify_achievements.py))
+
+---
+
 ## Rational marks from the divisor estimate
 
 The [marked-height implication](../ArithmeticJets/SharpMordell/MarkHeight.lean)
@@ -1417,6 +1429,42 @@ The exponent-one target $S(t) > \frac{2}{3}t^3 - t^{5/2}$ is proved in the kerne
 
 - **Lean 4 Kernel Declarations:** `joint_newton_covolume_prod`, `joint_newton_covolume_eq_weighted_lcm`, `shortGridWitness_vandermonde_sum`, `mul_choose_dvd_lcmUpTo`, `two_pow_pred_le_lcmUpTo`, `zeta_free_weighted_lcm_cubic_lower_exact`, `log_lcmUpTo_succ_sub`, `lcm_rh_target_one_to_twentyFive`
 - **Executable CI Verification:** `verify_issue2_simultaneous_minima` runs [`scripts/verify_simultaneous_minima.py`](../scripts/verify_simultaneous_minima.py) for $1 \le t \le 10^5$ and checks the note's Lean citations.
+
+---
+
+## The exact Newton modulus of the square-shift jets
+
+Fix a grid $\{0,\ldots,Y\}$. Call $f:\mathbb N\to\mathbb Z$ a square-shift jet if
+$f(x+p^{2i})-f(x)$ is divisible by $p^i$ for every prime $p$, every $i\ge 1$ and every $x$ with
+$x+p^{2i}\le Y$. Write $L(s)=\mathrm{lcm}(1,\ldots,s)$ and $M_k=L(\lfloor\sqrt k\rfloor)$.
+[SquareJetModulus.lean](../ArithmeticJets/SquareJetModulus.lean) proves that for $k\le Y$ the
+values $f(k)$ of the jets vanishing on $0,\ldots,k-1$ are exactly the multiples of $M_k$.
+This is the modulus assumed at the start of
+[issue #2](https://github.com/agalatan/arithmetic-jets/issues/2).
+
+For necessity, if $p^i\le\sqrt k$ then $p^i$ divides $f(k)-f(k-p^{2i})=f(k)$. Every
+$n\le\sqrt k$ is a product of such prime powers. For sufficiency, take $M_k\binom{x}{k}$.
+Vandermonde's identity writes its increment under a shift by $q=p^{2i}$ as a sum of terms
+$M_k\binom{q}{j}\binom{x}{k-j}$ with $1\le j\le k$. Since $j\binom{q}{j}=q\binom{q-1}{j-1}$,
+the binomial $\binom{q}{j}$ is divisible by $q/\gcd(q,j)$. Put $e=\lfloor\log_p\sqrt k\rfloor$,
+so that $p^e\mid M_k$. The gcd is a power $p^b$ with $b\le 2i$, and $p^b\le j\le k<p^{2e+2}$
+gives $b\le 2e+1$. Hence $b\le e+i$, and $p^i$ divides $p^{e+2i-b}$.
+
+Two consequences need no bound on the degree of $f$ and hold on every grid.
+
+- A nonzero jet with zero prefix of length $k$ takes a value of absolute value at least
+  $M_k$. Indeed its first nonzero index $m$ satisfies $m\ge k$ and $M_m\mid f(m)$. On the
+  grid $\{0,\ldots,k\}$ the bound is attained.
+- Choose one such jet for each $1\le k<t^2$ on a common grid, with sup norms $A_k$. Then
+  $\prod_k A_k\ge\prod_{j<t}L(j)^{2j+1}$, and the logarithm of the right side is the weighted
+  sum $S(t)$ of the issue.
+
+The product bound loses nothing against the covolume. It gives no information on the size of
+$S(t)$ itself, and the inequality $S(t)>\frac{2}{3}t^3-t^{5/2}$ remains open. The exact minimum
+on grids longer than $k$ is not determined here.
+
+- **Lean 4 Kernel Declarations:** `IsSquareJet`, `prime_pow_dvd_of_prefix`, `dvd_of_prefix`, `lcmUpto_sqrt_dvd`, `prime_pow_dvd_lcmUpto_mul_choose`, `newton_isSquareJet`, `newton_modulus_exact`, `exists_lcmUpto_le_natAbs`, `minimal_grid_attained`, `joint_product_lower`, `weighted_lcm_le_sum_log`
+- The [exact replay](../scripts/verify_square_jet_modulus.py) checks the witness at all levels for $k\le 40$ on grids of length $k+140$, finds the modulus by direct search for $k\le 121$, and confirms that removing any prime factor from $M_k$ breaks a congruence.
 
 ---
 
@@ -2234,6 +2282,58 @@ import ArithmeticJets.RankTwoTest
 
 - **Lean 4 Kernel Declarations:** `integral_of_geometric`, `trace_denominator`, `sampled_nontorsion`, `sign_or_period`, `sign_of_count`, `sign_of_rank_two`, `threshold_computable`, `signThreshold_order_two`, `finite_zero_test`, `hasZero_correct`
 - **Executable verification.** [The integer replay](../scripts/verify_rank_two.py) checks 1,284 rank-two examples at eight consecutive indices and tests the two excluded cases.
+
+
+### Shafarevich Rigid-to-Birational Bridges and Northcott Plane-Model Finiteness
+
+In [ShafarevichAndEffectiveCurves.lean](../ArithmeticJets/ShafarevichAndEffectiveCurves.lean), we
+preserve the specification definitions of `ShafarevichVarieties` and `EffectiveShafarevich` and
+establish two families of unconditional structural and finiteness deductions:
+
+1. **Conductor Positivity, Equivalence Relations, and Rigid-to-Birational Template Transfer
+   (`ShafarevichVarieties`):**
+   - Using nonvanishing of number-field discriminants (`NumberField.discr_ne_zero`) and positive
+     prime-ideal norms on `HeightOneSpectrum (𝓞 K)` establishes `one_le_cond` ($1 \le \mathrm{cond}(S)$)
+     and `cond_pos`, together with growth monotonicity `SzpiroWith.mono` and `CountWith.mono` in the
+     exponent function $G$ (`szpiro_iff_exists_szpiroWith`, `count_iff_exists_countWith`).
+   - `SameModel.refl`, `SameModel.symm`, and `SameModel.trans` show that valuation-ring local
+     equality `SameModel` is an equivalence relation across arbitrary ambient projective dimensions;
+     `Isomorphic.symm`, `Isomorphic.refl_of_isFunctionField`, `Birational.symm`, and
+     `Birational.refl_of_isFunctionField` establish the corresponding symmetries on projective ideals.
+   - Over the ground field $K$, `ideal_map_mvPolynomial_algebraMap_self` collapses base change along
+     $\mathrm{algebraMap}\ K\ K$, proving `isomorphic_imp_birational`
+     ($\mathrm{Isomorphic}\ I\ J \to \mathrm{Birational}\ K\ I\ J$). Combining this with
+     `isMinimalSurface_imp_general_and_rigid` proves `birational_finset_of_rigid_isomorphic` and
+     `minimalSurface_birational_of_rigid_isomorphic`: any finite template set $T$ covering
+     $(\mathrm{IsRigid}\ n\ d,\; \mathrm{GoodOutside}\ n\ S)$ up to `Isomorphic` covers the same
+     locus (and in particular all minimal surfaces when $n = 2$) up to `Birational K` with the
+     identical finite set $T$ and zero cardinality loss.
+
+2. **Northcott Bivariate Polynomial Finiteness and Effective-to-Qualitative Curve Shafarevich
+   (`EffectiveShafarevich`):**
+   - Proves `one_le_conductorSize` ($1 \le \mathrm{conductorSize}\ F\ S$), `conductorSize_pos`,
+     `HasPlaneModel.mono`, `SmallModel.mono`, and both `primrec_ack28_shift` (via
+     `primrec_ack_section`) and `computable_ack28_shift` for $b \mapsto \mathrm{ack}(28, b + 5)$.
+   - Using nonnegativity of `AbcStatement.absoluteLogHeight` (`absoluteLogHeight_nonneg`,
+     `absoluteLogHeight_zero`) bounds every individual coefficient's logarithmic height by
+     $[F : \mathbb{Q}] \cdot \max(B, 0)$ (`coeff_logHeight₁_le_of_sum_le`), while total degree
+     $\le N$ forces vanishing outside $\{0, \dots, N\}^2$ (`coeff_eq_zero_of_totalDegree_le`).
+     Injecting into functions on $\mathrm{Fin}(N + 1) \times \mathrm{Fin}(N + 1)$ valued in the
+     Northcott-finite set $\{x \in F : \mathrm{logHeight}_1(x) \le [F : \mathbb{Q}] \max(B, 0)\}$
+     (`NumberField.finite_setOfPred_logHeight₁_le`) proves
+     `finite_bivariate_of_totalDegree_and_height_le` unconditionally over every number field $F$.
+   - Deduces `qualitative_shafarevich_of_smallModel`,
+     `qualitative_shafarevich_fixed_genus_of_smallModel`, and
+     `qualitative_shafarevich_of_statement`: assuming `SmallModel A` (or
+     `EffectiveShafarevich.Statement`), for every number field $F$, finite set of primes $S$, and
+     genus bound $g$, there exists a finite set $\mathcal{T}$ of irreducible bivariate polynomials over
+     $F$ of total degree $\le 8g - 8$ such that every smooth proper geometrically integral curve $C$
+     over $F$ with $2 \le C.\mathrm{genus} \le g$ and good reduction outside $S$ admits generating
+     coordinates `z : Fin 2 → C.field` with `IntermediateField.adjoin F (Set.range z) = ⊤` and
+     `MvPolynomial.aeval z G = 0` for some $G \in \mathcal{T}$.
+
+- **Lean 4 Kernel Declarations:** `ShafarevichVarieties.one_le_cond`, `ShafarevichVarieties.SzpiroWith.mono`, `ShafarevichVarieties.CountWith.mono`, `ShafarevichVarieties.SameModel.refl`, `ShafarevichVarieties.SameModel.symm`, `ShafarevichVarieties.SameModel.trans`, `ShafarevichVarieties.Isomorphic.symm`, `ShafarevichVarieties.Birational.symm`, `ShafarevichVarieties.isomorphic_imp_birational`, `ShafarevichVarieties.isMinimalSurface_imp_general_and_rigid`, `ShafarevichVarieties.birational_finset_of_rigid_isomorphic`, `ShafarevichVarieties.minimalSurface_birational_of_rigid_isomorphic`, `EffectiveShafarevich.one_le_conductorSize`, `EffectiveShafarevich.HasPlaneModel.mono`, `EffectiveShafarevich.SmallModel.mono`, `EffectiveShafarevich.primrec_ack28_shift`, `EffectiveShafarevich.computable_ack28_shift`, `EffectiveShafarevich.finite_bivariate_of_totalDegree_and_height_le`, `EffectiveShafarevich.qualitative_shafarevich_of_smallModel`, `EffectiveShafarevich.qualitative_shafarevich_fixed_genus_of_smallModel`, `EffectiveShafarevich.qualitative_shafarevich_of_statement`
+- **Executable verification.** [scripts/verify_shafarevich_and_effective_curves.py](../scripts/verify_shafarevich_and_effective_curves.py) checks conductor lower bounds across sample number fields, verifies bounded-degree ($m \in \{0, 1, 2\}$) $`\mathrm{GL}_3`$-matched `Local`-ratio equality across Laurent DVRs for the projectively isomorphic conics $x(t) = (1, t, t^2)$ and $x'(t) = (1, t + 1, t^2)$ alongside the one-way cuspidal cubic counterexample $x'' = (1, t^2, t^3)$ ($g(1, 0, 0) \neq 0$, `Birational Q` without `SameModel`), verifies exact Northcott bivariate polynomial counts at $B = 0$ over $\mathbb{Q}$ ($3^{(N+1)(N+2)/2}$ for $N = 0, 1, 2$) and $\mathbb{Q}(i)$ ($5^3 = 125$ at $N = 1$) together with $(N + 1) \times (N + 1)$ grid injectivity at both $(N = 1, B = \log 2)$ and $(N = 2, B = \log 2)$ and explicit $\mathbb{Q}[X_0, X_1]$ irreducibility filtering $`\mathcal{T} \subseteq S_{2, \log 2}`$, and checks 1-to-1 `AuditAxioms.lean` coverage across all 38 propositions.
 
 
 ---

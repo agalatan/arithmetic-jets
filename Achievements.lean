@@ -12,6 +12,7 @@ public import ArithmeticJets.FueterGaps
 public import ArithmeticJets.BombieriLangSizedData
 public import ArithmeticJets.FueterValues
 public import ArithmeticJets.FueterDyadic
+public import ArithmeticJets.MultiPointVandermondeJets
 public import ArithmeticJets.FueterInfinity
 public import ArithmeticJets.FueterWieferich
 public import ArithmeticJets.FueterExponents
@@ -84,6 +85,7 @@ public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.LcmCrossingsCofinal
 public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.SmoothedLcm
+public import ArithmeticJets.SquareJetModulus
 public import ArithmeticJets.KernelRigidity
 public import ArithmeticJets.ArtinOrbits
 public import ArithmeticJets.ArtinHolomorphic
@@ -100,6 +102,7 @@ public import ArithmeticJets.TwoFieldCount
 public import ArithmeticJets.SharpMordell.Splitting
 public import ArithmeticJets.DiscriminantTransfer
 public import ArithmeticJets.SharpMordell.LineRange
+public import ArithmeticJets.ShafarevichAndEffectiveCurves
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import ArithmeticJets.SharpMordell.PairedBounds
 public import ArithmeticJets.RationalAbc
