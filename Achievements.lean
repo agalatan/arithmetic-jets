@@ -38,6 +38,7 @@ public import ArithmeticJets.QuadraticCounting
 public import ArithmeticJets.TameInertia
 public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.FueterSearch
+public import ArithmeticJets.FueterBoxCertificates
 public import ArithmeticJets.FueterThreshold
 public import ArithmeticJets.FueterCenters
 public import ArithmeticJets.RationalERH

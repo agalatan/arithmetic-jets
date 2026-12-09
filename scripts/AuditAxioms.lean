@@ -623,6 +623,10 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.injective_iff_box
 #print axioms ArithmeticJets.FueterPolya.explicit_iff_box
 
+-- Short witnesses for the signed prime boxes
+#print axioms ArithmeticJets.FueterPolya.boxCert_sound
+#print axioms ArithmeticJets.FueterPolya.boxRows_sound
+
 -- Local flag costs and path inequalities
 #print axioms ArithmeticJets.Flags.weight_multiples
 #print axioms ArithmeticJets.Flags.weight_scaled
