@@ -20,6 +20,7 @@ public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.ArtinHolomorphic
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import ArithmeticJets.RamificationFinite
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import ArithmeticJets.RationalAbc
 

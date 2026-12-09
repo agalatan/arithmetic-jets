@@ -18,6 +18,21 @@ This document records the main mathematical results in the manuscript and topic 
 
 ---
 
+## Finiteness for prescribed ramification in every degree
+
+Let $K$ have degree $d$ and absolute discriminant $D$. For every prime $p$, the [trace argument](../ArithmeticJets/RamificationFinite.lean) gives $v_p(D)\le 2d^2$. Thus if every prime dividing $D$ divides a fixed positive integer $m$, then $D\mid m^{2d^2}$. Hermite’s theorem gives finiteness of the set of such subfields of $\overline{\mathbb Q}$ in each degree.
+
+To see the local bound, suppose $p^{2d}$ divides $\mathrm{Tr}(xy)$ for every integral $y$. Taking $y=x^{k-1}$ controls the power sums of the conjugates of $x$. Newton’s identities imply divisibility of $k$ times the $k$-th elementary symmetric function by $p^{2d}$. For $1\le k\le d$, a Bézout identity removes $k$ at a cost of at most $d$ powers of $p$. Vieta’s formula then shows that $(x/p)^d$ is integral, so $x/p$ is integral.
+
+Write $A$ for the integral trace matrix and $r=v_p(D)$. Applying the resulting divisibility test repeatedly to each column of the adjugate shows that $p^{\max(r-2d,0)}$ divides every entry. Taking determinants in $\mathrm{adj}(A)A=\det(A)I$ gives $d\max(r-2d,0)+r\le dr$, hence the bound.
+
+The quantitative inequality remains open in general. It suffices to prove it for squarefree $m$, since replacing $m$ by its radical preserves the set of fields and can only decrease the right side.
+
+- **Lean declarations** include `cancel_small_factor`, `dvd_pow_of_power_sums`, `trace_matrix_dvd_of_power_sums`, `det_factorization_le_of_mulVec`, `valuation_discr_le`, `discr_dvd_of_support`, `finite_of_ramification_support` and `unramified_iff_squarefree_card`.
+- The [verification suite](../scripts/verify_achievements.py) checks Newton’s identity and the integer cancellation bound at small primes, including primes dividing the coefficient index.
+
+---
+
 ## Local indices at discriminant primes
 
 Let $D$ be the absolute discriminant of a number field $K$. For every prime $p$ dividing $D$, [the local index theorem](../ArithmeticJets/LocalIndex.lean) gives an automorphism of the algebraic closure whose action on the embeddings of $K$ has index between $1$ and $v_p(D)$, inclusive. The index sums $n-1$ over cycles of length $n$.
