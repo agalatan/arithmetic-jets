@@ -99,7 +99,19 @@ class WorktreeCacheScriptsTest(unittest.TestCase):
         self._git(path, "config", "user.name", "Test")
         (path / "README").write_text(content, encoding="utf-8")
         self._git(path, "add", "README")
-        self._git(path, "commit", "-q", "-m", "init")
+        commit_env = dict(
+            os.environ,
+            GIT_AUTHOR_DATE="2000-01-01T00:00:00Z",
+            GIT_COMMITTER_DATE="2000-01-01T00:00:00Z",
+        )
+        subprocess.run(
+            ["git", "commit", "-q", "-m", "init"],
+            cwd=path,
+            env=commit_env,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
         return self._git(path, "rev-parse", "HEAD")
 
     def _setup_fixture_repo(self, base: Path) -> tuple[Path, str, str]:
