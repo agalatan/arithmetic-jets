@@ -7,7 +7,7 @@ module
 public import ArithmeticJets.KummerFibers
 public import ArithmeticJets.FueterGaps
 public import ArithmeticJets.FueterExponents
-public import ArithmeticJets.DedekindQuotient
+public import ArithmeticJets.DedekindBoundary
 public import ArithmeticJets.CMConjugation
 public import ArithmeticJets.OrderTwoPositivity
 public import ArithmeticJets.SkolemPositivity
