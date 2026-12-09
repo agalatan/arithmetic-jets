@@ -21,6 +21,7 @@ public import ArithmeticJets.TwoGroupCount
 public import ArithmeticJets.RankTwoTest
 public import ArithmeticJets
 public import ArithmeticJets.SkolemProblem
+public import ArithmeticJets.FueterDyadicPrimes
 public import ArithmeticJets.FueterThree
 public import ArithmeticJets.FueterLines
 public import ArithmeticJets.IntegerRootCutoff

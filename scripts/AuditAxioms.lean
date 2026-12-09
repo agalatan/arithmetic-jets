@@ -344,6 +344,11 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.proportional_small_gaps
 #print axioms ArithmeticJets.FueterPolya.nonproportional_size
 
+-- Fermat and Mersenne prime boxes
+#print axioms ArithmeticJets.FueterPolya.inverse_endpoint_mod
+#print axioms ArithmeticJets.FueterPolya.direct_endpoint_mod
+#print axioms ArithmeticJets.FueterPolya.period_modulus
+
 -- Odd endpoint ratios modulo powers of two
 #print axioms ArithmeticJets.FueterPolya.odd_gap_endpoint
 #print axioms ArithmeticJets.FueterPolya.odd_collision_residue
