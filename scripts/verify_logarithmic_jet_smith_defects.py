@@ -221,10 +221,17 @@ def poly_det_3x3(m: list[list[list[Fraction]]]) -> list[Fraction]:
 
 
 def verify_source_and_audit_axioms() -> None:
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import check_forbidden
+
     raw = LEAN_FILE.read_text(encoding="utf-8")
     lines = raw.splitlines()
     for idx, line in enumerate(lines, 1):
         assert len(line) <= 100, f"{LEAN_FILE}:{idx} exceeds 100 chars ({len(line)})"
+    stripped = check_forbidden.strip_comments_and_strings(raw)
+    for label, pat in check_forbidden.FORBIDDEN_PATTERNS:
+        m = pat.search(stripped)
+        assert m is None, f"Forbidden token `{label}` found in {LEAN_FILE}"
 
     decls = re.findall(r"^(?:private\s+)?(theorem|lemma)\s+([A-Za-z0-9_'.]+)", raw, re.M)
     names = [name for _, name in decls]
@@ -261,6 +268,12 @@ def verify_part1_two_flags_and_log_jets() -> None:
         return flag
 
     test_configs = [
+        (
+            2,
+            4,
+            [([Fraction(1), Fraction(1)], 0), ([Fraction(0), Fraction(1)], 3)],
+            [([Fraction(1), Fraction(1)], 0), ([Fraction(0), Fraction(1)], 1)],
+        ),
         (
             3,
             5,
@@ -391,11 +404,28 @@ def verify_part1_two_flags_and_log_jets() -> None:
     assert det_fraction(r_at_0) == expected_det0 and expected_det0 != 0
     assert det_r[0] == expected_det0
 
-    # Characteristic-p collision check: if a = (0, p) in F_p, Vandermonde(0, p) == p == 0 (mod p)
+    # Characteristic-p collision check: construct actual 2x2 reducedLogJetMatrix at X=0
+    # for f_0(X) = 1 (a_0 = 0), f_1(X) = X^p (a_1 = p), p in {2, 3, 5}.
     for p in (2, 3, 5):
-        a_mod_p = [0, p]
-        det_mod_p = (a_mod_p[1] - a_mod_p[0]) % p
-        assert det_mod_p == 0
+        f_p = [
+            [Fraction(1)],
+            [Fraction(0)] * p + [Fraction(1)],
+        ]
+        a_p = [0, p]
+        r_p_at_0 = []
+        for j in range(2):
+            row = []
+            for i in range(2):
+                cur = f_p[i]
+                for _ in range(j):
+                    cur = poly_log_deriv(cur)
+                r_entry = poly_shift_down(cur, a_p[i])
+                row.append(r_entry[0] if r_entry else Fraction(0))
+            r_p_at_0.append(row)
+        assert r_p_at_0 == [[Fraction(1), Fraction(1)], [Fraction(0), Fraction(p)]]
+        det_q = det_fraction(r_p_at_0)
+        assert det_q == Fraction(p) and det_q != 0
+        assert int(det_q) % p == 0
 
 
 def greedy_order(m: tuple[int, ...]) -> tuple[int, ...]:
