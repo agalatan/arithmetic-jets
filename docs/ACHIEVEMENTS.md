@@ -33,6 +33,16 @@ The quantitative inequality remains open in general. It suffices to prove it for
 
 ---
 
+## An explicit Hermite count in each degree
+
+[ExplicitHermite.lean](../ArithmeticJets/ExplicitHermite.lean) bounds the number of degree $d$ subfields of a fixed algebraic closure of $\mathbb{Q}$ with absolute discriminant at most $N$. Put $B=N2^d+2$ and $C=2^dB^d$. The theorem `ncard_discr_le` proves finiteness and the upper bound $d(2C+1)^{d+1}$. Conjugate subfields are counted separately.
+
+The Minkowski argument in `minkowski_le_degree_bound` and `exists_small_primitive` produces an integral primitive element whose conjugates have absolute value at most $B$. The extra unit of radius covers complex places. The lemma `bounded_generator_of_primitive` bounds each integer coefficient of its minimal polynomial by $C$. Then `ncard_of_bounded_generators` counts coefficient vectors and at most $d$ roots of each polynomial. A root determines one subfield.
+
+Write $T_j$ for $j$ iterations of $x \mapsto 2^x$ and put $b=2^{7(d+4)^4}(g+1)^6$. For $m \le T_4(b)$ and $N=m^{2d^2}$, `hermite_cost` and `ncard_discr_le_tower` bound the count by $T_5(b)$. The polynomial estimate alone does not give the desired small exponent for arbitrarily large moduli. The [verification suite](../scripts/verify_achievements.py) checks coefficient counts, root multiplicities and the exponent comparison with integer arithmetic.
+
+---
+
 ## Local indices at discriminant primes
 
 Let $D$ be the absolute discriminant of a number field $K$. For every prime $p$ dividing $D$, [the local index theorem](../ArithmeticJets/LocalIndex.lean) gives an automorphism of the algebraic closure whose action on the embeddings of $K$ has index between $1$ and $v_p(D)$, inclusive. The index sums $n-1$ over cycles of length $n$.

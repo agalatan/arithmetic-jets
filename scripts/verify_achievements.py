@@ -824,6 +824,36 @@ def verify_achievement_8_cauchy_mirimanoff_and_cubic() -> None:
     print("[8/10] Cauchy-Mirimanoff exact flag equality, Cartan slack >= 2N, & rational cubic verified")
 
 
+def verify_explicit_hermite() -> None:
+    from itertools import product
+
+    # Distinct integer roots of low-degree polynomials, including repeated roots.
+    for d in range(4):
+        for c in range(3):
+            vectors = list(product(range(-c, c + 1), repeat=d + 1))
+            assert len(vectors) == (2 * c + 1)**(d + 1)
+            for coeff in vectors:
+                if not any(coeff):
+                    continue
+                roots = {x for x in range(-c - 1, c + 2)
+                         if sum(a * x**i for i, a in enumerate(coeff)) == 0}
+                assert len(roots) <= d
+
+    # Stand in for a large tower exponent x and check the polynomial majorant.
+    for d in range(17):
+        for x in (1, 2, 17, 100):
+            e = x * (2 * d**2) + d
+            f = (e + 2) * d + d
+            exponent = (f + 2) * (d + 1) + d
+            assert exponent <= x * 2 * (d + 4)**4
+            if d <= 4 and x <= 17:
+                for m in (1, 2**x - 1, 2**x):
+                    n = m**(2 * d**2)
+                    c = (n * 2**d + 2)**d * 2**d
+                    assert (2 * c + 1)**(d + 1) * d <= 2**exponent
+    print("Explicit Hermite count checked on coefficient boxes and binary exponents.")
+
+
 def verify_artin_factors() -> None:
     """A permutation cycle of length m contributes 1 - z**m to the determinant."""
     for cycles in ((), (1,), (2,), (1, 1, 1), (2, 3), (1, 3, 5)):
@@ -1039,6 +1069,7 @@ def main() -> int:
     verify_achievement_6_lcm_erh_and_decoder()
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
+    verify_explicit_hermite()
     verify_artin_factors()
     verify_dedekind_sieve()
     verify_kummer_ratios()
