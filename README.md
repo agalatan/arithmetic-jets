@@ -139,6 +139,8 @@ Lean reduces the seven Skolem assertions to the explicit zero-periodicity and si
 
 For simple integer recurrences of any order with nonzero constant coefficient and **all roots real**, Lean proves [explicit sign stabilization and zero periodicity](docs/ACHIEVEMENTS.md#effective-signs-and-zeros-for-all-simple-real-spectra). [One executable scan](ArithmeticJets/SpectrumList.lean) decides global and ultimate nonnegativity and the existence of a zero on these inputs. For integral roots the [sharper cutoff](docs/ACHIEVEMENTS.md#a-square-root-height-bound-for-integral-characteristic-roots) is $O(k\sqrt H\log(1+kH))$ for positive order $k$ and height bound $H$.
 
+For integer recurrences of any order with nonzero constant coefficient and **no positive real root**, [one test](ArithmeticJets/SignGapList.lean) decides both global and eventual nonnegativity by checking whether the initial list is zero. This includes repeated roots. For simple spectra, [the explicit sign bound](docs/ACHIEVEMENTS.md#sign-gaps-for-complex-spectra) also reduces the two archived positivity estimates to inputs with a nonreal root and a positive real root whose amplitude has positive real part.
+
 ## Dedekind zeta
 
 Lean proves the number-field Euler product and nonvanishing for $\Re(s)>1$. Both [Dedekind quotients](docs/ACHIEVEMENTS.md#dedekind-zeta-and-its-quotients) are holomorphic there. Their entire continuation remains open. Any entire extension of $(s-1)\zeta_K(s)$ is [nonzero on $\Re(s)=1$](docs/ACHIEVEMENTS.md#no-zeros-on-the-right-boundary-of-the-critical-strip), so the ERH zero test reduces to the open critical strip.

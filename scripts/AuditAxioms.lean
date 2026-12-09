@@ -1330,6 +1330,43 @@ import Achievements
 #print axioms ArithmeticJets.RealSign.opposite_entries
 #print axioms ArithmeticJets.RealSign.ordered_height_product
 #print axioms ArithmeticJets.RealSign.spectrum_gap
+
+-- Complex spectra and the Skolem sign window (#187)
+#print axioms ArithmeticJets.RealSign.relative_gap
+#print axioms ArithmeticJets.SignGap.kill_dvd
+#print axioms ArithmeticJets.SignGap.shift_apply
+#print axioms ArithmeticJets.SignGap.kill_apply
+#print axioms ArithmeticJets.SignGap.filter_window
+#print axioms ArithmeticJets.SignGap.phase_power
+#print axioms ArithmeticJets.SignGap.Window.no_root
+#print axioms ArithmeticJets.SignGap.root_alternative
+#print axioms ArithmeticJets.SignGap.window_of_powers
+#print axioms ArithmeticJets.SignGap.window_iff
+#print axioms ArithmeticJets.SignGap.complex_height
+#print axioms ArithmeticJets.SignGap.complex_gap
+#print axioms ArithmeticJets.SignGap.zero_block
+#print axioms ArithmeticJets.SignGap.window_le_signs
+#print axioms ArithmeticJets.SignGap.characteristic_eq
+#print axioms ArithmeticJets.SignGap.characteristic_monic
+#print axioms ArithmeticJets.SignGap.characteristic_degree
+#print axioms ArithmeticJets.SignGap.characteristic_root
+#print axioms ArithmeticJets.SignGap.annihilates
+#print axioms ArithmeticJets.SignGap.enumerate_roots
+#print axioms ArithmeticJets.SignGap.conjugate_gap
+#print axioms ArithmeticJets.SignGap.factor_window
+#print axioms ArithmeticJets.SignGap.zero_of_majorant
+#print axioms ArithmeticJets.SignGap.uniform_window
+#print axioms ArithmeticJets.SignGap.zero_of_nonnegative
+#print axioms ArithmeticJets.SignGap.both_signs
+#print axioms ArithmeticJets.SignGap.positivity_explicit_no_positive
+#print axioms ArithmeticJets.SignGap.zeroInitial_primrec
+#print axioms ArithmeticJets.SignGap.zeroInitial_correct
+#print axioms ArithmeticJets.SignGap.amplitudes
+#print axioms ArithmeticJets.SignGap.zero_of_projection
+#print axioms ArithmeticJets.SignGap.positive_mode_of_block
+#print axioms ArithmeticJets.SignGap.positivity_iff_mixed
+#print axioms ArithmeticJets.SignGap.skolem_iff_mixed
+
 #print axioms ArithmeticJets.RealSign.spectrum_norm
 #print axioms ArithmeticJets.RealSign.charMoment_derivative
 #print axioms ArithmeticJets.RealSign.charMoment_vanish

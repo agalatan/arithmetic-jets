@@ -67,6 +67,7 @@ from verify_height_transfer_and_flags import main as verify_height_transfer_and_
 from verify_real_sign import verify_real_sign
 from verify_line_small import verify_line_small
 from verify_real_spectrum import verify_real_spectrum
+from verify_sign_gaps import verify_sign_gaps
 from verify_lcm_crossings_cofinal import main as verify_lcm_crossings_cofinal_main
 from verify_pole_gaps import verify_pole_gaps
 from verify_pole_generators import verify_pole_generators
@@ -2647,6 +2648,7 @@ def main() -> int:
     verify_real_sign()
     verify_line_small()
     verify_real_spectrum()
+    verify_sign_gaps()
     verify_pole_gaps()
     verify_pole_generators()
     verify_achievement_4_depth1_vs_depth2()

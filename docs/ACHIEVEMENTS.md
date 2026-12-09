@@ -2372,6 +2372,70 @@ computed during the scan. The cutoff can make direct execution impractical.
 - **Lean 4 Kernel Declarations:** `nonzero_spectrum_product`, `spectrum_gap`, `spectrum_numerator`, `amplitude_bounds`, `real_parity_sign`, `real_stable`, `realCutoff_le`, `real_explicit`, `realTests`, `realTests_correct`
 - [Main theorem](../ArithmeticJets/RealSpectrum.lean) and [exact CI replay](../scripts/verify_real_spectrum.py) over $\mathbb Q(\sqrt5)$ on 20 recurrences with 685 samples, including opposite irrational roots and cancellations.
 
+## Sign gaps for complex spectra
+
+Consider $u_{m+k}=\sum_{i=0}^{k-1}a_i u_{m+i}$ with integer coefficients and values.
+Write $p=X^k-\sum_i a_iX^i$ and assume $p(0)\ne0$. For simple roots and $|a_i|\le H$, put
+
+$$
+D=\bigl(2^k(1+kH)\bigr)^{k-1},\qquad B=k+8kD
+$$
+
+for $k\ge1$. In order zero the only solution is zero.
+
+**Sign gap.** If $p$ has no positive real root, every nonzero solution takes both
+strict signs in every block of $B$ consecutive samples. The initial values have no
+height restriction. Thus the two clauses of the archived positivity estimate hold
+on this subclass. The length $B$ fits inside the first two of the seven exponential
+iterations in the proposed cutoff.
+
+For repeated roots there is still a common finite window for each fixed polynomial.
+The [primitive recursive test](../ArithmeticJets/SignGapList.lean) on equal-length
+input lists checks only whether all initial entries are zero. Under the two spectral
+promises (nonzero constant term and no positive real root), this decides both
+global and eventual nonnegativity. The test assumes the promises and does not check them.
+
+**Proof.** Write $S$ for the forward shift. For each nonzero root $z$ choose $n$
+with $\Re(z^n)\le0$. Use the polynomial
+
+$$
+F_z(X)=X^{2n}-2\Re(z^n)X^n+|z^n|^2.
+$$
+
+It vanishes at $z$ and all coefficients are nonnegative, with a strictly positive
+constant term. Applying $F_z(S)$ costs $2n$ samples and removes a factor $X-z$
+from the annihilator. Induction over the multiset of roots forces the first sample
+of a nonnegative block to be zero. Applying this argument at $k$ successive starts
+and using invertibility proves the claim. The [general criterion](../ArithmeticJets/SignCriterion.lean)
+is exact for a monic complex polynomial, testing real parts of complex solutions.
+A nonnegative real root $t$ obstructs the first-sample conclusion via $t^m$, including
+$t=0$ at the initial index.
+
+For the quantitative bound, let $z_i$ be the simple roots and $R_i=2\max(1,|z_i|)$.
+The Mahler measure gives $\prod_i R_i\le 2^k(1+kH)$. The Kronecker difference of
+the integer companion with itself has eigenvalues $z_i-z_j$. Its lowest nonzero
+characteristic coefficient has absolute value at least one. Normalize each
+off-diagonal gap by $R_iR_j$ and keep both orientations of one pair in the product.
+The [resulting estimate](../ArithmeticJets/ComplexGap.lean) is
+$R_iR_j\le D|z_i-z_j|$ for distinct indices. For a nonreal conjugate pair this implies
+$1\le 2D|\mathrm{arg}(z_i)|$, so the first multiple of the absolute argument reaching
+$\pi/2$ occurs by $4D$. Negative real roots need only $n=1$.
+
+**Positive real roots.** Write a simple solution as $u_m=\sum_i c_i z_i^m$.
+A nonzero solution that stays nonnegative on a block of length $B$ must have a
+positive real root with $\Re c_i>0$. In fact, the real part of the
+**sum** of the positive real modes must be positive somewhere in that block.
+Otherwise the remaining modes majorize the solution there, and applying the filter
+to their annihilating factor again forces $k$ consecutive zeros.
+
+Combining this with the all-real theorem gives an [exact reduction](../ArithmeticJets/MixedPositivity.lean).
+Both sign estimates need only be proved on inputs with a nonreal characteristic
+root and such a positive mode. This mixed case remains open. The separate
+zero-periodicity obligation still concerns arbitrary recurrences.
+
+- **Lean 4 Kernel Declarations:** `window_iff`, `filter_window`, `complex_gap`, `phase_power`, `both_signs`, `positivity_explicit_no_positive`, `zeroInitial_primrec`, `zeroInitial_correct`, `zero_of_projection`, `positive_mode_of_block`, `positivity_iff_mixed`, `skolem_iff_mixed`
+- [Exact replay](../scripts/verify_sign_gaps.py) checks six integer filter products by polynomial division and 576 translated blocks, including repeated roots, several radii, $32+i$ and a negative amplitude at a positive real root.
+
 ## Effective Skolem algorithms
 
 For integer linear recurrences, the seven assertions of `SkolemProblem.lean` are equivalent
