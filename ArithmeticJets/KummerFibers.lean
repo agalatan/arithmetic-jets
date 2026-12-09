@@ -130,8 +130,7 @@ theorem exists_adjoin_radical {K Ω : Type} [Field K] [Field Ω] [Algebra K Ω] 
   · rw [adjoin.finrank hi]
     simpa only [natDegree_X_pow_sub_C] using
       natDegree_le_of_dvd (minpoly.dvd K y he) (X_pow_sub_C_ne_zero hl x)
-  · apply Subtype.ext
-    exact hy
+  · exact Subtype.ext hy
 
 variable {K : Type} [Field K] [NumberField K]
 
