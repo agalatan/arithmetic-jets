@@ -464,8 +464,12 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.anisotropic_square_dvd
 #print axioms ArithmeticJets.FueterPolya.missing_norm_progression
 #print axioms ArithmeticJets.FueterPolya.nonneg_quad_coeff
+#print axioms ArithmeticJets.FueterPolya.positive_lead_misses
+#print axioms ArithmeticJets.FueterPolya.nonnegative_quadratic_misses
 #print axioms ArithmeticJets.FueterPolya.integer_quad_collision
 #print axioms ArithmeticJets.FueterPolya.integer_quadratic_form
+#print axioms ArithmeticJets.FueterPolya.integer_quad_not_onto_nat
+#print axioms ArithmeticJets.FueterPolya.integer_quad_no_pairing
 
 -- Lifting collisions at three
 #print axioms ArithmeticJets.FueterPolya.odd_pow_mod_three

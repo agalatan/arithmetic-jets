@@ -739,6 +739,40 @@ def verify_achievement_5_variational_and_subseq_gap() -> None:
     )
 
 
+def verify_integer_quadratics() -> None:
+    """Check the norm obstruction and the transformations for both quadratic ranks."""
+    primes = sieve_primes(4*6**2*8)
+    for step in range(1, 7):
+        for weight in range(1, 9):
+            modulus = 4*step**2*weight - 1
+            p = next(p for p in primes if p % 4 == 3 and modulus % p == 0)
+            assert step % p and (2*step)**2*weight % p == 1
+            # Any solution with nonzero second coordinate would give a root of -weight.
+            assert all((u*u + weight) % p for u in range(p))
+            for offset in range(-9, 10):
+                n = (-offset * pow(step, -1, p)) % p
+                terms = [step*i + offset for i in (n, n+p)]
+                assert all(t % p == 0 for t in terms)
+                assert any(t % (p*p) != 0 for t in terms)
+
+    for a, b, c, d, e, f in ((2, -2, 3, 5, -4, 1), (1, 2, 1, 4, 4, 7),
+                              (4, -4, 1, 2, -1, 3), (0, 0, 0, 0, 0, 9)):
+        def q(x, y):
+            return a*x*x + b*x*y + c*y*y + d*x + e*y + f
+
+        r, s = (e, -d) if d or e else (1, 0)
+        assert (r, s) != (-r, -s) and q(r, s) == q(-r, -s)
+        k, j = 4*a*c - b*b, 2*a*e - b*d
+        for x in range(-5, 6):
+            assert q(-b*x, 2*a*x) == a*k*x*x + j*x + f
+            for y in range(-5, 6):
+                u = 2*a*x + b*y + d
+                v = 4*a*q(x, y) + d*d - 4*a*f
+                assert k*v + j*j == (k*y + j)**2 + k*u*u
+                if k == 0:
+                    assert j == 0 and v == u*u
+
+
 def verify_three_gaps() -> None:
     """Replay the lifted gap and both coefficient shifts on signed integers."""
     def v3(x):
@@ -1336,6 +1370,7 @@ def main() -> int:
     verify_fueter_values()
     verify_minimal_exponents()
     verify_achievement_5_variational_and_subseq_gap()
+    verify_integer_quadratics()
     verify_three_gaps()
     verify_achievement_6_lcm_erh_and_decoder()
     verify_proportional_centers()

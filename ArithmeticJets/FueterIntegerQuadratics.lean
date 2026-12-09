@@ -5,8 +5,11 @@ public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.Algebra.Ring.Rat
 public import Mathlib.Data.Nat.Factorization.Induction
+public import Mathlib.Data.Set.Function
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
 public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 
 /-!
@@ -18,6 +21,21 @@ gives the obstruction for a progression of step L.
 -/
 
 @[expose] public section
+
+noncomputable section
+
+namespace FueterPolyaConjecture.Arithmetic.Deduction.BinaryValues
+
+open MvPolynomial
+
+abbrev BinaryPolynomial : Type := MvPolynomial (Fin 2) ℚ
+
+def evaluation (f : BinaryPolynomial) (z : ℚ × ℚ) : ℚ := eval ![z.1, z.2] f
+
+def integerEvaluation (f : BinaryPolynomial) (z : ℤ × ℤ) : ℚ :=
+  evaluation f ((z.1 : ℚ), (z.2 : ℚ))
+
+end FueterPolyaConjecture.Arithmetic.Deduction.BinaryValues
 
 namespace ArithmeticJets.FueterPolya
 
@@ -125,6 +143,70 @@ theorem nonneg_quad_coeff {a b c : ℤ} (h : ∀ t : ℤ, 0 ≤ a * t ^ 2 + b * 
   · have hb' : 1 ≤ b := by omega
     nlinarith
 
+/-- Complete the square twice. Nonnegativity on the integral null direction forces the
+remaining linear term to vanish when the quadratic part has rank one. -/
+theorem positive_lead_misses {A B C D E F L : ℤ} (hA : 0 < A) (hL : 0 < L)
+    (h : ∀ x y : ℤ, 0 ≤ A*x^2 + B*x*y + C*y^2 + D*x + E*y + F) :
+    ¬ ∀ n : ℕ, ∃ x y : ℤ, L * n = A*x^2 + B*x*y + C*y^2 + D*x + E*y + F := by
+  intro hall
+  let K := 4*A*C - B^2
+  let J := 2*A*E - B*D
+  have hr : ∀ t : ℤ, 0 ≤ (A*K) * t^2 + J*t + F := by
+    intro t
+    convert h (-B*t) (2*A*t) using 1
+    dsimp [K, J]
+    ring
+  obtain ⟨hk, hj⟩ := nonneg_quad_coeff hr
+  have hK : 0 ≤ K := nonneg_of_mul_nonneg_right hk hA
+  rcases hK.eq_or_lt with hK | hK
+  · have hJ := hj (by rw [← hK, mul_zero])
+    apply missing_norm_progression 1 (4*A*L) (D^2 - 4*A*F) (by norm_num) (by positivity)
+    intro n
+    obtain ⟨x, y, he⟩ := hall n
+    refine ⟨2*A*x+B*y+D, 0, ?_⟩
+    rw [mul_assoc, he]
+    dsimp [K] at hK
+    dsimp [J] at hJ
+    linear_combination -y^2 * hK + 2*y * hJ
+  · apply missing_norm_progression K (4*A*K*L) (J^2 + K*(D^2 - 4*A*F)) hK (by positivity)
+    intro n
+    obtain ⟨x, y, he⟩ := hall n
+    refine ⟨K*y+J, 2*A*x+B*y+D, ?_⟩
+    rw [mul_assoc, he]
+    dsimp [K, J]
+    ring
+
+/-- A nonnegative integral quadratic on the full lattice misses a multiple of every
+positive integer. This includes constant forms and either choice of leading variable. -/
+theorem nonnegative_quadratic_misses {A B C D E F L : ℤ} (hL : 0 < L)
+    (h : ∀ x y : ℤ, 0 ≤ A*x^2 + B*x*y + C*y^2 + D*x + E*y + F) :
+    ¬ ∀ n : ℕ, ∃ x y : ℤ, L * n = A*x^2 + B*x*y + C*y^2 + D*x + E*y + F := by
+  have hx : ∀ x : ℤ, 0 ≤ A*x^2 + D*x + F := fun x ↦ by simpa using h x 0
+  have hy : ∀ y : ℤ, 0 ≤ C*y^2 + E*y + F := fun y ↦ by simpa using h 0 y
+  obtain ⟨ha, hd⟩ := nonneg_quad_coeff hx
+  obtain ⟨hc, he⟩ := nonneg_quad_coeff hy
+  rcases ha.eq_or_lt with ha | ha
+  · intro hall
+    rcases hc.eq_or_lt with hc | hc
+    · have hD := hd ha.symm
+      have hE := he hc.symm
+      have hb : ∀ t : ℤ, 0 ≤ 0*t^2 + B*t + F := by
+        intro t
+        simpa [← ha, ← hc, hD, hE] using h t 1
+      have hB := (nonneg_quad_coeff hb).2 rfl
+      obtain ⟨x, y, h0⟩ := hall 0
+      obtain ⟨u, v, h1⟩ := hall 1
+      simp [← ha, ← hc, hD, hE, hB] at h0 h1
+      omega
+    · apply positive_lead_misses (B := B) (C := A) (D := E) (E := D) (F := F) hc hL
+      · intro x y
+        convert h y x using 1
+        ring
+      intro n
+      obtain ⟨x, y, hn⟩ := hall n
+      exact ⟨y, x, hn.trans (by ring)⟩
+  exact positive_lead_misses ha hL h
+
 theorem integer_quad_collision (A B C D E F : ℤ) :
     ∃ x y : ℤ, (x, y) ≠ (-x, -y) ∧
       A * x ^ 2 + B * x * y + C * y ^ 2 + D * x + E * y + F =
@@ -187,4 +269,44 @@ theorem integer_quadratic_form (f : MvPolynomial (Fin 2) ℚ) (hf : f.totalDegre
   refine ⟨L, A, B, C, D, E, F, hL, fun x y ↦ ?_⟩
   simpa [eval_eq', Fin.prod_univ_two] using h x y
 
+open FueterPolyaConjecture.Arithmetic.Deduction.BinaryValues
+
+/-- The degree-two restriction of NotOntoNat on the full integer lattice. -/
+theorem integer_quad_not_onto_nat (f : BinaryPolynomial) (hf : f.totalDegree ≤ 2) :
+    Set.range (integerEvaluation f) ≠ Set.range (Nat.cast : ℕ → ℚ) := by
+  intro hr
+  obtain ⟨L, A, B, C, D, E, F, hL, hform⟩ := integer_quadratic_form f hf
+  have hval (x y : ℤ) (n : ℕ) (he : integerEvaluation f (x, y) = (n : ℚ)) :
+      (L : ℤ) * n = A*x^2 + B*x*y + C*y^2 + D*x + E*y + F := by
+    apply Int.cast_injective (α := ℚ)
+    rw [Int.cast_mul, Int.cast_natCast, Int.cast_natCast, ← hform, ← he]
+    rfl
+  have hpos (x y : ℤ) : 0 ≤ A*x^2 + B*x*y + C*y^2 + D*x + E*y + F := by
+    have hh : integerEvaluation f (x, y) ∈ Set.range (integerEvaluation f) := ⟨(x, y), rfl⟩
+    rw [hr] at hh
+    obtain ⟨n, hn⟩ := hh
+    rw [← hval x y n hn.symm]
+    exact Int.mul_nonneg (Int.natCast_nonneg L) (Int.natCast_nonneg n)
+  apply nonnegative_quadratic_misses (L := (L : ℤ)) (by exact_mod_cast hL) hpos
+  intro n
+  have hh : (n : ℚ) ∈ Set.range (Nat.cast : ℕ → ℚ) := ⟨n, rfl⟩
+  rw [← hr] at hh
+  obtain ⟨⟨x, y⟩, hxy⟩ := hh
+  exact ⟨x, y, hval x y n hxy⟩
+
+/-- The degree-two restriction of NoIntPairing on all integer pairs. -/
+theorem integer_quad_no_pairing (f : BinaryPolynomial) (hf : f.totalDegree ≤ 2) :
+    ¬ Set.BijOn (integerEvaluation f) Set.univ (Set.range (Int.cast : ℤ → ℚ)) := by
+  intro hb
+  obtain ⟨L, A, B, C, D, E, F, hL, hform⟩ := integer_quadratic_form f hf
+  obtain ⟨x, y, hne, hxy⟩ := integer_quad_collision A B C D E F
+  apply hne
+  apply hb.injOn (Set.mem_univ _) (Set.mem_univ _)
+  apply mul_left_cancel₀ (Nat.cast_ne_zero.mpr hL.ne' : (L : ℚ) ≠ 0)
+  change (L : ℚ) * eval ![(x : ℚ), (y : ℚ)] f =
+    (L : ℚ) * eval ![((-x : ℤ) : ℚ), ((-y : ℤ) : ℚ)] f
+  rw [hform, hform, hxy]
+
 end ArithmeticJets.FueterPolya
+
+end
