@@ -730,6 +730,33 @@ def verify_field_count_reductions() -> None:
     print("Field-counting examples passed for tower inputs and radical cutoffs")
 
 
+def verify_sharp_mordell() -> None:
+    """Guard the supplied predicates and exercise the diagonal transfer over exact rationals."""
+    import hashlib
+
+    # SharpMordellConjecture.lean from statements_only.tar.gz, from the first option
+    # to the end of the namespace, excluding only the placeholder theorem.
+    defs = (ROOT / "ArithmeticJets/SharpMordell/Defs.lean").read_text(encoding="utf-8")
+    normalized = " ".join(defs[defs.index("set_option autoImplicit"):].split())
+    digest = "132793282dd3568843c726a934d3624ea8c33393bd401eb22336bbc135c5f76c"
+    assert hashlib.sha256(normalized.encode()).hexdigest() == digest
+
+    for g in range(5):
+        for n in range(1, 8):
+            if 2 * g + n <= 3:
+                continue
+            assert 2 * g + (n - 1) > 2
+            for degree in (1, 2, 7):
+                for eps in (Fraction(1, 17), Fraction(2, 3), Fraction(1)):
+                    s = max(degree, g + n - 1, math.ceil(1 / eps) - 1)
+                    assert g + n <= s + 1 and 1 <= eps * (s + 1)
+                    for mass in (0, 3, 31):
+                        for shift in (-5, 0, 4):
+                            w = (1 + Fraction(1, s + 1)) * Fraction(mass, degree) + shift
+                            assert w * degree <= (1 + eps) * mass + abs(shift) * s
+    print("Sharp Mordell definitions and diagonal height transfer verified")
+
+
 def verify_docs_lean_declarations() -> None:
     if not ACHIEVEMENTS_DOC.is_file():
         raise FileNotFoundError(f"missing documentation file: {ACHIEVEMENTS_DOC}")
@@ -809,6 +836,7 @@ def main() -> int:
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
     verify_kummer_ratios()
     verify_field_count_reductions()
+    verify_sharp_mordell()
     verify_docs_lean_declarations()
     verify_issue2_simultaneous_minima()
     print("OK: all 8 major achievements, documentation-to-Lean sync, and Issue #2 checks passed.")

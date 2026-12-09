@@ -17,6 +17,36 @@ This document records the **8 major mathematical achievements** proved across ou
 
 ---
 
+## Sharp Mordell via disc heights
+
+[The Lean reduction](../ArithmeticJets/SharpMordell.lean) proves that the full
+[Sharp Mordell statement](../ArithmeticJets/SharpMordell/Defs.lean) is equivalent
+to the conjunction of two groups of open inputs.
+
+- **Geometry** requires a finite cover by Weil families, splitting properties,
+  finiteness of bad primes, a psi height for the four-pointed line and both
+  directions of comparison between discs and Weil heights.
+- **Estimates** requires the diagonal disc inequality, the height, canonical
+  and divisor Ackermann bounds, and the point and pair inequalities over rings.
+
+For a presentation of height $w$, the comparisons give a lower bound $w-a$
+for every admissible disc bound and a witness $w+b$. This proves the infimum
+is a greatest lower bound without requiring it to be attained. A finite cover
+makes differences of psi heights uniformly bounded for fixed genus and degree.
+A splitting witness recovers the degree whenever a height is presented.
+
+The diagonal disc bound then transfers to all psi heights. For a pointed family,
+the chosen finite set contains every bad prime. Multiplying by the degree over
+the rationals converts the conductor to a sum over that set, and the tower law
+gives the normalization in the pointed inequality. Computability of every fixed
+nested bound and its domination of the specified Ackermann term are unconditional.
+The proof keeps the original unweighted mass predicates.
+
+- **Lean 4 Kernel Declarations:** `SharpMordellConjecture.statement_iff`, `disc_sandwich`, `bounded_difference`, `pointed_of_disc`, `nested_computable`, `ack_le_nested`
+- The verification suite checks the supplied definitions against a whitespace-normalized digest and tests the diagonal conversion using exact rationals.
+
+---
+
 ## Local indices at discriminant primes
 
 Let $D$ be the absolute discriminant of a number field $K$. For every prime $p$ dividing $D$, [the local index theorem](../ArithmeticJets/LocalIndex.lean) gives an automorphism of the algebraic closure whose action on the embeddings of $K$ has index between $1$ and $v_p(D)$, inclusive. The index sums $n-1$ over cycles of length $n$.
