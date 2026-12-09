@@ -1275,6 +1275,20 @@ import Achievements
 #print axioms ArithmeticJets.SimultaneousMinima.lt_mul_sqrt_of_sq_lt
 #print axioms ArithmeticJets.SimultaneousMinima.lcm_rh_target_one_to_twentyFive
 
+-- Split marked divisors on the Laurent-series ring
+#print axioms SharpMordellConjecture.evaluation_surjective
+#print axioms SharpMordellConjecture.split_quotient
+#print axioms SharpMordellConjecture.mark_ideal_ne_bot
+#print axioms SharpMordellConjecture.character_exhaustion
+#print axioms SharpMordellConjecture.marked_of_divisor
+#print axioms SharpMordellConjecture.split_quotient_properties
+#print axioms SharpMordellConjecture.finite_unramified_of_integral_marks
+#print axioms SharpMordellConjecture.divisor_reduction_of_marked
+#print axioms SharpMordellConjecture.mark_ideal_properties
+#print axioms SharpMordellConjecture.marked_height_of_divisor
+#print axioms SharpMordellConjecture.pair_height_iff_divisor
+#print axioms SharpMordellConjecture.rings_iff_point_and_divisor
+
 -- Sharp Mordell specification and reductions
 #print axioms SharpMordellConjecture.computable_iterated_bound
 #print axioms SharpMordellConjecture.nested_computable
