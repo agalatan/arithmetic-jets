@@ -45,7 +45,7 @@
 and Sections~4--7 of \emph{Arithmetic Jet Theory}. All four pillars are
 now formalized, in the modules \file{HankelRigidity},
 \file{MinkowskiTheta}, \file{PluricanonicalCapacity} and
-\file{MellinLandau} under \file{ArithmeticJets/}. For each pillar this note
+\file{MellinLandau} under \file{ArithmeticJets/}. The first pillar is extended by \file{FiniteRigidityBootstrap}. For each pillar this note
 states exactly what the Lean declarations prove, gives the short
 mathematical argument, and records what is still missing.
 
@@ -116,9 +116,28 @@ certificate margin is below $10^{-6}$.
 \end{proof}
 \leanref{\lean{lambda_mat_two_gt}}
 
-\route{Still missing.}{The coupling with centered Jensen bounds and the
-projected $2\times2$ covolume estimate, which would give the full finite
-rigidity theorem at constant $0.4832$.}
+\begin{theorem}[Rigidity bootstrap]\label{tr:bootstrap}
+Let $k\ge1$ and let $f:\N\to\Z$ satisfy $p\mid f(n+p^k)-f(n)$ for every
+prime $p$ and every $n$. If $\log(1+|f(n)|)\le\varepsilon\,n^{1/(k(k+1))}$
+for every $\varepsilon>0$ and all large $n$, then $f$ agrees on $\N$ with a
+polynomial in $\Q[X]$. Explicit finite-window versions hold with
+$P_0\ge5184$, $L=2P_0^{k+1}$ and $P_1=60P_0^{k+1}$.
+\end{theorem}
+\begin{proof}[Sketch]
+Box pigeonhole on $\{0,\ldots,A\}^{L+1}$ gives a short integer
+recurrence $Q$ of small $\ell^1$ norm. Writing $Q=(X-1)^rB$, the Hasse
+derivative gives $0<|B(1)|\le2^{\deg Q}\|Q\|_1$, so few primes divide
+$B(1)$. The bound $2^{\lfloor P/6\rfloor}<\prod_{p\le P}p$ for $P\ge5184$
+then feeds Corollary~\ref{tr:crt}.
+\end{proof}
+\leanref{\lean{pigeonhole_int_recurrence}, \lean{stripped_eval_one_abs_le},
+\lean{finite_interval_polynomial_rigidity}, \lean{global_subexponential_polynomial_rigidity}}
+
+\route{Still missing.}{The exponent $1/(k(k+1))$ in
+Theorem~\ref{tr:bootstrap} is weaker than the sharp threshold of
+Section~4 of the manuscript. The coupling with centered Jensen bounds and
+the projected $2\times2$ covolume estimate, which would give the full
+finite rigidity theorem at constant $0.4832$, is also open.}
 
 \section{Minkowski theta profiles}\label{tr:theta}
 
