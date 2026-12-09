@@ -276,6 +276,14 @@ import Achievements
 #print axioms ArithmeticJets.DifferenceHeight.unbounded_triple_gap
 
 -- Proportional small gaps at prime exponents
+#print axioms ArithmeticJets.FueterPolya.low_degree_surjective
+#print axioms ArithmeticJets.FueterPolya.proper_curve_degree
+#print axioms ArithmeticJets.FueterPolya.line_injective_not_surjective
+#print axioms ArithmeticJets.FueterPolya.line_eval
+#print axioms ArithmeticJets.FueterPolya.line_degree_le
+#print axioms ArithmeticJets.FueterPolya.line_degree_ge
+#print axioms ArithmeticJets.FueterPolya.pairing_degree_ge
+#print axioms ArithmeticJets.FueterPolya.no_pairing_iff_line_test
 #print axioms ArithmeticJets.FueterPolya.inverse_class_gap
 #print axioms ArithmeticJets.FueterPolya.missing_class_below
 #print axioms ArithmeticJets.FueterPolya.padic_sum_lower_bound

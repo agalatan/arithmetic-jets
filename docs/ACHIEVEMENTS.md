@@ -503,6 +503,19 @@ In the first two cases, primitivity prevents the other pair from sharing a facto
 
 ---
 
+## Degree on every rational line
+
+If a polynomial $F$ is injective on $\mathbb{Q}^2$, its restriction $F(a+ut,b+vt)$ has degree at least three for every rational direction $(u,v)\ne(0,0)$ and every rational base point. In particular, a polynomial bijection must have total degree at least three. The line test also excludes some higher-degree polynomials. For example, $x^5-y^5+y^2$ restricts to $t^2$ on the diagonal.
+
+The [curve argument](../ArithmeticJets/FueterLines.lean) works on any injectively parametrized proper subset with polynomial restriction. A quadratic takes equal values at opposite offsets from its vertex. An injective restriction of degree at most two must therefore be affine with nonzero slope. It takes every rational value, including the value of a point outside the subset, contradicting injectivity.
+
+Thus it suffices to prove the no-bijection assertion for polynomials passing every line test. This remaining case of the supplied rational pairing problem is open.
+
+- **Lean 4 Kernel Declarations:** `low_degree_surjective`, `proper_curve_degree`, `line_injective_not_surjective`, `line_eval`, `line_degree_le`, `line_degree_ge`, `pairing_degree_ge`, `no_pairing_iff_line_test`
+- The function `verify_fueter_lines` checks rational reflection and affine collisions, including degree drops along a diagonal.
+
+---
+
 ## Theory Roadmap: Hankel rigidity (§4)
 
 - **Context:** Finite polynomial rigidity on $\{0, \ldots, N\}$ reduces to the vanishing of $\Delta^r f$ on an overlap window, and periodicity modulo $p$ forces that vanishing modulo every good prime $p \nmid B(1)$.
