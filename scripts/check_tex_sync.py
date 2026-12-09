@@ -36,7 +36,6 @@ EXTERNAL_ALLOWLIST: dict[str, str] = {
     "CanonicalLe": "Alpöge `SharpMordellConjecture.lean` (line 436)",
     "DedekindConjecture": "Alpöge `DedekindConjecture.lean` statement",
     "DedekindConjecture.Quotient": "Alpöge `DedekindConjecture.lean` quotient form",
-    "Exceptional": "Alpöge `BombieriLangHeights.lean` exceptional locus predicate",
     "FormsLe": "Alpöge `SharpMordellConjecture.lean` (line 99)",
     "HasUnitMass": "Alpöge `SharpMordellConjecture.lean` archimedean norm constraint",
     "IsLogarithmic": "Alpöge `SharpMordellConjecture.lean` non-archimedean logarithmicity",

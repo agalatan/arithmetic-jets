@@ -46,6 +46,7 @@ import sys
 
 from verify_order_two import verify_order_two
 from verify_skolem import verify_skolem
+import verify_bombieri_lang_sized_data
 from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
 import verify_hankel_and_theta
@@ -1318,6 +1319,8 @@ def main() -> int:
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
     verify_explicit_hermite()
     verify_artin_factors()
+    if verify_bombieri_lang_sized_data.main() != 0:
+        raise SystemExit(1)
     verify_dedekind_sieve()
     verify_three_point_bound()
     verify_tame_inertia()
