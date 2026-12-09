@@ -9,7 +9,7 @@ Exercises using only the Python standard library (`fractions`, `math`, `pathlib`
    - `(p, r, e, f, a, B) = (3, 2, 2, 6, 1, 7)` (`1 + 7 * 9 = 64`),
    - the infinite 3-adic cubing family `1 + B_e * 3^e = 2^(2 * 3^(e - 1))` (witness and minimax
      error `3^(e - 1) / 4` verified on `e = 2, 3`; exact Lifting-the-Exponent valuation
-     `v_3(4^(3^(e - 1)) - 1) == e` and size hypotheses verified on `e = 1..5`),
+     `v_3(4^(3^(e - 1)) - 1) == e` verified on `e = 1..5`, size hypothesis on `e = 2..5`),
    - `(p, r, e, f, a, B) = (7, 2, 2, 8, 11, 5)` (`11 + 5 * 49 = 256`, minimax error `7 / 4`),
    - de Weger's triple `(3, 23, 10, 5, 2, 109)` (`2 + 109 * 3^10 = 23^5`, minimax `216513 / 23`).
 2. Lemma 5.4 (`lemma54_periodic_separation`) two-mixed-differences periodic separation algorithm
@@ -450,9 +450,9 @@ def main() -> int:
     n_props = verify_source_hygiene_and_audit_axioms()
     print(
         f"[OK] verify_two_prime_exact_minima: verified r-bin circle pigeonhole, Lemma 5.2, "
-        f"Proposition 5.3 + cubing witness/error (e=2,3) & valuation/size (e=1..5) + de Weger "
-        f"(10,5), Lemma 5.4 periodic separation + non-separated example above the threshold, "
-        f"Theorem 5.1(2) 334748833/138 + ultrametric CRT extension to 3^15 & 23^6, and "
+        f"Proposition 5.3 + cubing witness/error (e=2,3), valuation (e=1..5) & size (e=2..5) + "
+        f"de Weger (10,5), Lemma 5.4 periodic separation + non-separated example above the "
+        f"threshold, Theorem 5.1(2) 334748833/138 + ultrametric CRT extension to 3^15 & 23^6, and "
         f"{n_props}/{n_props} AuditAxioms entries."
     )
     return 0
