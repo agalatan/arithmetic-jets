@@ -2644,6 +2644,9 @@ def main() -> int:
     verify_artin_factors()
     verify_artin_orbits()
     verify_artin_transport()
+    from verify_adelic_transition_heights import main as verify_adelic_transition_heights_main
+    if verify_adelic_transition_heights_main() != 0:
+        raise SystemExit(1)
     verify_difference_height()
     verify_height_field()
     verify_root_height()
