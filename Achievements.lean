@@ -63,6 +63,7 @@ public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.LcmCrossingsCofinal
 public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.SmoothedLcm
+public import ArithmeticJets.DepthTwoInterpolation
 public import ArithmeticJets.KernelRigidity
 public import ArithmeticJets.ArtinHolomorphic
 public import ArithmeticJets.ArtinUnique
