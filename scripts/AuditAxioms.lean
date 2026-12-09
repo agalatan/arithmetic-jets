@@ -1578,6 +1578,16 @@ import Achievements
 #print axioms SharpMordellConjecture.geometric_fiber_card
 #print axioms SharpMordellConjecture.split_degree
 #print axioms SharpMordellConjecture.splitting_iff_exists
+#print axioms SharpMordellConjecture.common_field
+#print axioms SharpMordellConjecture.embeddings_descend
+#print axioms SharpMordellConjecture.lift_section
+#print axioms SharpMordellConjecture.change_curve
+#print axioms SharpMordellConjecture.rational_over_mark
+#print axioms SharpMordellConjecture.split_of_rational_support
+#print axioms SharpMordellConjecture.splitting_exists
+#print axioms SharpMordellConjecture.splitting_properties
+#print axioms SharpMordellConjecture.geometry_iff_remaining
+#print axioms SharpMordellConjecture.statement_iff_without_splitting
 #print axioms SharpMordellConjecture.divisor_height_mono
 #print axioms SharpMordellConjecture.bound_bad
 #print axioms SharpMordellConjecture.root_count
