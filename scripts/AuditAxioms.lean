@@ -648,6 +648,9 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.three_collision_size
 #print axioms ArithmeticJets.FueterPolya.three_gap_shift
 
+-- Uniform collision bound for all odd exponents
+#print axioms ArithmeticJets.FueterPolya.second_dominates_four
+
 -- Squared center congruences
 #print axioms ArithmeticJets.FueterPolya.center_cube_dvd
 #print axioms ArithmeticJets.FueterPolya.three_dvd_proportional_gap
@@ -670,6 +673,7 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.offLines_iff_ne
 #print axioms ArithmeticJets.FueterPolya.injective_iff_no_offLines
 #print axioms ArithmeticJets.FueterPolya.primitive_coordinates
+#print axioms ArithmeticJets.FueterPolya.offLines_integer_collision
 #print axioms ArithmeticJets.FueterPolya.offLines_height
 #print axioms ArithmeticJets.FueterPolya.injective_iff_height_bound
 #print axioms FueterPolyaExplicit.statement_iff_height_bound

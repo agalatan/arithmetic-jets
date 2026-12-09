@@ -40,6 +40,7 @@ public import ArithmeticJets.AboveTower
 public import ArithmeticJets.QuadraticCounting
 public import ArithmeticJets.TameInertia
 public import ArithmeticJets.FieldCountReduction
+public import ArithmeticJets.FueterLogFour
 public import ArithmeticJets.FueterSearch
 public import ArithmeticJets.FueterThreshold
 public import ArithmeticJets.FueterCenters
