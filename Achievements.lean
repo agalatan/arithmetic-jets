@@ -52,6 +52,7 @@ public import ArithmeticJets.SmallPrimeCost
 public import ArithmeticJets.ExplicitHermite
 public import ArithmeticJets.CommonClosure
 public import ArithmeticJets.SharpMordell.MarkHeight
+public import ArithmeticJets.PastenLogDerivativeAbc
 public import ArithmeticJets.AbcAndRidoutBridges
 public import ArithmeticJets.AdelicTransitionHeights
 public import ArithmeticJets.EffectiveFaltingsAndCosets

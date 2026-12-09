@@ -2600,6 +2600,9 @@ def main() -> int:
     verify_zilber_pink_main()
     verify_achievement_2_q101_and_gassmann()
     verify_fueter_threshold()
+    from verify_pasten_log_derivative_abc import main as verify_pasten_log_derivative_abc_main
+    if verify_pasten_log_derivative_abc_main() != 0:
+        raise SystemExit(1)
     verify_order_two()
     verify_achievement_3_finite_rigidity_and_dead_zone()
     verify_real_sign()
