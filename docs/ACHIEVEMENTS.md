@@ -24,6 +24,7 @@ This document records the mathematics machine-checked in Lean 4 (`v4.36.0` / Mat
 | **[Simultaneous jet minima](#simultaneous-jet-minima-and-the-weighted-lcm-sum)** | Block covolume $`\exp S(t)`$, uniform $\zeta$-free cubic bound, target for $1 \le t \le 25$ | `SimultaneousMinima` | `joint_newton_covolume_eq_weighted_lcm`, `zeta_free_weighted_lcm_cubic_lower_exact`, `lcm_rh_target_one_to_twentyFive` | `verify_issue2_simultaneous_minima` |
 | **[Global Wronskian](#global-wronskian-attainment-and-a-three-site-abc-criterion)** | Global jet with Wronskian `divRadical (a*b*c)`, exact three-site abc criterion | `GlobalWronskian`, `RationalAbc` | `integer_global_attainment`, `fits_iff`, `naturalInequalityAt_iff` | — |
 | **[Odd-power collisions](#rational-collisions-of-odd-powers)** | Collisions of $a^n + 3b^n$ need height $H > n/2$ | `FueterCollisions` | `collision_size`, `statement_iff_height_bound` | `verify_fueter_collisions` |
+| **[Finite collision test](#finite-test-conditional-on-the-four-term-height-bound)** | Under the four-term height bound, injectivity reduces to a finite integer box test | `FueterSearch` | `eventual_injectivity`, `injective_iff_box`, `explicit_iff_box` | `verify_fueter_collisions` |
 | **[Odd exponents](#which-odd-exponents-need-an-injectivity-proof)** | Injectivity of $x^n + 3y^n$ for all odd $n \ge B$ reduces to odd primes and minimal composites below $B^2$ | `FueterExponents` | `separates_of_dvd`, `minimal_exponents`, `tower_threshold` | `verify_minimal_exponents` |
 | **[Field counting](#reduction-of-ten-number-field-bounds-to-two)** | Ten field-counting bounds reduced to two estimates | `FieldCounts`, `FieldCountReduction` | `statement_iff`, `statement_iff_two_bounds` | `verify_field_count_reductions` |
 | **[Local indices](#local-indices-at-discriminant-primes)** | At every $p \mid D$ some automorphism has permutation index between $1$ and $v_p(D)$ | `LocalIndex` | `exists_index_le_discr`, `trace_rank_le_mod_prime` | `verify_discriminant_rank_loss` |
@@ -219,6 +220,16 @@ $$
 This rules out all collisions with $2H \le n$. For the exact sixfold tower threshold in `FueterPolyaExplicit`, it remains to prove an upper bound $2H \le n$ for every such off-line solution, or otherwise exclude the large-height case. The finite checks in `verify_fueter_collisions` include primitive cubic collisions and all 3,721 inputs in $[-30,30]^2$ at $n=61$.
 
 - **Lean 4 Kernel Declarations:** `power_gap`, `collision_gap`, `exponent_le_log`, `collision_size`, `injective_iff_no_offLines`, `primitive_coordinates`, `offLines_height`, `statement_iff_height_bound`
+
+### Finite test conditional on the four-term height bound
+
+[FueterSearch.lean](../ArithmeticJets/FueterSearch.lean) assumes the supplied `FourTermEquation.Statement`. With coefficients $(1,3,-1,-3)$ over $\mathbb{Q}$ its right-hand side is a fixed real number $C$. An exceptional exponent satisfies $n\log(n/2)<n\log H\le C$. Thus for odd $n\ge 7$ with $n\ge\lceil C\rceil$, injectivity follows from that hypothesis.
+
+For a threshold $B\ge 7$, set $R=\lceil\exp(C/B)\rceil$ and $T=\lceil C\rceil$, using natural-number ceilings. Only odd exponents $B\le n<\min(2R,T)$ and integer quadruples in $[-R,R]^4$ need testing. For each equality of the two power sums, the test asks whether the first coordinates agree. Oddness then gives equality of the second coordinates. The reverse implication uses the primitive representative of a rational collision.
+
+The theorem `explicit_iff_box` retains the sixfold tower at 421. The four-term hypothesis remains unproved. Lean treats the real ceilings symbolically. The finite test has not been evaluated at these constants, and the bound gives no practical runtime guarantee.
+
+- **Lean 4 Kernel Declarations:** `height_budget`, `exponent_budget`, `exponent_lt_ceiling`, `eventual_injectivity`, `height_le_radius`, `injective_iff_box`, `explicit_iff_box`
 
 ---
 
