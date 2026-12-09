@@ -196,3 +196,71 @@ import Achievements
 #print axioms ArithmeticJets.LcmCrossings.interval_min
 #print axioms ArithmeticJets.LcmCrossings.failure_witness
 #print axioms ArithmeticJets.LcmCrossings.all_iff_crossings
+
+-- SkolemWave
+#print axioms ArithmeticJets.Skolem.wave_difference
+#print axioms ArithmeticJets.Skolem.wave_order
+#print axioms ArithmeticJets.Skolem.exists_wave
+
+-- SkolemSample
+#print axioms ArithmeticJets.Skolem.solutions_finite
+#print axioms ArithmeticJets.Skolem.shift_solution
+#print axioms ArithmeticJets.Skolem.shift_solution_injective
+#print axioms ArithmeticJets.Skolem.sample_space
+
+-- SkolemDimension
+#print axioms ArithmeticJets.Skolem.separate
+#print axioms ArithmeticJets.Skolem.wave_cost
+#print axioms ArithmeticJets.Skolem.total_cost
+#print axioms ArithmeticJets.Skolem.decompose
+
+-- SkolemClasses
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.first_coeff
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.classFormExists_of_linear
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.classFormCount_of_linear
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.classFormExists
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.classFormCount
+
+-- SkolemRank
+#print axioms ArithmeticJets.Skolem.span_upper
+#print axioms ArithmeticJets.Skolem.mem_shiftSpan
+#print axioms ArithmeticJets.Skolem.shiftSpan_stable
+#print axioms ArithmeticJets.Skolem.shiftSpan_le
+#print axioms ArithmeticJets.Skolem.shiftSpan_rank
+#print axioms ArithmeticJets.Skolem.zero_of_initial_window
+
+-- SkolemHankel
+#print axioms ArithmeticJets.Skolem.shift_apply
+#print axioms ArithmeticJets.Skolem.extend_product
+#print axioms ArithmeticJets.Skolem.hankel_bound
+#print axioms ArithmeticJets.Skolem.hankel_nonsingular
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.classFormHankel
+
+-- SkolemSimple
+#print axioms ArithmeticJets.Skolem.annihilate
+#print axioms ArithmeticJets.Skolem.simple_solutions
+#print axioms ArithmeticJets.Skolem.simple_space
+#print axioms ArithmeticJets.Skolem.pure_stable
+#print axioms ArithmeticJets.Skolem.pure_eigen
+#print axioms ArithmeticJets.Skolem.pure_degree
+
+-- SkolemTame
+#print axioms SkolemPositivity.Arithmetic.Roth.Subspace.listRecurrence_get
+#print axioms SkolemPositivity.Arithmetic.Roth.Subspace.listRecurrence_next
+#print axioms SkolemPositivity.Arithmetic.Roth.Subspace.zip_dot
+#print axioms SkolemPositivity.Arithmetic.Roth.Subspace.list_linear
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.dominantCount_le_order
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.tameClasses_of_orderFive
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.positivityOrderFive_of_tame
+
+-- SkolemPositivity
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.count_le_of_dets
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.tame_of_dets
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.sign_of_dets
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.degree_zero_of_simple
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.simpleListDominant_proof
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.stable_or_oscillating_of_degree_zero
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.stableOrOscillating_of_tame
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.simpleDominant_of_stable
+#print axioms SkolemPositivity.Arithmetic.Roth.Positivity.simple_of_simpleDominant
+#print axioms SkolemPositivity.statement_iff
