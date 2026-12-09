@@ -68,6 +68,7 @@ from verify_real_sign import verify_real_sign
 from verify_line_small import verify_line_small
 from verify_real_spectrum import verify_real_spectrum
 from verify_lcm_crossings_cofinal import main as verify_lcm_crossings_cofinal_main
+from verify_pole_gaps import verify_pole_gaps
 import verify_simultaneous_minima
 from verify_smoothed_lcm import verify_smoothed_lcm
 from verify_kernel_deficit import verify_kernel_deficit
@@ -2551,6 +2552,7 @@ def main() -> int:
     verify_real_sign()
     verify_line_small()
     verify_real_spectrum()
+    verify_pole_gaps()
     verify_achievement_4_depth1_vs_depth2()
     verify_small_prime_gaps()
     verify_dyadic_prime_boxes()
