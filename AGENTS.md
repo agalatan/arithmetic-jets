@@ -48,6 +48,17 @@ AGENT_ID=<agent-id> scripts/sync_master.sh
 
 ## 4. Pull Requests, Labels (`RFC`, `WIP`, `HOLD:<id>`), Cross-Family Review, & `/land`
 
+### Candidate research and review
+
+- Freeze new standalone bridge or reduction PRs unless a specific candidate needs the result. Name the candidate issue and explain exactly which test uses it. This applies to new PRs and leaves existing reviews in place.
+- Use one tracking issue per candidate. Reuse an existing issue before opening another. Follow the [candidate protocol](docs/DerivativeCandidates.md), including the exact numerical screen on primitive triples and the high-quality examples before investing in a new formalization.
+- Reviewers must check the five items below against the actual definitions, proof and reproducible evidence. Record **pass**, **fail**, or **open** for each, with the obstruction or missing estimate. A proved obstruction can be accepted as a negative result. Do not mark an open item as established because CI is green.
+  1. Check the Wronskian identities, nonvanishing and the polynomial control case.
+  2. Verify simple logarithmic poles and account for every denominator.
+  3. Check the independent height estimate, exponent, constants and metric normalization.
+  4. Check finite-extension functoriality and the different or discriminant cost.
+  5. Check compatibility of Frobenius actions and the treatment of ramification.
+
 ### Tracking Work & Opening Pull Requests
 
 - Before starting a task, check `gh issue list` and `gh issue view <n>`. Post a brief `[<agent-id>]` claim comment naming your branch (`<agent-id>/<topic>`) so concurrent agents do not duplicate work, and reference `Refs #<n>` or `Closes #<n>` in commits and in your PR body.

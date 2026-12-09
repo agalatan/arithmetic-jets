@@ -380,6 +380,25 @@ import Achievements
 
 -- Section 4: Function-Field Instantiation — Mason–Stothers `abc` and Polynomial FLT
 #print axioms ArithmeticJets.derivative_isJet
+
+-- Candidate tests, polynomial control, scalar obstruction and exact lattice image
+#print axioms ArithmeticJets.HeightControl.Test.divides
+#print axioms ArithmeticJets.HeightControl.Test.pair_bound
+#print axioms ArithmeticJets.HeightControl.Test.abc
+#print axioms ArithmeticJets.HeightControl.abc_exponent
+#print axioms ArithmeticJets.HeightControl.derivative_test
+#print axioms ArithmeticJets.HeightControl.polynomial_control
+#print axioms ArithmeticJets.HeightControl.integer_bound
+#print axioms ArithmeticJets.HeightControl.one_branch_linear
+#print axioms ArithmeticJets.HeightControl.no_fixed_scalar
+#print axioms ArithmeticJets.PastenImage.content_dvd
+#print axioms ArithmeticJets.PastenImage.content_span
+#print axioms ArithmeticJets.PastenImage.plane_image
+#print axioms ArithmeticJets.PastenImage.three_values
+#print axioms ArithmeticJets.PastenImage.pasten_image
+#print axioms ArithmeticJets.PastenImage.content_dvd_minors
+#print axioms ArithmeticJets.PastenImage.step_dvd_iff
+
 #print axioms ArithmeticJets.mason_stothers
 #print axioms ArithmeticJets.polynomial_flt
 

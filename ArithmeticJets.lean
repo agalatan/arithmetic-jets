@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
+public import ArithmeticJets.HeightControl
 public import Mathlib.Algebra.MonoidAlgebra.Basic
 public import Mathlib.Algebra.MonoidAlgebra.NoZeroDivisors
 public import Mathlib.Algebra.Polynomial.Derivative
@@ -50,7 +51,7 @@ Cartan–Wronskian bounds:
    `de_weger_jet_cert`)**: Global `divRadical` `1`-jet structure of `δ_p(x) = (x - x^p)/p` on `ℤ`
    and sharp three-node affine minimax attainment `|c * u - a * v| / (2 * c)`.
 4. **Function-Field Diophantine Theorems (`derivative_isJet`, `mason_stothers`,
-   `polynomial_flt`)**: Full Mason–Stothers `abc` deduced from `wronskian_dvd_of_isJet` and
+   `polynomial_flt`)**: Full Mason–Stothers `abc` from the local height argument and
    Polynomial Fermat's Last Theorem (`n ≥ 3`) deduced directly from `mason_stothers`.
 5. **Non-Collapsing Mixed-Characteristic Flow Legs (`frobenius_bijective_mod_p`,
    `legIdeal_pow_ne_succ`, `mem_legIdeal_iff_modLeg_eq_zero`, `legIdeal_quotient_torsionFree`,
@@ -96,10 +97,6 @@ variable {R : Type*} [CommRing R]
 Crucially, `D` need not be additive or satisfy a Leibniz rule. -/
 def IsJet (core : R → R) (D : R → R) : Prop :=
   D 0 = 0 ∧ ∀ x y : R, core (x - y) ∣ (D x - D y)
-
-/-- The two-point arithmetic Wronskian of `D` at `(a, c)`. -/
-def wronskian (D : R → R) (a c : R) : R :=
-  c * D a - a * D c
 
 lemma IsJet.dvd_apply {core D : R → R} (hD : IsJet core D) (x : R) :
     core x ∣ D x := by
@@ -632,52 +629,17 @@ theorem derivative_isJet :
   rw [← derivative_sub]
   exact divRadical_dvd_derivative _
 
-/-- **Mason–Stothers `abc` Theorem** deduced directly from `wronskian_dvd_of_isJet` applied to
-`derivative_isJet`. -/
+/-- The characteristic-zero case of the local three-site height inequality. -/
 theorem mason_stothers [CharZero K] {a b c : K[X]}
     (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0)
     (habc : a + b = c) (hab : IsCoprime a b)
     (hnc : 0 < a.natDegree ∨ 0 < b.natDegree ∨ 0 < c.natDegree) :
     max a.natDegree (max b.natDegree c.natDegree) + 1 ≤
       (radical (a * b * c)).natDegree := by
-  have hac : IsCoprime a c := by
-    rw [← habc, add_comm]
-    simpa using hab.add_mul_left_right 1
-  have hbc : IsCoprime b c := by
-    rw [← habc]
-    simpa using hab.symm.add_mul_left_right 1
-  let w := ArithmeticJets.wronskian Polynomial.derivative a c
-  have hdvd : divRadical (a * b * c) ∣ w := by
-    rw [divRadical_mul (hac.mul_left hbc), divRadical_mul hab]
-    exact wronskian_dvd_of_isJet derivative_isJet habc (divRadical_dvd_self a)
-      (divRadical_dvd_self b) (divRadical_dvd_self c) hab.divRadical.isRelPrime
-      hac.divRadical.isRelPrime hbc.divRadical.isRelPrime
-  have hca : w = Polynomial.wronskian c a := by
-    dsimp [w, ArithmeticJets.wronskian, Polynomial.wronskian]; ring
-  have hba : w = Polynomial.wronskian b a := by
-    dsimp [w, ArithmeticJets.wronskian, Polynomial.wronskian]
-    rw [← habc, derivative_add]; ring
-  have hbcw : w = Polynomial.wronskian b c := by
-    rw [hba, ← habc, wronskian_add_right, wronskian_self_eq_zero, add_zero]
-  have hw : w ≠ 0 := by
-    intro he
-    obtain ⟨hb0, ha0⟩ := hab.symm.wronskian_eq_zero_iff.mp (hba.symm.trans he)
-    have hc0 : c.derivative = 0 := by rw [← habc, derivative_add, ha0, hb0, zero_add]
-    simp only [derivative_eq_zero] at ha0 hb0 hc0
-    omega
-  have hbound {x y : K[X]} (h : w = Polynomial.wronskian x y) :
-      w.natDegree < x.natDegree + y.natDegree := by
-    rw [h] at hw ⊢
-    exact natDegree_wronskian_lt_add hw
-  have h1 := hbound hca
-  have h2 := hbound hba
-  have h3 := hbound hbcw
-  have hd := Polynomial.natDegree_le_of_dvd hdvd hw
-  have hdeg : (divRadical (a * b * c)).natDegree + (radical (a * b * c)).natDegree =
-      a.natDegree + b.natDegree + c.natDegree := by
-    rw [← Polynomial.natDegree_mul (divRadical_ne_zero (mul_ne_zero (mul_ne_zero ha hb) hc))
-      radical_ne_zero, divRadical_mul_radical,
-      Polynomial.natDegree_mul (mul_ne_zero ha hb) hc, Polynomial.natDegree_mul ha hb]
+  apply HeightControl.polynomial_control ha hb hc habc hab
+  by_contra! h
+  have hc0 : c.derivative = 0 := by rw [← habc, derivative_add, h.1, h.2, zero_add]
+  simp only [derivative_eq_zero] at h hc0
   omega
 
 omit [DecidableEq K] in

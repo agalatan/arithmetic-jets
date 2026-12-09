@@ -72,6 +72,7 @@ from verify_pole_gaps import verify_pole_gaps
 from verify_pole_generators import verify_pole_generators
 import verify_simultaneous_minima
 from verify_smoothed_lcm import verify_smoothed_lcm
+from verify_abc_candidates import verify_abc_candidates
 from verify_sharp_rigidity import verify_sharp_rigidity
 from verify_octic_separation import verify_octic_separation
 from verify_square_jet_modulus import verify_square_jet_modulus
@@ -2765,6 +2766,7 @@ def main() -> int:
     verify_docs_lean_declarations()
     verify_issue2_simultaneous_minima()
     verify_smoothed_lcm()
+    verify_abc_candidates()
     verify_sharp_rigidity()
     verify_octic_separation()
     verify_square_jet_modulus()
