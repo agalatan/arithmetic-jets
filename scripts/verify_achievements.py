@@ -79,6 +79,21 @@ def verify_fueter_collisions() -> None:
         if n == 61:
             assert len(seen) == 61**2
     assert cubic > 0
+    # Small stand-ins for the two independent strict cutoffs in boxTest.
+    def box_test(lower, radius, ceiling):
+        odds = [n for n in range(lower, min(2*radius, ceiling)) if n % 2]
+        side = range(-radius, radius+1)
+        for n in odds:
+            values = {a**n + 3*b**n for a in side for b in side}
+            if len(values) != len(side)**2:
+                return odds, False
+        return odds, True
+
+    assert box_test(3, 30, 3) == ([], True)
+    assert box_test(3, 30, 4) == ([3], False)
+    assert box_test(7, 5, 20) == ([7, 9], True)
+    assert box_test(7, 3, 20) == ([], True)
+    assert box_test(7, 5, 9) == ([7], True)
     print(f"Fueter–Pólya height checks passed, including {cubic} primitive cubic collisions.")
 
 
@@ -434,6 +449,21 @@ def verify_achievement_4_depth1_vs_depth2() -> None:
     assert 1 not in cusp_exponents
 
     print("[4/9] Depth-1 vs Depth-2 transition verified: 12*binom(x,4) & CuspRing vs 24 | Delta^4 in Z[X]")
+
+
+def verify_minimal_exponents() -> None:
+    """Check that the proposed test exponents cover every odd n by divisibility."""
+    for threshold in range(2, 32):
+        minimal = []
+        for n in range(threshold, 2*threshold**2 + 1):
+            if n % 2 == 0:
+                continue
+            divisors = [d for d in range(1, n) if n % d == 0]
+            if len(divisors) == 1 or (n < threshold**2 and max(divisors) < threshold):
+                minimal.append(n)
+            assert any(n % d == 0 for d in minimal)
+        if threshold == 10:
+            assert 15 in minimal and 11 in minimal and 33 not in minimal
 
 
 def verify_achievement_5_variational_and_subseq_gap() -> None:
@@ -852,6 +882,7 @@ def main() -> int:
     verify_achievement_2_q101_and_gassmann()
     verify_achievement_3_finite_rigidity_and_dead_zone()
     verify_achievement_4_depth1_vs_depth2()
+    verify_minimal_exponents()
     verify_achievement_5_variational_and_subseq_gap()
     verify_achievement_6_lcm_erh_and_decoder()
     verify_achievement_7_carlson_griffiths()
