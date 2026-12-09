@@ -8,16 +8,19 @@ public import ArithmeticJets.HankelRigidity
 public import ArithmeticJets.KummerFibers
 public import ArithmeticJets.FueterGaps
 public import ArithmeticJets.FueterValues
+public import ArithmeticJets.FueterDyadic
 public import ArithmeticJets.FueterExponents
 public import ArithmeticJets.DedekindBoundary
 public import ArithmeticJets.CMConjugation
 public import ArithmeticJets.MinkowskiTheta
 public import ArithmeticJets.OrderTwoPositivity
 public import ArithmeticJets.SkolemPositivity
+public import ArithmeticJets.TwoGroupCount
 public import ArithmeticJets.RankTwoTest
 public import ArithmeticJets
 public import ArithmeticJets.SkolemProblem
 public import ArithmeticJets.FueterThree
+public import ArithmeticJets.FueterLines
 public import ArithmeticJets.IntegerRootCutoff
 public import ArithmeticJets.SpectrumList
 public import ArithmeticJets.Flags
@@ -31,9 +34,12 @@ public import ArithmeticJets.QuadraticCounting
 public import ArithmeticJets.TameInertia
 public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.FueterSearch
+public import ArithmeticJets.FueterThreshold
 public import ArithmeticJets.FueterCenters
+public import ArithmeticJets.RationalERH
 public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.SimultaneousMinima
+public import ArithmeticJets.SmoothedLcm
 public import ArithmeticJets.DedekindOrders
 public import ArithmeticJets.ArtinHolomorphic
 public import ArithmeticJets.CarlsonGriffiths.Radial
@@ -42,6 +48,8 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import ArithmeticJets.DiscriminantTransfer
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import ArithmeticJets.RationalAbc
+public import ArithmeticJets.DifferenceHeight.Anchored
+public import ArithmeticJets.DifferenceHeight.Gap
 public import ArithmeticJets.PluricanonicalCapacity
 public import ArithmeticJets.MellinLandau
 

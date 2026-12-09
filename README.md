@@ -93,9 +93,15 @@ Lean proves the number-field Euler product and nonvanishing for $\Re(s)>1$. Both
 
 ## Weighted LCM crossings
 
+[Signed quadratic kernels](docs/ACHIEVEMENTS.md#direct-quadratic-kernels-for-the-weighted-lcm) give a direct zeta-free lower bound for the weighted sum. Lean proves $S(t)\ge 0.66t^3-3.2525t^2$ for every integer $t\ge16$ and the strict §6(a) target through 21,513. A separate exact Python certificate gives $S(t)\ge0.666029t^3-187t^2$ for $t\ge880$. The all-height target remains open.
+
 [The crossing argument](docs/LcmCrossings.pdf) ([TeX](docs/LcmCrossings.tex)) reduces §6(a) at exponent one to prime powers whose LCM jump straddles the slope of the target. Any failure at $t$ yields a crossing below $64t^2$ with at least as large a deficit. [Lean](ArithmeticJets/LcmCrossings.lean) proves the finite reduction and makes the cofinal positivity hypothesis explicit. The note proves that hypothesis by elementary estimates. Positivity at all crossings remains open.
 
 Run `node scripts/lcm_crossings.js` to check the bound through ten million. The script scans 665,134 prime powers and needs four full slack comparisons for the coefficient-one bound. The [expected output](scripts/lcm_crossings.txt) includes a separate stronger test starting at 65,536.
+
+## The rational-field case of extended RH
+
+Lean proves that [the assertion over $\mathbb Q$](docs/ACHIEVEMENTS.md#extended-rh-over-the-rational-field) is equivalent to classical RH. The proof also separates the zero conditions for any entire Dedekind quotient over the rationals. RH remains open.
 
 ## Artin Euler products
 
