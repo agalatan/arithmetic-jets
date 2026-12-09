@@ -45,7 +45,9 @@ import sys
 
 from verify_order_two import verify_order_two
 from verify_skolem import verify_skolem
+from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
+from verify_pluricanonical_and_mellin import main as verify_pluricanonical_and_mellin_main
 import verify_simultaneous_minima
 from verify_certificates import (
     compute_bernoulli_even,
@@ -122,6 +124,24 @@ def verify_discriminant_rank_loss() -> None:
         det = (a * d - b * c) * (gram[0][0] if n == 3 else 1)
         assert det != 0 and det % p**expected_corank == 0
     print("Trace rank and discriminant divisibility verified at 2, 3 and 5")
+
+
+def verify_ramification_finiteness() -> None:
+    from itertools import combinations
+
+    for roots in ((3,), (1, -1), (-2, 1, 4), (0, 3, 3, -5), (1, 2, 3, 4, 5, 6)):
+        d = len(roots)
+        coeffs = [sum(math.prod(t) for t in combinations(roots, k)) for k in range(d + 1)]
+        traces = [sum(x**k for x in roots) for k in range(d + 1)]
+        for k in range(1, d + 1):
+            assert k * coeffs[k] == sum(
+                (-1)**(j - 1) * coeffs[k - j] * traces[j] for j in range(1, k + 1)
+            )
+            for p in (2, 3, 5, 7):
+                assert p**d % math.gcd(k, p**(2*d)) == 0
+        for r in range(2*d*d + 3):
+            assert (d * max(r - 2*d, 0) + r <= d*r) == (r <= 2*d*d)
+    print("Newton identities, wild-prime cancellation and adjugate bound verified")
 
 
 def verify_achievement_1_arakelov() -> None:
@@ -453,6 +473,42 @@ def verify_achievement_4_depth1_vs_depth2() -> None:
     print("[4/10] Depth-1 vs Depth-2 transition verified: 12*binom(x,4) & CuspRing vs 24 | Delta^4 in Z[X]")
 
 
+def verify_small_prime_gaps() -> None:
+    """Check all local tests nonvacuously, including the boundary prime."""
+    def valuation(x, p):
+        assert x
+        v = 0
+        while x % p == 0:
+            x //= p
+            v += 1
+        return v
+
+    for q in (5, 7, 11, 13, 17, 19, 23, 29, 31):
+        primes = [p for p in range(2, 2*q + 1)
+                  if all(p % k for k in range(2, math.isqrt(p) + 1))]
+        for p in primes:
+            assert len({pow(x, q, p) for x in range(p)}) == p
+            assert p**q > 6*q
+            for x in range(-12, 13):
+                for y in range(-12, x):
+                    if x % p or y % p:
+                        v = valuation(x-y, p)
+                        assert valuation(x**q - y**q, p) == v + int(p == q and v > 0)
+        vectors = {}
+        for gap in range(1, 2*q + 1):
+            factors = tuple(valuation(gap, p) for p in primes)
+            assert factors not in vectors
+            assert factors[primes.index(q)] == int(gap % q == 0)
+            vectors[factors] = gap
+        assert vectors[tuple(0 for _ in primes)] == 1
+        # The excluded endpoint 2q+1 need not admit injective q-th powers.
+        p = 2*q + 1
+        if all(p % k for k in range(2, math.isqrt(p) + 1)):
+            assert len({pow(x, q, p) for x in range(p)}) == 3
+            assert tuple(valuation(p, r) for r in primes) in vectors
+    print("Small-gap lifting and prime cutoff checked for nine prime exponents.")
+
+
 def verify_minimal_exponents() -> None:
     """Check that the proposed test exponents cover every odd n by divisibility."""
     for threshold in range(2, 32):
@@ -516,6 +572,48 @@ def verify_achievement_5_variational_and_subseq_gap() -> None:
         f"[5/10] Variational & subsequence gap verified: C_*(2)={c2_opt:.6f} < 6.67, "
         f"C_*(4)={c4_opt:.6f}"
     )
+
+
+def verify_three_gaps() -> None:
+    """Replay the lifted gap and both coefficient shifts on signed integers."""
+    def v3(x):
+        assert x
+        v = 0
+        while x % 3 == 0:
+            v += 1
+            x //= 3
+        return v
+
+    for n in (1, 3, 5, 9, 15, 27):
+        for x in range(-18, 19):
+            assert (x**n - x) % 3 == 0
+            for y in range(-18, x):
+                if x % 3 and (x-y) % 3 == 0:
+                    assert v3(x**n - y**n) == v3(x-y) + v3(n)
+
+    counts = [0, 0, 0]
+    seen = {}
+    for a in range(-80, 81):
+        for b in range(-80, 81):
+            bucket = seen.setdefault(a**3 + 3*b**3, [])
+            for c, d in bucket:
+                if math.gcd(math.gcd(a, b), math.gcd(c, d)) != 1:
+                    continue
+                assert (a-c) % 3 == 0 and a != c and b != d
+                if a % 3 == 0:
+                    k = v3(math.gcd(a, c))
+                    assert v3(d-b) >= 3*k - 1 - v3(3)
+                    counts[0] += 1
+                elif b % 3 == d % 3 == 0:
+                    k = v3(math.gcd(b, d))
+                    assert v3(a-c) >= 3*k + 1 - v3(3)
+                    counts[1] += 1
+                else:
+                    assert v3(a-c) == 1 + v3(d-b)
+                    counts[2] += 1
+            bucket.append((a, b))
+    assert counts == [216, 62, 156]
+    print(f"Three-adic gap checks passed for {sum(counts)} primitive cubic collisions.")
 
 
 def verify_achievement_6_lcm_erh_and_decoder() -> None:
@@ -733,11 +831,39 @@ def verify_artin_factors() -> None:
         dimension = sum(cycles)
         for q in (2, 3, 4, 5, 7, 9, 11, 13):
             for sign in (-1, 1):
-                z = Fraction(sign, q**2)
-                det = math.prod(1 - z**m for m in cycles)
-                if det == 0 or abs(det - 1) > (2**dimension - 1) * abs(z):
-                    raise AssertionError((cycles, z, det))
+                majorant = Fraction(2**dimension - 1, q**2)
+                for exponent in (2, 3, 5, 8):
+                    z = Fraction(sign, q**exponent)
+                    det = math.prod(1 - z**m for m in cycles)
+                    pointwise = (2**dimension - 1) * abs(z)
+                    if det == 0 or not abs(det - 1) <= pointwise <= majorant:
+                        raise AssertionError((cycles, z, det))
     print("Artin determinant bounds verified on permutation cycles.")
+
+
+def verify_dedekind_sieve() -> None:
+    """Compare norm coefficients with direct sieving of Gaussian integers up to units."""
+    limit = 225
+    reps = [(a, b, a*a + b*b) for a in range(1, math.isqrt(limit) + 1)
+            for b in range(math.isqrt(limit - a*a) + 1)]
+    coeffs = [0] * (limit + 1)
+    for _, _, n in reps:
+        coeffs[n] += 1
+    # The norm-5 primes are distinct. Remove each separately to test multiplicity.
+    for q, divides in ((2, lambda a, b: (a + b) % 2 == 0),
+                       (5, lambda a, b: (a + 2*b) % 5 == 0),
+                       (5, lambda a, b: (a - 2*b) % 5 == 0),
+                       (9, lambda a, b: a % 3 == b % 3 == 0)):
+        reps = [(a, b, n) for a, b, n in reps if not divides(a, b)]
+        direct = [0] * (limit + 1)
+        for _, _, n in reps:
+            direct[n] += 1
+        # Multiplication by (1 - q^(-s)) subtracts the old coefficients shifted by q.
+        for n in range(limit // q, 0, -1):
+            coeffs[q*n] -= coeffs[n]
+        if coeffs != direct:
+            raise AssertionError(f"Incorrect Gaussian sieve at norm {q}")
+    print("Dedekind sieve verified at ramified, split and inert Gaussian primes.")
 
 
 def verify_kummer_ratios() -> None:
@@ -753,6 +879,28 @@ def verify_kummer_ratios() -> None:
                 if 2 * i % 8 == 2 * j % 8:
                     assert (i - j) % 4 == 0
     print("Kummer ratio descent checked over F9/F3")
+
+
+def verify_kummer_ramification() -> None:
+    # At equal residues the difference-of-powers factor is the derivative.
+    # Test the two excluded cases too, including a zero residue with exponent 1.
+    for p in (2, 3, 5, 7, 11, 13):
+        for ell in range(1, 21):
+            for u in range(p):
+                v = u + p
+                factor = sum(u**j * v**(ell - 1 - j) for j in range(ell))
+                assert (v - u) * factor == v**ell - u**ell
+                assert factor % p == ell * u**(ell - 1) % p
+                assert (factor % p != 0) == (ell % p != 0 and (u != 0 or ell == 1))
+
+    # Bounding the added factors needs only the input gap, even for composite ell.
+    for ell in range(1, 33):
+        loss = (ell + 1) * ell**ell * ell
+        budget = ell**2 + 2 * ell
+        assert loss <= 2**budget
+        for d in range(17):
+            assert 7 * ((d + 1) * ell + 4)**4 - 7 * (d * ell + 4)**4 >= budget
+    print("Kummer local cancellation and tower gap verified")
 
 
 def verify_field_count_reductions() -> None:
@@ -880,21 +1028,28 @@ def verify_issue2_simultaneous_minima() -> None:
 def main() -> int:
     verify_fueter_collisions()
     verify_discriminant_rank_loss()
-    verify_order_two()
+    verify_ramification_finiteness()
     verify_achievement_1_arakelov()
     verify_achievement_2_q101_and_gassmann()
+    verify_order_two()
     verify_achievement_3_finite_rigidity_and_dead_zone()
     verify_achievement_4_depth1_vs_depth2()
+    verify_small_prime_gaps()
     verify_minimal_exponents()
     verify_achievement_5_variational_and_subseq_gap()
+    verify_three_gaps()
     verify_achievement_6_lcm_erh_and_decoder()
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
     verify_artin_factors()
+    verify_dedekind_sieve()
     verify_kummer_ratios()
+    verify_kummer_ramification()
     verify_field_count_reductions()
+    verify_rank_two()
     verify_skolem()
     verify_skolem_algorithms()
+    verify_pluricanonical_and_mellin_main()
     verify_docs_lean_declarations()
     verify_issue2_simultaneous_minima()
     print("OK: all documented achievements, documentation-to-Lean sync, and Issue #2 checks passed.")

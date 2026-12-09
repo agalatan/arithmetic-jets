@@ -10,6 +10,8 @@ Across [the core](ArithmeticJets.lean), [topic modules](ArithmeticJets/) and [ac
 - **Carlson–Griffiths pluricanonical capacity, flag-truncated Wronskians, & Diophantine bounds:** Uniform $[0, 1)$ bound on the log-singular Poincaré radial integral eliminating the $-\frac{1}{2}\log\log c$ puncture divergence (`carlson_griffiths_uniform_bound`, `unweighted_puncture_diverges`), the supermodular flag-truncated Cartan–Wronskian rearrangement inequality (`flag_truncated_rearrangement_le`) with exact Cauchy–Mirimanoff attainment and $\mathbb{Q}$-rational points on $Y^3 = 27 X Z (X + Y + Z)$ (`cauchy_mirimanoff_flag_exact_and_slack`, `exceptional_cubic_parametrization`), Buium $p$-derivations (`buiumDeriv_isJet`), global $\mathbb{Z}$ localized de Weger optima $\frac{11\cdot 3^9}{23}$ and $\frac{334748833}{138}$ (`deWeger_cap10_5_minimax_lower`, `deWeger_two_prime_chord_lower`), and self-contained Mason–Stothers $abc$ and Polynomial FLT (`mason_stothers`, `polynomial_flt`).
 - **Non-collapsing mixed-characteristic flow legs & all $a \ge 1$ ideal-LCM ERH criteria:** Perfection of $`(\mathbb{Z}/p\mathbb{Z})[Q^{\mathbb{Q}_{\ge 0}}]`$ paired with $\mathbb{Z}$-torsion-free non-collapse $I_p^m \ne I_p^{m+1}$ (`frobenius_bijective_mod_p`, `legIdeal_pow_ne_succ`, `two_leg_scalar_intersection_iff`), power-weighted LCM summation by parts and RH base cases $1 \le k \le 8$ (`weighted_log_lcm`, `lcm_rh_base_cases`, `lcm_rh_cubic_cases_five_to_eight`), critical-line coherent phase alignment (`critical_line_pair_neg_at_zero`), and the 3-sample divided-slope prime-power decoder (`three_layer_stable_recovery`).
 
+**Number field counts.** The [Kummer reduction](ArithmeticJets/KummerCounting.lean) proves that ten explicit bounds, including class-group torsion and the Malle upper bound, are equivalent to one prescribed-ramification estimate with the original five-exponential constant. [That estimate remains open](docs/ACHIEVEMENTS.md#reduction-of-ten-number-field-bounds-to-one).
+
 ---
 
 ## Major Achievements Proven in This Repository
@@ -26,7 +28,7 @@ Full theorem statements, historical context, proof ideas, Lean declaration mappi
 | **6** | **All $a \ge 1$ Ideal-LCM ERH Criteria & $0.71\%$ Phase Alignment:** Elimination of $a \ge 16$ down to all $a \ge 1$, $+0.042385$ oscillation at $t = 7$, identical negative sign of all critical-line zero pairs at $x = 0$, & 3-sample decoder | `critical_line_pair_neg_at_zero`, `lcm_rh_base_cases`, `lcm_rh_cubic_cases_five_to_eight`, `lcm_rh_cubic_cases_one_to_eight`, `weighted_log_lcm_seven`, `three_layer_stable_recovery` | [`docs/ACHIEVEMENTS.md#6`](docs/ACHIEVEMENTS.md) · §6, Thms. 6.1(b), 6.3 |
 | **7** | **Carlson–Griffiths Pluricanonical Capacity Uniformity:** Log-singular weight $(1 - \log\lVert s_i\rVert)^{-2}$ bounds radial puncture integrals uniformly in $[0, 1)$, eliminating the unweighted $\log(1 + \log c) \to \infty$ divergence | `cgRadialPrimitive`, `cgRadialPrimitive_hasDerivAt`, `unweightedRadialPrimitive_hasDerivAt`, `carlson_griffiths_uniform_bound`, `unweighted_puncture_diverges` | [`docs/ACHIEVEMENTS.md#7`](docs/ACHIEVEMENTS.md) · §7, Thm. 7.2 |
 | **8** | **Flag-Truncated Wronskian, Cauchy–Mirimanoff Curves, & Exceptional Cubic:** Supermodular $\min$ bound, exact $dN$ attainment on $\gamma_{d,N}$ (Cartan slack $\ge 2N$ for odd $d \ge 5, d \ne 7$), & infinite $\mathbb{Q}$-points on $Y^3 = 27XZ(X+Y+Z)$ | `flag_truncated_rearrangement_le`, `cauchy_mirimanoff_flag_exact_and_slack`, `exceptional_cubic_parametrization`, `exceptional_cubic_outside_boundary` | [`docs/ACHIEVEMENTS.md#8`](docs/ACHIEVEMENTS.md) · §8, Thm. 8.1 |
-| **9** | **Skolem positivity.** Lean reduces the ten archived conjuncts to the effective sign threshold and tame positivity. Integer Hankel determinants recover the exact order on each progression. | `statement_iff`, `classFormHankel`, `sign_of_dets` | [Proof](ArithmeticJets/SkolemPositivity.lean) · [Scope and examples](docs/ACHIEVEMENTS.md#9-skolem-positivity) |
+| **9** | **Skolem positivity.** Lean reduces the ten archived conjuncts to the effective sign threshold and tame positivity. Integer Hankel determinants recover the sampled order. At rank at most two, four samples bound the sign threshold. [An executable Lean test](ArithmeticJets/RankTwoTest.lean) decides zero existence for any second-order integer recurrence. | `statement_iff`, `classFormHankel`, `sign_of_dets` | [Proof](ArithmeticJets/SkolemPositivity.lean) · [Scope and examples](docs/ACHIEVEMENTS.md#9-skolem-positivity) |
 
 ---
 
@@ -75,6 +77,10 @@ Run `node scripts/triangles.js` to check all 646,422 maximal minors in odd dimen
 
 Lean reduces the seven Skolem assertions to the explicit zero-periodicity and sign estimates. The proof constructs a finite zero-set description and implements the search in both coefficient conventions. [Proof and remaining estimates](docs/ACHIEVEMENTS.md#effective-skolem-algorithms) · [Lean](ArithmeticJets/SkolemProblem.lean)
 
+## Dedekind zeta
+
+Lean proves the number-field Euler product and nonvanishing for $\Re(s)>1$. Both [Dedekind quotients](docs/ACHIEVEMENTS.md#dedekind-zeta-and-its-quotients) are holomorphic there. Their entire continuation remains open.
+
 ## Sampling arithmetic jets
 
 [The sampling supplement](docs/SampledGrowth.pdf) ([TeX](docs/SampledGrowth.tex)) gives the sharp strict-inequality gap criterion at the scale of §4 throughout the available finite rigidity range. It also treats a smaller growth scale, including the number of nonpolynomial solutions at the pointwise endpoint. The final part of §2 recovers the weighted LCM product from finite jet minima. The proofs are written arguments and the collective lower bound remains open.
@@ -91,7 +97,7 @@ Run `node scripts/lcm_crossings.js` to check the bound through ten million. The 
 
 ## Artin Euler products
 
-Lean proves convergence to a nonzero value for every finite-dimensional complex representation in the half-plane $\Re(s)>1$. [Determinant bound and proof](docs/ACHIEVEMENTS.md#artin-products-over-finite-primes) · [Lean](ArithmeticJets/ArtinProduct.lean)
+Lean proves the Euler product is holomorphic and nonzero for every finite-dimensional complex representation in the half-plane $\Re(s)>1$. [Determinant bound and proof](docs/ACHIEVEMENTS.md#artin-products-over-finite-primes) · [Lean](ArithmeticJets/ArtinHolomorphic.lean)
 
 ## Theory Roadmap (Next Analytic Formalization Targets)
 
