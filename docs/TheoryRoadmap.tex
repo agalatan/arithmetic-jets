@@ -145,11 +145,14 @@ onto $\{|Gw|^2\le R\}$, and every truncated theta sum is unchanged.
 \end{proposition}
 \leanref{\lean{sq_length_spectrum_gl_invariant}, \lean{trunc_theta_gl_invariant}}
 
-By contrast, the $\ell^\infty$ successive minima of
-$\mathcal O_{\Q(\sqrt{101})}$ change by a factor $10$ between two
-unimodular bases (Achievement~2 of \file{docs/ACHIEVEMENTS.md}), since
-the sup norm is not orthogonally invariant. With cumulative moduli
-$C_j=\prod_{i\le j}M_i/V_j$ one has
+By contrast, the sup norm is not orthogonally invariant. In
+$\Q(\sqrt{101})$, for a proper ideal lattice $I_r$ whose valuation at
+the prime above $101$ is odd, the first $\ell^\infty$ minimum is $1$ in
+one integral basis and $10$ in a unimodularly equivalent one
+(Achievement~2 of \file{docs/ACHIEVEMENTS.md}). The full ring of
+integers has coefficient lattice $\Z^2$ and minimum $1$ in either
+basis. With the cumulative covolumes $C_j=\bigl(\prod_{i\le j}M_i\bigr)/V_j^{\,n}$
+one has
 $\frac1n\log(C_j/C_{j-1})=\log\bigl(M_j^{1/n}V_{j-1}/V_j\bigr)$, which
 is the logarithm of the transition height of Section~6.1 of the
 manuscript.
@@ -185,8 +188,12 @@ primitives are positive for $r<1$ and tend to $+\infty$ at $0$.
 \lean{unweightedPole_polydisk_tendsto_atTop}}
 
 Two further statements are proved with explicit hypotheses. On a compact
-annulus the submean value is bounded by $(1-\log r_{\min})^{2s}/\mathrm{vol}$
-given the submean inequality. For $[1:c]$ the adelic capacity differs
+annulus, if $u\cdot\mathrm{vol}\le\mathrm{mass}$ (the submean inequality)
+and the weighted Carlson--Griffiths mass satisfies
+$\mathrm{mass}\cdot(1-\log r_{\min})^{-2s}\le1$, then
+$u\le(1-\log r_{\min})^{2s}/\mathrm{vol}$. The submean inequality alone
+does not bound the mass: $r_{\min}=\mathrm{vol}=1$, $u=\mathrm{mass}=2$
+satisfies it. For $[1:c]$ the adelic capacity differs
 from $\log c$ by at most the logarithms of the supplied archimedean
 comparison constants. Uniformity of those constants is not proved.
 \leanref{\lean{cg_submean_annulus_eval_le}, \lean{adelicLogCapacity_rat_puncture}}
@@ -246,9 +253,11 @@ Apply the hypothesis at $x_k\ge0$ with $h=x-x_k$.
 For real $\delta$ and $T>0$, $\frac1{2T}\int_{-T}^T\cos(\delta x)\,dx$
 is $1$ if $\delta=0$ and $\sin(\delta T)/(\delta T)$ otherwise, of
 absolute value at most $1/(T|\delta|)$. For a finite cosine polynomial
-with distinct positive frequencies, the mean against
-$\cos(\omega_{i_0}x)$ recovers the amplitude $a_{i_0}$ with error
-$O(1/T)$, with an explicit constant.
+$\sum_ia_i\cos(\omega_ix)$ with distinct positive frequencies,
+$\frac1T\int_{-T}^T\bigl(\sum_ia_i\cos(\omega_ix)\bigr)\cos(\omega_{i_0}x)\,dx$
+recovers $a_{i_0}$ with an explicit $O(1/T)$ error. The factor $1/T$
+rather than $1/(2T)$ compensates for the mean $\frac12$ of
+$\cos^2$.
 \end{proposition}
 \leanref{\lean{bohr_mean_cos}, \lean{bohr_mean_tendsto}, \lean{bohr_trig_poly_amplitude_error}}
 
