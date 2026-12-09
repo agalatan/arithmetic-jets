@@ -43,6 +43,20 @@ The quantitative inequality remains open in general. It suffices to prove it for
 
 ---
 
+## Uniform count for ramification at small primes
+
+[SmallPrimeCost.lean](../ArithmeticJets/SmallPrimeCost.lean) bounds the number of fields of degree at most $d$ ramified only at primes at most $d$. For $N=(d!)^{2d^2}$ and $C=(N2^d+2)^d2^d$, the bound is
+
+$$
+W(d)=(d+1)(2C+1)^{d+1}d.
+$$
+
+The theorem `small_support_count` applies the explicit Hermite estimate separately in each degree from zero through $d$. Every discriminant divides $N$ in absolute value. The same coefficient box works for each degree, including the empty degree-zero family. The theorem `wild_cost_le` proves $W(d) \le 2^{2^{(d+4)^4}}$.
+
+This uniform estimate allows $W(d)$ extra generators in a coset count. The lemma `wild_factorial_cost` absorbs their contribution and the small-prime factor from the prime support estimate together. For positive $d,m$, `wild_factorial_pow_le_five` bounds $(d!)^{W(d)+\omega(m)}$ by the prescribed five-exponential constant times $m^{1/(g+1)}$ for every natural $g$. Here $\omega(m)$ counts distinct prime factors. The [verification script](../scripts/verify_achievements.py) checks the integer bounds on the degree slices and the binary exponent estimates.
+
+---
+
 ## Common Galois overfields with controlled ramification
 
 Every finite family of number fields inside the algebraic closure of $\mathbb Q$ lies in one finite Galois extension $E$ in which each ramified prime already ramifies in a member of the family. If the Galois groups of all the normal closures are 2-groups, the Galois group of $E$ is also a 2-group.
@@ -81,6 +95,16 @@ Consequently, a lower bound $a$ on every positive index implies $\mathrm{rad}(D)
 
 - **Lean 4 Kernel Declarations:** `exists_index_le_discr`, `exists_inertia_on_embeddings`, `card_image_add_perm_index_le`, `trace_rank_le_mod_prime`, `pow_corank_dvd_det`
 - The [verification suite](../scripts/verify_achievements.py) checks the rank loss on integral trace matrices for quadratic and cubic fields.
+
+---
+
+## Fields whose normal closures have 2-power degree
+
+For $d,m>0$, the number of degree $d$ fields in $\overline{\mathbb Q}$ ramified only at prime divisors of $m$ and whose normal closures have 2-power degree is at most $(d!)^{1+\omega(m)}$. Here $\omega(m)$ counts distinct prime divisors. This proves the original prescribed-ramification bound for this family in every degree, including non-Galois fields. The hypothesis on the normal closure is stronger than asking that $d$ be a power of two.
+
+[TwoFieldCount.lean](../ArithmeticJets/TwoFieldCount.lean) embeds the finite family in a single Galois 2-extension with the same restriction on ramification. The equivalence `subfieldsEquivIndex` gives `finite_subfields_le` and `ncard_subfields_eq_index`, counting conjugate subfields separately. Discriminant divisibility and the quadratic bound give `ncard_quadratic_le_of_support`. The resulting limit on the number of index-two subgroups gives `two_group_field_count` via the subgroup bound.
+
+For each prime $p \ge (d!)^{2(g+1)}$, the factor $d!$ is at most $p^{1/(2(g+1))}$. The lemmas `factorial_small_prime_cost` and `factorial_pow_le_five` absorb the other factors into the original fivefold tower. The theorem `unramified_two_group` concludes the estimate. The [verification suite](../scripts/verify_achievements.py) counts intermediate fields in multiquadratic examples and checks the prime split with integer powers.
 
 ---
 
