@@ -237,6 +237,10 @@ import Achievements
 #print axioms ArithmeticJets.ArtinFactors.primeOfCoset_eq_iff
 #print axioms ArithmeticJets.ArtinFactors.primeOfInertia_surjective
 #print axioms ArithmeticJets.ArtinFactors.IsFrobeniusAt.prime_eq_iff
+#print axioms ArithmeticJets.ArtinFactors.inertia_index
+#print axioms ArithmeticJets.ArtinFactors.decomposition_residue_index
+#print axioms ArithmeticJets.ArtinFactors.card_of_double_cosets
+#print axioms ArithmeticJets.ArtinFactors.prime_fiber_card
 
 -- Absolute convergence and nonvanishing of the Artin product
 #print axioms ArithmeticJets.ArtinFactors.det_one_sub_smul_eq_prod

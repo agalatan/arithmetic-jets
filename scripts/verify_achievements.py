@@ -1395,16 +1395,24 @@ def verify_prime_orbits(group, subgroups, generated) -> None:
                         start = x = min(remaining)
                         assert target[x] not in seen
                         seen.add(target[x])
+                        # The two degrees are computed from the residue actions at Q
+                        # and at the conjugate of the intermediate fixing subgroup.
+                        fixing = {mul[mul[start, t], inv[start]] for t in h}
+                        base_degree = len(d) // len(inertia)
+                        upper_degree = len(d & fixing) // len(inertia & fixing)
+                        length = 0
                         while x in remaining:
+                            length += 1
                             assert target[x] == target[start]
                             remaining.remove(x)
                             x = step[x]
                         assert x == start
+                        assert length * upper_degree == base_degree
                     assert seen == set(primes[h].values())
                     cases += 1
                     ramified += len(inertia) > 1
     assert 0 < ramified < cases
-    print(f"Prime orbit bijections verified on {cases} S4 cases ({ramified} ramified).")
+    print(f"Prime orbit bijections and residue degrees verified on {cases} S4 cases ({ramified} ramified).")
 
 
 def verify_compositum_splits() -> None:

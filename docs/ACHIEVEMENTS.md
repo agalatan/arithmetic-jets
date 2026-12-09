@@ -770,11 +770,16 @@ the primes of $M$ above $v$. This holds even when $v$ ramifies or $M/K$ is not G
 of $g^{-1}Q$ to $M$. Transitivity on primes over the same base prime proves
 surjectivity and identifies each fiber with a single $D$-orbit. On residue fields,
 Frobenius generates the finite Galois group. Its lift therefore generates $D$ modulo
-$I$, giving the cycle description. The comparison of cycle lengths with residue degrees
-is a separate step.
+$I$, giving the cycle description. Each cycle has length $f(P/v)$ for its corresponding prime $P$ of $M$.
 
-- **Lean 4 Kernel Declarations:** `sameCycle_iff_decomposition`, `stabilizer_eq_inertia_mul_pow`, `IsFrobeniusAt.exists_inertia_mul_pow`, `under_inv_smul_eq_iff`, `primeOfCoset_mk`, `primeOfCoset_surjective`, `primeOfCoset_eq_iff`, `primeOfInertia_surjective`, `IsFrobeniusAt.prime_eq_iff`, `IsFrobeniusAt.cycleEquiv`
-- The [CI replay](../scripts/verify_achievements.py) compares the cycles with $H$-orbits on $G/D$ for all eligible subgroups and lifts in $S_4$, giving 7,920 cases.
+[ArtinDegrees.lean](../ArithmeticJets/ArtinDegrees.lean) proves this length formula.
+Choose a conjugate $R$ of $Q$ contracting to $P$, and write $D_R,I_R$ for its
+decomposition and inertia groups. The fiber over $P$ has cardinality
+$[D_R:I_R(D_R\cap H)]$. The residue actions for $L/K$ and $L/M$ identify this
+index by cancelling $f(R/P)$ from $f(R/v)=f(R/P)f(P/v)$.
+
+- **Lean 4 Kernel Declarations:** `sameCycle_iff_decomposition`, `stabilizer_eq_inertia_mul_pow`, `IsFrobeniusAt.exists_inertia_mul_pow`, `under_inv_smul_eq_iff`, `primeOfCoset_mk`, `primeOfCoset_surjective`, `primeOfCoset_eq_iff`, `primeOfInertia_surjective`, `IsFrobeniusAt.prime_eq_iff`, `IsFrobeniusAt.cycleEquiv`, `inertia_index`, `decomposition_residue_index`, `card_of_double_cosets`, `prime_fiber_card`
+- The [CI replay](../scripts/verify_achievements.py) compares the cycles with $H$-orbits on $G/D$ for all eligible subgroups and lifts in $S_4$, and checks the residue degree formula in all 7,920 cases, including 7,200 with nontrivial inertia.
 
 ---
 
