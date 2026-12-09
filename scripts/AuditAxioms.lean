@@ -46,6 +46,15 @@ import Achievements
 #print axioms ArithmeticJets.interpolate_iff
 #print axioms ArithmeticJets.three_site_poly_interp_iff
 
+-- An explicit Hermite count in each degree
+#print axioms ClassGroupsAndFields.CountingFields.minkowski_le_degree_bound
+#print axioms ClassGroupsAndFields.CountingFields.exists_small_primitive
+#print axioms ClassGroupsAndFields.CountingFields.ncard_of_bounded_generators
+#print axioms ClassGroupsAndFields.CountingFields.bounded_generator_of_primitive
+#print axioms ClassGroupsAndFields.CountingFields.ncard_discr_le
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.hermite_cost
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.ncard_discr_le_tower
+
 -- Kummer radicals and class group fibers
 #print axioms ArithmeticJets.Kummer.descend_of_embeddings
 #print axioms ArithmeticJets.Kummer.card_le_of_radicals
@@ -221,6 +230,33 @@ import Achievements
 #print axioms FueterPolyaConjecture.tower_le_termsConst
 #print axioms FueterPolyaConjecture.rational_injectivity_of_explicit
 #print axioms FueterPolyaConjecture.rationalCase_iff_of_explicit
+
+-- Explicit parity cutoffs for integral characteristic roots (#69)
+#print axioms ArithmeticJets.RealSign.sign_tests
+#print axioms ArithmeticJets.RealSign.zero_test
+#print axioms ArithmeticJets.RealSign.block_growth
+#print axioms ArithmeticJets.RealSign.ratio_growth
+#print axioms ArithmeticJets.RealSign.sum_dominated
+#print axioms ArithmeticJets.RealSign.sum_sign
+#print axioms ArithmeticJets.RealSign.separated_sign
+#print axioms ArithmeticJets.RealSign.signs_bound
+#print axioms ArithmeticJets.RealSign.torsion_lower
+#print axioms ArithmeticJets.RealSign.period_two
+#print axioms ArithmeticJets.RealSign.zeros_bound
+#print axioms ArithmeticJets.RealSign.same_sign
+#print axioms ArithmeticJets.RealSign.stable_of_growth
+#print axioms ArithmeticJets.RealSign.explicit_tests
+#print axioms ArithmeticJets.RealSign.integer_projection
+#print axioms ArithmeticJets.RealSign.integer_separated
+#print axioms ArithmeticJets.RealSign.collect_separated
+#print axioms ArithmeticJets.RealSign.recurrence_height
+#print axioms ArithmeticJets.RealSign.integer_root_bound
+#print axioms ArithmeticJets.RealSign.pair_root_bound
+#print axioms ArithmeticJets.RealSign.integer_expansion
+#print axioms ArithmeticJets.RealSign.integer_parities
+#print axioms ArithmeticJets.RealSign.integer_stable
+#print axioms ArithmeticJets.RealSign.finite_tests
+#print axioms ArithmeticJets.RealSign.integer_explicit
 
 -- Explicit Skolem and Szpiro constants
 #print axioms ArithmeticJets.ExplicitBounds.primrec_pow
