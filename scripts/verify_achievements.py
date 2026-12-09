@@ -2193,6 +2193,8 @@ def verify_sharp_mordell() -> None:
                     normalized = a * mass / base + term
                     assert relative * (a * mass + term) <= base * relative * normalized
     verify_rational_support()
+    from verify_empty_pair import verify_empty_pair
+    verify_empty_pair()
     print("Sharp Mordell definitions and diagonal height transfer verified")
 
 

@@ -79,7 +79,7 @@ public import ArithmeticJets.SharpMordell.Splitting
 public import ArithmeticJets.DiscriminantTransfer
 public import ArithmeticJets.SharpMordell.LineRange
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import ArithmeticJets.SharpMordell.Canonical
+public import ArithmeticJets.SharpMordell.PairedBounds
 public import ArithmeticJets.RationalAbc
 public import ArithmeticJets.DifferenceHeight.Anchored
 public import ArithmeticJets.DifferenceHeight.BaseChange

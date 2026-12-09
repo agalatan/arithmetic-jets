@@ -741,6 +741,29 @@ to the conjunction of two groups of open inputs.
 - **Four groups of estimates** remain. These are the height and divisor
   Ackermann bounds and the point and pair inequalities over rings.
 
+The [degree-zero pair argument](../ArithmeticJets/SharpMordell/PairedBounds.lean)
+removes two unmarked estimates from the height Ackermann bounds. For any
+genus, degree budget, error and additive constant, the degree-zero pair
+estimate is equivalent to the disc estimate. The zero-pole estimate is
+equivalent to the pluriform estimate with both coefficients equal to
+$1+\varepsilon$.
+
+To keep the same set of bad primes, extend the distinguished point to a
+section of the proper model by the valuative criterion. The section is a
+closed immersion, its composite with the structure map is the identity,
+and its generic fibre consists of exactly the distinguished point.
+An empty divisor has unit ideal, so its quotient has dimension zero.
+Finite linear combinations of disc witnesses then have no character
+conditions. For polar forms, the constant one clears poles on empty
+support, and exponent zero suffices in the reverse direction.
+
+Specializing at degree zero preserves $g \le s$, the extension degree,
+and the two additive terms $A(19,s+5)$ and $A(19,s+5)+4s$, where $A$
+is the Ackermann function. The line, pair and pole bounds still need proofs.
+
+- **Lean 4 Kernel Declarations:** `section_reduction`, `empty_good_iff`, `divisor_height_top_iff`, `polar_forms_empty_iff`, `pair_zero_iff`, `pole_zero_iff`, `height_bounds_iff_paired`, `statement_iff_paired`
+- The finite checks reduce primitive projective coordinates modulo prime powers and compare the affine bound coefficients using exact fractions.
+
 The canonical estimate follows from the divisor estimate over the **given**
 extension. Every closed mark contributes a positive residue degree. When the
 number of marks equals their total degree, every residue degree is one.
