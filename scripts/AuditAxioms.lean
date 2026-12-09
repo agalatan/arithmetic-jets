@@ -216,6 +216,33 @@ import Achievements
 #print axioms ArithmeticJets.dvd_X_sub_one_pow_of_dvd_mul_and_period
 #print axioms ArithmeticJets.int_poly_natDegree_eq_zero_of_mod_p_period
 
+-- Explicit parity cutoffs for integral characteristic roots (#69)
+#print axioms ArithmeticJets.RealSign.sign_tests
+#print axioms ArithmeticJets.RealSign.zero_test
+#print axioms ArithmeticJets.RealSign.block_growth
+#print axioms ArithmeticJets.RealSign.ratio_growth
+#print axioms ArithmeticJets.RealSign.sum_dominated
+#print axioms ArithmeticJets.RealSign.sum_sign
+#print axioms ArithmeticJets.RealSign.separated_sign
+#print axioms ArithmeticJets.RealSign.signs_bound
+#print axioms ArithmeticJets.RealSign.torsion_lower
+#print axioms ArithmeticJets.RealSign.period_two
+#print axioms ArithmeticJets.RealSign.zeros_bound
+#print axioms ArithmeticJets.RealSign.same_sign
+#print axioms ArithmeticJets.RealSign.stable_of_growth
+#print axioms ArithmeticJets.RealSign.explicit_tests
+#print axioms ArithmeticJets.RealSign.integer_projection
+#print axioms ArithmeticJets.RealSign.integer_separated
+#print axioms ArithmeticJets.RealSign.collect_separated
+#print axioms ArithmeticJets.RealSign.recurrence_height
+#print axioms ArithmeticJets.RealSign.integer_root_bound
+#print axioms ArithmeticJets.RealSign.pair_root_bound
+#print axioms ArithmeticJets.RealSign.integer_expansion
+#print axioms ArithmeticJets.RealSign.integer_parities
+#print axioms ArithmeticJets.RealSign.integer_stable
+#print axioms ArithmeticJets.RealSign.finite_tests
+#print axioms ArithmeticJets.RealSign.integer_explicit
+
 -- Explicit Skolem and Szpiro constants
 #print axioms ArithmeticJets.ExplicitBounds.primrec_pow
 #print axioms ArithmeticJets.ExplicitBounds.primrec_tower
