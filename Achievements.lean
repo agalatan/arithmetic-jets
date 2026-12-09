@@ -5,20 +5,26 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import ArithmeticJets.HankelRigidity
+public import ArithmeticJets.SzpiroAndSerreReductions
 public import ArithmeticJets.KummerFibers
 public import ArithmeticJets.FueterGaps
 public import ArithmeticJets.FueterValues
 public import ArithmeticJets.FueterDyadic
 public import ArithmeticJets.FueterExponents
+public import ArithmeticJets.DedekindMaximal
 public import ArithmeticJets.DedekindBoundary
+public import ArithmeticJets.DedekindCompositum
 public import ArithmeticJets.CMConjugation
+public import ArithmeticJets.ZilberPinkReductions
 public import ArithmeticJets.MinkowskiTheta
 public import ArithmeticJets.OrderTwoPositivity
+public import ArithmeticJets.MordellAndLangDeductions
 public import ArithmeticJets.SkolemPositivity
 public import ArithmeticJets.TwoGroupCount
 public import ArithmeticJets.RankTwoTest
 public import ArithmeticJets
 public import ArithmeticJets.SkolemProblem
+public import ArithmeticJets.FueterCenterLift
 public import ArithmeticJets.FueterThree
 public import ArithmeticJets.FueterLines
 public import ArithmeticJets.IntegerRootCutoff
@@ -26,6 +32,7 @@ public import ArithmeticJets.SpectrumList
 public import ArithmeticJets.Flags
 public import ArithmeticJets.InertiaGeneration
 public import ArithmeticJets.ExplicitHermite
+public import ArithmeticJets.CommonClosure
 public import ArithmeticJets.AbcAndRidoutBridges
 public import ArithmeticJets.LogFormsDivisorial
 public import ArithmeticJets.KummerCounting
@@ -47,6 +54,7 @@ public import ArithmeticJets.CarlsonGriffiths.Submean
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import ArithmeticJets.DiscriminantTransfer
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import ArithmeticJets.SharpMordell
 public import ArithmeticJets.RationalAbc
 public import ArithmeticJets.DifferenceHeight.Anchored
 public import ArithmeticJets.DifferenceHeight.Gap

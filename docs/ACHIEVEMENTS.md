@@ -43,6 +43,14 @@ The quantitative inequality remains open in general. It suffices to prove it for
 
 ---
 
+## Common Galois overfields with controlled ramification
+
+Every finite family of number fields inside the algebraic closure of $\mathbb Q$ lies in one finite Galois extension $E$ in which each ramified prime already ramifies in a member of the family. If the Galois groups of all the normal closures are 2-groups, the Galois group of $E$ is also a 2-group.
+
+[CommonClosure.lean](../ArithmeticJets/CommonClosure.lean) uses inertia to prove `prime_dvd_discr_normalClosure` and `prime_dvd_discr_sup`. At an unramified prime, reducing embeddings modulo a prime upstairs distinguishes the embeddings, so inertia fixes every generator. The restriction map into the product of the two Galois groups gives `isPGroup_sup`. Induction starting with $\mathbb Q$ gives `exists_common_normal_closure`. The [verification suite](../scripts/verify_achievements.py) checks the prime support of the third quadratic subfield of a biquadratic extension, including the prime $2$.
+
+---
+
 ## An explicit Hermite count in each degree
 
 [ExplicitHermite.lean](../ArithmeticJets/ExplicitHermite.lean) bounds the number of degree $d$ subfields of a fixed algebraic closure of $\mathbb{Q}$ with absolute discriminant at most $N$. Put $B=N2^d+2$ and $C=2^dB^d$. The theorem `ncard_discr_le` proves finiteness and the upper bound $d(2C+1)^{d+1}$. Conjugate subfields are counted separately.
@@ -148,6 +156,17 @@ Such an element descends to the fixed field of $H$. Its valuation is a multiple 
 
 ---
 
+## Zero-Loss `SzpiroConjectureSharp.OverField` and `SerreUniformityQuestion` Reductions
+
+In [SzpiroAndSerreReductions.lean](../ArithmeticJets/SzpiroAndSerreReductions.lean), exact zero-loss logical reductions are proved on the field-level Szpiro specification (`SzpiroConjectureSharp.OverField`) and the 4-way Serre Galois-image specification (`SerreUniformityQuestion.Statement`), while leaving the open Diophantine and Galois-image estimates themselves open:
+
+- **3-to-1 Zero-Loss Reduction of `SzpiroConjectureSharp.OverField`:** Over any number field $F$, `logMinDisc_le_naiveCurveHeight` proves `logMinDisc W ≤ naiveCurveHeight W` unconditionally for every Weierstrass curve $W$, and `absoluteLogHeight_jInv_le_naiveCurveHeight` proves `absoluteLogHeight (jInv W) ≤ naiveCurveHeight W` whenever `W.Δ ≠ 0` by `WeierstrassCurve.VariableChange` invariance of $`j(W) = c_4^3 / \Delta`$, denominator clearing to local integral models (`exists_model_not_divAt`), finite support of `minDiscOrd` outside bad places (`finite_support_minDiscOrd`), local valuation bounds at minimal models (`posLog_adicAbv_jInv_le_minDiscOrd`), and fiberwise grouping of $`F \to \mathbb{C}`$ into `InfinitePlace F` (`arch_sum_log_max_eq_sum_infinitePlace`). Consequently, `szpiro_three_iff_generalised` and `overField_iff_generalised` reduce the 3-way conjunction `SzpiroFieldSharpWith C ∧ JInvariantHeightFieldSharpWith C ∧ GeneralisedSzpiroFieldSharpWith C` to `GeneralisedSzpiroFieldSharpWith C` alone with zero constant loss for every `C : ℕ → ℕ → ℕ`.
+- **4-to-3 Reduction of `SerreUniformityQuestion.Statement` & Rational Specializations:** For all degrees $d \ge 1$, `serre_threshold_lt_strong_threshold` proves $`2^{2^{2^{20}}} d^4 < 2^{2^{2^{360 d^2 + 13}}}`$; splitting on whether $p \mid \mathrm{discr}(F)$ (`SL_2` vs `GL_2`), `largeImageAbove_imp_strongUniformity` deduces `LargeImageAbove (2 ^ 2 ^ 2 ^ 20) → StrongUniformity`, so `serre_statement_iff` reduces `SerreUniformityQuestion.Statement` from four conjuncts to three (`LargeImageAbove (2 ^ 2 ^ 2 ^ 20) ∧ SerreUniformity ∧ SerreUniformityRatAbove (2 ^ 2 ^ 161)`). Specializing to $F = \mathbb{Q}$ ($d = 1$, $\mathrm{discr}(\mathbb{Q}) = 1$) yields `largeImageAbove_imp_serreUniformityRatAbove`, `strongUniformity_imp_serreUniformityRatAbove`, `serreUniformity_imp_serreUniformityRatAbove`, and the strict four-threshold hierarchy `serre_rat_threshold_hierarchy` ($`2^{2^{161}} < 2^{2^{505008}} \cdot 2^{120} < 2^{2^{2^{20}}} < 2^{2^{2^{373}}}`$).
+- **Lean 4 Kernel Declarations:** `logMinDisc_le_naiveCurveHeight`, `jInv_variableChange`, `arch_sum_log_max_eq_sum_infinitePlace`, `integralAt_c₄_and_Δ`, `exists_model_not_divAt`, `posLog_adicAbv_jInv_le_minDiscOrd`, `finite_support_minDiscOrd`, `absoluteLogHeight_jInv_le_naiveCurveHeight`, `generalisedSzpiro_imp_szpiro`, `generalisedSzpiro_imp_jInvariantHeight`, `szpiro_three_iff_generalised`, `overField_iff_generalised`, `full_imp_containsSpecialLinear`, `serre_threshold_lt_strong_threshold`, `largeImageAbove_imp_strongUniformity`, `serre_statement_iff`, `largeImageAbove_imp_serreUniformityRatAbove`, `strongUniformity_imp_serreUniformityRatAbove`, `serreUniformity_imp_serreUniformityRatAbove`, `serre_rat_threshold_hierarchy`
+- **Executable CI Verification:** [`scripts/verify_szpiro_and_serre.py`](../scripts/verify_szpiro_and_serre.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
 ## Class-group torsion in a fixed extension
 
 For $\ell\ge 1$, call an ideal class realized in $L/K$ if some representative $I$ satisfies $I^\ell=(x)$ with $x=a^\ell$ for $a\in L$. Every $\ell$-torsion class is realized in an extension of degree at most $\ell$, by adjoining a root of $T^\ell-x$.
@@ -157,6 +176,15 @@ For $\ell\ge 1$, call an ideal class realized in $L/K$ if some representative $I
 A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsion classes. The [counting argument](../ArithmeticJets/KummerCounting.lean) below uses the ramification of these fields to construct such a cover. The [verification suite](../scripts/verify_achievements.py) checks the ratio argument over the quadratic extension of the field with three elements.
 
 - **Lean 4 Kernel Declarations:** `descend_of_embeddings`, `card_le_of_radicals`, `mk0_eq_of_kummer`, `exists_adjoin_radical`, `pow_eq_one_of_realized`, `card_realizedClasses_le`, `exists_realizing_extension`, `torsion_le_of_cover`
+
+---
+
+
+## Uniform complex conjugation
+
+An element $x$ of $\overline{\mathbb{Q}}$ is called CM here if one element $y$ realizes complex conjugation of $x$ under every complex embedding at once. [CMConjugation.lean](../ArithmeticJets/CMConjugation.lean) takes $y = \zeta^{-1}$ for a root of unity $\zeta$, and transports the identity or the canonical CM involution for elements of totally real or CM number subfields. Together these give the `CMFieldProperties` conjunct of the torsion statement.
+
+- **Lean 4 Kernel Declarations:** `isCM_of_isOfFinOrder`, `isCM_map`, `cmFieldProperties`
 
 ---
 
@@ -242,6 +270,16 @@ rules out a maximum plus a fixed constant. The sharp conductor bound remains ope
 
 ---
 
+## Global Wronskian attainment and a three-site abc criterion
+
+For coprime integers with $a + b = c$, [GlobalWronskian.lean](../ArithmeticJets/GlobalWronskian.lean) constructs a jet on all of $\mathbb{Z}$ whose Wronskian $cD(a) - aD(c)$ equals the signed core `divRadical (a*b*c)`. The negative square realizes the full product $abc$. At each prime a reflected Buium jet removes one factor, and Bézout combinations remove one copy of every distinct prime at once.
+
+[RationalAbc.lean](../ArithmeticJets/RationalAbc.lean) uses this to compute the least error with which a non-collinear global jet fits an affine function at the sites $0, a, c$. For positive coprime $a, b$ it is exactly $\mathrm{divRadical}(abc)/(2c)$. Consequently the natural-number abc inequality with any exponent increment and constant is equivalent to a uniform three-site fit bound with the same two parameters.
+
+- **Lean 4 Kernel Declarations:** `wronskian_reflection`, `integer_wronskian_product`, `integer_global_attainment`, `fits_iff`, `naturalInequalityAt_iff`
+
+---
+
 ## Small gaps at prime exponents
 
 Let $q\ge 5$ be prime and suppose $a^q+3b^q=c^q+3d^q$ over the integers. The [small-gap theorem](../ArithmeticJets/FueterGaps.lean) shows that if $|a-c|<3(2q+1)$ and $|d-b|<2q+1$, then $a-c=3(d-b)$.
@@ -314,6 +352,26 @@ Under `FueterPolyaExplicit.Statement`, the full rational case is therefore equiv
 
 ---
 
+## Testing Dedekind quotients on maximal subfields
+
+The [maximal subfield reduction](../ArithmeticJets/DedekindMaximal.lean) proves that the
+quotient conjecture for all extensions of number fields is equivalent to the following test.
+Take number fields $A$ and $B$ in a fixed algebraic closure of the rationals.
+Suppose $A$ is a maximal proper subfield of $B$. There must exist an entire function $g$ satisfying
+$g(s)\zeta_A(s)=\zeta_B(s)$ whenever $\Re(s)>1$. The index of such a pair can be composite.
+
+A field isomorphism transports integral ideals and preserves their norms via isomorphisms
+of the quotient rings. The Dirichlet coefficients therefore agree. Embed the larger field
+in the fixed closure and restrict the embedding to the smaller one. Every proper split of
+the resulting interval decreases the difference of the absolute degrees on both sides.
+Multiplying the two entire factors proves the induction step without dividing at any zeros.
+Existence for maximal pairs and the separate compositum conjecture remain open.
+
+- The Lean declarations are `ideal_count_eq`, `zeta_eq`, `degree_lt`, `factor_of_le` and `quotient_iff_maximal`.
+- The [CI replay](../scripts/verify_achievements.py) checks Gaussian ideal conjugation through norm 400 and recovers every subgroup interval of $A_4$ from covers, including four of index four.
+
+---
+
 ## Dedekind zeta and its quotients
 
 For every number field $K$ and $\Re(s)>1$, Lean proves
@@ -336,6 +394,38 @@ critical-line assertion remain open here.
 
 - **Lean 4 Kernel Declarations:** `ideal_sieve`, `dedekind_hasProd`, `dedekind_ne_zero`, `quotient_differentiableOn`, `compositum_differentiableOn`, `quotient_iff`, `compositum_iff`, `regularized_at_one`, `erh_zeros_iff`
 - The [CI replay](../scripts/verify_achievements.py) compares Gaussian ideal counts through norm 225 after removing a ramified prime, each prime over 5, and the inert prime over 3.
+
+---
+
+## Splitting the Dedekind compositum quotient
+
+For number fields $A,B$ in an algebraic closure of the rationals, write $D=A\cap B$
+and $L=AB$. The [compositum conjecture](../ArithmeticJets/DedekindCompositum.lean)
+asks for an entire extension of the ratio
+
+$$
+R(A,B)=\frac{\zeta_L\zeta_D}{\zeta_A\zeta_B}
+$$
+
+from the half-plane $\Re(s)>1$. It suffices to check incomparable pairs where every
+subfield of $A$ strictly above $D$ generates $L$ together with $B$, and likewise
+with $A$ and $B$ exchanged. Existence for those pairs remains open.
+
+Indeed, suppose there is a subfield $C$ of $A$ strictly above $D$ with $T=CB$ strictly
+below $L$. Put $U=A\cap T$. Then $UB=T$, $U\cap B=D$ and $AT=L$, so
+
+$$
+R(A,B)=R(U,B)R(A,T).
+$$
+
+The intermediate zeta factors cancel in the half-plane of absolute convergence.
+The product of the two entire extensions then gives the required witness everywhere.
+Both new pairs have a smaller difference between the absolute degrees of their
+compositum and intersection. Comparable pairs have ratio one. The argument allows
+$U$ to be strictly larger than $C$, which matters in a nonmodular field lattice.
+
+- The Lean proof uses `Cut`, `Ratio`, `combine`, `ratio_of_test` and `compositum_iff_test`.
+- The [CI replay](../scripts/verify_achievements.py) checks all 584 ordered choices of a pair and a cut in the reversed subgroup lattice of $S_4$. In 24 cases $U$ strictly contains $C$.
 
 ---
 
@@ -364,6 +454,17 @@ quotient of $Z$ at $1+it$. This is impossible. At $t=0$ the residue is nonzero.
 
 ---
 
+## Zilber–Pink Effective-to-Qualitative and Combinatorial Habegger–Pila Reductions
+
+In [ZilberPinkReductions.lean](../ArithmeticJets/ZilberPinkReductions.lean), exact unconditional reductions are proved on `ZilberPinkConjecture` (`PureShimura`, `OptimalSubvarieties`, `MixedShimura`, `PureShimuraBounds`, `MixedShimuraBounds`, and `Statement`), while leaving the geometric well-definedness clauses and the effective Ackermann bounds themselves open:
+
+- **Effective-to-Qualitative Pure & Mixed Shimura `OptFinite` Deductions:** For every pure Shimura datum $(L, J_0, \Gamma)$ satisfying `PureShimura.Arithmetic`, `PureShimuraBounds.exists_small_and_index` constructs an explicit finite bound $`s = n + \lvert T\rvert + \sum_{i,j,k}\lvert c_{ijk}\rvert`$ proving `Small L s ∧ Index L J₀ Γ s`, so `PureShimuraBounds.effectiveBound_imp_optFinite` deduces finiteness of `{W | Optimal L J₀ Γ V W}` for every subvariety $V$ from `PureShimuraBounds.EffectiveBound`. For every mixed Shimura datum $(D, \mu_0, \Gamma)$ satisfying `MixedShimura.Arithmetic`, `MixedShimuraBounds.exists_small_and_index` combines Noetherian finite generation of $`D.u \le \mathbb{Q}^n`$ with explicit rational numerator/denominator sums `vecHeight` on $D.w$ and the generators of $D.u$ to prove `MixedShimuraBounds.Small D s ∧ Index D μ₀ Γ s`, deducing `OptimalSubvarieties.OptFinite` from `MixedShimuraBounds.EffectiveBound`.
+- **Combinatorial Habegger–Pila `OptFinite → AtypFinite` Theorem (`OptimalSubvarieties.optFinite_imp_atypFinite`, `PureShimura.optFinite_imp_atypFinite`, `zilberPink_statement_iff`):** From the existing `WellDefined` chain and special-hull clauses (`∀ S, SpecialSet S → Subvariety S`, `IsGreatest (chains X) N`, and `∀ W, Subvariety W → ∃ S, IsLeast {S | SpecialSet S ∧ W ⊆ S} S`) alone, `krullDim_strictMono` appends $Z$ to a maximal chain in $Y$ to prove that $`Y \subset Z`$ implies $`\dim Y + 1 \le \dim Z`$. Given any atypical component $W$ in $(S, V)$, `exists_optimal_superset` enlarges $W$ to a maximal-dimension subvariety $`Q \subseteq V`$ with `defect Q ≤ defect W < dim S - dim V`, and proves $Q$ is both `Optimal` in $V$ and `Atypical` in $(S, V)$ via its special hull $`\langle Q\rangle`$. Consequently, `OptFinite → AtypFinite` holds unconditionally in both `OptimalSubvarieties` and `PureShimura`, and `zilberPink_statement_iff` eliminates all four qualitative finiteness conjuncts from `ZilberPinkConjecture.Statement`.
+- **Lean 4 Kernel Declarations:** `PureShimuraBounds.exists_small_and_index`, `PureShimuraBounds.effectiveBound_imp_optFinite`, `MixedShimuraBounds.vecHeight`, `MixedShimuraBounds.exists_small_and_index`, `MixedShimuraBounds.effectiveBound_imp_optFinite`, `HabeggerPila.krullDim_strictMono`, `HabeggerPila.exists_optimal_superset`, `HabeggerPila.optFinite_imp_atypFinite`, `OptimalSubvarieties.optFinite_imp_atypFinite`, `OptimalSubvarieties.zilberPinkHolds_iff_optFinite`, `PureShimura.optFinite_imp_atypFinite`, `PureWellDefinedAll`, `MixedWellDefinedAll`, `zilberPink_statement_iff`
+- **Executable CI Verification:** [`scripts/verify_zilber_pink.py`](../scripts/verify_zilber_pink.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
 ## 6. All $a \ge 1$ Ideal-LCM Equivalences of ERH, $0.71\%$ Critical-Line Phase Alignment, & 3-Sample Decoder
 
 - **Context & Problem Solved:** Corollary 4.5 of `Jet-spectra.tex` proved an LCM criterion for the Riemann Hypothesis only under the heavy restriction $a \ge 16$. By analyzing the exact remainder signs $`(x + c_0)t^{-2} \ge 0`$ and $-(1 - t^{-2})\log(1 - t^{-2}) \ge 0$ and machine-verifying finite base cases in Lean 4, we eliminate $a \ge 16$ completely down to **every integer $a \ge 1$** (including $a = 1$), extend the equivalence to Dedekind ideal LCMs $`\mathfrak{L}_K(j)`$ for $`\mathrm{ERH}(\zeta_K)`$, upgrade the unconditional positive oscillation at $t = 7$ to $+0.04238522 > +0.0412$, and discover the $0.71\%$ coherent phase alignment of all critical-line zeros at $x = 0$.
@@ -381,6 +482,36 @@ quotient of $Z$ at $1+it$. This is impossible. At $t=0$ the residue is nonzero.
 - **Lean 4 Kernel Declarations:** `critical_line_pair_neg_at_zero`, `lcm_rh_cubic_cases_five_to_eight`, `lcm_rh_cubic_cases_one_to_eight`, `power_weighted_sum`, `square_weighted_sum`, `weighted_log_lcm`, `lcm_rh_base_cases`, `weighted_log_lcm_seven`, `squareJump_ramp`, `squareJump_affine`, `squareJump_l1_norm`, `three_error`, `three_layer_stable_recovery`
 - **Executable CI Verification:** `verify_achievement_6_lcm_erh_and_decoder` in [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 - **Manuscript Reference:** [`ArithmeticJetTheory.pdf`](../ArithmeticJetTheory.pdf) §6, Theorems 6.1(b) and 6.3
+
+---
+
+## Sharp Mordell via disc heights
+
+[The Lean reduction](../ArithmeticJets/SharpMordell.lean) proves that the full
+[Sharp Mordell statement](../ArithmeticJets/SharpMordell/Defs.lean) is equivalent
+to the conjunction of two groups of open inputs.
+
+- **Geometry** requires a finite cover by Weil families, splitting properties,
+  finiteness of bad primes, a psi height for the four-pointed line and both
+  directions of comparison between discs and Weil heights.
+- **Estimates** requires the diagonal disc inequality, the height, canonical
+  and divisor Ackermann bounds, and the point and pair inequalities over rings.
+
+For a presentation of height $w$, the comparisons give a lower bound $w-a$
+for every admissible disc bound and a witness $w+b$. This proves the infimum
+is a greatest lower bound without requiring it to be attained. A finite cover
+makes differences of psi heights uniformly bounded for fixed genus and degree.
+A splitting witness recovers the degree whenever a height is presented.
+
+The diagonal disc bound then transfers to all psi heights. For a pointed family,
+the chosen finite set contains every bad prime. Multiplying by the degree over
+the rationals converts the conductor to a sum over that set, and the tower law
+gives the normalization in the pointed inequality. Computability of every fixed
+nested bound and its domination of the specified Ackermann term are unconditional.
+The proof keeps the original unweighted mass predicates.
+
+- **Lean 4 Kernel Declarations:** `SharpMordellConjecture.statement_iff`, `disc_sandwich`, `bounded_difference`, `pointed_of_disc`, `nested_computable`, `ack_le_nested`
+- The verification suite checks the supplied definitions against a whitespace-normalized digest and tests the diagonal conversion using exact rationals.
 
 ---
 
@@ -513,6 +644,23 @@ The open step is to construct a family whose deficit and quadratic loss work tog
 For example, on every large block $T\le t\le4T$, it would suffice to find $D\le T$ with
 $`2/3-A\le1/(4\sqrt T)`$ and $`B<\sqrt T/2`$.
 This would make $`(2/3-A)t+B<\sqrt t`$ throughout the block. The finite certificates supply no such uniform construction.
+
+---
+
+## Simultaneous jet minima and the weighted LCM sum
+
+Let $L(j) = \mathrm{lcm}(1, \ldots, j)$ and $`S(t) = \sum_{1 \le j < t} (2j+1)\log L(j)`$. For the even-level congruences $f(x + p^{2i}) \equiv f(x)$ modulo $p^i$, the Newton modulus at $k$ is $L(\lfloor\sqrt{k}\rfloor)$. The block $[j^2, (j+1)^2)$ has $2j+1$ elements, so the Newton lattice of degree below $t^2$ has covolume exactly $\exp S(t)$. On the long grid $Y = t^8$ the binomially normalized product of the zero-prefix minima equals this covolume. On every grid $Y \ge t^2 - 1$ the unnormalized product has it as a lower bound. The bound is strict when $t \ge 2$ and $Y > t^2 - 1$, since the last minimum alone is $M_{t^2-1}\binom{Y}{t^2-1}$. On the minimal grid it is an equality at $t = 2$ but strict at $t = 4$, where $Y = 15$ gives $8\exp S(4)$. On the minimal grid the target becomes a successive-minima inequality up to $\log((t^2-1)!)$.
+
+Without the zeta function, the divisibility of $L(m)$ by $k\binom{m}{k}$ gives $2^{m-1} \le L(m)$ and, for every $t \ge 1$,
+
+$$
+S(t) \ge \left(\frac{2}{3}t^3 - \frac{3}{2}t^2 - \frac{1}{6}t + 1\right)\log 2.
+$$
+
+The exponent-one target $S(t) > \frac{2}{3}t^3 - t^{5/2}$ is proved in the kernel for $1 \le t \le 25$. The [research note](SimultaneousMinima.pdf) adds the Chebyshev and one-sided factorial kernels (cubic coefficients $0.614195$ and $0.620606$) and explains why the remaining $t^{5/2}$ error has the strength of the Riemann hypothesis. The target for all $t$ remains open.
+
+- **Lean 4 Kernel Declarations:** `joint_newton_covolume_prod`, `joint_newton_covolume_eq_weighted_lcm`, `shortGridWitness_vandermonde_sum`, `mul_choose_dvd_lcmUpTo`, `two_pow_pred_le_lcmUpTo`, `zeta_free_weighted_lcm_cubic_lower_exact`, `log_lcmUpTo_succ_sub`, `lcm_rh_target_one_to_twentyFive`
+- **Executable CI Verification:** `verify_issue2_simultaneous_minima` runs [`scripts/verify_simultaneous_minima.py`](../scripts/verify_simultaneous_minima.py) for $1 \le t \le 10^5$ and checks the note's Lean citations.
 
 ---
 
@@ -656,6 +804,15 @@ real part of each point covers the full half-plane.
 
 ---
 
+
+## Local Artin Euler factors
+
+For a Galois extension of number fields and a complex representation of its Galois group, [ArtinFactors.lean](../ArithmeticJets/ArtinFactors.lean) shows that an arithmetic Frobenius at a prime above any finite place stabilizes that prime, hence normalizes inertia and acts on the inertia-fixed subspace. The determinant of $1 - z\,\mathrm{Frob}$ on this subspace is a local Euler factor at every finite place, ramified places included. This proves the local existence clause of the Artin holomorphy statement.
+
+- **Lean 4 Kernel Declarations:** `map_inertiaInvariants`, `exists_eulerFactor`
+
+---
+
 ## Missing rational values for a diagonal leading form
 
 For any prime $p$, degree $n\ge 3$, and rational polynomial $F$ of total degree less than $n$, the polynomial
@@ -744,6 +901,18 @@ The theorem `explicit_iff_box` retains the sixfold tower at 421. The four-term h
 
 ---
 
+## Zero-Loss Effective Mordell, Uniform Mordell Count, and Uniform Bombieri–Lang Deductions
+
+In [MordellAndLangDeductions.lean](../ArithmeticJets/MordellAndLangDeductions.lean), exact zero-loss deductions are proved across five Diophantine specifications (`EffectiveMordell`, `MordellPlaneCurves`, `UniformMordellCount`, `UniformMordellCountSharp`, and `UniformBombieriLang`), while leaving the underlying open height, rational-point, and general-type conjectures themselves open:
+
+- **Plane-Curve Effective Mordell Deductions (`effectiveMordell_imp_joint_and_planeCurves`):** Using `PlaneGenus` (`HasLargeHeight G ↔ HasModel G`) and `d = finrank ℚ K`, `statement_imp_jointStatement` and `plane_imp_mordellPlaneCurves` prove `EffectiveMordell.Statement → EffectiveMordell.JointStatement ∧ MordellPlaneCurves.Statement` with exact constant match $`(15 \delta d)^{2 \cdot 10^9 d}`$ and $`(15 \delta d)^{4 \cdot 10^{16} d}`$.
+- **Sharp-to-Effective Uniform Mordell Count (`uniformMordellCountSharp_count_imp_uniformMordellCount`):** Without assuming monotonicity of intermediate iterates, `le_jump_and_invariant` and `le_iterate_jump` prove that `jump G b = G^[G^[99] b] b` preserves the invariant `∀ x, 1 ≤ G x ∧ x ≤ G x` and dominates `G` pointwise, yielding `ack_eleven_le_degreeBound` (`ack 11 (b + 5) ≤ degreeBound b` for all $`b \in \mathbb{N}`$) and `UniformMordellCountSharp.Count → UniformMordellCount.Statement`.
+- **Uniform Bombieri–Lang Point-Counting Deduction & 3-to-2 Reduction (`lang_imp_count`, `uniformBombieriLang_statement_iff`):** For each piece $`Z \in \mathcal{Z}`$ in `Lang`, `vanishingIdeal_isPrime` proves that `Irred X Z` makes the vanishing ideal $`I(Z) \subset k[X_1, \dots, X_N]`$ prime, while `closed_subset` gives $`Z \subseteq X`$. Passing to $`L = \mathrm{Frac}(k[X_1, \dots, X_N] / I(Z))`$ and coordinate images $`\xi_i`$, $`Z \subseteq X`$ ensures $`\xi`$ annihilates $`I(X)`$, so `Count`'s general-type premise supplies `GeneralType k (adjoin k (Set.range ξ))`; `subsingleton_of_irred_not_dominates` then tests `∀ e, ¬ Dominates e Z` at $`e = N`$ ($`a_i = X_i`$, $`b = 1`$) to force `adjoin k (Set.range ξ) = ⊥`, making every coordinate constant on $`Z`$ (`Z.Subsingleton`). Covering `points K X ⊆ ⋃₀ 𝒵` then gives `(points K X).encard ≤ 𝒵.encard ≤ B`, proving `Lang → Count` unconditionally and reducing `UniformBombieriLang.Statement` from three conjuncts to `Uniform ∧ Lang`.
+- **Lean 4 Kernel Declarations:** `statement_imp_jointStatement`, `plane_imp_mordellPlaneCurves`, `effectiveMordell_imp_joint_and_planeCurves`, `ack_eleven_le_degreeBound`, `uniformMordellCountSharp_count_imp_uniformMordellCount`, `statement_imp_uniformMordellCount`, `vanishingIdeal`, `vanishingIdeal_isPrime`, `subsingleton_of_irred_not_dominates`, `lang_imp_count`, `uniformBombieriLang_statement_iff`
+- **Executable CI Verification:** [`scripts/verify_mordell_and_lang.py`](../scripts/verify_mordell_and_lang.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
 ## Proportional collisions of odd powers
 
 Suppose $a^n-c^n=3(d^n-b^n)$, $a-c=3(d-b)$ and $d\ne b$, with odd $n\ge 3$. For real coordinates the [center inequalities](../ArithmeticJets/FueterCenters.lean) give
@@ -762,6 +931,29 @@ These conditions restrict the proportional case without excluding it. For instan
 
 - **Lean 4 Kernel Declarations:** `centeredGap_even`, `centeredGap_deriv`, `centeredGap_strict`, `even_strict_center`, `even_center_mono`, `center_average`, `proportional_centers`, `proportional_separation`, `oriented_power_sum`, `proportional_dominance`, `gap_log_three`, `proportional_height`, `prime_collision_height`, `consecutive_maxima`
 - The function `verify_proportional_centers` checks the three-term inequality for five exponents and the endpoint bounds on 81 signed cubic examples in both orientations. It also checks the consecutive maxima implication for primes from 5 through 97.
+
+---
+
+## A squared congruence for the maximum of a proportional collision
+
+Let $a^n-c^n=3(d^n-b^n)$ with integer endpoints, $k=d-b\ne 0$ and $a-c=3k$. Write $X=a+c$ and $Y=d+b$ for twice the centers. For $n\ge 1$ the [center expansion](../ArithmeticJets/FueterCenterLift.lean) gives
+
+$$
+k^2\mid 2n(X^{n-1}-Y^{n-1}).
+$$
+
+Subtracting the linear term from $(z+h)^n-(z-h)^n$ leaves a multiple of $h^3$. Applying this at $(X,3k)$ and $(Y,k)$ cancels the original powers. Division by $3k$ gives the square modulus.
+
+Now take odd $n\ge 3$ with $n\equiv 2$ modulo three. Comparing the geometric sum on the first interval with the second power difference modulo three forces $3\mid k$. If $M=\max(|a|,|c|)=1+\max(|b|,|d|)$ and $3^e\mid k$, then
+
+$$
+3^{2e}\mid 2M-2|k|-1,\qquad 3^{2e}+2|k|+1\le 2M.
+$$
+
+Indeed $|X|-|Y|=2-2|k|$ is a unit modulo three. The two absolute centers are opposite units, so lifting the even power $n-1$ preserves the valuation of their sum. That sum is twice the positive odd integer $2M-2|k|-1$. For example, $9\mid k$ forces $M\ge 50$. At a prime exponent $q\ge 5$ in this residue class, a distinct collision of height at most $q$ automatically has proportional gaps and consecutive maxima. The bound gives a necessary condition in this range. Arbitrarily large heights remain open.
+
+- **Lean 4 Kernel Declarations:** `center_cube_dvd`, `three_dvd_proportional_gap`, `proportional_center_square`, `opposite_mod_three`, `center_sum_lift`, `consecutive_center_lift`, `consecutive_maximum_residue`, `small_height_three_square`
+- The function `verify_center_lift` checks the cubic remainder and tests full residue systems for gaps 3, 9 and 27. These modular tests use local solutions.
 
 ---
 
@@ -1082,6 +1274,15 @@ its preceding index is at least $NL$. This also works for singular transitions.
 
 - **Lean 4 Kernel Declarations:** `skolemStatement_iff`, `zeroTable_spec`, `primrec_recSeqList`, `listRecurrence_eq_recSeqList`, `positivityDecision_of_finite`, `orbit_zero_backstep`
 - The CI replay checks coefficient order, padding and the strict cutoff in [the achievement suite](../scripts/verify_achievements.py). The [Lean reduction](../ArithmeticJets/SkolemProblem.lean) proves the equivalence for all inputs.
+
+---
+
+
+## Computability of explicit bounds
+
+[ExplicitBounds.lean](../ArithmeticJets/ExplicitBounds.lean) proves that the explicit Skolem search bound and the sharp Szpiro field constant are primitive recursive, even when the height of the exponential tower depends on the input. This concerns only the evaluation of the constants. [SkolemPeriod.lean](../ArithmeticJets/SkolemPeriod.lean) shows that a zero set periodic after a cutoff gives the explicit first-zero bound with no extra period: along a progression with period $L$, a tail of zeros of a recurrence of order $N$ extends back one step whenever the preceding index is at least $NL$, even for singular transitions. The periodicity itself remains open.
+
+- **Lean 4 Kernel Declarations:** `primrec_tower`, `computable_skolemExplicit`, `computable_szpiroFieldSharpConst`, `orbit_zero_backstep`, `skolemBound_of_periodic`, `skolemBound_explicit_of_periodic`
 
 ---
 
