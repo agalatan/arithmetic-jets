@@ -1162,6 +1162,30 @@ def verify_achievement_8_cauchy_mirimanoff_and_cubic() -> None:
     print("[8/10] Cauchy-Mirimanoff exact flag equality, Cartan slack >= 2N, & rational cubic verified")
 
 
+def verify_small_prime_cost() -> None:
+    """Compare every degree slice with the common box, including degree zero."""
+    for d in range(10):
+        b = math.factorial(d)
+        n = b**(2*d*d)
+        c = (n*2**d + 2)**d * 2**d
+        w = (d + 1)*(2*c + 1)**(d + 1)*d
+        total = 0
+        for k in range(d + 1):
+            bound = b**(2*k*k)
+            assert n % bound == 0
+            box = (bound*2**k + 2)**k * 2**k
+            total += (2*box + 1)**(k + 1)*k
+        assert total <= w
+        assert (w == 0) == (d == 0)
+        e = d*d*(2*d*d) + d
+        f = (e + 2)*d + d
+        a = (d + 4)**4
+        exponent = d + (f + 2)*(d + 1) + d
+        assert w <= 2**exponent
+        assert exponent <= 4*a*a <= 2**a
+    print("Small-prime Hermite sums and uniform generator costs verified through degree nine.")
+
+
 def verify_common_closure() -> None:
     def discriminant(t):
         return t if t % 4 == 1 else 4 * t
@@ -1686,6 +1710,9 @@ def main() -> int:
     verify_discriminant_rank_loss()
     verify_discriminant_transfer()
     verify_ramification_finiteness()
+    from verify_szpiro_and_serre import main as verify_szpiro_and_serre_main
+    if verify_szpiro_and_serre_main() != 0:
+        raise SystemExit(1)
     verify_achievement_1_arakelov()
     verify_zilber_pink_main()
     verify_achievement_2_q101_and_gassmann()
@@ -1708,6 +1735,7 @@ def main() -> int:
     verify_proportional_centers()
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
+    verify_small_prime_cost()
     verify_common_closure()
     verify_explicit_hermite()
     verify_rational_zeta_factor()
@@ -1717,6 +1745,9 @@ def main() -> int:
     verify_dedekind_sieve()
     verify_compositum_splits()
     verify_three_point_bound()
+    from verify_mordell_and_lang import main as verify_mordell_and_lang_main
+    if verify_mordell_and_lang_main() != 0:
+        raise SystemExit(1)
     verify_tame_inertia()
     verify_kummer_ratios()
     verify_two_group_count()
