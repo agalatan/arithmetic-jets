@@ -270,7 +270,7 @@ def verify_lean_sources() -> None:
             )
 
     props = check_axioms.discover_propositions([SHAF_LEAN])
-    assert len(props) >= 25, f"Expected >= 25 propositions in {SHAF_LEAN.name}, got {len(props)}"
+    assert len(props) == 38, f"Expected 38 propositions in {SHAF_LEAN.name}, got {len(props)}"
 
     required_theorems = (
         "theorem one_le_cond",
@@ -298,14 +298,21 @@ def verify_lean_sources() -> None:
         "theorem qualitative_shafarevich_of_statement",
     )
     for decl in required_theorems:
-        assert decl in raw, f"Missing `{decl}` in {SHAF_LEAN.name}"
+        assert decl in clean, f"Missing `{decl}` in {SHAF_LEAN.name}"
 
-    if AUDIT_LEAN.is_file():
-        audit_text = AUDIT_LEAN.read_text(encoding="utf-8")
-        for _, qname, _, _ in props:
-            assert f"#print axioms {qname}" in audit_text, (
-                f"Missing `#print axioms {qname}` in scripts/AuditAxioms.lean"
-            )
+    assert AUDIT_LEAN.is_file(), f"Missing {AUDIT_LEAN}"
+    audit_clean = check_axioms.strip_lean_comments(AUDIT_LEAN.read_text(encoding="utf-8"))
+    audited_counts: dict[str, int] = {}
+    for raw_line in audit_clean.splitlines():
+        m = check_axioms.PRINT_AXIOMS_RE.match(raw_line.strip())
+        if m:
+            ident = m.group(1)
+            audited_counts[ident] = audited_counts.get(ident, 0) + 1
+    for _, qname, _, _ in props:
+        cnt = audited_counts.get(qname, 0)
+        assert cnt == 1, (
+            f"Expected exact 1 `#print axioms {qname}` in scripts/AuditAxioms.lean, got {cnt}"
+        )
 
 
 def main() -> int:
