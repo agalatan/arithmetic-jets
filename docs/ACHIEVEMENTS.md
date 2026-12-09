@@ -352,6 +352,23 @@ In the first two cases, primitivity prevents the other pair from sharing a facto
 
 ---
 
+## Theory Roadmap: Hankel rigidity (§4)
+
+- **Context:** Finite polynomial rigidity on $\{0, \ldots, N\}$ reduces to the vanishing of $\Delta^r f$ on an overlap window, and periodicity modulo $p$ forces that vanishing modulo every good prime $p \nmid B(1)$.
+- **Theorem:** In [`ArithmeticJets/HankelRigidity.lean`](../ArithmeticJets/HankelRigidity.lean), $\Delta^r f = 0$ on $\{x : x + r \le N\}$ if and only if $f$ agrees on $\{0, \ldots, N\}$ with its Newton polynomial of degree $< r$. Whenever $Q(E) f = 0$ with $Q = (X - 1)^r B \in \mathbb{Z}[X]$ and $p \mid (f(y + p^k) - f(y))$ with $p \nmid B(1)$, monic-reduced Bézout lifting proves $p \mid \Delta^r f(x)$ under the sufficient overlap condition $x + r + \deg B + p^k \le N + 1$ (and across all $x + r \le N$ via periodic extension modulo $p$ whenever $r + \deg B + p^k \le N + 1$), and $p$ divides every contiguous $(r+1)\times(r+1)$ Hankel minor supported there; combining primes $S$ with $\lvert \Delta^r f \rvert < \prod_{p \in S} p$ on $\{0, \ldots, N'\}$ forces polynomiality of degree $< r$ on $\{0, \ldots, N'\}$. At the rational parameter $`s_0 = \frac{1056}{1369}`$ (where $`1 - \frac{s_0}{2} = (\frac{29}{37})^2`$), the $2\times 2$ split-block matrix recurrence objective satisfies $`\Phi_{\mathrm{mat}}(s_0) > 0.483213 > \frac{\sqrt{2}}{3}`$. *(Open: coupling with centered Jensen bounds and projected $2\times 2$ covolume estimates for the full finite rigidity theorem at constant $0.4832$.)*
+- **Lean 4 Kernel Declarations:** `newton_forward_expansion`, `finite_poly_iff`, `period_collapse`, `period_collapse_full_window`, `hankel_minor_dvd`, `crt_rigidity`, `lambda_mat_two_gt`
+- **Executable CI Verification:** [`scripts/verify_hankel_and_theta.py`](../scripts/verify_hankel_and_theta.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
+## Theory Roadmap: Minkowski theta profiles (§6.1)
+
+- **Theorem:** In [`ArithmeticJets/MinkowskiTheta.lean`](../ArithmeticJets/MinkowskiTheta.lean), two finite Gaussian profiles $`\sum_{\ell \in S} w(\ell) e^{-\pi t \ell}`$ with nonzero weights that agree for all sufficiently large $`t \ge T_0`$ have identical squared-length supports and weights; distinct spectra differ for all $t$ above an explicit real cutoff $`T_{\mathrm{sep}}`$ (illustrated on $\{1, \sqrt{2}\}$ vs. $\{1, \sqrt{3}\}$). Under $G \mapsto G U$ with $`U \in \mathrm{GL}_n(\mathbb{Z})`$, Euclidean squared-length shells and truncated Gaussian sums are invariant (contrasting with the $10\times$ $\ell^\infty$ jump in $\mathbb{Q}(\sqrt{101})$), the cumulative norm-product Arakelov covolume step $`\frac{1}{n}\log(C_j / C_{j-1})`$ equals the Bost–Harder–Narasimhan log-transition height $\log T_j$ identically, and the single-modulus ratio records the explicit $-\frac{1}{n}\log M_{j-1}$ shift. *(Open: exhibiting an explicit arithmetically equivalent field pair with distinct trace-form squared-length spectra.)*
+- **Lean 4 Kernel Declarations:** `thetaProfile_ne_zero_of_nonempty`, `theta_profile_unique`, `theta_eventually_ne_of_ne`, `theta_separation_witness`, `sq_length_spectrum_gl_invariant`, `trunc_theta_gl_invariant`, `arakelov_theta_covolume_step`, `arakelov_cumul_covolume_step`
+- **Executable CI Verification:** [`scripts/verify_hankel_and_theta.py`](../scripts/verify_hankel_and_theta.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
 ## Rational collisions of odd powers
 
 For odd $n \ge 3$, consider $a^n+3b^n=c^n+3d^n$ over $\mathbb{Q}$. A collision of distinct inputs is exactly a solution with no vanishing two-term subsum after moving all terms to the left. Indeed, odd powers are injective, and a nonzero mixed cancellation would make $3$ a rational $n$-th power.
