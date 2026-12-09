@@ -53,6 +53,16 @@ Write $T_j$ for $j$ iterations of $x \mapsto 2^x$ and put $b=2^{7(d+4)^4}(g+1)^6
 
 ---
 
+## The remaining range for prescribed ramification
+
+Put $b=2^{7(d+4)^4}(g+1)^6$ and let $T_j$ denote $j$ iterations of $x \mapsto 2^x$. For every degree $d$ and precision parameter $g$, the number of degree $d$ subfields of $\overline{\mathbb Q}$ ramified only at primes dividing $m$ is at most $T_5(b)m^{1/(g+1)}$ whenever $1 \le m \le T_4(b)$.
+
+In [AboveTower.lean](../ArithmeticJets/AboveTower.lean), `unramified_below_tower` places all these fields inside the Hermite count with discriminant cutoff $m^{2d^2}$. The Hermite bound already fits inside $T_5(b)$, and the remaining factor is at least one.
+
+The theorem `statement_iff_above_tower` combines this with the quadratic count and the reduction to squarefree moduli. The ten original bounds are together equivalent to the same numerical inequality restricted to $d \ge 3$ and squarefree $m > T_4(b)$. This restricted inequality remains open. The [verification suite](../scripts/verify_achievements.py) checks the endpoints on small tower inputs and tests reduction to the radical.
+
+---
+
 ## Local indices at discriminant primes
 
 Let $D$ be the absolute discriminant of a number field $K$. For every prime $p$ dividing $D$, [the local index theorem](../ArithmeticJets/LocalIndex.lean) gives an automorphism of the algebraic closure whose action on the embeddings of $K$ has index between $1$ and $v_p(D)$, inclusive. The index sums $n-1$ over cycles of length $n$.
@@ -125,6 +135,27 @@ Conjugacy gives `inertia_le_of_liesOver` and `eq_top_of_normal_of_inertia`. Ever
 - **Lean 4 Kernel Declarations:** `q101_unimodular_det`, `q101_unimodular_inv`, `q101_L1_iff_mod101`, `q101_basis0_min_sup_norm_one`, `q101_basis1_min_sup_norm_ten`
 - **Executable CI Verification:** `verify_achievement_2_q101_and_gassmann` in [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 - **Manuscript Reference:** [`ArithmeticJetTheory.pdf`](../ArithmeticJetTheory.pdf) §5, Theorem 5.1(c)
+
+---
+
+## Cyclicity of tame inertia
+
+Let $E/\mathbb Q$ be a finite Galois extension and let $P$ be a prime above $p$. If $p$ does not divide the ramification index at $P$, then its inertia group is cyclic.
+
+[TameInertia.lean](../ArithmeticJets/TameInertia.lean) chooses $x \in P$ outside $P^2$. The action on $P/P^2$ gives a character into the multiplicative group of the residue field in `exists_inertia_character`. For its kernel $H$, the sum of the translates of $x$ is congruent to $|H|x$ modulo $P^2$. Tameness makes this an invariant element of valuation one, as shown by `exists_fixed_uniformizer`.
+
+Such an element descends to the fixed field of $H$. Its valuation is a multiple of the relative ramification index, which equals $|H|$ because $H$ lies in inertia. Thus `card_eq_one_of_fixed_uniformizer` forces the kernel to be trivial. The theorem `isCyclic_inertia_of_not_dvd` follows from cyclicity of finite multiplicative subgroups of a field. The [verification suite](../scripts/verify_achievements.py) compares tame and wild character kernels in prime-power cyclotomic fields.
+
+---
+
+## Zero-Loss `SzpiroConjectureSharp.OverField` and `SerreUniformityQuestion` Reductions
+
+In [SzpiroAndSerreReductions.lean](../ArithmeticJets/SzpiroAndSerreReductions.lean), exact zero-loss logical reductions are proved on the field-level Szpiro specification (`SzpiroConjectureSharp.OverField`) and the 4-way Serre Galois-image specification (`SerreUniformityQuestion.Statement`), while leaving the open Diophantine and Galois-image estimates themselves open:
+
+- **3-to-1 Zero-Loss Reduction of `SzpiroConjectureSharp.OverField`:** Over any number field $F$, `logMinDisc_le_naiveCurveHeight` proves `logMinDisc W ≤ naiveCurveHeight W` unconditionally for every Weierstrass curve $W$, and `absoluteLogHeight_jInv_le_naiveCurveHeight` proves `absoluteLogHeight (jInv W) ≤ naiveCurveHeight W` whenever `W.Δ ≠ 0` by `WeierstrassCurve.VariableChange` invariance of $`j(W) = c_4^3 / \Delta`$, denominator clearing to local integral models (`exists_model_not_divAt`), finite support of `minDiscOrd` outside bad places (`finite_support_minDiscOrd`), local valuation bounds at minimal models (`posLog_adicAbv_jInv_le_minDiscOrd`), and fiberwise grouping of $`F \to \mathbb{C}`$ into `InfinitePlace F` (`arch_sum_log_max_eq_sum_infinitePlace`). Consequently, `szpiro_three_iff_generalised` and `overField_iff_generalised` reduce the 3-way conjunction `SzpiroFieldSharpWith C ∧ JInvariantHeightFieldSharpWith C ∧ GeneralisedSzpiroFieldSharpWith C` to `GeneralisedSzpiroFieldSharpWith C` alone with zero constant loss for every `C : ℕ → ℕ → ℕ`.
+- **4-to-3 Reduction of `SerreUniformityQuestion.Statement` & Rational Specializations:** For all degrees $d \ge 1$, `serre_threshold_lt_strong_threshold` proves $`2^{2^{2^{20}}} d^4 < 2^{2^{2^{360 d^2 + 13}}}`$; splitting on whether $p \mid \mathrm{discr}(F)$ (`SL_2` vs `GL_2`), `largeImageAbove_imp_strongUniformity` deduces `LargeImageAbove (2 ^ 2 ^ 2 ^ 20) → StrongUniformity`, so `serre_statement_iff` reduces `SerreUniformityQuestion.Statement` from four conjuncts to three (`LargeImageAbove (2 ^ 2 ^ 2 ^ 20) ∧ SerreUniformity ∧ SerreUniformityRatAbove (2 ^ 2 ^ 161)`). Specializing to $F = \mathbb{Q}$ ($d = 1$, $\mathrm{discr}(\mathbb{Q}) = 1$) yields `largeImageAbove_imp_serreUniformityRatAbove`, `strongUniformity_imp_serreUniformityRatAbove`, `serreUniformity_imp_serreUniformityRatAbove`, and the strict four-threshold hierarchy `serre_rat_threshold_hierarchy` ($`2^{2^{161}} < 2^{2^{505008}} \cdot 2^{120} < 2^{2^{2^{20}}} < 2^{2^{2^{373}}}`$).
+- **Lean 4 Kernel Declarations:** `logMinDisc_le_naiveCurveHeight`, `jInv_variableChange`, `arch_sum_log_max_eq_sum_infinitePlace`, `integralAt_c₄_and_Δ`, `exists_model_not_divAt`, `posLog_adicAbv_jInv_le_minDiscOrd`, `finite_support_minDiscOrd`, `absoluteLogHeight_jInv_le_naiveCurveHeight`, `generalisedSzpiro_imp_szpiro`, `generalisedSzpiro_imp_jInvariantHeight`, `szpiro_three_iff_generalised`, `overField_iff_generalised`, `full_imp_containsSpecialLinear`, `serre_threshold_lt_strong_threshold`, `largeImageAbove_imp_strongUniformity`, `serre_statement_iff`, `largeImageAbove_imp_serreUniformityRatAbove`, `strongUniformity_imp_serreUniformityRatAbove`, `serreUniformity_imp_serreUniformityRatAbove`, `serre_rat_threshold_hierarchy`
+- **Executable CI Verification:** [`scripts/verify_szpiro_and_serre.py`](../scripts/verify_szpiro_and_serre.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 
 ---
 
@@ -296,6 +327,29 @@ quotient of $Z$ at $1+it$. This is impossible. At $t=0$ the residue is nonzero.
 - **Executable CI Verification:** `verify_achievement_7_carlson_griffiths` in [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 - **Manuscript Reference:** [`ArithmeticJetTheory.pdf`](../ArithmeticJetTheory.pdf) §7, Theorem 7.2
 
+### Local pole threshold and polydisk averages
+
+For $0<R\leq 1$ and $m>0$, the radial density
+$r^{1-2a/m}/(1-\log r)^2$ is integrable on $(0,R)$ exactly when $a\leq m$.
+At equality its integral is $1/(1-\log R)$. Above the threshold, comparison
+with a divergent power proves necessity even for an arbitrarily small excess.
+
+For a holomorphic coefficient $f$ on a neighborhood of a closed affine polydisk,
+$\lvert f(x)\rvert^p$ at the center is bounded by the iterated normalized circle
+mean over the distinguished boundary of the parameter polydisk for every
+$p>0$, including $p=2/m$. The affine map can send boundary parameters to
+interior points. For example, with directions $1,1$ the parameter pair
+$(1,-1)$ maps to the center of the image disk.
+Jensen's formula and a rescaled logarithm handle zeros on the circles.
+Induction averages independent angular variables along the given directions.
+
+These are local results. Passing from angular means to weighted chart volume
+and then to global adelic heights requires further arguments. The weighted
+density differs from the unweighted mass in the Sharp Mordell specification.
+
+- **Lean 4 Kernel Declarations:** `radial_endpoint`, `radial_integrable_iff`, `radial_pole_iff`, `norm_rpow_le_circleAverage`, `norm_rpow_le_torusAverage`
+- The existing §7 numerical check now includes endpoint complements and two-variable angular means.
+
 ---
 
 ## 8. Flag-Truncated Cartan–Wronskian Hierarchy, Cauchy–Mirimanoff Attainment, & the Plane Exceptional Cubic
@@ -333,6 +387,23 @@ real part of each point covers the full half-plane.
 
 - **Lean 4 Kernel Declarations:** `det_estimate_of_pow_eq_one`, `summable_prime_norm`, `summable_factor_sub_one`, `hasProd_artin`, `artin_hasProd_iff`, `factor_bound_on_halfPlane`, `differentiableOn_artinProduct`, `artin_condition_iff`
 - The [convergence proof](../ArithmeticJets/ArtinProduct.lean) and [holomorphy proof](../ArithmeticJets/ArtinHolomorphic.lean) treat every representation. The [CI replay](../scripts/verify_achievements.py) checks permutation actions by exact rational arithmetic.
+
+---
+
+## Missing rational values for a diagonal leading form
+
+For any prime $p$, degree $n\ge 3$, and rational polynomial $F$ of total degree less than $n$, the polynomial
+
+$$
+x^n+p y^n+F(x,y)
+$$
+
+misses rational values with arbitrarily negative $p$-adic valuation. In particular no such polynomial is a bijection from rational pairs to the rationals. This includes the proposed injective family with $p=3$ and $F=0$. The argument leaves its injectivity and the general no-bijection assertion open.
+
+The [valuation proof](../ArithmeticJets/FueterValues.lean) bounds the lower terms using the minimum $C$ of zero and the valuations of the nonzero coefficients of $F$. For a negative minimum input valuation $m$ among nonzero coordinates, a nonzero perturbation has valuation at least $C+(n-1)m$. The nonzero leading terms have distinct valuation classes $0$ and $1$ modulo $n$, so their sum has valuation at most $1+nm$. If $m<C-1$ the leading form determines the valuation. Otherwise the entire nonzero output has valuation at least $n(C-1)$, including when both inputs are integral at $p$. Hence all sufficiently large $k$ give missing values $p^{-(nk+1)}$.
+
+- **Lean 4 Kernel Declarations:** `inverse_class_gap`, `missing_class_below`, `padic_sum_lower_bound`, `eval_padic_lower_bound`, `diagonal_valuation`, `diagonal_eq_zero_iff`, `diagonal_lower`, `diagonal_upper`, `leading_valuation_classes`, `diagonal_not_surjective`, `diagonal_not_pairing`
+- The function `verify_fueter_values` checks both valuation regions, the zero coordinates and the omitted class for three primes and four degrees using exact fractions.
 
 ---
 
@@ -725,6 +796,28 @@ its preceding index is at least $NL$. This also works for singular transitions.
 
 ---
 
+## Divisoriality of logarithmic pluricanonical forms (`BombieriLangHeights.LogFormsAreDivisorial`)
+
+In [LogFormsDivisorial.lean](../ArithmeticJets/LogFormsDivisorial.lean), the classical logarithmic-to-divisorial comparison `BombieriLangHeights.LogFormsAreDivisorial` from the `BombieriLangHeights` specification is proved unconditionally across all projective log pairs $(X, D)$ of dimension $n$ over $\mathbb{Q}$:
+
+- **Dimension $n = 0$ Vacuity & Abhyankar–Zariski DVR Theorem for Divisorial Valuations:** For $n = 0$, every pair's function field $K$ is algebraic over $\mathbb{Q}$, forcing every `ValuationSubring K` containing $\mathbb{Q}$ (the first clause of `IsDivisorial ℚ P.n O`) to equal `⊤` ($O = K$) with non-unit maximal ideal `maximalIdeal O = {0}`, contradicting `O ≠ ⊤` (`valuationSubring_eq_top_of_isAlgebraic`, `not_isDivisorial_of_n_eq_zero`). For $n = d + 1 \ge 1$, the residual transcendence witness `z : Fin d → P.K` generates the residue rational function field $`L = \mathbb{Q}(z_1, \dots, z_d) \subseteq O`$ (`residualField`, where `O.valuation` is $1$ on $`L^\times`$), and adjoining any nonzero $`s_0 \in \mathfrak{m}_O`$ produces a transcendence basis `Fin.cons s₀ z` of $K / \mathbb{Q}$ (`algebraicIndependent_cons_of_val_lt_one`) so that $K$ is a finite separable extension of $`L(s_0) = \mathrm{Frac}(L[T])`$ (`transcendenceBasis_and_finiteDimensional_over_adjoin`). Because the single-variable polynomial ring $L[T]$ (`Polynomial (residualField O z hz_val)`) is a one-dimensional principal ideal domain, its integral closure $B$ in $K$ is a Dedekind domain inside $O$ whose localization $`B_{\mathfrak{m}_O \cap B}`$ maps bijectively onto $O$ (`dvr_bijective_of_dedekind_subring`), proving `IsDiscreteValuationRing O` (`isDiscreteValuationRing_of_isDivisorial`) and `Algebra.EssFiniteType (Polynomial L) O` (`dvr_and_essFiniteType_of_val_lt_one`).
+- **Logarithmic Kähler Extension & Adapted-Basis Pole Cancellation:** At any divisorial valuation $O$ centered on projective chart $b$ (`P.chart b ⊆ O`), choosing an irreducible uniformizer $`\pi \in \mathfrak{m}_O`$ and localizing $L[T]$ at $`q_0 = \mathfrak{m}_O \cap L[T]`$ yields an unramified local extension $`R_0 \to O`$ (`Algebra.FormallyUnramified R₀ O`), so every dual basis derivation $`D_l`$ of $`u_{\mathrm{on}} = (\pi, z)`$ preserves $O$ (`derivation_mem_of_uniformizer_and_residual`) and $`\mathrm{logJacobian}(v) = \det(D_l(v_i) / v_i) \cdot c_{\det}`$ (`logJacobian_eq_det_mul_changeOfBasis`). Off the boundary ($`\exists j,\, v_O(G_j) = 1`$), choosing $`u_{\mathrm{off}} = (1 + \pi, z)`$ gives $`v_O(u_{\mathrm{off}, i}) = 1`$ while `UnitOff` forces $`w_{a,e,i} \in O^\times`$, so $`\mathrm{logJacobian}(w_{a,e}) / \mathrm{logJacobian}(u_{\mathrm{off}}) \in O`$. On the boundary ($`v_O(G_j) < 1`$ for all $j$), factoring each `UnitOff` element as $`w_{a,e,i} = v_i \pi^{k_i}`$ ($`v_i \in O^\times`$, $`k_i \in \mathbb{Z}`$) via $`D_l(v_i \pi^{k_i}) / (v_i \pi^{k_i}) = D_l(v_i)/v_i + k_i D_l(\pi)/\pi`$ (`derivation_mul_zpow_div`) isolates at most a simple $`\pi^{-1}`$ pole in column $`l_0`$ ($`\det(D_l(w_{a,e,i})/w_{a,e,i}) \in \pi^{-1} O`$), which cancels the simple $`\pi^{-1}`$ pole of $`\det(D_l(u_{\mathrm{on}, i})/u_{\mathrm{on}, i}) = (\pi \prod_r z_r)^{-1}`$ to yield $`\mathrm{logJacobian}(w_{a,e}) / \mathrm{logJacobian}(u_{\mathrm{on}}) \in O`$. Summing $`f / x_b^k = \sum_a c_a \prod_{e=1}^m \mathrm{logJacobian}(w_{a,e})`$ with `RegularAt` coefficients $`c_a \in O`$ and retaining the homogeneous chart twist $`x_b^k`$ places $`f / (x_b^k \cdot \mathrm{logJacobian}(u)^m) \in O`$, proving `IsDivisorialForm P m k f` and `BombieriLangHeights.LogFormsAreDivisorial` (`logFormsAreDivisorial`).
+- **Lean 4 Kernel Declarations:** `IsDivisorial`, `RegularAt`, `UnitOff`, `logJacobian`, `IsLogForm`, `IsDivisorialForm`, `LogFormsAreDivisorial`, `not_isDivisorial_of_n_eq_zero`, `algebraicIndependent_cons_of_val_lt_one`, `dvr_bijective_of_dedekind_subring`, `dvr_and_essFiniteType_of_val_lt_one`, `isDiscreteValuationRing_of_isDivisorial`, `derivation_mem_of_uniformizer_and_residual`, `derivation_mul_zpow_div`, `logJacobian_eq_det_mul_changeOfBasis`, `logFormsAreDivisorial`
+- **Executable CI Verification:** [`scripts/verify_log_forms_and_bridges.py`](../scripts/verify_log_forms_and_bridges.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
+## Cross-archive `abc` hierarchy & quantitative Ridout-to-Roth Diophantine bridges
+
+In [AbcAndRidoutBridges.lean](../ArithmeticJets/AbcAndRidoutBridges.lean), the implication hierarchy connecting `AbcInequalityRelative`, `AbcInequalityFields`, `AbcInequalityRationals`, and `RationalAbc.Fits`, together with the quantitative and recursion-theoretic reduction from `EffectiveRidout` to `EffectiveRoth`, are formalized unconditionally:
+
+- **Number-Field & Rational `abc` Equivalence Bridges:** `AbcInequalityFields.Statement` is a three-conjunct specification (`SharpInequalityAllDegrees ∧ SharpInequalityFixedDegree ∧ InequalityFixedDegree`); `abcFields_statement_iff` proves it is equivalent to its last two conjuncts together (`SharpInequalityFixedDegree ∧ InequalityFixedDegree`) via `sharpAll_of_sharpFixed` ($d = 0$ vacuous by `0 < finrank ℚ F`, $d \ge 1$ double- vs triple-exponential tower dominance), and `abcFields_of_abcRelative` derives all three conjuncts unconditionally from `AbcInequalityRelative.Statement` (`sharpFixed_of_relative` and `inequalityFixed_of_slopeOne`). In degree $d = 1$ (`finrank ℚ F = 1`), `ratEquivOfFinrankOne`, `absoluteLogHeight_ratEquiv`, `heightOneOfFinrankOne_absNorm_and_val`, and `logarithmicRadical_ratEquiv` identify `absoluteLogHeight` and `logarithmicRadical` at $`q \in \mathbb{Q} \setminus \{0, 1\}`$ with $`\log \max(\lvert q.\mathrm{num}\rvert, q.\mathrm{den})`$ and $`\log \mathrm{rad}(\lvert q.\mathrm{num}\rvert \cdot \lvert q.\mathrm{num} - q.\mathrm{den}\rvert \cdot q.\mathrm{den})`$, proving the zero-loss equivalence `sharpInequalityAt_one_iff` (`SharpInequalityAt 1 ε C ↔ NaturalInequalityAt ε (Real.exp C)`), `sharpAt_one_of_abcRationals`, and the global three-site Wronskian jet equivalence `sharpInequalityAt_one_iff_fits` (`RationalAbc.Fits`).
+- **Quantitative & Computable `EffectiveRidout` $\to$ `EffectiveRoth` Transfer:** Specializing `RidoutWith C` to the empty prime set (`S = ∅`) on the reduced pair $`(x', y') = (x / \gcd(x, y), y / \gcd(x, y))`$, coupled with the Cauchy root bound $`\lvert\alpha\rvert \le 1 + \lVert f\rVert_1`$ (`abs_root_le_one_add_coefficientNorm`) and the calculus-free `liouville_algebraic_bound` ($`1 \le \lvert\alpha - x'/y'\rvert`$ or $`1 \le d(2 + \lVert f\rVert_1)^d (y')^d \lvert\alpha - x'/y'\rvert`$), proves `rothWith_of_ridoutWith_bound`: `RidoutWith C` implies `RothWith C'` whenever $`1 \le C'(d, n)`$ and $`d(C(d, n) + 2) \le 2 C'(d, n)`$ for $d \ge 2$. This supplies the unconditional threshold `rothFromRidoutThreshold C d n = (d + 1) * (C d n + 3)` across all $C$ and all integer pairs $(x, y)$ including $x = 0$ (`rothWith_of_ridoutWith`), the offset-free threshold `max 2 ((d + 1) * C d n)` when $`2 \le C(d, n)`$ (`rothWith_max_two_mul_of_ridoutWith`), and `computable_roth_of_effectiveRidout` (`EffectiveRidout.Statement → ∃ C, Computable₂ C ∧ RothWith C` via `primrec_ridoutExplicit`).
+- **Lean 4 Kernel Declarations:** `abcFields_statement_iff`, `abcFields_of_abcRelative`, `absoluteLogHeight_ratEquiv`, `heightOneOfFinrankOne_absNorm_and_val`, `logarithmicRadical_ratEquiv`, `sharpInequalityAt_one_iff`, `sharpAt_one_of_abcRationals`, `sharpInequalityAt_one_iff_fits`, `effectiveRoth_statement_iff`, `abs_root_le_one_add_coefficientNorm`, `liouville_algebraic_bound`, `rothWith_of_ridoutWith_bound`, `rothWith_of_ridoutWith`, `rothWith_max_two_mul_of_ridoutWith`, `primrec_ridoutExplicit`, `computable_roth_of_effectiveRidout`
+- **Executable CI Verification:** [`scripts/verify_log_forms_and_bridges.py`](../scripts/verify_log_forms_and_bridges.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
 ## Theory Roadmap Pillar #3: SNC Polydisk Radial Regimes & Conditional Adelic Pluricanonical Capacity (§7)
 
 In [PluricanonicalCapacity.lean](../ArithmeticJets/PluricanonicalCapacity.lean), the three logarithmic radial weight regimes at a full order $m$ boundary pole after angular integration — exponent $0$ (truly unweighted pole density $`\int_r^1 \frac{dt}{t} = -\log r`$), exponent $1$ (borderline single-logarithmic weight $`\int_r^1 \frac{dt}{t(1 - \log t)} = \log(1 - \log r)`$), and exponent $2$ (Carlson–Griffiths Poincaré weight $`c(r) = \int_r^1 \frac{dt}{t(1 - \log t)^2} = 1 - \frac{1}{1 - \log r}`$) — are compared across arbitrary codimension $s$ simple-normal-crossings polydisks $(0, 1]^s$ and coupled conditionally to `Height.logHeight`:
@@ -745,14 +838,3 @@ In [MellinLandau.lean](../ArithmeticJets/MellinLandau.lean), four analytic build
 - **Local Sparse Hölder-Strip Sampling & Bohr Orthogonality:** Along $`x_k = \frac{A}{2}\log k`$ ($A > 0, k \ge 1$), local Hölder control $`\lvert Z(x + h) - Z(x)\rvert \le C e^{b x}\sqrt{h}`$ restricted to $`x \ge 0`$ and $`0 \le h \le A / 2`$ forces $`\lvert Z(x) - Z(x_k)\rvert \le C\sqrt{A/2}\,e^{(b - 1/A)x_k}`$ on $`[x_k, x_{k+1}]`$ (strictly positive exponent gain $1/A > 0$). Symmetric Bohr cosine means $`\frac{1}{2T}\int_{-T}^T \cos(\delta x)\,dx`$ equal $1$ at $\delta = 0$ and $\frac{\sin(\delta T)}{\delta T}$ ($`\le \frac{1}{T\lvert\delta\rvert} \to 0`$) for $\delta \ne 0$, extracting individual critical-line trigonometric amplitudes with explicit $O(1/T)$ error.
 - **Lean 4 Kernel Declarations:** `rampMellinPrimitive`, `rampMellinPrimitive_hasDerivAt`, `ramp_mellin_integrableOn`, `ramp_mellin_integral`, `ramp_mellin_integral_nat`, `ramp_mellin_vonMangoldt_eq_neg_logDeriv_zeta`, `mellinIciOne`, `mellinIoiZero`, `mellin_antitone`, `mellin_midpoint_log_convex`, `mellin_offaxis_le`, `sparseLogGrid`, `sparseLogGrid_step_le`, `holder_strip_sampling`, `bohrMean`, `bohr_mean_cos`, `bohr_mean_tendsto`, `bohr_trig_poly_amplitude_error`
 - **Executable CI Verification:** [`scripts/verify_pluricanonical_and_mellin.py`](../scripts/verify_pluricanonical_and_mellin.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
-
----
-
-## Zero-Loss `SzpiroConjectureSharp.OverField` and `SerreUniformityQuestion` Reductions
-
-In [SzpiroAndSerreReductions.lean](../ArithmeticJets/SzpiroAndSerreReductions.lean), exact zero-loss logical reductions are proved on the field-level Szpiro specification (`SzpiroConjectureSharp.OverField`) and the 4-way Serre Galois-image specification (`SerreUniformityQuestion.Statement`), while leaving the open Diophantine and Galois-image estimates themselves open:
-
-- **3-to-1 Zero-Loss Reduction of `SzpiroConjectureSharp.OverField`:** Over any number field $F$, `logMinDisc_le_naiveCurveHeight` proves `logMinDisc W ≤ naiveCurveHeight W` unconditionally for every Weierstrass curve $W$, and `absoluteLogHeight_jInv_le_naiveCurveHeight` proves `absoluteLogHeight (jInv W) ≤ naiveCurveHeight W` whenever `W.Δ ≠ 0` by `WeierstrassCurve.VariableChange` invariance of $`j(W) = c_4^3 / \Delta`$, denominator clearing to local integral models (`exists_model_not_divAt`), finite support of `minDiscOrd` outside bad places (`finite_support_minDiscOrd`), local valuation bounds at minimal models (`posLog_adicAbv_jInv_le_minDiscOrd`), and fiberwise grouping of $`F \to \mathbb{C}`$ into `InfinitePlace F` (`arch_sum_log_max_eq_sum_infinitePlace`). Consequently, `szpiro_three_iff_generalised` and `overField_iff_generalised` reduce the 3-way conjunction `SzpiroFieldSharpWith C ∧ JInvariantHeightFieldSharpWith C ∧ GeneralisedSzpiroFieldSharpWith C` to `GeneralisedSzpiroFieldSharpWith C` alone with zero constant loss for every `C : ℕ → ℕ → ℕ`.
-- **4-to-3 Reduction of `SerreUniformityQuestion.Statement` & Rational Specializations:** For all degrees $d \ge 1$, `serre_threshold_lt_strong_threshold` proves $`2^{2^{2^{20}}} d^4 < 2^{2^{2^{360 d^2 + 13}}}`$; splitting on whether $p \mid \mathrm{discr}(F)$ (`SL_2` vs `GL_2`), `largeImageAbove_imp_strongUniformity` deduces `LargeImageAbove (2 ^ 2 ^ 2 ^ 20) → StrongUniformity`, so `serre_statement_iff` reduces `SerreUniformityQuestion.Statement` from four conjuncts to three (`LargeImageAbove (2 ^ 2 ^ 2 ^ 20) ∧ SerreUniformity ∧ SerreUniformityRatAbove (2 ^ 2 ^ 161)`). Specializing to $F = \mathbb{Q}$ ($d = 1$, $\mathrm{discr}(\mathbb{Q}) = 1$) yields `largeImageAbove_imp_serreUniformityRatAbove`, `strongUniformity_imp_serreUniformityRatAbove`, `serreUniformity_imp_serreUniformityRatAbove`, and the strict four-threshold hierarchy `serre_rat_threshold_hierarchy` ($`2^{2^{161}} < 2^{2^{505008}} \cdot 2^{120} < 2^{2^{2^{20}}} < 2^{2^{2^{373}}}`$).
-- **Lean 4 Kernel Declarations:** `logMinDisc_le_naiveCurveHeight`, `jInv_variableChange`, `arch_sum_log_max_eq_sum_infinitePlace`, `integralAt_c₄_and_Δ`, `exists_model_not_divAt`, `posLog_adicAbv_jInv_le_minDiscOrd`, `finite_support_minDiscOrd`, `absoluteLogHeight_jInv_le_naiveCurveHeight`, `generalisedSzpiro_imp_szpiro`, `generalisedSzpiro_imp_jInvariantHeight`, `szpiro_three_iff_generalised`, `overField_iff_generalised`, `full_imp_containsSpecialLinear`, `serre_threshold_lt_strong_threshold`, `largeImageAbove_imp_strongUniformity`, `serre_statement_iff`, `largeImageAbove_imp_serreUniformityRatAbove`, `strongUniformity_imp_serreUniformityRatAbove`, `serreUniformity_imp_serreUniformityRatAbove`, `serre_rat_threshold_hierarchy`
-- **Executable CI Verification:** [`scripts/verify_szpiro_and_serre.py`](../scripts/verify_szpiro_and_serre.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
