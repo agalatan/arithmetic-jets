@@ -23,6 +23,7 @@ public import ArithmeticJets.QuadraticCounting
 public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.FueterSearch
 public import ArithmeticJets.FueterCenters
+public import ArithmeticJets.FueterCoprime
 public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.ArtinHolomorphic
