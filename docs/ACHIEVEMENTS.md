@@ -1274,15 +1274,23 @@ For example, the leading form $x^4+y^4$ is at least one on that boundary. In con
 
 For odd $n \ge 3$, consider $a^n+3b^n=c^n+3d^n$ over $\mathbb{Q}$. A collision of distinct inputs is exactly a solution with no vanishing two-term subsum after moving all terms to the left. Indeed, odd powers are injective, and a nonzero mixed cancellation would make $3$ a rational $n$-th power.
 
-[FueterCollisions.lean](../ArithmeticJets/FueterCollisions.lean) clears a common denominator and divides out the gcd. For these primitive integer coordinates, let $H$ be the largest absolute coordinate. This is the multiplicative projective height. If the first coordinate pair has larger maximum, its power difference is at least $H^n-(H-1)^n$, while the weighted second difference is at most $6(H-1)^n$. Otherwise the weighted gap is at least $3(H^n-(H-1)^n)$ and the first difference is at most $2H^n$. Thus
+[FueterCollisions.lean](../ArithmeticJets/FueterCollisions.lean) clears a common denominator and divides out the gcd. The largest absolute coordinate $H$ of this primitive representative is its multiplicative projective height. The initial comparison of the two power differences gives $H^n \le 7(H-1)^n$. The [sharper bound](../ArithmeticJets/FueterLogFour.lean) holds for every odd $n\ge 3$, including composite exponents.
 
 $$
-H^n \le 7(H-1)^n, \qquad n \le H\log 7 < 2H.
+n < H\log 4.
 $$
 
-This rules out all collisions with $2H \le n$. For the exact sixfold tower threshold in `FueterPolyaExplicit`, it remains to prove an upper bound $2H \le n$ for every such off-line solution, or otherwise exclude the large-height case. The finite checks in `verify_fueter_collisions` include primitive cubic collisions and all 3,721 inputs in $[-30,30]^2$ at $n=61$.
+If $b$ or $d$ attains $H$, its coefficient gives $H^n\le 3(H-1)^n$. Otherwise $3\mid a-c$, so the absolute first power difference is at least $H^n-(H-2)^n$. Unless both $|b|$ and $|d|$ equal $H-1$, their power difference is at most $(H-1)^n+(H-2)^n$. Hence
 
-- **Lean 4 Kernel Declarations:** `power_gap`, `collision_gap`, `exponent_le_log`, `collision_size`, `injective_iff_no_offLines`, `primitive_coordinates`, `offLines_height`, `statement_iff_height_bound`
+$$
+H^n \le 3(H-1)^n+4(H-2)^n.
+$$
+
+Since $H(H-2)<(H-1)^2$, this implies $H^n<4(H-1)^n$. Taking logarithms gives the strict bound above. In the tied case $d=-b$, and $a,c$ have the same parity. If both were even, then $b$ would be odd and $4$ would divide $6b^n$. Thus $a,c$ are odd and $b$ is even. Lifting at two gives $2^n\mid a-c$, so $H\ge 2^{n-1}\ge n$.
+
+At the exact sixfold tower threshold in `FueterPolyaExplicit`, it now suffices to prove $H\log 4\le n$ for every off-line solution. That upper bound remains open. The function `verify_fueter_collisions` checks the new inequalities on the signed grid, including primitive cubic collisions. It also checks all 3,721 inputs in $[-30,30]^2$ at exponents 43, 45 and 61.
+
+- **Lean 4 Kernel Declarations:** `power_gap`, `collision_gap`, `exponent_le_log`, `collision_size`, `injective_iff_no_offLines`, `primitive_coordinates`, `offLines_integer_collision`, `offLines_height`, `statement_iff_height_bound`, `second_dominates_four`, `two_step_gap`, `untied_span`, `three_step_four`, `gap_log_four`, `tied_second_large`, `first_untied_four`, `collision_log_four`, `offLines_log_four`, `injective_iff_log_four`, `statement_iff_log_four`
 
 ### Finite test conditional on the four-term height bound
 

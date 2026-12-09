@@ -53,6 +53,7 @@ public import ArithmeticJets.BogomolovMiyaokaYauAndLangSilverman
 public import ArithmeticJets.EffectiveMordellSharpDeductions
 public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.FueterWeightedDegrees
+public import ArithmeticJets.FueterLogFour
 public import ArithmeticJets.FueterSearch
 public import ArithmeticJets.FueterBoxCertificates
 public import ArithmeticJets.FueterThreshold
