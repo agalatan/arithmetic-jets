@@ -700,10 +700,13 @@ def verify_artin_factors() -> None:
         dimension = sum(cycles)
         for q in (2, 3, 4, 5, 7, 9, 11, 13):
             for sign in (-1, 1):
-                z = Fraction(sign, q**2)
-                det = math.prod(1 - z**m for m in cycles)
-                if det == 0 or abs(det - 1) > (2**dimension - 1) * abs(z):
-                    raise AssertionError((cycles, z, det))
+                majorant = Fraction(2**dimension - 1, q**2)
+                for exponent in (2, 3, 5, 8):
+                    z = Fraction(sign, q**exponent)
+                    det = math.prod(1 - z**m for m in cycles)
+                    pointwise = (2**dimension - 1) * abs(z)
+                    if det == 0 or not abs(det - 1) <= pointwise <= majorant:
+                        raise AssertionError((cycles, z, det))
     print("Artin determinant bounds verified on permutation cycles.")
 
 
