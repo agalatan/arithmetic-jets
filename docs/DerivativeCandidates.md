@@ -273,3 +273,9 @@ The scanner checks the whole candidate ball directly through $c=36$. The [indepe
 | Projected additive lattice, $c\ge3$ | Pass | Pass | Open | Fail for a fixed scalar restriction with the quadratic identities | Open |
 
 The next test is to permit an additive defect $E=D(u)-D(\alpha)$ on the quadratic triples. Elimination gives $(2\alpha+A)\ell_K(u)=-A\ell_{\mathbb Q}(A)+2\alpha E/u$ since $2\alpha+A=\alpha(2+\alpha)/u$. Any proposed defect must supply the required cancellation at split primes and fit the height budget on all conjugates. The projected lattice also needs an independent estimate on the nonzero determinant.
+
+## Single-point Roth test
+
+[One approximation and its derivative](RothContact.pdf) gives a function-field proof and tests [the tower lattice](https://github.com/agalatan/arithmetic-jets/issues/312), Buium's operator and Pasten weights on the same cubic residual. A small input tangent is easy to construct by Bézout. The difficult estimate is the relative variation of the residual. The first tower lattice adds a precise radical cost to this estimate.
+
+Run `node scripts/roth_contact.js` with GNU `factor` (on macOS, set `FACTOR=gfactor`) to reproduce the [34 rows](roth-contact.json) and verify the polynomial controls through degree 20. The [source](RothContact.tex) separates the paper proofs from the finite tests.
