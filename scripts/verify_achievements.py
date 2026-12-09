@@ -2040,6 +2040,9 @@ def verify_sharp_mordell() -> None:
                         for shift in (-5, 0, 4):
                             w = (1 + Fraction(1, s + 1)) * Fraction(mass, degree) + shift
                             assert w * degree <= (1 + eps) * mass + abs(shift) * s
+    from verify_split_degree import verify_split_degree
+    verify_split_degree()
+
     # Closed marks on the rational line cut out by X-1, X²+1 and X³-2.
     # Check every sub-divisor, including the empty one, in ascending coefficients.
     factors = [[Fraction(x) for x in f] for f in ((-1, 1), (1, 0, 1), (-2, 0, 0, 1))]

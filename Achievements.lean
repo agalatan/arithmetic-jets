@@ -70,6 +70,7 @@ public import ArithmeticJets.CarlsonGriffiths.Radial
 public import ArithmeticJets.CarlsonGriffiths.Submean
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import ArithmeticJets.TwoFieldCount
+public import ArithmeticJets.SharpMordell.SplitDegree
 public import ArithmeticJets.DiscriminantTransfer
 public import ArithmeticJets.SharpMordell.LineRange
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
