@@ -22,6 +22,15 @@ import Achievements
 #print axioms ClassGroupsAndFields.torsion_of_unramified
 #print axioms ClassGroupsAndFields.statement_iff_unramified
 
+-- Generation by finite-prime inertia
+#print axioms ClassGroupsAndFields.CountingFields.ramificationIdx_eq_one_of_inertia_le
+#print axioms ClassGroupsAndFields.CountingFields.inertia_le_of_liesOver
+#print axioms ClassGroupsAndFields.CountingFields.eq_top_of_normal_overgroups
+#print axioms ClassGroupsAndFields.CountingFields.eq_top_of_inertia_le
+#print axioms ClassGroupsAndFields.CountingFields.eq_top_of_normal_of_inertia
+#print axioms ClassGroupsAndFields.CountingFields.eq_top_of_nilpotent_of_inertia
+#print axioms ClassGroupsAndFields.CountingFields.exists_generators_of_cyclic_inertia
+
 -- Exact field-counting reductions
 #print axioms ClassGroupsAndFields.Arithmetic.Variants.ExplicitInequalities.Torsion.multiplicity_of_unramified
 #print axioms ClassGroupsAndFields.AbcStatement.tower_mono
@@ -264,6 +273,43 @@ import Achievements
 #print axioms ArithmeticJets.RealSign.integer_stable
 #print axioms ArithmeticJets.RealSign.finite_tests
 #print axioms ArithmeticJets.RealSign.integer_explicit
+
+-- Sign and zero tests for a simple real spectrum (#69)
+#print axioms ArithmeticJets.RealSign.real_charpoly
+#print axioms ArithmeticJets.RealSign.real_charpoly_degree
+#print axioms ArithmeticJets.RealSign.real_enumeration
+#print axioms ArithmeticJets.RealSign.real_factorization
+#print axioms ArithmeticJets.RealSign.spectrum_height
+#print axioms ArithmeticJets.RealSign.nonzero_spectrum_product
+#print axioms ArithmeticJets.RealSign.IntegralAction.eval
+#print axioms ArithmeticJets.RealSign.IntegralAction.difference
+#print axioms ArithmeticJets.RealSign.root_action
+#print axioms ArithmeticJets.RealSign.spectrum_products
+#print axioms ArithmeticJets.RealSign.opposite_entries
+#print axioms ArithmeticJets.RealSign.ordered_height_product
+#print axioms ArithmeticJets.RealSign.spectrum_gap
+#print axioms ArithmeticJets.RealSign.spectrum_norm
+#print axioms ArithmeticJets.RealSign.charMoment_derivative
+#print axioms ArithmeticJets.RealSign.charMoment_vanish
+#print axioms ArithmeticJets.RealSign.charMoment_project
+#print axioms ArithmeticJets.RealSign.charMoment_height
+#print axioms ArithmeticJets.RealSign.spectrum_numerator
+#print axioms ArithmeticJets.RealSign.parityNum_eval
+#print axioms ArithmeticJets.RealSign.oppositeNum_eval
+#print axioms ArithmeticJets.RealSign.parityNum_bound
+#print axioms ArithmeticJets.RealSign.oppositeNum_bound
+#print axioms ArithmeticJets.RealSign.grouped_cases
+#print axioms ArithmeticJets.RealSign.spectrum_collect
+#print axioms ArithmeticJets.RealSign.projected_lower
+#print axioms ArithmeticJets.RealSign.amplitude_bounds
+#print axioms ArithmeticJets.RealSign.real_separated
+#print axioms ArithmeticJets.RealSign.real_parity_sign
+#print axioms ArithmeticJets.RealSign.real_stable
+#print axioms ArithmeticJets.RealSign.realCutoff_le
+#print axioms ArithmeticJets.RealSign.real_explicit
+#print axioms ArithmeticJets.RealSign.scan_spec
+#print axioms ArithmeticJets.RealSign.scanTests_correct
+#print axioms ArithmeticJets.RealSign.realTests_correct
 
 -- Explicit Skolem and Szpiro constants
 #print axioms ArithmeticJets.ExplicitBounds.primrec_pow

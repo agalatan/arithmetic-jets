@@ -46,11 +46,12 @@ import sys
 from verify_order_two import verify_order_two
 from verify_skolem import verify_skolem
 from verify_rank_two import verify_rank_two
+from verify_szpiro_and_serre import main as verify_szpiro_and_serre_main
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
 import verify_hankel_and_theta
 from verify_pluricanonical_and_mellin import main as verify_pluricanonical_and_mellin_main
 from verify_real_sign import verify_real_sign
-from verify_szpiro_and_serre import main as verify_szpiro_and_serre_main
+from verify_real_spectrum import verify_real_spectrum
 import verify_simultaneous_minima
 from verify_certificates import (
     compute_bernoulli_even,
@@ -128,6 +129,52 @@ def verify_quadratic_counts() -> None:
             large = {p for p in primes_m if p >= 2**(g + 1)}
             assert (2**len(large))**(g + 1) <= math.prod(large) <= m
     print("Signed quadratic discriminants and prime cutoffs verified")
+
+
+def verify_inertia_generation() -> None:
+    def closure(identity, generators, mul):
+        seen, todo = {identity}, [identity]
+        while todo:
+            x = todo.pop()
+            for g in generators:
+                y = mul(x, g)
+                if y not in seen:
+                    seen.add(y)
+                    todo.append(y)
+        return seen
+
+    # In a squarefree cyclotomic field the inertia at p is the kernel of
+    # reduction modulo the conductor divided by p. Include the trivial field.
+    for primes in ((), (3,), (3, 5), (3, 5, 7)):
+        n = math.prod(primes)
+        units = {i for i in range(n) if math.gcd(i, n) == 1}
+        generators = set()
+        for p in primes:
+            inertia = {i for i in units if (i - 1) % (n // p) == 0}
+            assert len(inertia) == p - 1
+            g = next(i for i in inertia if closure(1, [i], lambda a, b: a*b % n) == inertia)
+            generators.add(g)
+        assert closure(1 % n, generators, lambda a, b: a*b % n) == units
+        assert len(generators) <= len(primes)
+
+    # A single reflection normally generates S3 but generates only order two.
+    # In D8 its normal closure is proper. Exhaust all subsets of both groups.
+    for n in (3, 4):
+        def mul(x, y):
+            return ((x[0] + (-1)**x[1] * y[0]) % n, x[1] ^ y[1])
+
+        group = [(a, b) for a in range(n) for b in range(2)]
+        inv = {x: next(y for y in group if mul(x, y) == (0, 0)) for x in group}
+        for mask in range(1 << len(group)):
+            gens = {x for i, x in enumerate(group) if mask & (1 << i)}
+            conjugates = {mul(mul(g, x), inv[g]) for x in gens for g in group}
+            size = len(closure((0, 0), gens, mul))
+            normal_size = len(closure((0, 0), conjugates, mul))
+            if gens == {(0, 1)}:
+                assert size == 2 and normal_size == (6 if n == 3 else 4)
+            if n == 4 and normal_size == 8:
+                assert size == 8
+    print("Checked cyclotomic inertia and normal generation in S3 and D8.")
 
 
 def verify_discriminant_rank_loss() -> None:
@@ -1169,6 +1216,7 @@ def verify_issue2_simultaneous_minima() -> None:
 def main() -> int:
     verify_fueter_collisions()
     verify_quadratic_counts()
+    verify_inertia_generation()
     verify_discriminant_rank_loss()
     verify_discriminant_transfer()
     verify_ramification_finiteness()
@@ -1177,6 +1225,7 @@ def main() -> int:
     verify_order_two()
     verify_achievement_3_finite_rigidity_and_dead_zone()
     verify_real_sign()
+    verify_real_spectrum()
     verify_achievement_4_depth1_vs_depth2()
     verify_small_prime_gaps()
     verify_minimal_exponents()
