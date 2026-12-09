@@ -64,6 +64,7 @@ public import ArithmeticJets.EffectiveFaltingsAndCosets
 public import ArithmeticJets.VojtaAndSectorBridges
 public import ArithmeticJets.LogFormsDivisorial
 public import ArithmeticJets.KummerCounting
+public import ArithmeticJets.RamificationSmithArtin
 public import ArithmeticJets.AboveTower
 public import ArithmeticJets.CubicClassFibers
 public import ArithmeticJets.QuadraticCounting
@@ -86,6 +87,7 @@ public import ArithmeticJets.LcmCrossingsCofinal
 public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.SmoothedLcm
 public import ArithmeticJets.SquareJetModulus
+public import ArithmeticJets.DepthTwoInterpolation
 public import ArithmeticJets.KernelRigidity
 public import ArithmeticJets.ArtinOrbits
 public import ArithmeticJets.ArtinHolomorphic

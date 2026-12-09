@@ -2650,6 +2650,9 @@ def main() -> int:
     verify_pole_gaps()
     verify_pole_generators()
     verify_achievement_4_depth1_vs_depth2()
+    from verify_depth_two_interpolation import main as verify_depth_two_interpolation_main
+    if verify_depth_two_interpolation_main() != 0:
+        raise SystemExit(1)
     verify_small_prime_gaps()
     verify_dyadic_prime_boxes()
     verify_fueter_values()
@@ -2686,6 +2689,9 @@ def main() -> int:
     verify_quotient_orders()
     verify_artin_factors()
     verify_artin_orbits()
+    from verify_ramification_smith_artin import main as verify_ramification_smith_artin_main
+    if verify_ramification_smith_artin_main() != 0:
+        raise SystemExit(1)
     verify_artin_transport()
     from verify_adelic_transition_heights import main as verify_adelic_transition_heights_main
     if verify_adelic_transition_heights_main() != 0:
