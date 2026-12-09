@@ -70,6 +70,18 @@ Consequently, a lower bound $a$ on every positive index implies $\mathrm{rad}(D)
 
 ---
 
+## Class-group torsion in a fixed extension
+
+For $\ell\ge 1$, call an ideal class realized in $L/K$ if some representative $I$ satisfies $I^\ell=(x)$ with $x=a^\ell$ for $a\in L$. Every $\ell$-torsion class is realized in an extension of degree at most $\ell$, by adjoining a root of $T^\ell-x$.
+
+[The fiber bound](../ArithmeticJets/KummerFibers.lean) gives at most $\ell^{[L:K]}$ realized classes in a fixed finite extension. For each embedding $\varphi$ over $K$, the ratio $\varphi(a)/a$ is an $\ell$-th root of unity. If two ratio lists coincide, the quotient of the chosen roots descends to $K$ by separability. Clearing denominators and cancelling equal ideal powers identifies the two classes. This works even when $L/K$ is not normal.
+
+A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsion classes. The remaining steps are to restrict the ramification of the chosen fields and count them. The [verification suite](../scripts/verify_achievements.py) checks the ratio argument over the quadratic extension of the field with three elements.
+
+- **Lean 4 Kernel Declarations:** `descend_of_embeddings`, `card_le_of_radicals`, `mk0_eq_of_kummer`, `exists_adjoin_radical`, `pow_eq_one_of_realized`, `card_realizedClasses_le`, `exists_realizing_extension`, `torsion_le_of_cover`
+
+---
+
 ## 3. Critical-Scale Finite Polynomial Rigidity, the Hasse–Schmidt Dead-Zone Barrier, & $2\times 2$ Matrix Recurrences
 
 - **Context & Problem Solved:** Open Question 1 of `Jet-extensions.tex` (§8.3) asked how sharply finite polynomial rigidity on $\{0, \ldots, N\}$ approaches or crosses the scalar single-recurrence constant $`\lambda_- = \frac{a}{a+1} 2^{-1/a}`$ ($\frac{\sqrt{2}}{3} \approx 0.471405$ at $a = 2$). We prove three complementary results: (a) scalar differentiated recurrences reach all the way to the exact smoothed Chebyshev functional $`\mathcal{S}_a(\lfloor N/2\rfloor) - 4\log N`$ with uniform degree $`O_a(N^{1/a}/\log N)`$; (b) no pure propagation of $M = o(N)$ Hasse–Schmidt divided derivatives of a single polynomial of degree $r > N/2$ can eliminate middle-interval kernels because of an explicit trinomial dead-zone obstruction; and (c) $2\times 2$ split-block matrix recurrences cross $`\lambda_-`$ strictly to $`\lambda_{\mathrm{mat}}(2) \approx 0.48321380 > \frac{\sqrt{2}}{3}`$.

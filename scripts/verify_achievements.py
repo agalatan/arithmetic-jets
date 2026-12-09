@@ -666,6 +666,21 @@ def verify_achievement_8_cauchy_mirimanoff_and_cubic() -> None:
     print("[8/10] Cauchy-Mirimanoff exact flag equality, Cartan slack >= 2N, & rational cubic verified")
 
 
+def verify_kummer_ratios() -> None:
+    # Nonzero elements of F9 are powers of a generator of order 8.
+    # F3* has exponents 0 and 4. Frobenius sends exponent i to 3i.
+    for ell in range(1, 10):
+        roots = [i for i in range(8) if ell * i % 4 == 0]
+        ratios = {(0, (3 * i - i) % 8) for i in roots}
+        assert len(ratios) <= ell**2
+        for i in roots:
+            assert 2 * i * ell % 8 == 0
+            for j in roots:
+                if 2 * i % 8 == 2 * j % 8:
+                    assert (i - j) % 4 == 0
+    print("Kummer ratio descent checked over F9/F3")
+
+
 def verify_field_count_reductions() -> None:
     # Compare exponents before applying the five common powers of two.
     for g in range(17):
@@ -742,6 +757,7 @@ def main() -> int:
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
     verify_skolem()
+    verify_kummer_ratios()
     verify_field_count_reductions()
     verify_docs_lean_declarations()
     print("OK: all documented achievements and documentation-to-Lean sync checks passed.")
