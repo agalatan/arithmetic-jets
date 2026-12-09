@@ -2730,6 +2730,8 @@ def main() -> int:
     from verify_multipoint_vandermonde_jets import main as verify_multipoint_vandermonde_jets_main
     verify_multipoint_vandermonde_jets_main()
     verify_field_count_reductions()
+    from verify_continuous_frobenius_nogo import main as verify_continuous_frobenius_nogo_main
+    verify_continuous_frobenius_nogo_main()
     verify_mark_interpolation()
     verify_sharp_mordell()
     verify_rank_two()

@@ -14,6 +14,7 @@ public import ArithmeticJets.FueterValues
 public import ArithmeticJets.FueterDyadic
 public import ArithmeticJets.MultiPointVandermondeJets
 public import ArithmeticJets.FueterInfinity
+public import ArithmeticJets.ContinuousFrobeniusNoGo
 public import ArithmeticJets.FueterWieferich
 public import ArithmeticJets.FueterExponents
 public import ArithmeticJets.DedekindMaximal
