@@ -10,7 +10,7 @@ Across [the core](ArithmeticJets.lean), [topic modules](ArithmeticJets/) and [ac
 - **Carlson–Griffiths pluricanonical capacity, flag-truncated Wronskians, & Diophantine bounds:** Uniform $[0, 1)$ bound on the log-singular Poincaré radial integral eliminating the $-\frac{1}{2}\log\log c$ puncture divergence (`carlson_griffiths_uniform_bound`, `unweighted_puncture_diverges`), the supermodular flag-truncated Cartan–Wronskian rearrangement inequality (`flag_truncated_rearrangement_le`) with exact Cauchy–Mirimanoff attainment and $\mathbb{Q}$-rational points on $Y^3 = 27 X Z (X + Y + Z)$ (`cauchy_mirimanoff_flag_exact_and_slack`, `exceptional_cubic_parametrization`), Buium $p$-derivations (`buiumDeriv_isJet`), global $\mathbb{Z}$ localized de Weger optima $\frac{11\cdot 3^9}{23}$ and $\frac{334748833}{138}$ (`deWeger_cap10_5_minimax_lower`, `deWeger_two_prime_chord_lower`), and self-contained Mason–Stothers $abc$ and Polynomial FLT (`mason_stothers`, `polynomial_flt`).
 - **Non-collapsing mixed-characteristic flow legs & all $a \ge 1$ ideal-LCM ERH criteria:** Perfection of $`(\mathbb{Z}/p\mathbb{Z})[Q^{\mathbb{Q}_{\ge 0}}]`$ paired with $\mathbb{Z}$-torsion-free non-collapse $I_p^m \ne I_p^{m+1}$ (`frobenius_bijective_mod_p`, `legIdeal_pow_ne_succ`, `two_leg_scalar_intersection_iff`), power-weighted LCM summation by parts and RH base cases $1 \le k \le 8$ (`weighted_log_lcm`, `lcm_rh_base_cases`, `lcm_rh_cubic_cases_five_to_eight`), critical-line coherent phase alignment (`critical_line_pair_neg_at_zero`), and the 3-sample divided-slope prime-power decoder (`three_layer_stable_recovery`).
 
-**Number field counts.** The [Kummer reduction](ArithmeticJets/KummerCounting.lean) proves that ten explicit bounds, including class-group torsion and the Malle upper bound, are equivalent to one prescribed-ramification estimate with the original five-exponential constant. [That estimate remains open](docs/ACHIEVEMENTS.md#reduction-of-ten-number-field-bounds-to-one).
+**Number field counts.** The [Kummer reduction](ArithmeticJets/KummerCounting.lean) proves that ten explicit bounds, including class-group torsion and the Malle upper bound, are equivalent to one prescribed-ramification estimate with the original five-exponential constant. The [remaining inequality](ArithmeticJets/AboveTower.lean) concerns only degrees at least three and squarefree moduli strictly above an explicit fourfold tower. It remains open.
 
 ---
 
@@ -96,6 +96,10 @@ Lean proves the number-field Euler product and nonvanishing for $\Re(s)>1$. Both
 [The crossing argument](docs/LcmCrossings.pdf) ([TeX](docs/LcmCrossings.tex)) reduces §6(a) at exponent one to prime powers whose LCM jump straddles the slope of the target. Any failure at $t$ yields a crossing below $64t^2$ with at least as large a deficit. [Lean](ArithmeticJets/LcmCrossings.lean) proves the finite reduction and makes the cofinal positivity hypothesis explicit. The note proves that hypothesis by elementary estimates. Positivity at all crossings remains open.
 
 Run `node scripts/lcm_crossings.js` to check the bound through ten million. The script scans 665,134 prime powers and needs four full slack comparisons for the coefficient-one bound. The [expected output](scripts/lcm_crossings.txt) includes a separate stronger test starting at 65,536.
+
+## The rational-field case of extended RH
+
+Lean proves that [the assertion over $\mathbb Q$](docs/ACHIEVEMENTS.md#extended-rh-over-the-rational-field) is equivalent to classical RH. The proof also separates the zero conditions for any entire Dedekind quotient over the rationals. RH remains open.
 
 ## Artin Euler products
 
