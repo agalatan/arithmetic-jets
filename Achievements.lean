@@ -51,6 +51,7 @@ public import ArithmeticJets.ArtinHolomorphic
 public import ArithmeticJets.CarlsonGriffiths.Radial
 public import ArithmeticJets.CarlsonGriffiths.Submean
 public import ArithmeticJets.SharpMordell.PoleGaps
+public import ArithmeticJets.SharpMordell.PoleGenerators
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import ArithmeticJets.DiscriminantTransfer
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real

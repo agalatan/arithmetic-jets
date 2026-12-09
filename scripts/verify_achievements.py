@@ -55,6 +55,7 @@ from verify_log_forms_and_bridges import main as verify_log_forms_and_bridges_ma
 from verify_real_sign import verify_real_sign
 from verify_real_spectrum import verify_real_spectrum
 from verify_pole_gaps import verify_pole_gaps
+from verify_pole_generators import verify_pole_generators
 import verify_simultaneous_minima
 from verify_smoothed_lcm import verify_smoothed_lcm
 from verify_certificates import (
@@ -1698,6 +1699,7 @@ def main() -> int:
     verify_real_sign()
     verify_real_spectrum()
     verify_pole_gaps()
+    verify_pole_generators()
     verify_achievement_4_depth1_vs_depth2()
     verify_small_prime_gaps()
     verify_fueter_values()
