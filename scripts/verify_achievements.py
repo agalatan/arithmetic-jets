@@ -1181,6 +1181,48 @@ def verify_common_closure() -> None:
     print("Checked discriminant primes for pairs of signed quadratic radicands.")
 
 
+def verify_artin_split() -> None:
+    """Sign-twisted S3 permutation module = sign line plus sum-zero plane."""
+    from itertools import permutations
+
+    def mul(g, h):
+        return tuple(g[i] for i in h)
+
+    def act(g, x):
+        sign = (-1)**sum(g[i] > g[j] for i in range(3) for j in range(i+1, 3))
+        return tuple(sign * x[g.index(i)] for i in range(3))
+
+    def det(m):
+        a, b, c = m
+        return (a[0]*(b[1]*c[2]-b[2]*c[1]) - a[1]*(b[0]*c[2]-b[2]*c[0])
+                + a[2]*(b[0]*c[1]-b[1]*c[0]))
+
+    identity = (0, 1, 2)
+    checks = 0
+    for a in permutations(range(3)):
+        inertia = {identity, a, mul(a, a)}
+        for f in permutations(range(3)):
+            if {mul(f, h) for h in inertia} != {mul(h, f) for h in inertia}:
+                continue
+
+            def image(x):
+                # Compose the inertia projector with f. The kernel contributes determinant one.
+                return act(f, tuple(Fraction(sum(act(h, x)[i] for h in inertia), len(inertia))
+                                    for i in range(3)))
+
+            line = image((1, 1, 1))
+            assert line[0] == line[1] == line[2]
+            u, v = image((1, 0, -1)), image((0, 1, -1))
+            assert sum(u) == sum(v) == 0
+            columns = [image(e) for e in ((1, 0, 0), (0, 1, 0), (0, 0, 1))]
+            for z in (-2, -1, 0, 1, 2):
+                full = det([[int(i == j) - z*columns[j][i] for j in range(3)] for i in range(3)])
+                plane = (1-z*u[0])*(1-z*v[1]) - z*z*u[1]*v[0]
+                assert full == (1-z*line[0])*plane
+                checks += 1
+    assert checks == 120
+
+
 def verify_explicit_hermite() -> None:
     from itertools import product
 
@@ -1851,6 +1893,7 @@ def main() -> int:
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
     verify_common_closure()
+    verify_artin_split()
     verify_explicit_hermite()
     verify_rational_zeta_factor()
     verify_artin_orbits()
