@@ -650,6 +650,16 @@ import Achievements
 
 -- Uniform collision bound for all odd exponents
 #print axioms ArithmeticJets.FueterPolya.second_dominates_four
+#print axioms ArithmeticJets.FueterPolya.two_step_gap
+#print axioms ArithmeticJets.FueterPolya.untied_span
+#print axioms ArithmeticJets.FueterPolya.three_step_four
+#print axioms ArithmeticJets.FueterPolya.gap_log_four
+#print axioms ArithmeticJets.FueterPolya.tied_second_large
+#print axioms ArithmeticJets.FueterPolya.first_untied_four
+#print axioms ArithmeticJets.FueterPolya.collision_log_four
+#print axioms ArithmeticJets.FueterPolya.offLines_log_four
+#print axioms ArithmeticJets.FueterPolya.injective_iff_log_four
+#print axioms FueterPolyaExplicit.statement_iff_log_four
 
 -- Squared center congruences
 #print axioms ArithmeticJets.FueterPolya.center_cube_dvd

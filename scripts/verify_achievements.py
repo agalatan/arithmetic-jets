@@ -94,7 +94,7 @@ def verify_fueter_lines() -> None:
 def verify_fueter_collisions() -> None:
     """Check all repeated values on signed grids, including primitive cubic examples."""
     cubic = 0
-    for n in (3, 5, 7, 11, 61):
+    for n in (3, 5, 7, 9, 11, 43, 45, 61):
         seen = {}
         for a in range(-30, 31):
             for b in range(-30, 31):
@@ -106,10 +106,22 @@ def verify_fueter_collisions() -> None:
                     height = max(map(abs, (a, b, c, d))) // g
                     assert height**n <= 7*(height - 1)**n
                     assert n < 2*height
+                    assert n < height*math.log(4)
+                    x, y, z, w = (t//g for t in (a, b, c, d))
+                    assert (x-z) % 3 == 0
+                    if max(abs(y), abs(w)) == height:
+                        assert height**n <= 3*(height-1)**n
+                    elif abs(y) == abs(w) == height-1:
+                        assert y == -w and (x-z) % 2**n == 0
+                        assert n <= height
+                    else:
+                        assert height**n <= 3*(height-1)**n + 4*(height-2)**n
+                        assert height**n < 4*(height-1)**n
                     if n == 3 and g == 1:
                         cubic += 1
                 seen[value].append((a, b))
-        if n == 61:
+        if n in (43, 45, 61):
+            assert 4**30 * 3**n < 8**n  # 4^30 < (8/3)^n < exp(n)
             assert len(seen) == 61**2
     assert cubic > 0
     # Small stand-ins for the two independent strict cutoffs in boxTest.
