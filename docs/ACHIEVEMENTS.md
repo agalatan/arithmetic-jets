@@ -33,50 +33,13 @@ The quantitative inequality remains open in general. It suffices to prove it for
 
 ---
 
-## Sharp Mordell via disc heights
+## An explicit Hermite count in each degree
 
-[The strengthened reduction](../ArithmeticJets/SharpMordell/DiscBound.lean) proves that the full
-[Sharp Mordell statement](../ArithmeticJets/SharpMordell/Defs.lean) is equivalent
-to the conjunction of two groups of open inputs.
+[ExplicitHermite.lean](../ArithmeticJets/ExplicitHermite.lean) bounds the number of degree $d$ subfields of a fixed algebraic closure of $\mathbb{Q}$ with absolute discriminant at most $N$. Put $B=N2^d+2$ and $C=2^dB^d$. The theorem `ncard_discr_le` proves finiteness and the upper bound $d(2C+1)^{d+1}$. Conjugate subfields are counted separately.
 
-- **Geometry** requires a finite cover by Weil families, splitting properties,
-  finiteness of bad primes, a psi height for the four-pointed line and both
-  directions of comparison between discs and Weil heights.
-- **Five groups of estimates** remain. These are the height, canonical and divisor
-  Ackermann bounds and the point and pair inequalities over rings.
+The Minkowski argument in `minkowski_le_degree_bound` and `exists_small_primitive` produces an integral primitive element whose conjugates have absolute value at most $B$. The extra unit of radius covers complex places. The lemma `bounded_generator_of_primitive` bounds each integer coefficient of its minimal polynomial by $C$. Then `ncard_of_bounded_generators` counts coefficient vectors and at most $d$ roots of each polynomial. A root determines one subfield.
 
-For a presentation of height $w$, the comparisons give a lower bound $w-a$
-for every admissible disc bound and a witness $w+b$. This proves the infimum
-is a greatest lower bound without requiring it to be attained. A finite cover
-makes differences of psi heights uniformly bounded for fixed genus and degree.
-A splitting witness recovers the degree whenever a height is presented.
-
-The diagonal disc bound follows from finiteness of the bad set and the height
-Ackermann bounds. For the polynomial part, a standard smooth chart is étale
-over the affine line. Its local rings are integrally closed because their maximal
-ideals are extended from principal ideals. Thus when a nonconstant monic $f$
-vanishes at a mark after evaluation at $u$, the parameter $u$ is regular there.
-The product of the minimal polynomials of its residues is divisible by $f$.
-Consequently $\deg f$ is at most the sum of the residue degrees, as required
-to apply the line estimate. The constant case has degree zero. The other part
-uses the pair estimate on precisely the bad primes.
-
-Normality also shows that if a positive power vanishes at a mark, so does the
-function itself. Hence the marked ideal in a Laurent expansion is radical and
-the polynomial cutting out the marks is squarefree. Over a perfect field this
-forces any list of roots in a linear factorization to have distinct entries.
-The rational examples check coprimality with the derivative for all eight
-subsets of marks of degrees one, two and three, including the empty subset.
-
-The diagonal disc bound then transfers to all psi heights. For a pointed family,
-the chosen finite set contains every bad prime. Multiplying by the degree over
-the rationals converts the conductor to a sum over that set, and the tower law
-gives the normalization in the pointed inequality. Computability of every fixed
-nested bound and its domination of the specified Ackermann term are unconditional.
-The proof keeps the original unweighted mass predicates.
-
-- **Lean 4 Kernel Declarations:** `statement_iff_without_disc`, `stalk_integrally_closed`, `marked_degree`, `marked_squarefree`, `marked_roots_injective`, `marked_ideal_radical`, `disc_of_heights`, `SharpMordellConjecture.statement_iff`, `disc_sandwich`, `bounded_difference`, `pointed_of_disc`, `nested_computable`, `ack_le_nested`
-- The verification suite checks the supplied definitions against a whitespace-normalized digest and tests the diagonal conversion using exact rationals.
+Write $T_j$ for $j$ iterations of $x \mapsto 2^x$ and put $b=2^{7(d+4)^4}(g+1)^6$. For $m \le T_4(b)$ and $N=m^{2d^2}$, `hermite_cost` and `ncard_discr_le_tower` bound the count by $T_5(b)$. The polynomial estimate alone does not give the desired small exponent for arbitrarily large moduli. The [verification suite](../scripts/verify_achievements.py) checks coefficient counts, root multiplicities and the exponent comparison with integer arithmetic.
 
 ---
 
@@ -256,6 +219,53 @@ critical-line assertion remain open here.
 - **Lean 4 Kernel Declarations:** `critical_line_pair_neg_at_zero`, `lcm_rh_cubic_cases_five_to_eight`, `lcm_rh_cubic_cases_one_to_eight`, `power_weighted_sum`, `square_weighted_sum`, `weighted_log_lcm`, `lcm_rh_base_cases`, `weighted_log_lcm_seven`, `squareJump_ramp`, `squareJump_affine`, `squareJump_l1_norm`, `three_error`, `three_layer_stable_recovery`
 - **Executable CI Verification:** `verify_achievement_6_lcm_erh_and_decoder` in [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 - **Manuscript Reference:** [`ArithmeticJetTheory.pdf`](../ArithmeticJetTheory.pdf) §6, Theorems 6.1(b) and 6.3
+
+---
+
+## Sharp Mordell via disc heights
+
+[The strengthened reduction](../ArithmeticJets/SharpMordell/DiscBound.lean) proves that the full
+[Sharp Mordell statement](../ArithmeticJets/SharpMordell/Defs.lean) is equivalent
+to the conjunction of two groups of open inputs.
+
+- **Geometry** requires a finite cover by Weil families, splitting properties,
+  finiteness of bad primes, a psi height for the four-pointed line and both
+  directions of comparison between discs and Weil heights.
+- **Five groups of estimates** remain. These are the height, canonical and divisor
+  Ackermann bounds and the point and pair inequalities over rings.
+
+For a presentation of height $w$, the comparisons give a lower bound $w-a$
+for every admissible disc bound and a witness $w+b$. This proves the infimum
+is a greatest lower bound without requiring it to be attained. A finite cover
+makes differences of psi heights uniformly bounded for fixed genus and degree.
+A splitting witness recovers the degree whenever a height is presented.
+
+The diagonal disc bound follows from finiteness of the bad set and the height
+Ackermann bounds. For the polynomial part, a standard smooth chart is étale
+over the affine line. Its local rings are integrally closed because their maximal
+ideals are extended from principal ideals. Thus when a nonconstant monic $f$
+vanishes at a mark after evaluation at $u$, the parameter $u$ is regular there.
+The product of the minimal polynomials of its residues is divisible by $f$.
+Consequently $\deg f$ is at most the sum of the residue degrees, as required
+to apply the line estimate. The constant case has degree zero. The other part
+uses the pair estimate on precisely the bad primes.
+
+Normality also shows that if a positive power vanishes at a mark, so does the
+function itself. Hence the marked ideal in a Laurent expansion is radical and
+the polynomial cutting out the marks is squarefree. Over a perfect field this
+forces any list of roots in a linear factorization to have distinct entries.
+The rational examples check coprimality with the derivative for all eight
+subsets of marks of degrees one, two and three, including the empty subset.
+
+The diagonal disc bound then transfers to all psi heights. For a pointed family,
+the chosen finite set contains every bad prime. Multiplying by the degree over
+the rationals converts the conductor to a sum over that set, and the tower law
+gives the normalization in the pointed inequality. Computability of every fixed
+nested bound and its domination of the specified Ackermann term are unconditional.
+The proof keeps the original unweighted mass predicates.
+
+- **Lean 4 Kernel Declarations:** `statement_iff_without_disc`, `stalk_integrally_closed`, `marked_degree`, `marked_squarefree`, `marked_roots_injective`, `marked_ideal_radical`, `disc_of_heights`, `SharpMordellConjecture.statement_iff`, `disc_sandwich`, `bounded_difference`, `pointed_of_disc`, `nested_computable`, `ack_le_nested`
+- The verification suite checks the supplied definitions against a whitespace-normalized digest and tests the diagonal conversion using exact rationals.
 
 ---
 
