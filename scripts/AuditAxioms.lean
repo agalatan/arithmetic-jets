@@ -63,6 +63,10 @@ import Achievements
 #print axioms ArithmeticJets.dvd_coeff_zero_mul_legElemAt
 #print axioms ArithmeticJets.two_leg_scalar_intersection_iff
 
+-- Local Artin factors at finite places
+#print axioms ArithmeticJets.ArtinFactors.map_inertiaInvariants
+#print axioms ArithmeticJets.ArtinFactors.exists_eulerFactor
+
 -- Section 6: Global All-`ℤ` Localized de Weger Certificates and Exact Optimality
 #print axioms ArithmeticJets.deWegerRes_bounds
 #print axioms ArithmeticJets.twentyThree_dvd_deWegerNum
