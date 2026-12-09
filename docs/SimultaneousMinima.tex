@@ -279,7 +279,7 @@ So the long-grid value $T_k(Y)$ of the prefix theorem fails on short
 grids. The product of the individual minima still has $\exp S(t)$ as a
 lower bound, so simultaneity is not stronger than the individual bounds
 on short grids either: in every regime the zero-prefix filtration gives
-the covolume as a lower bound. The inequality is strict. For $Y>D$ the
+the covolume as a lower bound. The inequality is strict for $Y>D$. Indeed, the
 last prefix lattice is $M_D\Z\binom xD$, so
 $\widetilde A_D(Y)=M_D\binom YD$ and the product is at least
 $\binom YD\exp S(t)$. Even on the minimal grid it can be strict: for
@@ -442,11 +442,28 @@ Gelfond--Schnirelman method: for $P\in\Z[x]$ of degree $d$,
 $0<\int_0^1P^{2n}\,dx\in L(2nd+1)^{-1}\Z$. That method can never give a
 constant above $-\log t_{\Z}([0,1])<0.86442$, since the integer Chebyshev
 constant of $[0,1]$ exceeds $0.4213$ (Pritsker, Flammang); the
-corresponding cubic coefficient is at most $0.5763$. An explicit integer
-polynomial of degree $76$, a product of powers of $x(1-x)$, $2x-1$,
-$5x^2-5x+1$, $9x^2-9x+2$ and $29u^2-11u+1$ with $u=x(1-x)$, already
-realises a rate of at least $0.8392$ (certified with Markov's
-inequality on a grid, in Python). Factorial ratios do better, as the two
+corresponding cubic coefficient is at most $0.5763$. For example, put
+$u=x(1-x)$ and $P=u^{25}(1-4u)^4(1-5u)^4(2-9u)(29u^2-11u+1)^2$.
+This degree-$76$ integer polynomial satisfies
+\[
+  0.839319005277<-\tfrac1{76}\log\|P\|_{[0,1]}<0.839319005278.
+\]
+Here is a rational certificate, replayed in \file{scripts/verify_simultaneous_minima.py}.
+Set $v=4u$, which ranges over $[0,1]$. Express $4^{34}P$ in the degree-$38$
+Bernstein basis in $v$, using coefficients $\binom ji/\binom{38}i$
+at indices $j\ge i$ for each monomial $v^i$. On every subinterval the
+basis is nonnegative and sums to one after affine rescaling. Bisect by
+successive pairwise averaging of adjacent coefficients (de Casteljau).
+On the resulting $23$ intervals every coefficient has modulus at most
+$4^{34}U$ for $U=198206296289/10^{39}$. Evaluation at
+$u=240830829259/10^{12}$ gives a lower bound $V$ for the norm.
+For $z=76r/64$ at either displayed endpoint $r$, put
+$E(z)=\sum_{j=0}^{20}z^j/j!$. Since $0<z<1$, the exponential tail is
+at most $\delta=22/(21\cdot21!)$. The exact checks are
+$U(E(z)+\delta)^{64}<1$ at the lower endpoint and $VE(z)^{64}>1$
+at the upper endpoint.
+
+Factorial ratios do better, as the two
 propositions above show, and by Diamond and
 Erd\H{o}s they approach every constant below one, but each fixed ratio
 keeps a loss of order $t^3$. The elementary prime number theorem gives
