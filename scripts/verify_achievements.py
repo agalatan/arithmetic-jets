@@ -754,6 +754,30 @@ def verify_sharp_mordell() -> None:
                         for shift in (-5, 0, 4):
                             w = (1 + Fraction(1, s + 1)) * Fraction(mass, degree) + shift
                             assert w * degree <= (1 + eps) * mass + abs(shift) * s
+    # Closed marks on the rational line cut out by X-1, X²+1 and X³-2.
+    # Check every sub-divisor, including the empty one, in ascending coefficients.
+    factors = [[Fraction(x) for x in f] for f in ((-1, 1), (1, 0, 1), (-2, 0, 0, 1))]
+    for mask in range(8):
+        product = [Fraction(1)]
+        degree = 0
+        for i, f in enumerate(factors):
+            if mask & (1 << i):
+                degree += i + 1
+                coeffs = [Fraction(0)] * (len(product) + len(f) - 1)
+                for j, x in enumerate(product):
+                    for k, y in enumerate(f):
+                        coeffs[j + k] += x * y
+                product = coeffs
+        assert len(product) == degree + 1 and product[-1] == 1
+        for i, f in enumerate(factors):
+            assert poly_gcd_rat(product, f) == (f if mask & (1 << i) else [1])
+        for base in (1, 2, 5):
+            for relative in (1, 3):
+                for term in (0, 9):
+                    mass = Fraction(17, 3)
+                    a = 1 + Fraction(1, max(base, degree) + 1)
+                    normalized = a * mass / base + term
+                    assert relative * (a * mass + term) <= base * relative * normalized
     print("Sharp Mordell definitions and diagonal height transfer verified")
 
 

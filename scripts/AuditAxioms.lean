@@ -353,6 +353,21 @@ import Achievements
 #print axioms SharpMordellConjecture.divisor_forms_of_ack
 #print axioms SharpMordellConjecture.sharp_disc_mono
 #print axioms SharpMordellConjecture.statement_iff
+#print axioms SharpMordellConjecture.etale_localization_integrally_closed
+#print axioms SharpMordellConjecture.chart_localization_integrally_closed
+#print axioms SharpMordellConjecture.stalk_integrally_closed
+#print axioms SharpMordellConjecture.closed_residue_degree_pos
+#print axioms SharpMordellConjecture.stalk_constants
+#print axioms SharpMordellConjecture.local_relation
+#print axioms SharpMordellConjecture.polynomial_degree_le
+#print axioms SharpMordellConjecture.divisor_height_mono
+#print axioms SharpMordellConjecture.bound_bad
+#print axioms SharpMordellConjecture.root_count
+#print axioms SharpMordellConjecture.disc_of_degree
+#print axioms SharpMordellConjecture.regular_of_monic
+#print axioms SharpMordellConjecture.marked_degree
+#print axioms SharpMordellConjecture.disc_of_heights
+#print axioms SharpMordellConjecture.statement_iff_without_disc
 
 -- Inertia and rank loss at discriminant primes
 #print axioms ClassGroupsAndFields.CountingFields.pow_corank_dvd_det

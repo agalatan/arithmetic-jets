@@ -11,7 +11,7 @@ public import ArithmeticJets.SkolemProblem
 public import ArithmeticJets.Flags
 public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.FueterCollisions
-public import ArithmeticJets.SharpMordell
+public import ArithmeticJets.SharpMordell.DiscBound
 public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.ArtinFactors
