@@ -1372,6 +1372,43 @@ import Achievements
 
 -- Real directions at infinity for polynomials covering all natural numbers
 #print axioms ArithmeticJets.FueterPolya.outside_lattice_box
+
+-- Shifted-progression p-adic polynomial interpolation, trace moduli C_{s, j}, and exponential growth
+#print axioms ArithmeticJets.ShiftedProgressionTrace.traceModulus_pos
+#print axioms ArithmeticJets.ShiftedProgressionTrace.factorial_factorization_eq_sum
+#print axioms ArithmeticJets.ShiftedProgressionTrace.traceModulus_factorization
+#print axioms ArithmeticJets.ShiftedProgressionTrace.traceModulus_factorization_eq_sum_gt
+#print axioms ArithmeticJets.ShiftedProgressionTrace.traceModulus_factorization_add_prefix
+#print axioms ArithmeticJets.ShiftedProgressionTrace.isPIntegralRat_intCast
+#print axioms ArithmeticJets.ShiftedProgressionTrace.IsPIntegralRat.add
+#print axioms ArithmeticJets.ShiftedProgressionTrace.IsPIntegralRat.neg
+#print axioms ArithmeticJets.ShiftedProgressionTrace.IsPIntegralRat.sub
+#print axioms ArithmeticJets.ShiftedProgressionTrace.IsPIntegralRat.mul
+#print axioms ArithmeticJets.ShiftedProgressionTrace.isPIntegralRat_sum
+#print axioms ArithmeticJets.ShiftedProgressionTrace.isPIntegralRat_int_div_nat_iff
+#print axioms ArithmeticJets.ShiftedProgressionTrace.IsPIntegralPoly.add
+#print axioms ArithmeticJets.ShiftedProgressionTrace.IsPIntegralPoly.sub
+#print axioms ArithmeticJets.ShiftedProgressionTrace.IsPIntegralPoly.C_mul
+#print axioms ArithmeticJets.ShiftedProgressionTrace.isPIntegralPoly_sum
+#print axioms ArithmeticJets.ShiftedProgressionTrace.IsPIntegralPoly.eval_int
+#print axioms ArithmeticJets.ShiftedProgressionTrace.rescaledBinomPoly_eval_nat
+#print axioms ArithmeticJets.ShiftedProgressionTrace.rescaledFallingPoly_coeff_dvd
+#print axioms ArithmeticJets.ShiftedProgressionTrace.traceModulus_mul_rescaledBinomPoly_isPIntegral
+#print axioms ArithmeticJets.ShiftedProgressionTrace.newton_expansion
+#print axioms ArithmeticJets.ShiftedProgressionTrace.isPIntegralPoly_dvd_X_sub_int
+#print axioms ArithmeticJets.ShiftedProgressionTrace.isPIntegralPoly_dvd_falling_nat
+#print axioms ArithmeticJets.ShiftedProgressionTrace.shifted_progression_interp_iff_traceModulus_dvd
+#print axioms ArithmeticJets.ShiftedProgressionTrace.traceModulus_one_eight
+#print axioms ArithmeticJets.ShiftedProgressionTrace.sepWitness_fwdDiffIter_eight
+#print axioms ArithmeticJets.ShiftedProgressionTrace.not_traceModulus_one_eight_dvd
+#print axioms ArithmeticJets.ShiftedProgressionTrace.sepWitness_congr_prime_sq
+#print axioms ArithmeticJets.ShiftedProgressionTrace.not_exists_twoIntegral_interp_sepWitness
+#print axioms ArithmeticJets.ShiftedProgressionTrace.traceGrowthTerm_pos
+#print axioms ArithmeticJets.ShiftedProgressionTrace.summable_traceGrowth_term
+#print axioms ArithmeticJets.ShiftedProgressionTrace.factorial_factorization_le_div_sub_one
+#print axioms ArithmeticJets.ShiftedProgressionTrace.tendsto_traceModulus_prime_term
+#print axioms ArithmeticJets.ShiftedProgressionTrace.tendsto_log_traceModulus_div
+#print axioms ArithmeticJets.ShiftedProgressionTrace.traceGrowth_limit_pos
 #print axioms ArithmeticJets.FueterPolya.compact_boundary_zero
 #print axioms ArithmeticJets.FueterPolya.scaledForm_eval
 #print axioms ArithmeticJets.FueterPolya.scaledForm_continuous
