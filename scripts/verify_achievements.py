@@ -51,6 +51,9 @@ from verify_skolem import verify_skolem
 from verify_sampled_and_sumproduct import main as verify_sampled_and_sumproduct_main
 from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
+from verify_zilber_pink_heights_and_abelian import (
+    main as verify_zilber_pink_heights_and_abelian_main,
+)
 import verify_hankel_and_theta
 import verify_bmy_and_mordell_sharp
 from verify_pluricanonical_and_mellin import main as verify_pluricanonical_and_mellin_main
@@ -2169,6 +2172,8 @@ def main() -> int:
         raise SystemExit(1)
     verify_center_lift()
     verify_proportional_centers()
+    if verify_zilber_pink_heights_and_abelian_main() != 0:
+        raise SystemExit(1)
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
     verify_small_prime_cost()
