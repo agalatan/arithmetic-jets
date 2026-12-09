@@ -51,6 +51,7 @@ import verify_hankel_and_theta
 from verify_pluricanonical_and_mellin import main as verify_pluricanonical_and_mellin_main
 from verify_real_sign import verify_real_sign
 from verify_real_spectrum import verify_real_spectrum
+from verify_lcm_crossings_cofinal import main as verify_lcm_crossings_cofinal_main
 import verify_simultaneous_minima
 from verify_certificates import (
     compute_bernoulli_even,
@@ -1254,6 +1255,7 @@ def main() -> int:
     verify_achievement_5_variational_and_subseq_gap()
     verify_three_gaps()
     verify_achievement_6_lcm_erh_and_decoder()
+    verify_lcm_crossings_cofinal_main()
     verify_proportional_centers()
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()

@@ -29,6 +29,7 @@ public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.FueterSearch
 public import ArithmeticJets.FueterCenters
 public import ArithmeticJets.LcmCrossings
+public import ArithmeticJets.LcmCrossingsCofinal
 public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.ArtinHolomorphic
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
