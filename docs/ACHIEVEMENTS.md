@@ -43,6 +43,14 @@ The quantitative inequality remains open in general. It suffices to prove it for
 
 ---
 
+## Common Galois overfields with controlled ramification
+
+Every finite family of number fields inside the algebraic closure of $\mathbb Q$ lies in one finite Galois extension $E$ in which each ramified prime already ramifies in a member of the family. If the Galois groups of all the normal closures are 2-groups, the Galois group of $E$ is also a 2-group.
+
+[CommonClosure.lean](../ArithmeticJets/CommonClosure.lean) uses inertia to prove `prime_dvd_discr_normalClosure` and `prime_dvd_discr_sup`. At an unramified prime, reducing embeddings modulo a prime upstairs distinguishes the embeddings, so inertia fixes every generator. The restriction map into the product of the two Galois groups gives `isPGroup_sup`. Induction starting with $\mathbb Q$ gives `exists_common_normal_closure`. The [verification suite](../scripts/verify_achievements.py) checks the prime support of the third quadratic subfield of a biquadratic extension, including the prime $2$.
+
+---
+
 ## An explicit Hermite count in each degree
 
 [ExplicitHermite.lean](../ArithmeticJets/ExplicitHermite.lean) bounds the number of degree $d$ subfields of a fixed algebraic closure of $\mathbb{Q}$ with absolute discriminant at most $N$. Put $B=N2^d+2$ and $C=2^dB^d$. The theorem `ncard_discr_le` proves finiteness and the upper bound $d(2C+1)^{d+1}$. Conjugate subfields are counted separately.
@@ -138,6 +146,29 @@ Conjugacy gives `inertia_le_of_liesOver` and `eq_top_of_normal_of_inertia`. Ever
 
 ---
 
+## Sampled Arithmetic Jet Growth, Zero-Prefix Binomial Minima, & Sparse Mahler Series
+
+In [SampledGrowth.lean](../ArithmeticJets/SampledGrowth.lean), the algebraic modulus characterizations, degree-restricted zero-prefix binomial minima, and constructive sparse Mahler series of [the sampling supplement](SampledGrowth.tex) are formalized:
+
+- **Exact Moduli & Even-Level LCM Identity:** For $`a \ge 1`$, Frobenius binomial periodicity modulo $`p`$ shows that a single Newton term $`u \binom{x}{d}`$ satisfies $`p \mid u\bigl(\binom{x + p^a}{d} - \binom{x}{d}\bigr)`$ across all primes $`p`$ and all $`x \in \mathbb{N}`$ if and only if the squarefree first-congruence modulus $`M_{a, d}^{(1)} = \prod_{p^a \le d} p`$ divides $`u`$ (`firstCongModulus_dvd_iff`). The full-jet Mahler modulus $`M_{a, d} = \prod_{p \le d} p^{\max(0,\, \lfloor\log_p d\rfloor + 1 - a)}`$ satisfies $`M_{1, d} = \mathrm{lcm}(1, \ldots, d)`$, while the even-level prime-power modulus $`M_d^{\mathrm{even}} = \prod_{p \le d} p^{\lfloor(\log_p d) / 2\rfloor}`$ satisfies $`M_d^{\mathrm{even}} = \mathrm{lcm}(1, \ldots, \lfloor\sqrt{d}\rfloor)`$ and $`M_{j^2}^{\mathrm{even}} = \mathrm{lcm}(1, \ldots, j)`$.
+- **Zero-Prefix Binomial Extremal Theorem & Weighted LCM Product Recovery:** Among nonzero integer functions $`f`$ on $`\{0, \ldots, Y\}`$ ($`n \le Y`$) of interpolation degree at most $`n`$ ($`\Delta^{n+1} f(x) = 0`$ for $`x + n + 1 \le Y`$) that vanish on $`\{0, \ldots, n - 1\}`$ and satisfy $`M \mid \Delta^n f(0)`$ ($`M > 0`$), the supremum norm is at least $`M\binom{Y}{n}`$, with equality if and only if $`f(x) = \pm M\binom{x}{n}`$ across $`\{0, \ldots, Y\}`$ (`zero_prefix_min_sup_norm`, `zero_prefix_eq_min_iff`). In this degree-restricted model the square-degree minima are $`A_j = M_{j^2}^{\mathrm{even}}\binom{t^8}{j^2}`$ (`evenSquareMinNorm` is this closed formula), and on $`Y = t^8`$ they recover $`\prod_{1 \le j < t} \bigl(A_j / \binom{t^8}{j^2}\bigr)^{2j + 1} = \exp(S(t))`$ (`even_square_minima_recover_weighted_lcm`). Dropping the degree bound alone is false: for $`n = M = 1`$ and $`Y \ge 2`$ the function equal to $`1`$ at $`Y`$ and $`0`$ elsewhere has norm $`1 < Y`$. Minimality over all even-level jets needs the jet congruences and the growth hypothesis of the supplement, and its formalization remains open.
+- **Constructive Sparse Subsequence Mahler Series & Continuum Family:** For $`a \ge 1`$, any strictly increasing sequence $`X : \mathbb{N} \to \mathbb{N}`$ and nonzero integer weights $`c : \mathbb{N} \to \mathbb{Z}`$, $`f(x) = \sum_{r < x} c_r M_{a, X_r + 1}\binom{x}{X_r + 1}`$ vanishes at $`0`$, coincides on $`\{0, \ldots, X_r\}`$ with its stage-$`r`$ finite truncation, satisfies $`p \mid (f(x + p^a) - f(x))`$ for every prime $`p`$ and every $`x \in \mathbb{N}`$, and has $`\Delta^{X_r + 1} f(0) = c_r M_{a, X_r + 1} \ne 0`$, so $`f`$ agrees on $`\mathbb{N}`$ with no polynomial in $`\mathbb{Q}[X]`$ (`sparseJet_not_polynomial`). Varying binary signs $`\varepsilon : \mathbb{N} \to \mathrm{Bool}`$ ($`c_r = \pm 1`$) embeds injectively into distinct non-polynomial global jets (`signedSparseJet_injective`).
+- **Lean 4 Kernel Declarations:** `firstCongModulus`, `mahlerMod1`, `evenJetModulus`, `firstCongModulus_dvd_iff`, `prime_dvd_mahlerMod1_mul_choose_sub`, `mahlerMod1_one_eq_lcmUpTo`, `evenJetModulus_eq_lcmUpTo_sqrt`, `evenJetModulus_sq_eq_lcmUpTo`, `gridSupNorm`, `zero_prefix_newton_multiple`, `zero_prefix_min_sup_norm`, `zero_prefix_eq_min_iff`, `evenSquareMinNorm`, `even_square_minima_recover_weighted_lcm`, `sparseJet`, `sparseJet_eq_stage_of_le`, `sparseJet_sup_norm_le`, `sparseJet_mod_prime_period`, `sparseJet_fwdDiff_at_gap`, `sparseJet_not_polynomial`, `signedSparseJet`, `signedSparseJet_injective`, `signedSparseJet_family_properties`
+- **Executable CI Verification:** [`scripts/verify_sampled_and_sumproduct.py`](../scripts/verify_sampled_and_sumproduct.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
+## Explicit Erdős–Szemerédi `h`-Fold Reduction & Dedekind Grassmann Representation Bounds
+
+In [ErdosSzemerediAndDedekind.lean](../ArithmeticJets/ErdosSzemerediAndDedekind.lean), unconditional reductions and representation-theoretic positivity bounds are proved for the archived `ErdosSzemeredi.lean` and `DedekindConjecture.lean` statements:
+
+- **Exact `ThreeSets → ManyTerms` Lattice-Walk Reduction (`ErdosSzemeredi`):** Retaining the exact definitions and `tower 9` constants of `statements_only/ErdosSzemeredi.lean`, `manyTerms_of_threeSets` proves unconditionally that the 3-set sum-product estimate `ThreeSets` implies the $`h`$-fold estimate `ManyTerms` ($`h \ge 2`$) with exact constant $`\mathrm{tower}_9(10^9 h^4 (n + 1)^2 + d + 1)`$, yielding `statement_iff_threeSets`. Removing $`0`$ (`A' = A.erase 0`) ensures $`0 \notin \mathrm{prods}_j(A')`$ in any field $`F`$; for $`(\#A')^{h-1} \ge N_0(d, n')`$ at $`n' = (h - 1)^2(n + 1)`$ and $`N = (\#A')^{h-1}`$, a descending $`(k, j)`$ lattice pigeonhole walk from $`(1, 1)`$ reaches $`k = h`$ or $`j = h`$ in at most $`2(h - 1)`$ steps with exponent $`h - \frac{(h - 1)^2}{n' + 1} \ge h - \frac{1}{n + 1}`$, while smaller sets are absorbed by $`(\mathrm{tower}_9 X)^h \le \mathrm{tower}_9(X + 1)`$. The core 3-set statement `ThreeSets` itself remains open.
+- **Dedekind Quotient Residue Formula & Grassmann Fixed-Subspace Positivity (`DedekindConjecture`):** Retaining the exact definitions `Quotient`, `Compositum`, and `Statement` of `statements_only/DedekindConjecture.lean`, `quotient_tower_trans` and `compositum_of_le_left` / `compositum_of_le_right` establish tower transitivity and comparable-subfield composita, while `entire_quotient_eval_one` applies the Dirichlet class number formula at $`s = 1`$ to prove that any entire factor $`g(s)\zeta_k(s) = \zeta_K(s)`$ satisfies $`g(1) = \mathrm{Res}_{s=1}\zeta_K / \mathrm{Res}_{s=1}\zeta_k \ne 0`$. For any finite-dimensional $`k`$-linear representation $`V`$ of a group $`G`$ and arbitrary subgroups $`H_1, H_2 \le G`$ with subgroup join $`J = \langle H_1, H_2 \rangle`$, `fixedSubmodule_sup_eq_inf` ($`V^J = V^{H_1} \cap V^{H_2}`$) and `sup_fixedSubmodule_le_inf` ($`V^{H_1} + V^{H_2} \subseteq V^{H_1 \cap H_2}`$) combine with Grassmann's dimension formula to prove $`\dim_k V^{H_1} + \dim_k V^{H_2} \le \dim_k V^{H_1 \cap H_2} + \dim_k V^J`$ (`grassmann_fixed_finrank_le`, `rep_grassmann_fixed_finrank_le`) with exact surplus $`\dim_k V^{H_1 \cap H_2} - \dim_k(V^{H_1} + V^{H_2}) \ge 0`$, explaining via Frobenius reciprocity why $`\zeta_{KM}(s)\zeta_{K \cap M}(s) / (\zeta_K(s)\zeta_M(s))`$ has non-negative Artin multiplicities even for non-disjoint subfields. Entirety of non-abelian Artin L-functions (`Quotient` and `Compositum` in general) remains open.
+- **Lean 4 Kernel Declarations:** `tower_nine_pow_le_succ`, `add_sums_subset_sums_succ`, `mul_prods_subset_prods_succ`, `zero_notMem_prods`, `manyTerms_of_threeSets`, `statement_iff_threeSets`, `EntireFactor`, `quotient_tower_trans`, `compositum_of_le_left`, `compositum_of_le_right`, `entire_quotient_eval_one`, `fixedSubmodule`, `fixedSubmodule_sup_eq_inf`, `sup_fixedSubmodule_le_inf`, `grassmann_fixed_finrank_le`, `grassmann_fixed_finrank_deficit_eq`, `repFixedSubmodule`, `rep_grassmann_fixed_finrank_le`
+- **Executable CI Verification:** [`scripts/verify_sampled_and_sumproduct.py`](../scripts/verify_sampled_and_sumproduct.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+---
+
 ## Cyclicity of tame inertia
 
 Let $E/\mathbb Q$ be a finite Galois extension and let $P$ be a prime above $p$. If $p$ does not divide the ramification index at $P$, then its inertia group is cyclic.
@@ -157,6 +188,15 @@ For $\ell\ge 1$, call an ideal class realized in $L/K$ if some representative $I
 A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsion classes. The [counting argument](../ArithmeticJets/KummerCounting.lean) below uses the ramification of these fields to construct such a cover. The [verification suite](../scripts/verify_achievements.py) checks the ratio argument over the quadratic extension of the field with three elements.
 
 - **Lean 4 Kernel Declarations:** `descend_of_embeddings`, `card_le_of_radicals`, `mk0_eq_of_kummer`, `exists_adjoin_radical`, `pow_eq_one_of_realized`, `card_realizedClasses_le`, `exists_realizing_extension`, `torsion_le_of_cover`
+
+---
+
+
+## Uniform complex conjugation
+
+An element $x$ of $\overline{\mathbb{Q}}$ is called CM here if one element $y$ realizes complex conjugation of $x$ under every complex embedding at once. [CMConjugation.lean](../ArithmeticJets/CMConjugation.lean) takes $y = \zeta^{-1}$ for a root of unity $\zeta$, and transports the identity or the canonical CM involution for elements of totally real or CM number subfields. Together these give the `CMFieldProperties` conjunct of the torsion statement.
+
+- **Lean 4 Kernel Declarations:** `isCM_of_isOfFinOrder`, `isCM_map`, `cmFieldProperties`
 
 ---
 
@@ -242,6 +282,16 @@ rules out a maximum plus a fixed constant. The sharp conductor bound remains ope
 
 ---
 
+## Global Wronskian attainment and a three-site abc criterion
+
+For coprime integers with $a + b = c$, [GlobalWronskian.lean](../ArithmeticJets/GlobalWronskian.lean) constructs a jet on all of $\mathbb{Z}$ whose Wronskian $cD(a) - aD(c)$ equals the signed core `divRadical (a*b*c)`. The negative square realizes the full product $abc$. At each prime a reflected Buium jet removes one factor, and Bézout combinations remove one copy of every distinct prime at once.
+
+[RationalAbc.lean](../ArithmeticJets/RationalAbc.lean) uses this to compute the least error with which a non-collinear global jet fits an affine function at the sites $0, a, c$. For positive coprime $a, b$ it is exactly $\mathrm{divRadical}(abc)/(2c)$. Consequently the natural-number abc inequality with any exponent increment and constant is equivalent to a uniform three-site fit bound with the same two parameters.
+
+- **Lean 4 Kernel Declarations:** `wronskian_reflection`, `integer_wronskian_product`, `integer_global_attainment`, `fits_iff`, `naturalInequalityAt_iff`
+
+---
+
 ## Small gaps at prime exponents
 
 Let $q\ge 5$ be prime and suppose $a^q+3b^q=c^q+3d^q$ over the integers. The [small-gap theorem](../ArithmeticJets/FueterGaps.lean) shows that if $|a-c|<3(2q+1)$ and $|d-b|<2q+1$, then $a-c=3(d-b)$.
@@ -314,6 +364,26 @@ Under `FueterPolyaExplicit.Statement`, the full rational case is therefore equiv
 
 ---
 
+## Testing Dedekind quotients on maximal subfields
+
+The [maximal subfield reduction](../ArithmeticJets/DedekindMaximal.lean) proves that the
+quotient conjecture for all extensions of number fields is equivalent to the following test.
+Take number fields $A$ and $B$ in a fixed algebraic closure of the rationals.
+Suppose $A$ is a maximal proper subfield of $B$. There must exist an entire function $g$ satisfying
+$g(s)\zeta_A(s)=\zeta_B(s)$ whenever $\Re(s)>1$. The index of such a pair can be composite.
+
+A field isomorphism transports integral ideals and preserves their norms via isomorphisms
+of the quotient rings. The Dirichlet coefficients therefore agree. Embed the larger field
+in the fixed closure and restrict the embedding to the smaller one. Every proper split of
+the resulting interval decreases the difference of the absolute degrees on both sides.
+Multiplying the two entire factors proves the induction step without dividing at any zeros.
+Existence for maximal pairs and the separate compositum conjecture remain open.
+
+- The Lean declarations are `ideal_count_eq`, `zeta_eq`, `degree_lt`, `factor_of_le` and `quotient_iff_maximal`.
+- The [CI replay](../scripts/verify_achievements.py) checks Gaussian ideal conjugation through norm 400 and recovers every subgroup interval of $A_4$ from covers, including four of index four.
+
+---
+
 ## Dedekind zeta and its quotients
 
 For every number field $K$ and $\Re(s)>1$, Lean proves
@@ -339,6 +409,38 @@ critical-line assertion remain open here.
 
 ---
 
+## Splitting the Dedekind compositum quotient
+
+For number fields $A,B$ in an algebraic closure of the rationals, write $D=A\cap B$
+and $L=AB$. The [compositum conjecture](../ArithmeticJets/DedekindCompositum.lean)
+asks for an entire extension of the ratio
+
+$$
+R(A,B)=\frac{\zeta_L\zeta_D}{\zeta_A\zeta_B}
+$$
+
+from the half-plane $\Re(s)>1$. It suffices to check incomparable pairs where every
+subfield of $A$ strictly above $D$ generates $L$ together with $B$, and likewise
+with $A$ and $B$ exchanged. Existence for those pairs remains open.
+
+Indeed, suppose there is a subfield $C$ of $A$ strictly above $D$ with $T=CB$ strictly
+below $L$. Put $U=A\cap T$. Then $UB=T$, $U\cap B=D$ and $AT=L$, so
+
+$$
+R(A,B)=R(U,B)R(A,T).
+$$
+
+The intermediate zeta factors cancel in the half-plane of absolute convergence.
+The product of the two entire extensions then gives the required witness everywhere.
+Both new pairs have a smaller difference between the absolute degrees of their
+compositum and intersection. Comparable pairs have ratio one. The argument allows
+$U$ to be strictly larger than $C$, which matters in a nonmodular field lattice.
+
+- The Lean proof uses `Cut`, `Ratio`, `combine`, `ratio_of_test` and `compositum_iff_test`.
+- The [CI replay](../scripts/verify_achievements.py) checks all 584 ordered choices of a pair and a cut in the reversed subgroup lattice of $S_4$. In 24 cases $U$ strictly contains $C$.
+
+---
+
 ## No zeros on the right boundary of the critical strip
 
 Suppose an entire function $Z$ agrees with $(s-1)\zeta_K(s)$ for $\Re(s)>1$.
@@ -361,6 +463,17 @@ quotient of $Z$ at $1+it$. This is impossible. At $t=0$ the residue is nonzero.
 
 - **Lean 4 Kernel Declarations:** `phase_log_nonneg`, `norm_factor_bound`, `three_point_bound`, `shifted_bound`, `boundary_ne_zero`, `erh_open_strip_iff`, `erh_statement_iff`
 - The [boundary proof](../ArithmeticJets/DedekindBoundary.lean) works over all number fields. The [CI replay](../scripts/verify_achievements.py) checks the squared local inequality at rational points of the unit circle.
+
+---
+
+## Zilber–Pink Effective-to-Qualitative and Combinatorial Habegger–Pila Reductions
+
+In [ZilberPinkReductions.lean](../ArithmeticJets/ZilberPinkReductions.lean), exact unconditional reductions are proved on `ZilberPinkConjecture` (`PureShimura`, `OptimalSubvarieties`, `MixedShimura`, `PureShimuraBounds`, `MixedShimuraBounds`, and `Statement`), while leaving the geometric well-definedness clauses and the effective Ackermann bounds themselves open:
+
+- **Effective-to-Qualitative Pure & Mixed Shimura `OptFinite` Deductions:** For every pure Shimura datum $(L, J_0, \Gamma)$ satisfying `PureShimura.Arithmetic`, `PureShimuraBounds.exists_small_and_index` constructs an explicit finite bound $`s = n + \lvert T\rvert + \sum_{i,j,k}\lvert c_{ijk}\rvert`$ proving `Small L s ∧ Index L J₀ Γ s`, so `PureShimuraBounds.effectiveBound_imp_optFinite` deduces finiteness of `{W | Optimal L J₀ Γ V W}` for every subvariety $V$ from `PureShimuraBounds.EffectiveBound`. For every mixed Shimura datum $(D, \mu_0, \Gamma)$ satisfying `MixedShimura.Arithmetic`, `MixedShimuraBounds.exists_small_and_index` combines Noetherian finite generation of $`D.u \le \mathbb{Q}^n`$ with explicit rational numerator/denominator sums `vecHeight` on $D.w$ and the generators of $D.u$ to prove `MixedShimuraBounds.Small D s ∧ Index D μ₀ Γ s`, deducing `OptimalSubvarieties.OptFinite` from `MixedShimuraBounds.EffectiveBound`.
+- **Combinatorial Habegger–Pila `OptFinite → AtypFinite` Theorem (`OptimalSubvarieties.optFinite_imp_atypFinite`, `PureShimura.optFinite_imp_atypFinite`, `zilberPink_statement_iff`):** From the existing `WellDefined` chain and special-hull clauses (`∀ S, SpecialSet S → Subvariety S`, `IsGreatest (chains X) N`, and `∀ W, Subvariety W → ∃ S, IsLeast {S | SpecialSet S ∧ W ⊆ S} S`) alone, `krullDim_strictMono` appends $Z$ to a maximal chain in $Y$ to prove that $`Y \subset Z`$ implies $`\dim Y + 1 \le \dim Z`$. Given any atypical component $W$ in $(S, V)$, `exists_optimal_superset` enlarges $W$ to a maximal-dimension subvariety $`Q \subseteq V`$ with `defect Q ≤ defect W < dim S - dim V`, and proves $Q$ is both `Optimal` in $V$ and `Atypical` in $(S, V)$ via its special hull $`\langle Q\rangle`$. Consequently, `OptFinite → AtypFinite` holds unconditionally in both `OptimalSubvarieties` and `PureShimura`, and `zilberPink_statement_iff` eliminates all four qualitative finiteness conjuncts from `ZilberPinkConjecture.Statement`.
+- **Lean 4 Kernel Declarations:** `PureShimuraBounds.exists_small_and_index`, `PureShimuraBounds.effectiveBound_imp_optFinite`, `MixedShimuraBounds.vecHeight`, `MixedShimuraBounds.exists_small_and_index`, `MixedShimuraBounds.effectiveBound_imp_optFinite`, `HabeggerPila.krullDim_strictMono`, `HabeggerPila.exists_optimal_superset`, `HabeggerPila.optFinite_imp_atypFinite`, `OptimalSubvarieties.optFinite_imp_atypFinite`, `OptimalSubvarieties.zilberPinkHolds_iff_optFinite`, `PureShimura.optFinite_imp_atypFinite`, `PureWellDefinedAll`, `MixedWellDefinedAll`, `zilberPink_statement_iff`
+- **Executable CI Verification:** [`scripts/verify_zilber_pink.py`](../scripts/verify_zilber_pink.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 
 ---
 
@@ -514,6 +627,22 @@ For example, on every large block $T\le t\le4T$, it would suffice to find $D\le 
 $`2/3-A\le1/(4\sqrt T)`$ and $`B<\sqrt T/2`$.
 This would make $`(2/3-A)t+B<\sqrt t`$ throughout the block. The finite certificates supply no such uniform construction.
 
+---
+
+## Simultaneous jet minima and the weighted LCM sum
+
+Let $L(j) = \mathrm{lcm}(1, \ldots, j)$ and $`S(t) = \sum_{1 \le j < t} (2j+1)\log L(j)`$. For the even-level congruences $f(x + p^{2i}) \equiv f(x)$ modulo $p^i$, the Newton modulus at $k$ is $L(\lfloor\sqrt{k}\rfloor)$. The block $[j^2, (j+1)^2)$ has $2j+1$ elements, so the Newton lattice of degree below $t^2$ has covolume exactly $\exp S(t)$. On the long grid $Y = t^8$ the binomially normalized product of the zero-prefix minima equals this covolume. On every grid $Y \ge t^2 - 1$ the unnormalized product has it as a lower bound. The bound is strict when $t \ge 2$ and $Y > t^2 - 1$, since the last minimum alone is $M_{t^2-1}\binom{Y}{t^2-1}$. On the minimal grid it is an equality at $t = 2$ but strict at $t = 4$, where $Y = 15$ gives $8\exp S(4)$. On the minimal grid the target becomes a successive-minima inequality up to $\log((t^2-1)!)$.
+
+Without the zeta function, the divisibility of $L(m)$ by $k\binom{m}{k}$ gives $2^{m-1} \le L(m)$ and, for every $t \ge 1$,
+
+$$
+S(t) \ge \left(\frac{2}{3}t^3 - \frac{3}{2}t^2 - \frac{1}{6}t + 1\right)\log 2.
+$$
+
+The exponent-one target $S(t) > \frac{2}{3}t^3 - t^{5/2}$ is proved in the kernel for $1 \le t \le 25$. The [research note](SimultaneousMinima.pdf) adds the Chebyshev and one-sided factorial kernels (cubic coefficients $0.614195$ and $0.620606$) and explains why the remaining $t^{5/2}$ error has the strength of the Riemann hypothesis. The target for all $t$ remains open.
+
+- **Lean 4 Kernel Declarations:** `joint_newton_covolume_prod`, `joint_newton_covolume_eq_weighted_lcm`, `shortGridWitness_vandermonde_sum`, `mul_choose_dvd_lcmUpTo`, `two_pow_pred_le_lcmUpTo`, `zeta_free_weighted_lcm_cubic_lower_exact`, `log_lcmUpTo_succ_sub`, `lcm_rh_target_one_to_twentyFive`
+- **Executable CI Verification:** `verify_issue2_simultaneous_minima` runs [`scripts/verify_simultaneous_minima.py`](../scripts/verify_simultaneous_minima.py) for $1 \le t \le 10^5$ and checks the note's Lean citations.
 
 ---
 
@@ -618,6 +747,15 @@ real part of each point covers the full half-plane.
 
 - **Lean 4 Kernel Declarations:** `det_estimate_of_pow_eq_one`, `summable_prime_norm`, `summable_factor_sub_one`, `hasProd_artin`, `artin_hasProd_iff`, `factor_bound_on_halfPlane`, `differentiableOn_artinProduct`, `artin_condition_iff`
 - The [convergence proof](../ArithmeticJets/ArtinProduct.lean) and [holomorphy proof](../ArithmeticJets/ArtinHolomorphic.lean) treat every representation. The [CI replay](../scripts/verify_achievements.py) checks permutation actions by exact rational arithmetic.
+
+---
+
+
+## Local Artin Euler factors
+
+For a Galois extension of number fields and a complex representation of its Galois group, [ArtinFactors.lean](../ArithmeticJets/ArtinFactors.lean) shows that an arithmetic Frobenius at a prime above any finite place stabilizes that prime, hence normalizes inertia and acts on the inertia-fixed subspace. The determinant of $1 - z\,\mathrm{Frob}$ on this subspace is a local Euler factor at every finite place, ramified places included. This proves the local existence clause of the Artin holomorphy statement.
+
+- **Lean 4 Kernel Declarations:** `map_inertiaInvariants`, `exists_eulerFactor`
 
 ---
 
@@ -1050,26 +1188,12 @@ its preceding index is at least $NL$. This also works for singular transitions.
 
 ---
 
-## Sampled Arithmetic Jet Growth, Zero-Prefix Binomial Minima, & Sparse Mahler Series
 
-In [SampledGrowth.lean](../ArithmeticJets/SampledGrowth.lean), the algebraic modulus characterizations, degree-restricted zero-prefix binomial minima, and constructive sparse Mahler series of [the sampling supplement](SampledGrowth.tex) are formalized:
+## Computability of explicit bounds
 
-- **Exact Moduli & Even-Level LCM Identity:** For $`a \ge 1`$, Frobenius binomial periodicity modulo $`p`$ shows that a single Newton term $`u \binom{x}{d}`$ satisfies $`p \mid u\bigl(\binom{x + p^a}{d} - \binom{x}{d}\bigr)`$ across all primes $`p`$ and all $`x \in \mathbb{N}`$ if and only if the squarefree first-congruence modulus $`M_{a, d}^{(1)} = \prod_{p^a \le d} p`$ divides $`u`$ (`firstCongModulus_dvd_iff`). The full-jet Mahler modulus $`M_{a, d} = \prod_{p \le d} p^{\max(0,\, \lfloor\log_p d\rfloor + 1 - a)}`$ satisfies $`M_{1, d} = \mathrm{lcm}(1, \ldots, d)`$, while the even-level prime-power modulus $`M_d^{\mathrm{even}} = \prod_{p \le d} p^{\lfloor(\log_p d) / 2\rfloor}`$ satisfies $`M_d^{\mathrm{even}} = \mathrm{lcm}(1, \ldots, \lfloor\sqrt{d}\rfloor)`$ and $`M_{j^2}^{\mathrm{even}} = \mathrm{lcm}(1, \ldots, j)`$.
-- **Zero-Prefix Binomial Extremal Theorem & Weighted LCM Product Recovery:** Among nonzero integer functions $`f`$ on $`\{0, \ldots, Y\}`$ ($`n \le Y`$) of interpolation degree at most $`n`$ ($`\Delta^{n+1} f(x) = 0`$ for $`x + n + 1 \le Y`$) that vanish on $`\{0, \ldots, n - 1\}`$ and satisfy $`M \mid \Delta^n f(0)`$ ($`M > 0`$), the supremum norm is at least $`M\binom{Y}{n}`$, with equality if and only if $`f(x) = \pm M\binom{x}{n}`$ across $`\{0, \ldots, Y\}`$ (`zero_prefix_min_sup_norm`, `zero_prefix_eq_min_iff`). In this degree-restricted model the square-degree minima are $`A_j = M_{j^2}^{\mathrm{even}}\binom{t^8}{j^2}`$ (`evenSquareMinNorm` is this closed formula), and on $`Y = t^8`$ they recover $`\prod_{1 \le j < t} \bigl(A_j / \binom{t^8}{j^2}\bigr)^{2j + 1} = \exp(S(t))`$ (`even_square_minima_recover_weighted_lcm`). Dropping the degree bound alone is false: for $`n = M = 1`$ and $`Y \ge 2`$ the function equal to $`1`$ at $`Y`$ and $`0`$ elsewhere has norm $`1 < Y`$. Minimality over all even-level jets needs the jet congruences and the growth hypothesis of the supplement, and its formalization remains open.
-- **Constructive Sparse Subsequence Mahler Series & Continuum Family:** For $`a \ge 1`$, any strictly increasing sequence $`X : \mathbb{N} \to \mathbb{N}`$ and nonzero integer weights $`c : \mathbb{N} \to \mathbb{Z}`$, $`f(x) = \sum_{r < x} c_r M_{a, X_r + 1}\binom{x}{X_r + 1}`$ vanishes at $`0`$, coincides on $`\{0, \ldots, X_r\}`$ with its stage-$`r`$ finite truncation, satisfies $`p \mid (f(x + p^a) - f(x))`$ for every prime $`p`$ and every $`x \in \mathbb{N}`$, and has $`\Delta^{X_r + 1} f(0) = c_r M_{a, X_r + 1} \ne 0`$, so $`f`$ agrees on $`\mathbb{N}`$ with no polynomial in $`\mathbb{Q}[X]`$ (`sparseJet_not_polynomial`). Varying binary signs $`\varepsilon : \mathbb{N} \to \mathrm{Bool}`$ ($`c_r = \pm 1`$) embeds injectively into distinct non-polynomial global jets (`signedSparseJet_injective`).
-- **Lean 4 Kernel Declarations:** `firstCongModulus`, `mahlerMod1`, `evenJetModulus`, `firstCongModulus_dvd_iff`, `prime_dvd_mahlerMod1_mul_choose_sub`, `mahlerMod1_one_eq_lcmUpTo`, `evenJetModulus_eq_lcmUpTo_sqrt`, `evenJetModulus_sq_eq_lcmUpTo`, `gridSupNorm`, `zero_prefix_newton_multiple`, `zero_prefix_min_sup_norm`, `zero_prefix_eq_min_iff`, `evenSquareMinNorm`, `even_square_minima_recover_weighted_lcm`, `sparseJet`, `sparseJet_eq_stage_of_le`, `sparseJet_sup_norm_le`, `sparseJet_mod_prime_period`, `sparseJet_fwdDiff_at_gap`, `sparseJet_not_polynomial`, `signedSparseJet`, `signedSparseJet_injective`, `signedSparseJet_family_properties`
-- **Executable CI Verification:** [`scripts/verify_sampled_and_sumproduct.py`](../scripts/verify_sampled_and_sumproduct.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+[ExplicitBounds.lean](../ArithmeticJets/ExplicitBounds.lean) proves that the explicit Skolem search bound and the sharp Szpiro field constant are primitive recursive, even when the height of the exponential tower depends on the input. This concerns only the evaluation of the constants. [SkolemPeriod.lean](../ArithmeticJets/SkolemPeriod.lean) shows that a zero set periodic after a cutoff gives the explicit first-zero bound with no extra period: along a progression with period $L$, a tail of zeros of a recurrence of order $N$ extends back one step whenever the preceding index is at least $NL$, even for singular transitions. The periodicity itself remains open.
 
----
-
-## Explicit Erdős–Szemerédi `h`-Fold Reduction & Dedekind Grassmann Representation Bounds
-
-In [ErdosSzemerediAndDedekind.lean](../ArithmeticJets/ErdosSzemerediAndDedekind.lean), unconditional reductions and representation-theoretic positivity bounds are proved for the archived `ErdosSzemeredi.lean` and `DedekindConjecture.lean` statements:
-
-- **Exact `ThreeSets → ManyTerms` Lattice-Walk Reduction (`ErdosSzemeredi`):** Retaining the exact definitions and `tower 9` constants of `statements_only/ErdosSzemeredi.lean`, `manyTerms_of_threeSets` proves unconditionally that the 3-set sum-product estimate `ThreeSets` implies the $`h`$-fold estimate `ManyTerms` ($`h \ge 2`$) with exact constant $`\mathrm{tower}_9(10^9 h^4 (n + 1)^2 + d + 1)`$, yielding `statement_iff_threeSets`. Removing $`0`$ (`A' = A.erase 0`) ensures $`0 \notin \mathrm{prods}_j(A')`$ in any field $`F`$; for $`(\#A')^{h-1} \ge N_0(d, n')`$ at $`n' = (h - 1)^2(n + 1)`$ and $`N = (\#A')^{h-1}`$, a descending $`(k, j)`$ lattice pigeonhole walk from $`(1, 1)`$ reaches $`k = h`$ or $`j = h`$ in at most $`2(h - 1)`$ steps with exponent $`h - \frac{(h - 1)^2}{n' + 1} \ge h - \frac{1}{n + 1}`$, while smaller sets are absorbed by $`(\mathrm{tower}_9 X)^h \le \mathrm{tower}_9(X + 1)`$. The core 3-set statement `ThreeSets` itself remains open.
-- **Dedekind Quotient Residue Formula & Grassmann Fixed-Subspace Positivity (`DedekindConjecture`):** Retaining the exact definitions `Quotient`, `Compositum`, and `Statement` of `statements_only/DedekindConjecture.lean`, `quotient_tower_trans` and `compositum_of_le_left` / `compositum_of_le_right` establish tower transitivity and comparable-subfield composita, while `entire_quotient_eval_one` applies the Dirichlet class number formula at $`s = 1`$ to prove that any entire factor $`g(s)\zeta_k(s) = \zeta_K(s)`$ satisfies $`g(1) = \mathrm{Res}_{s=1}\zeta_K / \mathrm{Res}_{s=1}\zeta_k \ne 0`$. For any finite-dimensional $`k`$-linear representation $`V`$ of a group $`G`$ and arbitrary subgroups $`H_1, H_2 \le G`$ with subgroup join $`J = \langle H_1, H_2 \rangle`$, `fixedSubmodule_sup_eq_inf` ($`V^J = V^{H_1} \cap V^{H_2}`$) and `sup_fixedSubmodule_le_inf` ($`V^{H_1} + V^{H_2} \subseteq V^{H_1 \cap H_2}`$) combine with Grassmann's dimension formula to prove $`\dim_k V^{H_1} + \dim_k V^{H_2} \le \dim_k V^{H_1 \cap H_2} + \dim_k V^J`$ (`grassmann_fixed_finrank_le`, `rep_grassmann_fixed_finrank_le`) with exact surplus $`\dim_k V^{H_1 \cap H_2} - \dim_k(V^{H_1} + V^{H_2}) \ge 0`$, explaining via Frobenius reciprocity why $`\zeta_{KM}(s)\zeta_{K \cap M}(s) / (\zeta_K(s)\zeta_M(s))`$ has non-negative Artin multiplicities even for non-disjoint subfields. Entirety of non-abelian Artin L-functions (`Quotient` and `Compositum` in general) remains open.
-- **Lean 4 Kernel Declarations:** `tower_nine_pow_le_succ`, `add_sums_subset_sums_succ`, `mul_prods_subset_prods_succ`, `zero_notMem_prods`, `manyTerms_of_threeSets`, `statement_iff_threeSets`, `EntireFactor`, `quotient_tower_trans`, `compositum_of_le_left`, `compositum_of_le_right`, `entire_quotient_eval_one`, `fixedSubmodule`, `fixedSubmodule_sup_eq_inf`, `sup_fixedSubmodule_le_inf`, `grassmann_fixed_finrank_le`, `grassmann_fixed_finrank_deficit_eq`, `repFixedSubmodule`, `rep_grassmann_fixed_finrank_le`
-- **Executable CI Verification:** [`scripts/verify_sampled_and_sumproduct.py`](../scripts/verify_sampled_and_sumproduct.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+- **Lean 4 Kernel Declarations:** `primrec_tower`, `computable_skolemExplicit`, `computable_szpiroFieldSharpConst`, `orbit_zero_backstep`, `skolemBound_of_periodic`, `skolemBound_explicit_of_periodic`
 
 ---
 

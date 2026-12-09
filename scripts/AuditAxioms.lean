@@ -71,6 +71,12 @@ import Achievements
 #print axioms ArithmeticJets.interpolate_iff
 #print axioms ArithmeticJets.three_site_poly_interp_iff
 
+-- Common Galois overfields and ramification
+#print axioms ClassGroupsAndFields.CountingFields.prime_dvd_discr_normalClosure
+#print axioms ClassGroupsAndFields.CountingFields.prime_dvd_discr_sup
+#print axioms ClassGroupsAndFields.CountingFields.isPGroup_sup
+#print axioms ClassGroupsAndFields.CountingFields.exists_common_normal_closure
+
 -- An explicit Hermite count in each degree
 #print axioms ClassGroupsAndFields.CountingFields.minkowski_le_degree_bound
 #print axioms ClassGroupsAndFields.CountingFields.exists_small_primitive
@@ -123,6 +129,13 @@ import Achievements
 #print axioms ArithmeticJets.mason_stothers
 #print axioms ArithmeticJets.polynomial_flt
 
+-- Dedekind quotient reduction to maximal embedded subfields
+#print axioms ArithmeticJets.DedekindMaximal.ideal_count_eq
+#print axioms ArithmeticJets.DedekindMaximal.zeta_eq
+#print axioms ArithmeticJets.DedekindMaximal.degree_lt
+#print axioms ArithmeticJets.DedekindMaximal.factor_of_le
+#print axioms ArithmeticJets.DedekindMaximal.quotient_iff_maximal
+
 -- Dedekind Euler products, quotient equations and regularized zeros
 #print axioms ArithmeticJets.DedekindEuler.summable_ideal_cpow
 #print axioms ArithmeticJets.DedekindEuler.dedekind_eq_ideal_tsum
@@ -139,6 +152,16 @@ import Achievements
 #print axioms ArithmeticJets.DedekindEuler.regularized_zero
 #print axioms ArithmeticJets.DedekindEuler.erh_zeros_iff
 
+-- Dedekind compositum quotients over intermediate fields
+#print axioms ArithmeticJets.DedekindCompositum.zeta_eq
+#print axioms ArithmeticJets.DedekindCompositum.ratio_comm
+#print axioms ArithmeticJets.DedekindCompositum.ratio_of_le
+#print axioms ArithmeticJets.DedekindCompositum.finite_below
+#print axioms ArithmeticJets.DedekindCompositum.strict_degree
+#print axioms ArithmeticJets.DedekindCompositum.combine
+#print axioms ArithmeticJets.DedekindCompositum.ratio_of_test
+#print axioms ArithmeticJets.DedekindCompositum.compositum_iff_test
+
 -- Nonvanishing of the regularization on the boundary
 #print axioms ArithmeticJets.DedekindEuler.phase_log_nonneg
 #print axioms ArithmeticJets.DedekindEuler.phase_product_bound
@@ -148,6 +171,87 @@ import Achievements
 #print axioms ArithmeticJets.DedekindEuler.boundary_ne_zero
 #print axioms ArithmeticJets.DedekindEuler.erh_open_strip_iff
 #print axioms ArithmeticJets.DedekindEuler.erh_statement_iff
+
+-- Sampled arithmetic jet growth, zero-prefix binomial minima, and sparse Mahler series
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_apply
+#print axioms ArithmeticJets.SampledGrowth.firstCongModulus_pos
+#print axioms ArithmeticJets.SampledGrowth.mahlerMod1_pos
+#print axioms ArithmeticJets.SampledGrowth.evenJetModulus_pos
+#print axioms ArithmeticJets.SampledGrowth.firstCongModulus_dvd_mahlerMod1
+#print axioms ArithmeticJets.SampledGrowth.prime_dvd_choose_add_prime_pow_sub
+#print axioms ArithmeticJets.SampledGrowth.prime_dvd_firstCongModulus_mul_choose_sub
+#print axioms ArithmeticJets.SampledGrowth.prod_primes_dvd_of_forall
+#print axioms ArithmeticJets.SampledGrowth.firstCongModulus_dvd_iff
+#print axioms ArithmeticJets.SampledGrowth.prime_dvd_mahlerMod1_mul_choose_sub
+#print axioms ArithmeticJets.SampledGrowth.mahlerMod1_one_eq_lcmUpTo
+#print axioms ArithmeticJets.SampledGrowth.nat_log_div_two_eq_log_sqrt
+#print axioms ArithmeticJets.SampledGrowth.evenJetModulus_eq_lcmUpTo_sqrt
+#print axioms ArithmeticJets.SampledGrowth.evenJetModulus_sq_eq_lcmUpTo
+#print axioms ArithmeticJets.SampledGrowth.prime_dvd_evenJetModulus_mul_choose_sub
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_congr
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_zero
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_add
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_const_mul
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_sum
+#print axioms ArithmeticJets.SampledGrowth.newton_forward_expansion
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_zero_on_grid_of_succ
+#print axioms ArithmeticJets.SampledGrowth.natAbs_le_gridSupNorm
+#print axioms ArithmeticJets.SampledGrowth.zero_prefix_newton_multiple
+#print axioms ArithmeticJets.SampledGrowth.zero_prefix_min_sup_norm
+#print axioms ArithmeticJets.SampledGrowth.zero_prefix_eq_min_iff
+#print axioms ArithmeticJets.SampledGrowth.evenSquareMinNorm_attained
+#print axioms ArithmeticJets.SampledGrowth.even_square_minima_recover_weighted_lcm
+#print axioms ArithmeticJets.SampledGrowth.sparseJet_zero
+#print axioms ArithmeticJets.SampledGrowth.sparseJet_eq_sum_range_of_le
+#print axioms ArithmeticJets.SampledGrowth.sparseJet_eq_stage_of_le
+#print axioms ArithmeticJets.SampledGrowth.sparseJet_sup_norm_le
+#print axioms ArithmeticJets.SampledGrowth.sparseJet_mod_prime_period
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_choose_succ
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_choose_zero
+#print axioms ArithmeticJets.SampledGrowth.sparseJet_fwdDiff_at_gap
+#print axioms ArithmeticJets.SampledGrowth.sparseJet_fwdDiff_ne_zero
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_pow_eq_zero_of_lt
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_poly_eval_eq_zero
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_intCast_rat
+#print axioms ArithmeticJets.SampledGrowth.sparseJet_not_polynomial
+#print axioms ArithmeticJets.SampledGrowth.signWeight_ne_zero
+#print axioms ArithmeticJets.SampledGrowth.signedSparseJet_injective
+#print axioms ArithmeticJets.SampledGrowth.signedSparseJet_family_properties
+
+-- Explicit Erdos-Szemeredi h-fold reduction and Dedekind Grassmann fixed-subspace bounds
+#print axioms ErdosSzemeredi.AbcStatement.tower_mono
+#print axioms ErdosSzemeredi.AbcStatement.id_le_tower
+#print axioms ErdosSzemeredi.AbcStatement.one_le_tower_of_pos
+#print axioms ErdosSzemeredi.AbcStatement.two_mul_tower_le_succ
+#print axioms ErdosSzemeredi.AbcStatement.tower_eight_sq_le_succ
+#print axioms ErdosSzemeredi.AbcStatement.tower_nine_pow_le_succ
+#print axioms ErdosSzemeredi.AbcStatement.two_pow_le_tower_nine_succ
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.sums_nonempty
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.prods_nonempty
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.sums_mono
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.prods_mono
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.card_sums_le_pow
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.card_prods_le_pow
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.card_le_card_sums_one
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.card_le_card_prods_one
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.add_sums_subset_sums_succ
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.mul_prods_subset_prods_succ
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.zero_notMem_prods
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.ExplicitConstantsForm.manyTerms_of_threeSets
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.ExplicitConstantsForm.statement_iff_threeSets
+#print axioms DedekindConjecture.entireFactor_refl
+#print axioms DedekindConjecture.entireFactor_trans
+#print axioms DedekindConjecture.quotient_tower_trans
+#print axioms DedekindConjecture.compositum_of_le_left
+#print axioms DedekindConjecture.compositum_of_le_right
+#print axioms DedekindConjecture.entire_quotient_eval_one
+#print axioms DedekindConjecture.mem_fixedSubmodule_iff
+#print axioms DedekindConjecture.fixedSubmodule_anti
+#print axioms DedekindConjecture.fixedSubmodule_sup_eq_inf
+#print axioms DedekindConjecture.sup_fixedSubmodule_le_inf
+#print axioms DedekindConjecture.grassmann_fixed_finrank_le
+#print axioms DedekindConjecture.grassmann_fixed_finrank_deficit_eq
+#print axioms DedekindConjecture.rep_grassmann_fixed_finrank_le
 
 -- Global Wronskian attainment for primitive integer triples
 #print axioms ArithmeticJets.wronskian_linear_combination
@@ -227,6 +331,31 @@ import Achievements
 #print axioms ArithmeticJets.ArtinFactors.factor_bound_on_halfPlane
 #print axioms ArithmeticJets.ArtinFactors.differentiableOn_artinProduct
 #print axioms ArithmeticJets.ArtinFactors.artin_condition_iff
+
+-- Zilber-Pink Effective-to-Qualitative and Combinatorial Habegger-Pila Reductions
+#print axioms ZilberPinkConjecture.PureShimuraBounds.abs_lie_coeff_le_triple_sum
+#print axioms ZilberPinkConjecture.PureShimuraBounds.exists_small_and_index
+#print axioms ZilberPinkConjecture.PureShimuraBounds.effectiveBound_imp_optFinite
+#print axioms ZilberPinkConjecture.MixedShimuraBounds.heightAtMost_of_vecHeight_le
+#print axioms ZilberPinkConjecture.MixedShimuraBounds.exists_small_and_index
+#print axioms ZilberPinkConjecture.MixedShimuraBounds.effectiveBound_imp_optFinite
+#print axioms ZilberPinkConjecture.HabeggerPila.chains_mono
+#print axioms ZilberPinkConjecture.HabeggerPila.chains_subset_ambient
+#print axioms ZilberPinkConjecture.HabeggerPila.chains_bddAbove
+#print axioms ZilberPinkConjecture.HabeggerPila.krullDim_le_top
+#print axioms ZilberPinkConjecture.HabeggerPila.zero_mem_chains
+#print axioms ZilberPinkConjecture.HabeggerPila.krullDim_mem_chains
+#print axioms ZilberPinkConjecture.HabeggerPila.krullDim_mono
+#print axioms ZilberPinkConjecture.HabeggerPila.krullDim_strictMono
+#print axioms ZilberPinkConjecture.HabeggerPila.defect_eq_of_isLeast
+#print axioms ZilberPinkConjecture.HabeggerPila.exists_optimal_superset
+#print axioms ZilberPinkConjecture.HabeggerPila.optFinite_imp_atypFinite
+#print axioms ZilberPinkConjecture.OptimalSubvarieties.subvariety_subset_ambient
+#print axioms ZilberPinkConjecture.OptimalSubvarieties.optFinite_imp_atypFinite
+#print axioms ZilberPinkConjecture.OptimalSubvarieties.zilberPinkHolds_iff_optFinite
+#print axioms ZilberPinkConjecture.PureShimura.subvariety_subset_hermitianDomain
+#print axioms ZilberPinkConjecture.PureShimura.optFinite_imp_atypFinite
+#print axioms ZilberPinkConjecture.zilberPink_statement_iff
 
 -- Section 6: Global All-`ℤ` Localized de Weger Certificates and Exact Optimality
 #print axioms ArithmeticJets.deWegerRes_bounds
@@ -620,87 +749,6 @@ import Achievements
 #print axioms ArithmeticJets.LcmCrossings.interval_min
 #print axioms ArithmeticJets.LcmCrossings.failure_witness
 #print axioms ArithmeticJets.LcmCrossings.all_iff_crossings
-
--- Sampled arithmetic jet growth, zero-prefix binomial minima, and sparse Mahler series
-#print axioms ArithmeticJets.SampledGrowth.fwdDiff_apply
-#print axioms ArithmeticJets.SampledGrowth.firstCongModulus_pos
-#print axioms ArithmeticJets.SampledGrowth.mahlerMod1_pos
-#print axioms ArithmeticJets.SampledGrowth.evenJetModulus_pos
-#print axioms ArithmeticJets.SampledGrowth.firstCongModulus_dvd_mahlerMod1
-#print axioms ArithmeticJets.SampledGrowth.prime_dvd_choose_add_prime_pow_sub
-#print axioms ArithmeticJets.SampledGrowth.prime_dvd_firstCongModulus_mul_choose_sub
-#print axioms ArithmeticJets.SampledGrowth.prod_primes_dvd_of_forall
-#print axioms ArithmeticJets.SampledGrowth.firstCongModulus_dvd_iff
-#print axioms ArithmeticJets.SampledGrowth.prime_dvd_mahlerMod1_mul_choose_sub
-#print axioms ArithmeticJets.SampledGrowth.mahlerMod1_one_eq_lcmUpTo
-#print axioms ArithmeticJets.SampledGrowth.nat_log_div_two_eq_log_sqrt
-#print axioms ArithmeticJets.SampledGrowth.evenJetModulus_eq_lcmUpTo_sqrt
-#print axioms ArithmeticJets.SampledGrowth.evenJetModulus_sq_eq_lcmUpTo
-#print axioms ArithmeticJets.SampledGrowth.prime_dvd_evenJetModulus_mul_choose_sub
-#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_congr
-#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_zero
-#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_add
-#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_const_mul
-#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_sum
-#print axioms ArithmeticJets.SampledGrowth.newton_forward_expansion
-#print axioms ArithmeticJets.SampledGrowth.fwdDiff_zero_on_grid_of_succ
-#print axioms ArithmeticJets.SampledGrowth.natAbs_le_gridSupNorm
-#print axioms ArithmeticJets.SampledGrowth.zero_prefix_newton_multiple
-#print axioms ArithmeticJets.SampledGrowth.zero_prefix_min_sup_norm
-#print axioms ArithmeticJets.SampledGrowth.zero_prefix_eq_min_iff
-#print axioms ArithmeticJets.SampledGrowth.evenSquareMinNorm_attained
-#print axioms ArithmeticJets.SampledGrowth.even_square_minima_recover_weighted_lcm
-#print axioms ArithmeticJets.SampledGrowth.sparseJet_zero
-#print axioms ArithmeticJets.SampledGrowth.sparseJet_eq_sum_range_of_le
-#print axioms ArithmeticJets.SampledGrowth.sparseJet_eq_stage_of_le
-#print axioms ArithmeticJets.SampledGrowth.sparseJet_sup_norm_le
-#print axioms ArithmeticJets.SampledGrowth.sparseJet_mod_prime_period
-#print axioms ArithmeticJets.SampledGrowth.fwdDiff_choose_succ
-#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_choose_zero
-#print axioms ArithmeticJets.SampledGrowth.sparseJet_fwdDiff_at_gap
-#print axioms ArithmeticJets.SampledGrowth.sparseJet_fwdDiff_ne_zero
-#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_pow_eq_zero_of_lt
-#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_poly_eval_eq_zero
-#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_intCast_rat
-#print axioms ArithmeticJets.SampledGrowth.sparseJet_not_polynomial
-#print axioms ArithmeticJets.SampledGrowth.signWeight_ne_zero
-#print axioms ArithmeticJets.SampledGrowth.signedSparseJet_injective
-#print axioms ArithmeticJets.SampledGrowth.signedSparseJet_family_properties
-
--- Explicit Erdos-Szemeredi h-fold reduction and Dedekind Grassmann fixed-subspace bounds
-#print axioms ErdosSzemeredi.AbcStatement.tower_mono
-#print axioms ErdosSzemeredi.AbcStatement.id_le_tower
-#print axioms ErdosSzemeredi.AbcStatement.one_le_tower_of_pos
-#print axioms ErdosSzemeredi.AbcStatement.two_mul_tower_le_succ
-#print axioms ErdosSzemeredi.AbcStatement.tower_eight_sq_le_succ
-#print axioms ErdosSzemeredi.AbcStatement.tower_nine_pow_le_succ
-#print axioms ErdosSzemeredi.AbcStatement.two_pow_le_tower_nine_succ
-#print axioms ErdosSzemeredi.Corollaries.SumProduct.sums_nonempty
-#print axioms ErdosSzemeredi.Corollaries.SumProduct.prods_nonempty
-#print axioms ErdosSzemeredi.Corollaries.SumProduct.sums_mono
-#print axioms ErdosSzemeredi.Corollaries.SumProduct.prods_mono
-#print axioms ErdosSzemeredi.Corollaries.SumProduct.card_sums_le_pow
-#print axioms ErdosSzemeredi.Corollaries.SumProduct.card_prods_le_pow
-#print axioms ErdosSzemeredi.Corollaries.SumProduct.card_le_card_sums_one
-#print axioms ErdosSzemeredi.Corollaries.SumProduct.card_le_card_prods_one
-#print axioms ErdosSzemeredi.Corollaries.SumProduct.add_sums_subset_sums_succ
-#print axioms ErdosSzemeredi.Corollaries.SumProduct.mul_prods_subset_prods_succ
-#print axioms ErdosSzemeredi.Corollaries.SumProduct.zero_notMem_prods
-#print axioms ErdosSzemeredi.Corollaries.SumProduct.ExplicitConstantsForm.manyTerms_of_threeSets
-#print axioms ErdosSzemeredi.Corollaries.SumProduct.ExplicitConstantsForm.statement_iff_threeSets
-#print axioms DedekindConjecture.entireFactor_refl
-#print axioms DedekindConjecture.entireFactor_trans
-#print axioms DedekindConjecture.quotient_tower_trans
-#print axioms DedekindConjecture.compositum_of_le_left
-#print axioms DedekindConjecture.compositum_of_le_right
-#print axioms DedekindConjecture.entire_quotient_eval_one
-#print axioms DedekindConjecture.mem_fixedSubmodule_iff
-#print axioms DedekindConjecture.fixedSubmodule_anti
-#print axioms DedekindConjecture.fixedSubmodule_sup_eq_inf
-#print axioms DedekindConjecture.sup_fixedSubmodule_le_inf
-#print axioms DedekindConjecture.grassmann_fixed_finrank_le
-#print axioms DedekindConjecture.grassmann_fixed_finrank_deficit_eq
-#print axioms DedekindConjecture.rep_grassmann_fixed_finrank_le
 
 -- Theory Roadmap #1: Hankel rank bootstrap, mod-p period collapse, and 0.4832 matrix certificate
 #print axioms ArithmeticJets.HankelRigidity.fwdDiff_apply
