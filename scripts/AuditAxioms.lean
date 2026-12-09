@@ -56,6 +56,14 @@ import Achievements
 #print axioms ArithmeticJets.Kummer.exists_realizing_extension
 #print axioms ArithmeticJets.Kummer.torsion_le_of_cover
 
+-- Subgroup growth in finite 2-groups
+#print axioms ArithmeticJets.TwoGroup.exists_separating_generators
+#print axioms ArithmeticJets.TwoGroup.pow_card_le_characters
+#print axioms ArithmeticJets.TwoGroup.card_characters_le
+#print axioms ArithmeticJets.TwoGroup.index_count_of_generators
+#print axioms ArithmeticJets.TwoGroup.exists_generators_card_le
+#print axioms ArithmeticJets.TwoGroup.index_count_le
+
 -- Section 2: Machine-Verified Depth-1 Counterexample (`ℚ[X^2, X^3]`)
 #print axioms ArithmeticJets.CuspRing.natDegree_ne_one
 #print axioms ArithmeticJets.CuspRing.isUnit_of_natDegree_eq_zero

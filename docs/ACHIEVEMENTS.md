@@ -331,6 +331,16 @@ The function `verify_field_count_reductions` in [the verification suite](../scri
 
 ---
 
+## Counting subgroups of finite 2-groups
+
+Let $q$ count the index-two subgroups of a finite 2-group $G$. Then $G$ has a generating set of size $r$ with $2^r \le q+1$. For every $d \ge 1$ the number of subgroups of index $d$ is at most $(d!)^r$. In particular, if $q \le 2^n$ for $n \ge 1$, then $(d!)^n$ suffices. For a finite Galois extension these subgroups correspond to intermediate fields of degree $d$.
+
+[TwoGroupCount.lean](../ArithmeticJets/TwoGroupCount.lean) starts with a minimal generating set. Omitting one element leaves a subgroup contained in a maximal subgroup of index two. Its sign character distinguishes the omitted generator from all the others. Products over distinct subsets give distinct characters, and each nontrivial character is determined by its kernel. The second bound labels the cosets so that the identity coset has label zero. The permutations of the generators determine the stabilizer of zero, recovering the subgroup even when it is not normal.
+
+The proof uses `exists_separating_generators`, `pow_card_le_characters`, `card_characters_le`, `index_count_of_generators`, `exists_generators_card_le` and `index_count_le`. The [verification suite](../scripts/verify_achievements.py) enumerates all subgroups of three groups of order eight and of the trivial group.
+
+---
+
 ## 9. Skolem positivity
 
 The [archived statement](https://alpo.ge/statements_only.tar.gz) in
