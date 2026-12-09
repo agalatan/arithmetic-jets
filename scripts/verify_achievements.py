@@ -1760,6 +1760,9 @@ def main() -> int:
     verify_docs_lean_declarations()
     verify_issue2_simultaneous_minima()
     verify_smoothed_lcm()
+    from verify_adelic_transition_heights import main as verify_adelic_transition_heights_main
+    if verify_adelic_transition_heights_main() != 0:
+        raise SystemExit(1)
     if verify_hankel_and_theta.main() != 0:
         raise SystemExit(1)
     print("OK: all documented achievements, documentation-to-Lean sync, and Issue #2 checks passed.")

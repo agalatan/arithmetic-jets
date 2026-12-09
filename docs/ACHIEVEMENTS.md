@@ -85,6 +85,57 @@ The theorem `statement_iff_above_tower` combines this with the quadratic count a
 
 ---
 
+## Adelic Newton–Archimedean Transition Boxes, Asymptotic Cancellation, and Critical Height Collapse
+
+In [AdelicTransitionHeights.lean](../ArithmeticJets/AdelicTransitionHeights.lean), complementing the
+scalar Arakelov–Harder–Narasimhan slope lemmas in [Achievements.lean](../Achievements.lean)
+(`ArakelovBostSlopes`) and the LCM divisibility bounds in
+[SimultaneousMinima.lean](../ArithmeticJets/SimultaneousMinima.lean), we formalize discrete
+Newton-lattice box counting, exact and asymptotic Archimedean volume cancellation, and critical
+even-cardinality / single-unit height collapse:
+
+1. **Discrete `D × n` Adelic Newton Lattice Boxes and Exact / Asymptotic Archimedean Cancellation:**
+   - For rank $n \ge 1$, positive finite-place moduli $M_j > 0$ ($j \in \mathrm{Fin}\; D$), and real
+     polynomial ball scales $V_k > 0$, `adelicTransitionHeight` defines
+     $T_j = M_j^{1/n} V_j / V_{j+1}$ satisfying $T_j^n = M_j (V_j / V_{j+1})^n$
+     (`adelicTransitionHeight_pow`) and $(T_j^{(1)} / T_j^{(0)})^n = M_1(j) / M_0(j)$
+     (`adelicTransitionHeight_ratio_pow`).
+   - The discrete lattice box `adelicNewtonBox n T H` of multi-coordinate tuples
+     $c : \mathrm{Fin}\; D \to \mathrm{Fin}\; n \to \mathbb{Z}$ satisfying $|c_{j,i}| T_j \le H$
+     (`mem_adelicNewtonBox_iff`) has exact cardinality $\prod_{j} (2\lfloor H / T_j\rfloor + 1)^n$
+     (`card_adelicNewtonBox`), sandwiched between the piecewise-linear profile
+     $\mathrm{adelicLogProfile}(n, T, H) = n \sum_j \max(0, \log(H / T_j))$ (with **zero** lower
+     error) and $+ n \cdot \#\{j : T_j \le H\} \log 3 \le + n D \log 3$
+     (`adelicNewtonBox_log_card_active_sandwich`, `adelicNewtonBox_log_card_sandwich`), with
+     quantized chamber slopes $0, n, 2n, \dots, D n$ (`adelicLogProfile_chamber_eq`,
+     `adelicLogProfile_chamber_diff`).
+   - Above $\max_j(T_j^{(0)}, T_j^{(1)})$, differencing two congruence filtrations sharing $V$
+     cancels $V$ and $H$ identically (`adelicLogProfile_archimedean_cancellation`), traps the
+     discrete log-ratio within $\pm n D \log 3$ (`adelicNewtonBox_log_ratio_bound`), traps the
+     multiplicative box ratio within $\prod_j \bigl((1 \pm T_j^{(0)} / (2H)) / (1 \mp T_j^{(1)} / (2H))\bigr)^n$
+     of $\prod_j (M_1(j) / M_0(j))$ (`adelicNewtonBox_ratio_multiplicative_sandwich`), and converges
+     to $\prod_j (M_1(j) / M_0(j))$ as $H \to \infty$ (`tendsto_adelicNewtonBox_card_ratio`).
+
+2. **Critical-Threshold Even Cardinalities $2m$ and Sharp Single-Unit Height Collapse:**
+   - Using the Newton forward-difference bijection (`newtonSeq_newtonEval`, `newtonEval_newtonSeq`)
+     and the exact $\mathbb{Q}[X]$ finite-support characterization
+     (`isPolynomialJet_iff_eventually_zero`), we define the universal divided-congruence space
+     `IsDividedCongruenceJet` (`lcmUpTo_dvd_jetMod`,
+     `isDividedCongruenceJet_imp_congruencePreserving`).
+   - For every $m \in \mathbb{N}$, the monotone nondecreasing integer height cap
+     `criticalHeightCap m` (`monotone_criticalHeightCap`, `prefix_bound_iff_pointwise_bound`)
+     admits **exact finite even cardinality $2m$** ($0, 2, 4, 6, \dots$) of nonpolynomial
+     divided-congruence arithmetic jets vanishing at $0$
+     (`criticalNonpolyJetSet_eq_evenCardJetFinset`, `natCard_criticalNonpolyJetSet`). In particular,
+     `single_unit_height_collapse` proves that $H_1 = \mathrm{criticalHeightCap}\; 1 \ge 1$ admits
+     **exactly two** nonpolynomial solutions $\{f_\ast, -f_\ast\}$, whereas the single-unit reduced cap
+     $H_1 - 1$ admits **zero** nonpolynomial solutions (`eq_zero_of_le_criticalHeightCap_zero`).
+
+- **Lean 4 Kernel Declarations:** `ArithmeticJets.AdelicTransitionHeights.adelicTransitionHeight_pow`, `ArithmeticJets.AdelicTransitionHeights.adelicTransitionHeight_ratio_pow`, `ArithmeticJets.AdelicTransitionHeights.card_adelicNewtonBox`, `ArithmeticJets.AdelicTransitionHeights.adelicNewtonBox_log_card_active_sandwich`, `ArithmeticJets.AdelicTransitionHeights.adelicNewtonBox_log_card_sandwich`, `ArithmeticJets.AdelicTransitionHeights.adelicLogProfile_chamber_eq`, `ArithmeticJets.AdelicTransitionHeights.adelicLogProfile_chamber_diff`, `ArithmeticJets.AdelicTransitionHeights.adelicLogProfile_archimedean_cancellation`, `ArithmeticJets.AdelicTransitionHeights.adelicNewtonBox_log_ratio_bound`, `ArithmeticJets.AdelicTransitionHeights.adelicNewtonBox_ratio_multiplicative_sandwich`, `ArithmeticJets.AdelicTransitionHeights.tendsto_adelicNewtonBox_card_ratio`, `ArithmeticJets.AdelicTransitionHeights.newtonSeq_newtonEval`, `ArithmeticJets.AdelicTransitionHeights.newtonEval_newtonSeq`, `ArithmeticJets.AdelicTransitionHeights.isPolynomialJet_iff_eventually_zero`, `ArithmeticJets.AdelicTransitionHeights.lcmUpTo_dvd_jetMod`, `ArithmeticJets.AdelicTransitionHeights.isDividedCongruenceJet_iff_newtonSeq`, `ArithmeticJets.AdelicTransitionHeights.isDividedCongruenceJet_imp_congruencePreserving`, `ArithmeticJets.AdelicTransitionHeights.card_evenCardJetFinset`, `ArithmeticJets.AdelicTransitionHeights.monotone_criticalHeightCap`, `ArithmeticJets.AdelicTransitionHeights.prefix_bound_iff_pointwise_bound`, `ArithmeticJets.AdelicTransitionHeights.eq_zero_of_le_criticalHeightCap_zero`, `ArithmeticJets.AdelicTransitionHeights.criticalNonpolyJetSet_eq_evenCardJetFinset`, `ArithmeticJets.AdelicTransitionHeights.natCard_criticalNonpolyJetSet`, `ArithmeticJets.AdelicTransitionHeights.single_unit_height_collapse`
+- **Executable CI Verification:** [`scripts/verify_adelic_transition_heights.py`](../scripts/verify_adelic_transition_heights.py) checks discrete `D × n` lattice-box enumeration, active-threshold sandwiches, quantized chamber slopes, exact and asymptotic Archimedean volume cancellation across distinct real ball scales, exhaustive arbitrary-precision integer backtracking for even cardinalities $2m$ ($0 \le m \le 5$) and single-unit collapse $H_1$ vs $H_1 - 1$, and exact 1-to-1 `AuditAxioms.lean` coverage across all 100 propositions.
+
+---
+
 ## Local indices at discriminant primes
 
 Let $D$ be the absolute discriminant of a number field $K$. For every prime $p$ dividing $D$, [the local index theorem](../ArithmeticJets/LocalIndex.lean) gives an automorphism of the algebraic closure whose action on the embeddings of $K$ has index between $1$ and $v_p(D)$, inclusive. The index sums $n-1$ over cycles of length $n$.
