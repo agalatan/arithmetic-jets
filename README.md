@@ -152,7 +152,7 @@ Lean proves that [the assertion over $\mathbb Q$](docs/ACHIEVEMENTS.md#extended-
 
 ## Artin Euler products
 
-Lean proves that [Artin holomorphy for a Galois extension implies the Dedekind quotient assertion for all its intermediate fields](docs/ACHIEVEMENTS.md#from-artin-holomorphy-to-dedekind-quotients). The Artin hypothesis remains open.
+Lean proves that [Artin holomorphy implies the Dedekind quotient assertion for every number-field extension](docs/ACHIEVEMENTS.md#artin-holomorphy-implies-the-general-dedekind-quotient). For each extension, the [intermediate-field argument](docs/ACHIEVEMENTS.md#from-artin-holomorphy-to-dedekind-quotients) requires the hypothesis only for its normal closure. The Artin hypothesis remains open.
 
 For the action on cosets of a subgroup, [the Artin product equals the zeta function of the fixed field](docs/ACHIEVEMENTS.md#permutation-artin-products-and-subfield-zeta-functions) on $\Re(s)>1$, including all ramified Euler factors.
 
