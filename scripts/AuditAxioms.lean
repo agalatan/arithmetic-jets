@@ -1719,6 +1719,65 @@ import Achievements
 #print axioms ArithmeticJets.AbcAndRidoutBridges.primrec_ridoutExplicit
 #print axioms ArithmeticJets.AbcAndRidoutBridges.computable_roth_of_effectiveRidout
 
+-- Three-Mark Hyperplane General Position in Arbitrary Dimension (`ThreeMarksGeneralPosition.lean`)
+#print axioms ArithmeticJets.ThreeMarksGeneralPosition.det_single_one_col
+#print axioms ArithmeticJets.ThreeMarksGeneralPosition.det_mul_noninjective_zero
+#print axioms ArithmeticJets.ThreeMarksGeneralPosition.det_mul_rect
+#print axioms ArithmeticJets.ThreeMarksGeneralPosition.bidiag_minor_det
+#print axioms ArithmeticJets.ThreeMarksGeneralPosition.edgeCoeff_succ_c
+#print axioms ArithmeticJets.ThreeMarksGeneralPosition.edgeCoeff_eq_zero_of_gt
+#print axioms ArithmeticJets.ThreeMarksGeneralPosition.edgeSubmatrix_eq_mul_divided
+#print axioms ArithmeticJets.ThreeMarksGeneralPosition.dividedSub_peel_left
+#print axioms ArithmeticJets.ThreeMarksGeneralPosition.dividedSub_peel_right
+#print axioms ArithmeticJets.ThreeMarksGeneralPosition.edgeSubmatrix_det_nonneg
+#print axioms ArithmeticJets.ThreeMarksGeneralPosition.edgeSubmatrix_det_pos
+#print axioms ArithmeticJets.ThreeMarksGeneralPosition.EdgeForm.ext
+#print axioms ArithmeticJets.ThreeMarksGeneralPosition.edgeFormMatrix_det_ne_zero
+#print axioms ArithmeticJets.ThreeMarksGeneralPosition.oddRadicalForm_injective
+#print axioms ArithmeticJets.ThreeMarksGeneralPosition.oddRadicalForm_mark_count
+#print axioms ArithmeticJets.ThreeMarksGeneralPosition.odd_radical_arrangement_det_ne_zero
+#print axioms ArithmeticJets.ThreeMarksGeneralPosition.odd_radical_arrangement_rat_det_ne_zero
+
+-- Height-Transfer Specialization & Fueter–Pólya Bridges (`HeightTransfer.lean`)
+#print axioms ArithmeticJets.HeightTransfer.ratFunc_C_eq
+#print axioms ArithmeticJets.HeightTransfer.ratFuncDerivFun_div
+#print axioms ArithmeticJets.HeightTransfer.ratFuncDeriv_X
+#print axioms ArithmeticJets.HeightTransfer.derivation_ratFunc_eq_smul
+#print axioms ArithmeticJets.HeightTransfer.ratFuncDerivBasis_zero
+#print axioms ArithmeticJets.HeightTransfer.isTranscendenceBasis_ratFunc_X
+#print axioms ArithmeticJets.HeightTransfer.abcSite_size_iff
+#print axioms ArithmeticJets.HeightTransfer.ringHom_aeval_int
+#print axioms ArithmeticJets.HeightTransfer.aeval_int_irrel
+#print axioms ArithmeticJets.HeightTransfer.abcSite_specialises
+#print axioms ArithmeticJets.HeightTransfer.polyL1_zero
+#print axioms ArithmeticJets.HeightTransfer.polyL1_add_le
+#print axioms ArithmeticJets.HeightTransfer.polyL1_neg
+#print axioms ArithmeticJets.HeightTransfer.polyL1_C_mul_le
+#print axioms ArithmeticJets.HeightTransfer.polyL1_X_mul_le
+#print axioms ArithmeticJets.HeightTransfer.polyL1_X_pow_one_sub_X_pow
+#print axioms ArithmeticJets.HeightTransfer.abcSite_bounded_eval_zero_iff
+#print axioms ArithmeticJets.HeightTransfer.quintic_nonneg_of_large
+#print axioms ArithmeticJets.HeightTransfer.quartic_ne_zero_of_large
+#print axioms ArithmeticJets.HeightTransfer.mvPoly_fin2_deg2_eq_quadForm
+#print axioms ArithmeticJets.HeightTransfer.quadFormInt_pos_lead
+#print axioms ArithmeticJets.HeightTransfer.quadFormInt_completed_diff
+#print axioms ArithmeticJets.HeightTransfer.quadFormInt_cayley_collision
+#print axioms ArithmeticJets.HeightTransfer.quadFormInt_cayley_disc_zero
+#print axioms ArithmeticJets.HeightTransfer.quad_packing_contradiction
+#print axioms ArithmeticJets.HeightTransfer.ico_block_eq
+#print axioms ArithmeticJets.HeightTransfer.quadFormInt_lead_eq_one
+#print axioms ArithmeticJets.HeightTransfer.fueter_polya_quadratic
+#print axioms ArithmeticJets.HeightTransfer.sector_zero_pi_div_two_iff
+#print axioms ArithmeticJets.HeightTransfer.degreeTwo_imp_pairingUnique
+#print axioms ArithmeticJets.HeightTransfer.nat_pow_eq_three_mul_pow_zero
+#print axioms ArithmeticJets.HeightTransfer.rat_pow_pm_three_eq_zero
+#print axioms ArithmeticJets.HeightTransfer.fueter_fourTerm_offLines
+#print axioms ArithmeticJets.HeightTransfer.fueter_collision_logHeight_ge_log_two
+#print axioms ArithmeticJets.HeightTransfer.primeLogCount_fueter_coeffs_le
+#print axioms ArithmeticJets.HeightTransfer.offLines_imp_injectiveFrom
+#print axioms ArithmeticJets.HeightTransfer.offLines_imp_exists_injectiveFrom
+#print axioms ArithmeticJets.HeightTransfer.offLines_imp_exists_ratInjective
+
 -- Theory Roadmap #3: SNC Polydisk & Conditional Adelic Pluricanonical Capacity
 #print axioms ArithmeticJets.PluricanonicalCapacity.unweightedPoleRadial_one
 #print axioms ArithmeticJets.PluricanonicalCapacity.singleLogRadial_one

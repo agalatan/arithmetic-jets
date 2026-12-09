@@ -35,6 +35,8 @@ public import ArithmeticJets.FueterValuePrimes
 public import ArithmeticJets.FueterLines
 public import ArithmeticJets.FueterIntegerQuadratics
 public import ArithmeticJets.IntegerRootCutoff
+public import ArithmeticJets.HeightTransfer
+public import ArithmeticJets.ThreeMarksGeneralPosition
 public import ArithmeticJets.SpectrumList
 public import ArithmeticJets.Flags
 public import ArithmeticJets.CubicIdealFactors

@@ -60,6 +60,7 @@ import verify_hankel_and_theta
 import verify_bmy_and_mordell_sharp
 from verify_pluricanonical_and_mellin import main as verify_pluricanonical_and_mellin_main
 from verify_log_forms_and_bridges import main as verify_log_forms_and_bridges_main
+from verify_height_transfer_and_flags import main as verify_height_transfer_and_flags_main
 from verify_real_sign import verify_real_sign
 from verify_line_small import verify_line_small
 from verify_real_spectrum import verify_real_spectrum
@@ -2406,6 +2407,8 @@ def main() -> int:
     verify_skolem_algorithms()
     verify_pluricanonical_and_mellin_main()
     if verify_log_forms_and_bridges_main() != 0:
+        raise SystemExit(1)
+    if verify_height_transfer_and_flags_main() != 0:
         raise SystemExit(1)
     verify_docs_lean_declarations()
     verify_issue2_simultaneous_minima()
