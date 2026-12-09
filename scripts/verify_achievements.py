@@ -2540,6 +2540,9 @@ def main() -> int:
     verify_common_closure()
     verify_artin_split()
     verify_explicit_hermite()
+    from verify_torsion_and_szpiro import main as verify_torsion_and_szpiro_main
+    if verify_torsion_and_szpiro_main() != 0:
+        raise SystemExit(1)
     verify_rational_zeta_factor()
     from verify_relative_abc_and_subspace import main as verify_relative_abc_and_subspace_main
     if verify_relative_abc_and_subspace_main() != 0:

@@ -1064,6 +1064,61 @@ This would make $`(2/3-A)t+B<\sqrt t`$ throughout the block. The finite certific
 
 ---
 
+## Unconditional CM Torsion Conjugation, Szpiro Tower Computability, and Sharp-to-Tower Domination
+
+In [TorsionAndSzpiroReductions.lean](../ArithmeticJets/TorsionAndSzpiroReductions.lean), we preserve
+the specification definitions of `TorsionConjecture` and `SzpiroConjecture`, cross-referencing
+[CMConjugation.lean](../ArithmeticJets/CMConjugation.lean),
+[ExplicitBounds.lean](../ArithmeticJets/ExplicitBounds.lean), and
+[SzpiroAndSerreReductions.lean](../ArithmeticJets/SzpiroAndSerreReductions.lean) to discharge the
+second top-level conjunct of each specification unconditionally and establish Kodaira–Ogg–Tate and
+`SzpiroConjectureSharp` bridges:
+
+1. **Unconditional `TorsionConjecture.TorsionPoints.CMFieldProperties` and Galois Scheme Action:**
+   - Identifying `TorsionPoints.IsCM` with `ArithmeticJets.CMConjugation.IsCM`
+     (`isCM_iff_cmConjugation`) yields `isCM_of_isOfFinOrder` and
+     `isCM_of_mem_totallyReal_or_cmField`, proving `cmFieldProperties_holds` unconditionally and
+     eliminating `CMFieldProperties` from `TorsionConjecture.Statement`
+     (`torsionConjecture_statement_iff`; the uniform torsion bound `TorsionConjecture.Torsion`
+     remains open).
+   - On `GeometricPoint A`, we prove `TorsionPoints.arithmeticAction_refl`, contravariant
+     composition `TorsionPoints.arithmeticAction_trans`, and Galois invariance
+     `TorsionPoints.arithmeticAction_baseChangePoint` for every $K$-rational point lifted via
+     `TorsionPoints.baseChangePoint`, together with `TorsionPoints.TorsionCM.mono`,
+     `TorsionPoints.bound_mono` (including $d_1 = 0$), `primrec₂_bound`, and `computable₂_bound`.
+
+2. **Unconditional `SzpiroConjecture.ConstantComputable`, Kodaira–Ogg–Tate Bounds, and
+   `SzpiroConjectureSharp.OverField → SzpiroConjecture.OverField`:**
+   - Transporting primitive recursiveness from `ArithmeticJets.ExplicitBounds` via
+     `tower_eq_explicitBounds`, `sharpConstant_eq_explicitBounds`, and
+     `szpiroFieldSharpConst_eq_explicitBounds` proves `primrec₂_tower`, `computable₂_tower`,
+     `primrec_integerConstant`, `computable_integerConstant`, `primrec₂_sharpConstant`,
+     `computable₂_sharpConstant`, `primrec_szpiroIndex`, `primrec₂_szpiroFieldSharpConst_sharp`,
+     and `constantComputable_holds`, eliminating `ConstantComputable` from
+     `SzpiroConjecture.Statement` (`szpiroConjecture_statement_iff`; `OverField` and
+     `OverRationals` remain open).
+   - For the local Kodaira–Ogg–Tate invariants in `ConductorCount` and `Corollaries`, we prove
+     `KodairaSymbol.one_le_componentCount`, classify single-component symbols (`I₀, I₁, II`) in
+     `KodairaSymbol.componentCount_eq_one_iff`, bound Ogg values and Tate-model conductor exponents
+     (`oggValues_le_disc_valuation`, `conductorExponent_le_of_tateForm`,
+     `conductorExponent_eq_zero_of_good_tateForm`,
+     `conductorExponent_le_one_of_multiplicative_tateForm`), and combine `condExp_le_two_mul_minDiscOrd`
+     with `SzpiroConjectureSharp.Corollaries.finite_support_minDiscOrd` to prove
+     `logMinDisc_nonneg`, `logTameCond_nonneg`, and `logTameCond_le_two_mul_logMinDisc`
+     ($\log N_{\mathrm{tame}}(W) \le 2 \log \Delta_{\min}(W)$ whenever $\Delta_W \neq 0$).
+   - Proving $(d + 3)!^{160} (36 m + 42)^2 \le \mathrm{tower}(3,\; d + 36 m + 40)$
+     (`sharpOverField_inner_le_tower3`, with $100(d + 1) = 2 + (100 d + 98)$) establishes
+     `sharpOverFieldConst_le_szpiroConst`:
+     $7 \cdot 2^{2^{(d+3)!^{160}(36m+42)^2}} + 72 \le 7 \cdot \mathrm{sharpConstant}(d, 36m + 40) + 72$
+     for all $d, m \in \mathbb{N}$, yielding direct bridges `overField_of_sharpFieldConst`,
+     `overField_of_szpiroConjectureSharp`, and `overField_of_generalisedSzpiroSharp` from
+     `SzpiroConjectureSharp.OverField` to `SzpiroConjecture.OverField`.
+
+- **Lean 4 Kernel Declarations:** `TorsionConjecture.isCM_of_isOfFinOrder`, `TorsionConjecture.isCM_of_mem_totallyReal_or_cmField`, `TorsionConjecture.cmFieldProperties_holds`, `TorsionConjecture.torsionConjecture_statement_iff`, `TorsionConjecture.TorsionPoints.arithmeticAction_refl`, `TorsionConjecture.TorsionPoints.arithmeticAction_trans`, `TorsionConjecture.TorsionPoints.arithmeticAction_baseChangePoint`, `TorsionConjecture.TorsionPoints.TorsionCM.mono`, `TorsionConjecture.TorsionPoints.bound_mono`, `TorsionConjecture.primrec₂_bound`, `TorsionConjecture.computable₂_bound`, `SzpiroConjecture.primrec₂_tower`, `SzpiroConjecture.computable₂_tower`, `SzpiroConjecture.primrec_integerConstant`, `SzpiroConjecture.computable_integerConstant`, `SzpiroConjecture.primrec₂_sharpConstant`, `SzpiroConjecture.computable₂_sharpConstant`, `SzpiroConjecture.constantComputable_holds`, `SzpiroConjecture.szpiroConjecture_statement_iff`, `SzpiroConjecture.ConductorCount.KodairaSymbol.one_le_componentCount`, `SzpiroConjecture.ConductorCount.KodairaSymbol.componentCount_eq_one_iff`, `SzpiroConjecture.ConductorCount.oggValues_le_disc_valuation`, `SzpiroConjecture.ConductorCount.conductorExponent_le_of_tateForm`, `SzpiroConjecture.ConductorCount.conductorExponent_eq_zero_of_good_tateForm`, `SzpiroConjecture.ConductorCount.conductorExponent_le_one_of_multiplicative_tateForm`, `SzpiroConjecture.Corollaries.condExp_le_two`, `SzpiroConjecture.Corollaries.condExp_eq_zero_iff`, `SzpiroConjecture.Corollaries.condExp_le_two_mul_minDiscOrd`, `SzpiroConjecture.Corollaries.logMinDisc_nonneg`, `SzpiroConjecture.Corollaries.logTameCond_nonneg`, `SzpiroConjecture.Corollaries.logTameCond_le_two_mul_logMinDisc`, `SzpiroConjecture.tower_mono`, `SzpiroConjecture.sharpConstant_mono`, `SzpiroConjecture.sharpConstant_le_szpiroFieldSharpConst`, `SzpiroConjecture.SzpiroFieldSharpWith.mono`, `SzpiroConjecture.primrec₂_sharpOverFieldConst`, `SzpiroConjecture.computable₂_sharpOverFieldConst`, `SzpiroConjecture.sharpOverFieldConst_le_szpiroConst`, `SzpiroConjecture.overField_of_sharpFieldConst`, `SzpiroConjecture.overField_of_szpiroConjectureSharp`, `SzpiroConjecture.overField_of_generalisedSzpiroSharp`
+- **Executable CI Verification:** [`scripts/verify_torsion_and_szpiro.py`](../scripts/verify_torsion_and_szpiro.py) tests root-of-unity inverse conjugation across $1 \le n \le 24$, uniform conjugation on $\mathbb{Q}(\sqrt{2})$ and $\mathbb{Q}(\sqrt{2}, i)$ alongside the non-CM counterexample $\mathbb{Q}(\sqrt[3]{2})$, positive-base surrogate monotonicity for `TorsionPoints.bound` (including $d = 0$), Kodaira component-count and Ogg-valuation inequalities across all 8 Kodaira symbol families, local/global tame-conductor vs minimal-discriminant bounds, every inequality step of `sharpOverFieldConst_le_szpiroConst` across $0 \le d \le 8$, $0 \le m \le 10$, and exact 1-to-1 `AuditAxioms.lean` coverage across all 56 propositions.
+
+---
+
 ## Simultaneous jet minima and the weighted LCM sum
 
 Let $L(j) = \mathrm{lcm}(1, \ldots, j)$ and $`S(t) = \sum_{1 \le j < t} (2j+1)\log L(j)`$. For the even-level congruences $f(x + p^{2i}) \equiv f(x)$ modulo $p^i$, the Newton modulus at $k$ is $L(\lfloor\sqrt{k}\rfloor)$. The block $[j^2, (j+1)^2)$ has $2j+1$ elements, so the Newton lattice of degree below $t^2$ has covolume exactly $\exp S(t)$. On the long grid $Y = t^8$ the binomially normalized product of the zero-prefix minima equals this covolume. On every grid $Y \ge t^2 - 1$ the unnormalized product has it as a lower bound. The bound is strict when $t \ge 2$ and $Y > t^2 - 1$, since the last minimum alone is $M_{t^2-1}\binom{Y}{t^2-1}$. On the minimal grid it is an equality at $t = 2$ but strict at $t = 4$, where $Y = 15$ gives $8\exp S(4)$. On the minimal grid the target becomes a successive-minima inequality up to $\log((t^2-1)!)$.
