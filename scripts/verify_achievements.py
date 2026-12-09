@@ -435,6 +435,21 @@ def verify_achievement_4_depth1_vs_depth2() -> None:
     print("[4/9] Depth-1 vs Depth-2 transition verified: 12*binom(x,4) & CuspRing vs 24 | Delta^4 in Z[X]")
 
 
+def verify_minimal_exponents() -> None:
+    """Check that the proposed test exponents cover every odd n by divisibility."""
+    for threshold in range(2, 32):
+        minimal = []
+        for n in range(threshold, 2*threshold**2 + 1):
+            if n % 2 == 0:
+                continue
+            divisors = [d for d in range(1, n) if n % d == 0]
+            if len(divisors) == 1 or (n < threshold**2 and max(divisors) < threshold):
+                minimal.append(n)
+            assert any(n % d == 0 for d in minimal)
+        if threshold == 10:
+            assert 15 in minimal and 11 in minimal and 33 not in minimal
+
+
 def verify_achievement_5_variational_and_subseq_gap() -> None:
     def phi(k_ord: int, x: float) -> float:
         return 2.0 * x + (8.0 * x) / (k_ord * (x * x - 1.0))
@@ -803,6 +818,7 @@ def main() -> int:
     verify_achievement_2_q101_and_gassmann()
     verify_achievement_3_finite_rigidity_and_dead_zone()
     verify_achievement_4_depth1_vs_depth2()
+    verify_minimal_exponents()
     verify_achievement_5_variational_and_subseq_gap()
     verify_achievement_6_lcm_erh_and_decoder()
     verify_achievement_7_carlson_griffiths()
