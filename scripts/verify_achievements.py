@@ -46,6 +46,7 @@ import sys
 
 from verify_order_two import verify_order_two
 from verify_height_field import verify_height_field
+from verify_root_height import verify_root_height
 from verify_zilber_pink import main as verify_zilber_pink_main
 from verify_skolem import verify_skolem
 from verify_rank_two import verify_rank_two
@@ -1685,6 +1686,7 @@ def main() -> int:
     verify_artin_factors()
     verify_difference_height()
     verify_height_field()
+    verify_root_height()
     verify_maximal_subfields()
     verify_dedekind_sieve()
     verify_compositum_splits()

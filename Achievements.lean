@@ -55,6 +55,7 @@ public import ArithmeticJets.RationalAbc
 public import ArithmeticJets.DifferenceHeight.Anchored
 public import ArithmeticJets.DifferenceHeight.BaseChange
 public import ArithmeticJets.DifferenceHeight.Gap
+public import ArithmeticJets.DifferenceHeight.RootHeight
 public import ArithmeticJets.PluricanonicalCapacity
 public import ArithmeticJets.MellinLandau
 
