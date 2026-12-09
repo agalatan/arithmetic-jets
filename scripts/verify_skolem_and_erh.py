@@ -3,32 +3,36 @@
 
 Agent-ID: gemini-cc8d
 
-Exercises and verifies all mathematical claims formalized in
+Exercises and verifies the definitions and reductions formalized in
 `ArithmeticJets/SkolemAndErhReductions.lean`:
 
-1. Source-fidelity & exact 1-to-1 `scripts/AuditAxioms.lean` whole-identifier check across all
+1. Source-fidelity & exact 1-to-1 `scripts/AuditAxioms.lean` whole-identifier check across all 30
    propositions in `ArithmeticJets/SkolemAndErhReductions.lean` (and zero forbidden `decide`
    tokens).
 2. Pillar 1 (`SkolemProblem` computability, constructor-matched `nonnegBool`/`isZeroBool`,
    `recSeqList` vs `listRecurrence` coefficient-reversal bridge, `SkolemZeroSet -> SkolemDecidable`
-   non-emptiness test including degenerate period `0`, and finite positivity/zero-table checks):
+   non-emptiness test including degenerate period `0`, and finite-prefix positivity checks):
    - Verifies `nonnegBool` and `isZeroBool` against `0 <= z` and `z == 0` across `[-200, 200]`.
-   - Verifies `listRecurrence(a, init, m) == recSeqList(reversed(a), init, m)` when
-     `len(init) == len(a)` AND checks short/overlong padding behavior of `recSeqList` and
-     `listRecurrence` across 60 test sequences (including `N = 0` empty recurrence).
+   - Verifies `listRecurrence(a, init, m) == recSeqList(reversed(a), init, m)` across 6
+     equal-length `(a, init)` pairs (including `N = 0` empty recurrence) plus short/overlong
+     `recSeqList` initial-state padding and truncation checks.
    - Verifies `zeroTable(f, B, L)` exact zero-set coverage (finite exceptions `<= B` plus
-     progressions `(B + 1 + r, L)` starting in `[B + 1, B + L]`) and `SkolemZeroSet ->
-     SkolemDecidable` (`L_1 != [] or L_2 != []`, including `prog = (k_0, 0)` witness `k = k_0`),
-     plus negative checks when `B` is chosen smaller than the last sporadic zero.
-   - Verifies finite-prefix positivity testing on separable vs non-separable / zero-constant-term
-     examples (showing why `IsSimpleList` hypotheses `Separable` and `coeff 0 != 0` are needed).
-3. Pillar 2 (`ExtendedRiemannHypothesis` regularized Riemann/Dedekind continuation at `F = Q`):
-   - Evaluates the alternating Dirichlet-eta analytic continuation of `(s - 1) * zeta(s)` for
-     `Re(s) > 0` (including the removable singularity limit `1` at `s = 1`, matching
-     `regularized_rat_eval`), verifies Euler-product / Dirichlet-series agreement with
-     `(s - 1) * dedekindZeta Q s` on `Re(s) > 1`, and checks vanishing at the first three
-     critical-line zeros `1/2 + i * gamma_k` (`gamma_1 ≈ 14.13472514`, `gamma_2 ≈ 21.02203964`,
-     `gamma_3 ≈ 25.01085758`) alongside nonvanishing at off-line strip probes `0 < Re(s) < 1`.
+     progressions `(B + 1 + r, L)` starting in `[B + 1, B + L]`), `SkolemZeroSet ->
+     SkolemDecidable` (`L_1 != [] or L_2 != []`, including degenerate `prog = (7, 0)` witness),
+     and a negative check on `u0 = [1, 2, 0, 3]` under `c = [0, 0, 0, 0]` when `B = 0, L = 2` is
+     chosen smaller than the nilpotent stabilization threshold.
+   - Verifies the finite-prefix positivity decision predicate on simple separable recurrences
+     (`u_m = 2^m > 0` vs `u_m = 32 - 2^m`, which is nonnegative for `0 <= m <= 5` and negative
+     from `m = 6` onward, requiring prefix cutoff `>= 6`).
+3. Pillar 2 (`ExtendedRiemannHypothesis` regularized Riemann continuation at `F = Q`):
+   - Checks exact small-`n` Borwein Chebyshev weights (`n = 2 -> [1, 8, 8], d_2 = 17` and
+     `n = 3 -> [1, 18, 48, 32], d_3 = 99`) and
+     evaluates `(s - 1) * zeta(s)` via the alternating Dirichlet-eta quotient on `Re(s) > 0` away
+     from the denominator poles `s = 1 + 2 * pi * i * k / log(2)` (`k in Z \\ {0}`), with the
+     removable-singularity value `1` at `s = 1` (`regularized_rat_eval`).
+   - Compares `(s - 1) * eta(s) / (1 - 2^(1 - s))` against an Euler-Maclaurin-corrected Dirichlet
+     partial sum on `Re(s) > 1`, and evaluates the first three critical-line zeros
+     `1/2 + i * gamma_k` alongside off-line strip probes in `0 < Re(s) < 1`.
 """
 
 from __future__ import annotations
@@ -98,23 +102,30 @@ def in_zero_table(table: tuple[list[int], list[tuple[int, int]]], k: int) -> boo
     return False
 
 
-def regularized_riemann_eta(s: complex, terms: int = 42) -> complex:
-    """Evaluate (s - 1) * zeta(s) on Re(s) > 0 via Borwein's Chebyshev-accelerated eta series."""
-    if abs(s - 1.0) < 1e-12:
-        return 1.0 + 0.0j
-    c_weights = [
-        math.factorial(terms + i - 1) * (1 << (2 * i))
+def borwein_chebyshev_weights(terms: int) -> list[int]:
+    """Exact integer Borwein weights c_i = n * (n + i - 1)! * 4^i / ((n - i)! * (2i)!)."""
+    return [
+        (terms * math.factorial(terms + i - 1) * (1 << (2 * i)))
         // (math.factorial(terms - i) * math.factorial(2 * i))
         for i in range(terms + 1)
     ]
-    d_n = terms * sum(c_weights)
+
+
+def regularized_riemann_eta(s: complex, terms: int = 42) -> complex:
+    """Evaluate (s - 1) * zeta(s) on Re(s) > 0 away from 1 + 2*pi*i*k/log(2) (k != 0)."""
+    if abs(s - 1.0) < 1e-12:
+        return 1.0 + 0.0j
+    denom = 1.0 - cmath.exp((1.0 - s) * math.log(2.0))
+    if abs(denom) < 1e-12:
+        raise ValueError(f"direct eta quotient pole at s={s} (2^(1 - s) == 1, s != 1)")
+    c_weights = borwein_chebyshev_weights(terms)
+    d_n = sum(c_weights)
     acc = 0.0 + 0.0j
     tail_sum = 0
     for k in range(terms - 1, -1, -1):
-        tail_sum += terms * c_weights[k + 1]
+        tail_sum += c_weights[k + 1]
         sign = 1.0 if (k % 2 == 0) else -1.0
         acc += sign * (tail_sum / d_n) * cmath.exp(-s * math.log(k + 1))
-    denom = 1.0 - cmath.exp((1.0 - s) * math.log(2.0))
     return (s - 1.0) * (acc / denom)
 
 
@@ -180,7 +191,7 @@ def verify_pillar1_skolem_reductions() -> None:
         assert nonneg_bool(z) == (0 <= z)
         assert is_zero_bool(z) == (z == 0)
 
-    # 2. Equal-length reversal identity + unequal-length & empty-list behavior:
+    # 2. Equal-length reversal identity (6 pairs) + unequal-length & empty-list behavior:
     equal_pairs = [
         ([], []),
         ([2], [5]),
@@ -200,7 +211,6 @@ def verify_pillar1_skolem_reductions() -> None:
         assert rec_seq_list([2, -1], [3, 5], k) == rec_seq_list([2, -1], [3, 5, 99, -42], k)
 
     # 3. zeroTable coverage, SkolemZeroSet -> SkolemDecidable non-emptiness test, & negative cutoff:
-    # Sequence with zero at k = 2 and period-3 zeros at k = 5, 8, 11, ...:
     seq_fn = lambda k: rec_seq_list([0, 0, 1, 0], [9, 1, 0, 2], k)
     tbl_good = zero_table(seq_fn, b_cut=2, period_l=3)
     assert tbl_good == ([2], [(5, 3)])
@@ -208,39 +218,57 @@ def verify_pillar1_skolem_reductions() -> None:
         assert (seq_fn(k) == 0) == in_zero_table(tbl_good, k)
     assert (bool(tbl_good[0]) or bool(tbl_good[1])) == any(seq_fn(k) == 0 for k in range(45))
 
-    # Negative check: cutoff B = 1 misses the sporadic zero at k = 2 that does not repeat at k = 5!
-    # For u = [0, 7, 0, 4] under c = [0, 0, 0, 0] (nilpotent shift of order 4):
+    # Negative check on nilpotent shift c = [0, 0, 0, 0], u0 = [1, 2, 0, 3]:
+    # Zeros lie at k = 2 and all k >= 4; choosing under-threshold B = 0, L = 2 samples k in {1, 2}
+    # where k = 1 is non-zero (3 != 0), so the table misses the zero at k = 5:
     nilp_fn = lambda k: rec_seq_list([0, 0, 0, 0], [1, 2, 0, 3], k)
-    # Zeros at k = 2 and all k >= 4; if B = 0 and L = 2, k = 1 is non-zero while k = 5 is zero:
     tbl_bad = zero_table(nilp_fn, b_cut=0, period_l=2)
-    assert (nilp_fn(5) == 0) != in_zero_table(tbl_bad, 5)  # negative check when B is too small
+    assert (nilp_fn(5) == 0) != in_zero_table(tbl_bad, 5)
 
     # Degenerate progression step = 0 check in SkolemZeroSet -> SkolemDecidable:
     degenerate_tbl = ([], [(7, 0)])
     assert in_zero_table(degenerate_tbl, 7) and not in_zero_table(degenerate_tbl, 8)
 
-    # 4. Positivity prefix test & negative non-separable check:
-    # Simple separable positive recurrence u_{m+2} = 3 u_{m+1} - 2 u_m with u_0 = 1, u_1 = 2 (u_m = 2^m):
+    # 4. Finite-prefix positivity decision experiment on simple separable recurrences:
+    # u_{m+2} = 3 u_{m+1} - 2 u_m (char poly X^2 - 3X + 2 = (X - 1)(X - 2), separable, coeff 0 = 2):
+    # (a) init = [1, 2] -> u_m = 2^m > 0 for all m:
     for m in range(20):
         assert list_recurrence([-2, 3], [1, 2], m) == (1 << m) > 0
-    # Non-separable repeated-root recurrence u_{m+2} = 2 u_{m+1} - u_m with u_0 = 5, u_1 = 4 (5 - m)
-    # stays >= 0 for m <= 5 and turns negative at m = 6:
-    vals_rep = [list_recurrence([-1, 2], [5, 4], m) for m in range(8)]
-    assert all(v >= 0 for v in vals_rep[:6]) and vals_rep[6] == -1 < 0
+    # (b) init = [31, 30] -> u_m = 32 - 2^m >= 0 for 0 <= m <= 5, turning negative (-32) at m = 6;
+    #     an under-threshold prefix check m <= 5 returns True while m <= 6 detects negativity:
+    prefix_fn = lambda cutoff: all(
+        nonneg_bool(list_recurrence([-2, 3], [31, 30], m)) for m in range(cutoff + 1)
+    )
+    assert prefix_fn(5) is True and prefix_fn(6) is False
+    assert list_recurrence([-2, 3], [31, 30], 6) == -32 < 0
 
     print(
         "[Track 16C / 1] SkolemProblem nonnegBool/isZeroBool, reversal identity, zeroTable, "
-        "SkolemZeroSet->SkolemDecidable, and positivity checks verified."
+        "SkolemZeroSet->SkolemDecidable, and finite-prefix positivity checks verified."
     )
 
 
 def verify_pillar2_erh_bridges() -> None:
-    # 1. Removable singularity at s = 1: regularized(1) = 1
+    # 0. Exact small-n Borwein Chebyshev weights check (c_0 == 1):
+    assert borwein_chebyshev_weights(1) == [1, 2]
+    assert borwein_chebyshev_weights(2) == [1, 8, 8]
+    assert sum(borwein_chebyshev_weights(2)) == 17
+    assert borwein_chebyshev_weights(3) == [1, 18, 48, 32]
+    assert sum(borwein_chebyshev_weights(3)) == 99
+
+    # 1. Removable singularity at s = 1: regularized(1) = 1, and guard at 1 + 2*pi*i/log(2):
     assert abs(regularized_riemann_eta(1.0 + 0.0j) - 1.0) < 1e-12
     for delta in (1e-4, -1e-4, 1e-4j):
         assert abs(regularized_riemann_eta(1.0 + delta) - 1.0) < 5e-4
+    pole_s = 1.0 + (2.0 * math.pi / math.log(2.0)) * 1j
+    try:
+        regularized_riemann_eta(pole_s)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError at direct eta denominator pole 1 + 2*pi*i/log(2)")
 
-    # 2. Agreement with (s - 1) * sum_{n>=1} n^(-s) on Re(s) > 1 (dedekindZeta Q = riemannZeta):
+    # 2. Numerical comparison with Euler-Maclaurin-corrected Dirichlet partial sum on Re(s) > 1:
     n_cut = 4000
     for s_probe in (2.0 + 0.0j, 3.0 + 0.0j, 2.5 + 1.25j):
         direct_zeta = (
@@ -255,14 +283,13 @@ def verify_pillar2_erh_bridges() -> None:
     first_gammas = (14.134725141734693, 21.022039638771555, 25.010857580145688)
     for gamma in first_gammas:
         s_zero = 0.5 + 1j * gamma
-        assert abs(regularized_riemann_eta(s_zero, terms=48)) < 1e-8
-        # Off-line probes at same imaginary ordinate (Re(s) = 0.3 and 0.75) are non-zero:
+        assert abs(regularized_riemann_eta(s_zero, terms=48)) < 1e-11
         assert abs(regularized_riemann_eta(0.3 + 1j * gamma, terms=48)) > 0.1
         assert abs(regularized_riemann_eta(0.75 + 1j * gamma, terms=48)) > 0.1
 
     print(
-        "[Track 16C / 2] ExtendedRiemannHypothesis regularized continuation uniqueness, "
-        "s=1 residue, Re(s)>1 agreement, and critical-strip zero checks verified."
+        "[Track 16C / 2] ExtendedRiemannHypothesis Borwein weights, s=1 value, "
+        "Re(s)>1 corrected Dirichlet sum comparison, and critical-strip zero evaluations verified."
     )
 
 
