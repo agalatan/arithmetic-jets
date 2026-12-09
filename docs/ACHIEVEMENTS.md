@@ -658,6 +658,19 @@ real part of each point covers the full half-plane.
 - **Lean 4 Kernel Declarations:** `det_estimate_of_pow_eq_one`, `summable_prime_norm`, `summable_factor_sub_one`, `hasProd_artin`, `artin_hasProd_iff`, `factor_bound_on_halfPlane`, `differentiableOn_artinProduct`, `artin_condition_iff`
 - The [convergence proof](../ArithmeticJets/ArtinProduct.lean) and [holomorphy proof](../ArithmeticJets/ArtinHolomorphic.lean) treat every representation. The [CI replay](../scripts/verify_achievements.py) checks permutation actions by exact rational arithmetic.
 
+### Independence of the local factors
+
+At every finite prime the [local determinant](../ArithmeticJets/ArtinUnique.lean)
+is unique, including at ramified primes. A Galois element carrying one prime
+above the base prime to another transports their inertia-fixed spaces. After
+this transport, the two Frobenius lifts differ by inertia. Their restricted
+operators are conjugate, so their determinants agree for all complex arguments.
+For a fixed representation, it therefore suffices to continue any one chosen
+Euler product to an entire function. This continuation remains open.
+
+- **Lean 4 Kernel Declarations:** `transport_invariants`, `IsEulerFactor.unique`, `existsUnique_eulerFactor`, `artin_condition_iff_one`
+- The [CI replay](../scripts/verify_achievements.py) checks transport of the two orbit sums for double-transposition inertia in the permutation representation of $S_4$, including lifts interchanging the orbits.
+
 ---
 
 ## Missing rational values for a diagonal leading form

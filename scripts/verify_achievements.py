@@ -1198,6 +1198,37 @@ def verify_rational_zeta_factor() -> None:
     print("Rational zeta factor checked on Gaussian ideal norms through 400.")
 
 
+def verify_artin_transport() -> None:
+    """Transport inertia orbit sums in the permutation representation of S4."""
+    from itertools import permutations
+
+    def mul(g, h):
+        return tuple(g[i] for i in h)
+
+    def act(g, orbit):
+        return frozenset(g[i] for i in orbit)
+
+    def orbits(a):
+        return {frozenset((i, a[i])) for i in range(4)}
+
+    a = (1, 0, 3, 2)
+    checks = swaps = 0
+    for g in permutations(range(4)):
+        inv = tuple(g.index(i) for i in range(4))
+        b = mul(mul(g, a), inv)
+        assert {act(g, o) for o in orbits(a)} == orbits(b)
+        for f in permutations(range(4)):
+            if mul(f, a) != mul(a, f):
+                continue
+            lift = mul(mul(g, f), inv)
+            for h in (lift, mul(b, lift)):
+                for o in orbits(a):
+                    assert act(h, act(g, o)) == act(g, act(f, o))
+                    checks += 1
+                    swaps += int(act(f, o) != o)
+    assert (checks, swaps) == (768, 384)
+
+
 def verify_artin_factors() -> None:
     """A permutation cycle of length m contributes 1 - z**m to the determinant."""
     for cycles in ((), (1,), (2,), (1, 1, 1), (2, 3), (1, 3, 5)):
@@ -1579,6 +1610,7 @@ def main() -> int:
     verify_explicit_hermite()
     verify_rational_zeta_factor()
     verify_artin_factors()
+    verify_artin_transport()
     verify_difference_height()
     verify_maximal_subfields()
     verify_dedekind_sieve()
