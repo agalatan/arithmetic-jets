@@ -22,6 +22,7 @@ public import ArithmeticJets.TwoGroupCount
 public import ArithmeticJets.RankTwoTest
 public import ArithmeticJets
 public import ArithmeticJets.SkolemProblem
+public import ArithmeticJets.FueterCenterLift
 public import ArithmeticJets.FueterThree
 public import ArithmeticJets.FueterLines
 public import ArithmeticJets.IntegerRootCutoff
@@ -52,6 +53,7 @@ public import ArithmeticJets.CarlsonGriffiths.Submean
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import ArithmeticJets.DiscriminantTransfer
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import ArithmeticJets.SharpMordell
 public import ArithmeticJets.RationalAbc
 public import ArithmeticJets.DifferenceHeight.Anchored
 public import ArithmeticJets.DifferenceHeight.Gap

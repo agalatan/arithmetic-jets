@@ -600,6 +600,16 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.three_collision_size
 #print axioms ArithmeticJets.FueterPolya.three_gap_shift
 
+-- Squared center congruences
+#print axioms ArithmeticJets.FueterPolya.center_cube_dvd
+#print axioms ArithmeticJets.FueterPolya.three_dvd_proportional_gap
+#print axioms ArithmeticJets.FueterPolya.proportional_center_square
+#print axioms ArithmeticJets.FueterPolya.opposite_mod_three
+#print axioms ArithmeticJets.FueterPolya.center_sum_lift
+#print axioms ArithmeticJets.FueterPolya.consecutive_center_lift
+#print axioms ArithmeticJets.FueterPolya.consecutive_maximum_residue
+#print axioms ArithmeticJets.FueterPolya.small_height_three_square
+
 -- Rational collisions of odd powers
 #print axioms ArithmeticJets.FueterPolya.power_gap
 #print axioms ArithmeticJets.FueterPolya.power_span
@@ -937,6 +947,30 @@ import Achievements
 #print axioms ArithmeticJets.SimultaneousMinima.lbCoeffSum_mul_le_weighted_lcm
 #print axioms ArithmeticJets.SimultaneousMinima.lt_mul_sqrt_of_sq_lt
 #print axioms ArithmeticJets.SimultaneousMinima.lcm_rh_target_one_to_twentyFive
+
+-- Sharp Mordell specification and reductions
+#print axioms SharpMordellConjecture.computable_iterated_bound
+#print axioms SharpMordellConjecture.nested_computable
+#print axioms SharpMordellConjecture.ack_le_nested
+#print axioms SharpMordellConjecture.conductor_mul_degree_le
+#print axioms SharpMordellConjecture.pointed_of_disc
+#print axioms SharpMordellConjecture.disc_sandwich
+#print axioms SharpMordellConjecture.least_of_comparisons
+#print axioms SharpMordellConjecture.disc_is_psi
+#print axioms SharpMordellConjecture.comparable_of_disc
+#print axioms SharpMordellConjecture.degree_of_height
+#print axioms SharpMordellConjecture.bounded_difference
+#print axioms SharpMordellConjecture.psi_exists
+#print axioms SharpMordellConjecture.psi_of_one
+#print axioms SharpMordellConjecture.conductor_nonneg
+#print axioms SharpMordellConjecture.sharp_disc
+#print axioms SharpMordellConjecture.explicit_of_disc
+#print axioms SharpMordellConjecture.all_with_of_disc
+#print axioms SharpMordellConjecture.all_of_all_with
+#print axioms SharpMordellConjecture.divisor_forms_mono
+#print axioms SharpMordellConjecture.divisor_forms_of_ack
+#print axioms SharpMordellConjecture.sharp_disc_mono
+#print axioms SharpMordellConjecture.statement_iff
 
 -- Inertia and rank loss at discriminant primes
 #print axioms ClassGroupsAndFields.CountingFields.pow_corank_dvd_det
