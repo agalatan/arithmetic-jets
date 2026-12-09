@@ -214,6 +214,9 @@ import Achievements
 #print axioms ArithmeticJets.deWeger_two_prime_chord_lower
 
 -- Proportional small gaps at prime exponents
+#print axioms ArithmeticJets.FueterPolya.small_prime_coprime
+#print axioms ArithmeticJets.FueterPolya.coprime_prime_gap
+#print axioms ArithmeticJets.FueterPolya.coprime_gap_lift
 #print axioms ArithmeticJets.FueterPolya.small_prime_gap
 #print axioms ArithmeticJets.FueterPolya.gap_eq_of_small_factors
 #print axioms ArithmeticJets.FueterPolya.small_power_bound

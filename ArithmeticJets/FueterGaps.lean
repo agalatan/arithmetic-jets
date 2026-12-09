@@ -17,27 +17,30 @@ prime multiplicities, even at q. The gaps need not bound the coordinates.
 
 namespace ArithmeticJets.FueterPolya
 
-/-- Below 2q + 1, every prime field has injective q-th powers. -/
-theorem small_prime_gap {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hq5 : 5 ≤ q)
-    (hpl : p < 2 * q + 1) (x y : ℤ) :
-    (p : ℤ) ∣ x ^ q - y ^ q ↔ (p : ℤ) ∣ x - y := by
-  have hc : q.Coprime (p - 1) := by
-    apply hq.coprime_iff_not_dvd.mpr
-    rintro ⟨k, hk⟩
-    have hk2 : k < 2 := by
-      by_contra! h
-      have := Nat.mul_le_mul_left q h
-      omega
-    have hp2 := hp.two_le
-    have hk1 : k = 1 := by
-      by_contra h
-      have : k = 0 := by omega
-      rw [this, mul_zero] at hk
-      omega
-    rw [hk1, mul_one] at hk
-    have ha := hp.eq_two_or_odd
-    have hb := hq.eq_two_or_odd
+/-- The order of a small prime field's unit group is coprime to the exponent. -/
+theorem small_prime_coprime {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hq5 : 5 ≤ q)
+    (hpl : p < 2 * q + 1) : q.Coprime (p - 1) := by
+  apply hq.coprime_iff_not_dvd.mpr
+  rintro ⟨k, hk⟩
+  have hk2 : k < 2 := by
+    by_contra! h
+    have := Nat.mul_le_mul_left q h
     omega
+  have hp2 := hp.two_le
+  have hk1 : k = 1 := by
+    by_contra h
+    have : k = 0 := by omega
+    rw [this, mul_zero] at hk
+    omega
+  rw [hk1, mul_one] at hk
+  have ha := hp.eq_two_or_odd
+  have hb := hq.eq_two_or_odd
+  omega
+
+/-- Powering by q is injective whenever the unit group has order coprime to q. -/
+theorem coprime_prime_gap {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hc : q.Coprime (p - 1)) (x y : ℤ) :
+    (p : ℤ) ∣ x ^ q - y ^ q ↔ (p : ℤ) ∣ x - y := by
   have : Fact p.Prime := ⟨hp⟩
   rw [← ZMod.intCast_eq_intCast_iff_dvd_sub, ← ZMod.intCast_eq_intCast_iff_dvd_sub,
     Int.cast_pow, Int.cast_pow]
@@ -55,6 +58,11 @@ theorem small_prime_gap {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hq5 : 5 ≤ q
   exact (div_eq_one_iff_eq hx).mp (orderOf_eq_one_iff.mp
     (Nat.eq_one_of_dvd_coprimes hc he (ZMod.orderOf_dvd_card_sub_one hn)))
 
+/-- Below 2q + 1, every prime field has injective q-th powers. -/
+theorem small_prime_gap {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hq5 : 5 ≤ q)
+    (hpl : p < 2 * q + 1) (x y : ℤ) :
+    (p : ℤ) ∣ x ^ q - y ^ q ↔ (p : ℤ) ∣ x - y := by
+  exact coprime_prime_gap hp hq (small_prime_coprime hp hq hq5 hpl) x y
 
 /-- Primes below a strict common upper bound determine two positive integers. -/
 theorem gap_eq_of_small_factors {x y B : ℕ} (hx : 0 < x) (hy : 0 < y)
@@ -78,9 +86,9 @@ theorem small_power_bound {p q : ℕ} (hp : p.Prime) (hq : 5 ≤ q) :
     rw [pow_succ]
     omega
 
-/-- Away from the exponent, small prime factors lift without a loss at unit pairs. -/
-theorem small_gap_lift {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hq5 : 5 ≤ q)
-    (hpl : p < 2 * q + 1) (hpq : p ≠ q) {x y : ℤ}
+/-- Away from the exponent, the coprime-order condition gives exact lifting at unit pairs. -/
+theorem coprime_gap_lift {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hc : q.Coprime (p - 1)) (hpq : p ≠ q) {x y : ℤ}
     (hu : ¬ ((p : ℤ) ∣ x ∧ (p : ℤ) ∣ y)) :
     emultiplicity (p : ℤ) (x ^ q - y ^ q) = emultiplicity (p : ℤ) (x - y) := by
   by_cases hd : (p : ℤ) ∣ x - y
@@ -88,7 +96,14 @@ theorem small_gap_lift {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hq5 : 5 ≤ q)
     exact emultiplicity_pow_sub_pow_of_prime (Nat.prime_iff_prime_int.mp hp) hd hx
       (fun h ↦ hpq ((Nat.prime_dvd_prime_iff_eq hp hq).mp (Int.natCast_dvd_natCast.mp h)))
   rw [emultiplicity_eq_zero.mpr hd,
-    emultiplicity_eq_zero.mpr (mt (small_prime_gap hp hq hq5 hpl x y).mp hd)]
+    emultiplicity_eq_zero.mpr (mt (coprime_prime_gap hp hq hc x y).mp hd)]
+
+/-- Away from the exponent, small prime factors lift without a loss at unit pairs. -/
+theorem small_gap_lift {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hq5 : 5 ≤ q)
+    (hpl : p < 2 * q + 1) (hpq : p ≠ q) {x y : ℤ}
+    (hu : ¬ ((p : ℤ) ∣ x ∧ (p : ℤ) ∣ y)) :
+    emultiplicity (p : ℤ) (x ^ q - y ^ q) = emultiplicity (p : ℤ) (x - y) := by
+  exact coprime_gap_lift hp hq (small_prime_coprime hp hq hq5 hpl) hpq hu
 
 /-- A common prime in the other pair would make this weighted gap too large. -/
 theorem small_gap_unit {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hq5 : 5 ≤ q)
