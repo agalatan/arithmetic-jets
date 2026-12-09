@@ -40,8 +40,10 @@ concurrency:
 jobs:
   verify:
     name: Verify Lean 4 Proofs, Axioms, Certificates, README & TeX
-    # Avoid duplicate push + pull_request runs for branches in the same repository; fork PRs still run pull_request.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    # Weekly schedule uses the dedicated fast keepalive job below; fork PRs still run pull_request.
+    if: >-
+      github.event_name != 'schedule' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -81,19 +83,71 @@ jobs:
           printf 'base=%s\nsource=%s\ntree=%s\nlean=true\npr=%s\n' \
             "$base" "${GITHUB_SHA}" "$(git rev-parse 'HEAD^{tree}')" "${REQ_PR}" > "$MERGE_INFO_OUT"
 
-      - name: Restore elan and Lake build cache
-        id: lean-cache
+      - name: Restore elan and Mathlib packages cache
+        id: lean-pkgs-cache
         uses: actions/cache@v4
         with:
           path: |
             ~/.elan
-            .lake
-          key: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+            .lake/packages
+          key: lean-pkgs-v1-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
           restore-keys: |
-            lean-${{ runner.os }}-
+            lean-pkgs-v1-${{ runner.os }}-
 
-      - name: Free unused runner disk space on cold cache build
-        if: steps.lean-cache.outputs.cache-hit != 'true'
+      - name: Check for exact-tree Lake build handoff artifact (trunk check)
+        id: handoff-lookup
+        if: (github.ref_name == 'main' || github.ref_name == 'master') && !inputs.land
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          name="lean-build-tree-$(git rev-parse 'HEAD^{tree}')"
+          handoff=""
+          for run in $(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=${name}&per_page=20" \
+                         --jq '.artifacts[] | select(.expired | not) | .workflow_run.id' 2>/dev/null || true); do
+            wf_path="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${run}" --jq .path 2>/dev/null || true)"
+            if [[ "$wf_path" == ".github/workflows/lean.yml" ]]; then
+              handoff="$run"
+              break
+            fi
+          done
+          if [[ -n "$handoff" ]]; then
+            echo "Found exact-tree Lake build handoff from landing run ${handoff} (${name})."
+            echo "handoff_run=${handoff}" >> "$GITHUB_OUTPUT"
+            echo "handoff_name=${name}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download exact-tree Lake build from landing run (tree handoff)
+        if: steps.handoff-lookup.outputs.handoff_run != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ steps.handoff-lookup.outputs.handoff_name }}
+          run-id: ${{ steps.handoff-lookup.outputs.handoff_run }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/handoff-build
+
+      - name: Unpack handed-over Lake build
+        if: steps.handoff-lookup.outputs.handoff_run != ''
+        run: |
+          set -euo pipefail
+          mkdir -p .lake
+          rm -rf .lake/build
+          tar -I zstd -xf "${RUNNER_TEMP}/handoff-build/build.tar.zst" -C .lake
+          rm -rf "${RUNNER_TEMP}/handoff-build"
+          echo "Unpacked Lake build from run ${{ steps.handoff-lookup.outputs.handoff_run }} (built-commit: $(cat .lake/build/built-commit 2>/dev/null || echo unknown))."
+
+      - name: Restore rolling trunk Lake build cache
+        id: lake-build-cache
+        if: steps.handoff-lookup.outputs.handoff_run == ''
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: lake-build-v1-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            lake-build-v1-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+
+      - name: Free unused runner disk space on cold Mathlib cache build
+        if: steps.lean-pkgs-cache.outputs.cache-hit != 'true'
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/powershell 2>/dev/null || true
           df -h /
@@ -115,11 +169,11 @@ jobs:
       - name: Fetch Mathlib precompiled cache if needed
         run: |
           set -euo pipefail
-          if [ "${{ steps.lean-cache.outputs.cache-hit }}" != "true" ] || [ ! -d .lake/packages/mathlib/.lake/build ]; then
+          if [ "${{ steps.lean-pkgs-cache.outputs.cache-hit }}" != "true" ] || [ ! -d .lake/packages/mathlib/.lake/build ]; then
             lake exe cache get
             rm -rf "$HOME/.cache/mathlib"
           else
-            echo "Precompiled Mathlib & Lake build cache restored (cache-hit=true)."
+            echo "Precompiled Mathlib packages restored (cache-hit=true)."
           fi
 
       - name: Compile Lean formalization (warnings as errors)
@@ -133,6 +187,7 @@ jobs:
           python3 scripts/test_sync_master.py
           python3 scripts/test_review_and_land.py
           python3 scripts/test_land_queue.py
+          python3 scripts/test_build_cache.py
 
       - name: Run 100%-coverage kernel axiom audit
         run: |
@@ -163,6 +218,60 @@ jobs:
           pdflatex -interaction=nonstopmode -halt-on-error -output-directory /tmp/texbuild ArithmeticJetTheory.tex
           pdflatex -interaction=nonstopmode -halt-on-error -output-directory /tmp/texbuild ArithmeticJetTheory.tex
           test -s /tmp/texbuild/ArithmeticJetTheory.pdf
+
+      - name: Record built commit in trunk Lake build cache
+        if: (github.ref_name == 'main' || github.ref_name == 'master') && !inputs.land
+        run: git rev-parse HEAD > .lake/build/built-commit
+
+      - name: Save rolling trunk Lake build cache
+        if: >-
+          (github.ref_name == 'main' || github.ref_name == 'master') &&
+          !inputs.land &&
+          (steps.handoff-lookup.outputs.handoff_run != '' ||
+           steps.lake-build-cache.outputs.cache-matched-key != steps.lake-build-cache.outputs.cache-primary-key)
+        uses: actions/cache/save@v4
+        with:
+          path: .lake/build
+          key: lake-build-v1-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+
+      - name: Prune superseded trunk Lake build caches (keep newest 3)
+        if: (github.ref_name == 'main' || github.ref_name == 'master') && !inputs.land
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/actions/caches?ref=${GITHUB_REF}&key=lake-build-v1-&sort=created_at&direction=desc&per_page=100" \
+            --jq '.actions_caches[3:][] | .id' 2>/dev/null |
+            while IFS= read -r id; do
+              [[ -z "$id" ]] && continue
+              gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/caches/${id}" >/dev/null 2>&1 \
+                && echo "deleted superseded trunk cache ${id}" || true
+            done
+
+      - name: Pack verified Lake build for trunk check (tree handoff)
+        id: handoff-pack
+        if: inputs.land
+        run: |
+          set -euo pipefail
+          source scripts/agent_ids.sh
+          TRUNK="$(detect_trunk_branch .)"
+          git fetch -q origin "$TRUNK"
+          if git merge-base --is-ancestor "origin/${TRUNK}" HEAD; then
+            git rev-parse HEAD > .lake/build/built-commit
+            tar -I 'zstd -T0 -3' -cf "${RUNNER_TEMP}/build.tar.zst" -C .lake build
+            echo "name=lean-build-tree-$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+            ls -lh "${RUNNER_TEMP}/build.tar.zst"
+          else
+            echo "origin/${TRUNK} moved past this merge's base; skipping tree handoff."
+          fi
+
+      - name: Upload verified Lake build for trunk check (tree handoff)
+        if: inputs.land && steps.handoff-pack.outputs.name != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.handoff-pack.outputs.name }}
+          path: ${{ runner.temp }}/build.tar.zst
+          compression-level: 0
+          retention-days: 1
 
       - name: Upload verified merge record for finish job
         if: inputs.land
@@ -258,3 +367,30 @@ jobs:
             outcome="failed"
           fi
           python3 scripts/land_queue.py release "$PR" "$SHA" "$outcome"
+
+  keepalive:
+    name: Keep Lean & Lake build caches alive
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Touch elan and Mathlib packages cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.elan
+            .lake/packages
+          key: lean-pkgs-v1-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+          restore-keys: |
+            lean-pkgs-v1-${{ runner.os }}-
+
+      - name: Touch rolling trunk Lake build cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: lake-build-v1-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            lake-build-v1-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
