@@ -72,6 +72,8 @@ from verify_pole_gaps import verify_pole_gaps
 from verify_pole_generators import verify_pole_generators
 import verify_simultaneous_minima
 from verify_smoothed_lcm import verify_smoothed_lcm
+from verify_sharp_rigidity import verify_sharp_rigidity
+from verify_octic_separation import verify_octic_separation
 from verify_square_jet_modulus import verify_square_jet_modulus
 from verify_kernel_deficit import verify_kernel_deficit
 from verify_certificates import (
@@ -2650,6 +2652,9 @@ def main() -> int:
     verify_pole_gaps()
     verify_pole_generators()
     verify_achievement_4_depth1_vs_depth2()
+    from verify_depth_two_interpolation import main as verify_depth_two_interpolation_main
+    if verify_depth_two_interpolation_main() != 0:
+        raise SystemExit(1)
     verify_small_prime_gaps()
     verify_dyadic_prime_boxes()
     verify_fueter_values()
@@ -2718,6 +2723,11 @@ def main() -> int:
     if verify_two_prime_exact_minima_main() != 0:
         raise SystemExit(1)
     verify_cubic_kummer()
+    from verify_pasten_sup_norm_separation import (
+        main as verify_pasten_sup_norm_separation_main,
+    )
+    if verify_pasten_sup_norm_separation_main() != 0:
+        raise SystemExit(1)
     verify_lcm_crossings_cofinal_main()
     from verify_integral_conformal_radius import main as verify_integral_conformal_radius_main
     if verify_integral_conformal_radius_main() != 0:
@@ -2729,6 +2739,8 @@ def main() -> int:
     from verify_multipoint_vandermonde_jets import main as verify_multipoint_vandermonde_jets_main
     verify_multipoint_vandermonde_jets_main()
     verify_field_count_reductions()
+    from verify_continuous_frobenius_nogo import main as verify_continuous_frobenius_nogo_main
+    verify_continuous_frobenius_nogo_main()
     verify_mark_interpolation()
     verify_sharp_mordell()
     verify_rank_two()
@@ -2751,6 +2763,8 @@ def main() -> int:
     verify_docs_lean_declarations()
     verify_issue2_simultaneous_minima()
     verify_smoothed_lcm()
+    verify_sharp_rigidity()
+    verify_octic_separation()
     verify_square_jet_modulus()
     verify_kernel_deficit()
     if verify_hankel_and_theta.main() != 0:

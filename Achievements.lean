@@ -14,6 +14,7 @@ public import ArithmeticJets.FueterValues
 public import ArithmeticJets.FueterDyadic
 public import ArithmeticJets.MultiPointVandermondeJets
 public import ArithmeticJets.FueterInfinity
+public import ArithmeticJets.ContinuousFrobeniusNoGo
 public import ArithmeticJets.FueterWieferich
 public import ArithmeticJets.FueterExponents
 public import ArithmeticJets.DedekindMaximal
@@ -21,12 +22,14 @@ public import ArithmeticJets.DedekindBoundary
 public import ArithmeticJets.DedekindCompositum
 public import ArithmeticJets.DedekindOrders
 public import ArithmeticJets.FiniteRigidityBootstrap
+public import ArithmeticJets.SquareEndpoint
 public import ArithmeticJets.ThreeMarksAbcEquivalence
 public import ArithmeticJets.CMConjugation
 public import ArithmeticJets.IntegralConformalRadius
 public import ArithmeticJets.ZilberPinkReductions
 public import ArithmeticJets.RelativeAbcAndSubspaceBridges
 public import ArithmeticJets.MinkowskiTheta
+public import ArithmeticJets.OcticSeparation
 public import ArithmeticJets.OrderTwoPositivity
 public import ArithmeticJets.DedekindFrobeniusFiltration
 public import ArithmeticJets.MordellAndLangDeductions
@@ -51,6 +54,7 @@ public import ArithmeticJets.Flags
 public import ArithmeticJets.NilpotentCount
 public import ArithmeticJets.CubicIdealFactors
 public import ArithmeticJets.IteratedFrobeniusTower
+public import ArithmeticJets.PastenSupNormSeparation
 public import ArithmeticJets.InertiaGeneration
 public import ArithmeticJets.SmallPrimeCost
 public import ArithmeticJets.ExplicitHermite
@@ -87,6 +91,7 @@ public import ArithmeticJets.LcmCrossingsCofinal
 public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.SmoothedLcm
 public import ArithmeticJets.SquareJetModulus
+public import ArithmeticJets.DepthTwoInterpolation
 public import ArithmeticJets.KernelRigidity
 public import ArithmeticJets.ArtinOrbits
 public import ArithmeticJets.ArtinHolomorphic

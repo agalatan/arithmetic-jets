@@ -756,6 +756,34 @@ Together with the elementary subpolynomial bounds for $`\Omega(x)`$ and $`\prod_
 
 ---
 
+## Pasten supremum-norm versus logarithmic-norm separation and the two-branch $`1/2 + \varepsilon`$ box-injection bound
+
+Extending [`ArithmeticJets/PastenLogDerivativeAbc.lean`](../ArithmeticJets/PastenLogDerivativeAbc.lean) with definitional agreement on `pastenDeriv`, `pastenWronskian`, `pastenLogNormOn`, `minLogDeformCost`, and `RationalAbcConjecture`, [`ArithmeticJets/PastenSupNormSeparation.lean`](../ArithmeticJets/PastenSupNormSeparation.lean) compares the unweighted prime-deformation supremum norm $`\sup_{p \in S}\lvert\psi(p)\rvert`$ (`pastenSupNormOn`, infimum cost `minSupDeformCost`) against the logarithmic prime-deformation norm $`\sup_{p \in S}\lvert\psi(p)\rvert / p`$ (`pastenLogNormOn`, infimum cost `minLogDeformCost`). On any finite set of primes $`S`$, $`2\,\mathrm{pastenLogNormOn}(\psi, S) \le \mathrm{pastenSupNormOn}(\psi, S)`$, and whenever every $`p \in S`$ satisfies $`0 < p`$ and $`p^2 \le c`$, $`\mathrm{pastenSupNormOn}(\psi, S) \le c^{1/2}\,\mathrm{pastenLogNormOn}(\psi, S)`$.
+
+1. **Unconditional Squarefree Semiprime Separation (`1 + 2 P = q₁ q₂`):** For any primes $`P, q_1, q_2`$ satisfying $`q_1 < q_2`$ and $`1 + 2 P = q_1 q_2`$ (which forces $`3 \le q_1`$, $`5 \le q_2`$, $`7 \le P`$, and pairwise distinctness of $`S = \{2, P, q_1, q_2\}`$), the explicit witness $`\psi(2) = 0`$, $`\psi(q_1) = 0`$, $`\psi(q_2) = 2`$, $`\psi(P) = q_1`$ is additive with $`W_\psi(1, 2 P) = 2 q_1 \ne 0`$ and achieves $`\mathrm{pastenLogNormOn}(\psi, S) = \max(2 / q_2, q_1 / P) < 3 / q_2 < 1`$, while every nondegenerate deformation satisfies $`1 / (4 P) \le \mathrm{pastenLogNormOn}(\psi, S)`$ (so $`0 < \mathrm{minLogDeformCost}(1, 2 P, q_1 q_2) \le 3 / q_2`$). Conversely, for every nondegenerate additive deformation $`\psi`$, a three-stage elimination from $`(q_1 q_2)\psi(2) = 2 q_2 \psi(q_1) + 2 q_1 \psi(q_2) + \psi(2) - 4 \psi(P)`$ forces $`\psi(2) = 0`$, then $`\psi(q_1) = 0`$, and finally $`2 \psi(P) = q_1 \psi(q_2) \ne 0`$ (hence $`2 \mid \psi(q_2)`$ and $`q_1 \le \lvert\psi(P)\rvert`$) whenever $`\mathrm{pastenSupNormOn}(\psi, S) \le B_\ast`$, where
+
+$$
+B_\ast = \min\!\left(\left\lfloor\frac{q_1 q_2 - 1}{2(q_1 + q_2) + 5}\right\rfloor,\ \left\lfloor\frac{q_2 - 1}{q_1 + 2}\right\rfloor,\ \left\lfloor\frac{q_1 + 1}{2}\right\rfloor\right).
+$$
+
+Because $`\mathrm{pastenSupNormOn}(\psi, S)`$ is an integer, this yields $`B_\ast + 1 \le \mathrm{minSupDeformCost}(1, 2 P, q_1 q_2)`$ and
+
+$$
+\frac{q_2}{3}\,(B_\ast + 1) \le \frac{\mathrm{minSupDeformCost}(1, 2 P, q_1 q_2)}{\mathrm{minLogDeformCost}(1, 2 P, q_1 q_2)}.
+$$
+
+When $`q_1(q_1 + 2) \le q_2`$, the cost ratio is bounded below linearly by $`q_1 q_2 / 9`$; under the same hypothesis $`q_1(q_1 + 2) \le q_2`$ together with $`(q_1 q_2)^\alpha \le q_1 \le 2(q_1 q_2)^\alpha`$, `semiprime_power_scaled_exponent_transfer` proves $`\mathrm{minSupDeformCost} \ge (q_1 q_2)^\alpha / 3`$ whereas $`\mathrm{minLogDeformCost} \le 6(q_1 q_2)^{\alpha - 1}`$. Kernel `norm_num` certificates verify cost ratio $`\ge 170307`$ at $`(P, q_1, q_2) = (505709, 97, 10427)`$ ($`B_\ast = 48`$) and $`\ge 1023148 > 10^6`$ at $`(P, q_1, q_2) = (3051173, 167, 36541)`$ ($`B_\ast = 83`$; above the Stage-1 barrier $`B_\ast = 83`$, unlocking $`\psi(2) = 1`$ permits $`\|\psi\|_\infty = 110 < 167 = q_1`$ via $`\psi = (1, 83, 110, 50)`$).
+
+2. **Two-Branch $`c^{1/2 + \varepsilon}`$ Box-Injection Bound and Per-Prime Proth Lower Bound at $`a = 1`$:** For any positive weights $`w_1, w_2, M, P`$ with $`z = M P`$ and $`B = \lfloor\sqrt{w_1 + w_2}\rfloor + \lfloor(w_1 + w_2) / P\rfloor + M + 2`$, mapping $`[0, B]^2`$ to its residue modulo $`M`$ and its quotient on division by $`\min(M B, z)`$ produces a nonzero pair $`(u_1, u_2)`$ and multiplier $`u_z`$ with $`\lvert u_1\rvert, \lvert u_2\rvert, \lvert u_z\rvert \le B`$, $`w_1 u_1 + w_2 u_2 = M u_z`$, and $`\lvert M u_z\rvert < z`$. Consequently, for every coprime two-branch triple $`a + b = c`$ with $`2 \le a`$ and $`2 \le b`$:
+   - **Unconditional Large-Prime Regime (`exists_supNorm_le_sqrt_of_large_prime`):** If any prime factor $`P \mid abc`$ satisfies $`c < P^2`$, a nondegenerate additive three-prime deformation exists unconditionally with $`\mathrm{pastenSupNormOn}(\psi, S) \le \bigl(2\,\Omega(abc) + 2\bigr)\,c^{1/2}`$.
+   - **Conditional Combined Bound (`rationalAbc_imp_twoBranchSupNorm_half`):** Combining the unconditional large-prime box construction with smooth-support $`c^{1/2}`$ transfer in the complementary regime $`\forall p \mid abc,\ p^2 \le c`$ proves that under the open `RationalAbcConjecture` (or equivalently `PastenDeformConjecture 0`), for every $`\varepsilon > 0`$ there exists $`C > 0`$ such that $`\mathrm{minSupDeformCost}(a, b, c) \le C\,c^{1/2 + \varepsilon}`$ across all coprime triples with $`2 \le a`$ and $`2 \le b`$. Both `RationalAbcConjecture` and `TwoBranchSupNormConjecture (1 / 2)` remain open conjectures.
+   - **Per-Prime Proth Lower Bound at $`a = 1`$ (`proth_prime_supNorm_ge_div_six`, `proth_prime_minSupDeformCost_ge_div_six`):** For each individual $`k \ge 1`$ such that $`P = 1 + 3 \cdot 2^k`$ is prime, $`\mathrm{rad}(1 \cdot (3 \cdot 2^k) \cdot P) = 6 P > P`$, and $`D_\psi(3 \cdot 2^k) = 2^{k - 1}(3 k \psi(2) + 2 \psi(3)) = \psi(P) \ne 0`$ forces the unconditional per-prime lower bound $`\mathrm{pastenSupNormOn}(\psi, S) \ge 2^{k - 1} = (P - 1) / 6`$ (hence $`\mathrm{minSupDeformCost}(1, 3 \cdot 2^k, P) \ge (P - 1) / 6`$) for every nondegenerate additive deformation. Refuting an asymptotic $`O_\varepsilon(c^{1/2 + \varepsilon})`$ bound at $`a = 1`$ via this family would follow from the existence of infinitely many primes of the form $`1 + 3 \cdot 2^k`$, which remains an open problem and is not claimed here.
+
+- **Lean 4 Kernel Declarations:** `ArithmeticJets.PastenSupNormSeparation.pastenLogNormOn`, `ArithmeticJets.PastenSupNormSeparation.pastenSupNormOn`, `ArithmeticJets.PastenSupNormSeparation.pastenSupNormOn_eq_natCast`, `ArithmeticJets.PastenSupNormSeparation.two_mul_pastenLogNormOn_le_pastenSupNormOn`, `ArithmeticJets.PastenSupNormSeparation.supNormOn_le_rpow_half_mul_logNormOn`, `ArithmeticJets.PastenSupNormSeparation.minLogDeformCost`, `ArithmeticJets.PastenSupNormSeparation.minSupDeformCost`, `ArithmeticJets.PastenSupNormSeparation.two_mul_minLogDeformCost_le_minSupDeformCost`, `ArithmeticJets.PastenSupNormSeparation.semiprime_triple_bounds`, `ArithmeticJets.PastenSupNormSeparation.semiprimeLogWitness`, `ArithmeticJets.PastenSupNormSeparation.semiprimeLogWitness_additive`, `ArithmeticJets.PastenSupNormSeparation.semiprimeLogWitness_wronskian`, `ArithmeticJets.PastenSupNormSeparation.semiprimeLogWitness_logNorm_bounds`, `ArithmeticJets.PastenSupNormSeparation.semiprime_minLogDeformCost_bounds`, `ArithmeticJets.PastenSupNormSeparation.semiprimeSupThreshold`, `ArithmeticJets.PastenSupNormSeparation.semiprime_stage1_psi_two_eq_zero`, `ArithmeticJets.PastenSupNormSeparation.semiprime_stage2_psi_q1_eq_zero`, `ArithmeticJets.PastenSupNormSeparation.semiprime_stage3_supNorm_ge_q1`, `ArithmeticJets.PastenSupNormSeparation.semiprime_supNorm_gt_threshold`, `ArithmeticJets.PastenSupNormSeparation.semiprime_minSupDeformCost_ge`, `ArithmeticJets.PastenSupNormSeparation.semiprime_sup_div_log_ratio_ge`, `ArithmeticJets.PastenSupNormSeparation.semiprime_unbalanced_linear_ratio_ge`, `ArithmeticJets.PastenSupNormSeparation.semiprime_power_scaled_exponent_transfer`, `ArithmeticJets.PastenSupNormSeparation.medium_semiprime_sup_log_ratio_certificate`, `ArithmeticJets.PastenSupNormSeparation.record_semiprime_sup_log_ratio_gt_million`, `ArithmeticJets.PastenSupNormSeparation.exists_two_prime_box_collision`, `ArithmeticJets.PastenSupNormSeparation.exists_supNorm_le_sqrt_of_large_prime`, `ArithmeticJets.PastenSupNormSeparation.proth_prime_supNorm_ge_div_six`, `ArithmeticJets.PastenSupNormSeparation.proth_prime_minSupDeformCost_ge_div_six`, `ArithmeticJets.PastenSupNormSeparation.TwoBranchSupNormConjecture`, `ArithmeticJets.PastenSupNormSeparation.rationalAbc_imp_twoBranchSupNorm_half`, `ArithmeticJets.PastenSupNormSeparation.rationalAbc_imp_twoBranch_minSupCost_half`, `ArithmeticJets.PastenSupNormSeparation.pastenDeformZero_imp_twoBranchSupNorm_half`
+- **Executable Verification:** [`scripts/verify_pasten_sup_norm_separation.py`](../scripts/verify_pasten_sup_norm_separation.py) (invoked from [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)) checks 88 squarefree semiprime triples $`1 + 2 P = q_1 q_2`$, small-box brute-force Stage 1–3 elimination on 10 semiprime triples with $`B_\ast \in \{0, 1\}`$ (at most 81 vectors per box), the $`(3051173, 167, 36541)`$ million-scale record and Stage-1 barrier witness, the 2D box-injection construction across 4,859 coprime two-branch triples, the per-prime Proth lower bound for $`k \in \{1, 2, 5, 6, 8, 12\}`$ (with direct box enumeration for $`k \le 2`$), and exact 1-to-1 `AuditAxioms.lean` `#print axioms` coverage.
+
+---
+
 ## Testing Dedekind quotients on maximal subfields
 
 The [maximal subfield reduction](../ArithmeticJets/DedekindMaximal.lean) proves that the
@@ -988,6 +1016,18 @@ proves that the ring estimate for divisors implies the estimate for rational
 marks at the same genus, degree, field bound, error and additive constant.
 Thus the original ring conjunction reduces to the point estimate at depth 22
 and the divisor estimate at depth 23. Both quantitative bounds remain open.
+
+---
+
+## Continuous-Frobenius Rational-Orbit No-Go Theorems and Perfect Monoid-Algebra Infinitesimal Collapse
+
+- **Module:** [`ArithmeticJets/ContinuousFrobeniusNoGo.lean`](../ArithmeticJets/ContinuousFrobeniusNoGo.lean) (`38` `sorry`-free propositions: `37` theorems and `1` lemma).
+- **What Is Proved:**
+  1. **Prime-Power Root, Polynomial Composition, and Uniformizer Leading-Order No-Go:** For every prime $p$, $a^m = p \iff a = p \land m = 1$ (`pow_eq_prime_iff`, `not_exists_pow_eq_prime_of_two_le`). Over any integral domain (in particular $`\mathbb{F}_p = \mathrm{ZMod}\ p`$), $n$-fold polynomial composition satisfies `natDegree (polyCompIter f n) = f.natDegree ^ n` (`polyCompIter_natDegree_eq_pow`), ruling out `polyCompIter f n = X ^ p` for all $n \ge 2$ (`not_exists_polyCompIter_eq_X_pow_prime`, `not_exists_polyCompIter_eq_X_pow_prime_domain`). Origin-fixing polynomials admitting unit-leading uniformizer data $(a, u)$ ($a \ge 1$, $u \in R^\times$) compose via $`(a_1, u_1) \cdot (a_2, u_2) = (a_1 a_2, u_1 u_2^{a_1})`$ (`HasUniformizerLead.comp`, `HasUniformizerLead.iter`), ruling out `polyCompIter f n = X ^ p` among polynomials admitting such unit-leading uniformizer data over any nontrivial commutative ring $R$ for $n \ge 2$ (`not_exists_hasUniformizerLead_iter_eq_X_pow_prime`).
+  2. **Abstract Pointed-Orbit Period Theorem (`Frobenius-legs` §2 Theorem 2.1):** `PointedCurveEndoModel S p` packages an abstract pointed set $(S, P)$ with a self-map $\mathrm{frob} : S \to S$ fixing $P$ (no geometric curve, Frobenius morphism, or local uniformizer is constructed). Given `RootFrobeniusWitness M ψ n` — i.e., a map $\psi : S \to S$ with $\psi^{[n]} = \mathrm{frob}$ equipped with a hypothesized fixed-point order function `localOrder` on fixing iterates $\psi^{[k]}(P) = P$ satisfying $1 \le \mathrm{localOrder}(h)$, multiplicativity $\mathrm{localOrder}(h_{mk}) = \mathrm{localOrder}(h_k)^m$, and the order $p$ clause $\mathrm{localOrder}(h_n) = p$ (`localOrder_frob`) — assuming `p.Prime` forces exact minimal period $n$ at $P$ ($\psi^{[d]}(P) \ne P$ for all $1 \le d < n$, `orbit_minimal_period_eq`) and an injective orbit of cardinality $n$ (`orbit_fin_injective`, `orbit_image_card_eq`). Under `p.Prime` on a finite set $S$, this forces $n \le |S|$ (`root_degree_le_card`) and rules out `RootFrobeniusWitness` for all $n > |S|$ (`not_exists_rootFrobeniusWitness_of_card_lt`).
+  3. **Divisible Monoid-Algebra Perfection and Infinitesimal Neighborhood Collapse:** For any prime $p$ and additive commutative monoid $M$, Frobenius on `AddMonoidAlgebra (ZMod p) M` is surjective when $M$ is $p$-divisible (`addMonoidAlgebra_frobenius_surjective`) and bijective when $m \mapsto p \cdot m$ is bijective (`addMonoidAlgebra_frobenius_bijective`), instantiated for $`\mathbb{R}_{\ge 0}`$ (`frobenius_nnreal_monoidAlgebra_bijective`) and $`\mathbb{Q}_{\ge 0}`$ (`frobenius_nnrat_monoidAlgebra_bijective`). In every characteristic $p$ commutative ring with surjective Frobenius, every radical ideal $I$ satisfies $I^2 = I$ and $I^k = I$ for all $k \ge 1$, with $`\inf_{k \ge 1} I^k = I`$ (`radical_ideal_sq_eq_self`, `radical_ideal_pow_eq_self`, `radical_ideal_iInf_pow_eq_self`, `nnreal_monoidAlgebra_radical_ideal_pow_eq_self`, `nnrat_monoidAlgebra_radical_ideal_pow_eq_self`), contrasted with $(X)$ in $`\mathbb{F}_p[X]`$ where $(X)$ is radical yet $(X)^2 \ne (X)$ (`polynomial_span_X_isRadical_and_sq_ne`).
+- **Lean 4 Kernel Declarations:** `pow_eq_prime_iff`, `not_exists_pow_eq_prime_of_two_le`, `polyCompIter_natDegree_eq_pow`, `not_exists_polyCompIter_eq_X_pow_prime`, `HasUniformizerLead.comp`, `HasUniformizerLead.iter`, `not_exists_hasUniformizerLead_iter_eq_X_pow_prime`, `orbit_minimal_period_eq`, `orbit_fin_injective`, `orbit_image_card_eq`, `root_degree_le_card`, `not_exists_rootFrobeniusWitness_of_card_lt`, `addMonoidAlgebra_frobenius_surjective`, `addMonoidAlgebra_frobenius_bijective`, `frobenius_nnreal_monoidAlgebra_bijective`, `frobenius_nnrat_monoidAlgebra_bijective`, `radical_ideal_sq_eq_self`, `radical_ideal_pow_eq_self`, `nnreal_monoidAlgebra_radical_ideal_pow_eq_self`, `nnrat_monoidAlgebra_radical_ideal_pow_eq_self`, `polynomial_span_X_isRadical_and_sq_ne`
+- **Executable CI Verification:** [`scripts/verify_continuous_frobenius_nogo.py`](../scripts/verify_continuous_frobenius_nogo.py) (invoked from [`scripts/verify_achievements.py`](../scripts/verify_achievements.py))
 
 For $n$ distinct marks, take the intersection of their evaluation kernels.
 The finite gap condition supplies a function with a pole. Subtract each marked
@@ -1746,6 +1786,23 @@ Frobenius restriction along this equivalence.
 
 ---
 
+## Three-site `Ext^1` jet obstructions, sub-quadratic local domains, and `depth R >= 2` interpolation
+
+Section 3 of `Jet-extensions` characterizes when pairwise difference congruences force polynomial interpolation over Noetherian local integral domains in [DepthTwoInterpolation.lean](../ArithmeticJets/DepthTwoInterpolation.lean):
+
+1. **Three-Site Fractional-Colon / `Hom` Obstruction Module (Proposition 3.1):** Over any integral domain $R$ with nonzero $a, b, a + b$, the quotient of compatible pairs `(u, v)` ($a \mid u$, $(a + b) \mid v$, $b \mid (v - u)$) modulo quadratic Newton evaluations $(as, (a + b)s + (a + b)bw)$ is canonically $R$-linearly isomorphic via $`(u, v) \mapsto ((a + b)u - av) / (ab(a + b))`$ modulo $R$ to $(R : (a, b)) / R$ (`compatQuotEquivColonQuot`). Identifying $`\mathrm{Hom}_R((a, b), R) \simeq (R : (a, b))`$ via $h \mapsto h(a)/a$ (`homPairEquivColon`) maps the restriction of $`\mathrm{Hom}_R(R, R)`$ onto $R$ (`map_homPairEquivColon_range_restrict`), giving the connecting-map cokernel isomorphism `compatQuotEquivExtOneCokernel` and vanishing (`Subsingleton`) if and only if multiplication by $a$ is injective on $R / bR$ (`subsingleton_compatQuot_iff`, `subsingleton_extOneCokernel_iff`).
+2. **Sub-Quadratic Noetherian Local Domain Counterexample $`R = (\mathbb{Q} + (X, Y)^2)_{(X, Y)^2}`$ (Proposition 3.2):** The $\mathbb{Q}$-subalgebra of $\mathbb{Q}[X, Y]$ with vanishing degree $1$ coefficients is generated by the seven monomials of degrees $2$ and $3$ (`subQuadSubalgebra_eq_adjoin`), hence Noetherian. Localizing at the origin maximal ideal yields a positive-dimensional Noetherian local domain `SubQuadLocalRing` of Mathlib $\mathrm{Ext}$-depth $< 2$ (`localRingDepth_subQuadLocalRing_lt_two`) with $X \notin R$ (`varX_notMem_range_subQuadToFrac`) and $X \mathfrak{m} \subseteq R$ (`exists_subQuadLocal_eq_varX_mul`). Inside $R$, the elements $a = X^2$, $b = Y^2$, and $c = X^2 + Y^2$ share no common nonunit divisors in pairs (`subQuad_pairwise_isRelPrime`), yet the piecewise congruence-preserving jet $D(t) = Xt^2$ ($t \in \mathfrak{m}$), $0$ ($t \notin \mathfrak{m}$) satisfies `IsJet id` (`subQuadJet_isJet`) while $abc \nmid (c D(a) - a D(c)) = -abc X$ (`subQuad_not_abc_dvd_wronskian`, `subQuad_not_poly_interpolable`).
+3. **Noetherian Local Domain $\mathrm{depth}\, R \ge 2$ Multivariate Interpolation & Exceptional Prime Removal (Theorem 3.3 & Corollary 3.4):** For any positive-dimensional Noetherian local domain $(R, \mathfrak{m})$ ($\mathfrak{m} \ne 0$), `depth_two_interpolation_equivalences` proves the equivalence of:
+   - Mathlib $\mathrm{Ext}$-depth `2 <= IsLocalRing.depth (ModuleCat.of R R)` (`two_le_localRingDepth_iff_hasDepthAtLeastTwo`), elementary colon depth `HasDepthAtLeastTwo R`, and existence of a length $2$ `RingTheory.Sequence.IsRegular` sequence in $\mathfrak{m}$ (`hasDepthAtLeastTwo_iff_hasRegularSequenceTwo`, `hasRegularSequenceTwo_iff_exists_isRegular_pair`);
+   - Finite-subset polynomial interpolation (`IsLocallyMvPolynomial`) by `MvPolynomial (Fin r) R` for every congruence-preserving map $R^r \to R$ in every finite arity $r \in \mathbb{N}$ (`hasDepthAtLeastTwo_imp_locallyMvPolynomial`), proved by establishing integrality of all rectangular-grid mixed divided differences (`mixedDivDiff_mem_range_of_hasDepthAtLeastTwo`) via associated-prime avoidance, perturbations modulo $\mathfrak{m}^\ell$, and Krull intersection (`dvd_of_eventually_mod_maximalIdeal_pow`), followed by inductive Tensor Newton grid interpolation (`exists_mvPolynomial_on_grid_of_subgrid_integral`);
+   - Universal unary three-site Wronskian divisibility $ab(a + b) \mid ((a + b) D(a) - a D(a + b))$ for every `IsJet id` map $D : R \to R$ (`locallyMvPolynomial_imp_unaryThreeSiteWronskianLaw`, `unaryThreeSiteWronskianLaw_imp_hasDepthAtLeastTwo`).
+   Furthermore, excluding any finite set of nonmaximal prime ideals from the allowed coordinate differences in separate-coordinate divisibility tests leaves the class of congruence-preserving maps unchanged without any continuity assumption (`isCoordCongruencePreserving_of_away_from_primes`, `isMultivariateCongruencePreserving_of_away_from_primes`, `isLocallyMvPolynomial_of_away_from_primes_and_depth_two`).
+
+- **Lean 4 Kernel Declarations:** `CompatTriple`, `PolyTriple`, `ColonSubmodule`, `PrincipalColonSubmodule`, `compatQuotEquivColonQuot`, `homPairEquivColon`, `extOneCokernelEquivColonQuot`, `compatQuotEquivExtOneCokernel`, `subsingleton_compatQuot_iff`, `subsingleton_extOneCokernel_iff`, `SubQuadSubalgebra`, `subQuadSubalgebra_eq_adjoin`, `SubQuadLocalRing`, `varX_notMem_range_subQuadToFrac`, `exists_subQuadLocal_eq_varX_mul`, `subQuad_pairwise_isRelPrime`, `subQuadJet`, `subQuadJet_isJet`, `subQuad_wronskian_eq_neg_abc_mul_X`, `subQuad_not_abc_dvd_wronskian`, `subQuad_not_poly_interpolable`, `HasDepthAtLeastTwo`, `HasRegularSequenceTwo`, `hasDepthAtLeastTwo_iff_hasRegularSequenceTwo`, `two_le_localRingDepth_iff_hasDepthAtLeastTwo`, `localRingDepth_subQuadLocalRing_lt_two`, `isMultivariateCongruencePreserving_iff_isCoordCongruencePreserving`, `mixedDivDiff_mul_sub_eq_sub_erase`, `mixedDivDiff_mem_range_of_hasDepthAtLeastTwo`, `hasDepthAtLeastTwo_imp_locallyMvPolynomial`, `depth_two_interpolation_equivalences`, `isCoordCongruencePreserving_of_away_from_primes`, `isLocallyMvPolynomial_of_away_from_primes_and_depth_two`
+- The [standalone replay](../scripts/verify_depth_two_interpolation.py) verifies the $\mathbb{Q}[t^2, t^3]$ fractional-colon obstruction, the $7$-generator span and Wronskian failure on $`(\mathbb{Q} + (X, Y)^2)_{(X, Y)^2}`$, rectangular-grid divided-difference recursions and perturbation congruences modulo $(X, Y)^\ell$ in arities $r = 2, 3$, sharpness of $`\ell_0 = 2`$ prime avoidance when excluding $(X) \cup (Y) \cup (X - Y)$, and $100\%$ `#print axioms` coverage.
+
+---
+
 ## Quadratic polynomials on the full integer lattice
 
 For every rational polynomial $f(x,y)$ of total degree at most two, the [integer-lattice theorem](../ArithmeticJets/FueterIntegerQuadratics.lean) proves both of the following claims.
@@ -1857,9 +1914,24 @@ Write $P(x,y)=ax^3+bx^2y+cxy^2+dy^3$. Second differences of the determinant give
 
 ## Theory Roadmap: Minkowski theta profiles (§6.1)
 
-- **Theorem:** In [`ArithmeticJets/MinkowskiTheta.lean`](../ArithmeticJets/MinkowskiTheta.lean), two finite Gaussian profiles $`\sum_{\ell \in S} w(\ell) e^{-\pi t \ell}`$ with nonzero weights that agree for all sufficiently large $`t \ge T_0`$ have identical squared-length supports and weights; distinct spectra differ for all $t$ above an explicit real cutoff $`T_{\mathrm{sep}}`$ (illustrated on $\{1, \sqrt{2}\}$ vs. $\{1, \sqrt{3}\}$). Under $G \mapsto G U$ with $`U \in \mathrm{GL}_n(\mathbb{Z})`$, Euclidean squared-length shells and truncated Gaussian sums are invariant (contrasting with the $10\times$ $\ell^\infty$ jump in $\mathbb{Q}(\sqrt{101})$), the cumulative norm-product Arakelov covolume step $`\frac{1}{n}\log(C_j / C_{j-1})`$ equals the Bost–Harder–Narasimhan log-transition height $\log T_j$ identically, and the single-modulus ratio records the explicit $-\frac{1}{n}\log M_{j-1}$ shift. *(Open: exhibiting an explicit arithmetically equivalent field pair with distinct trace-form squared-length spectra.)*
+- **Theorem:** In [`ArithmeticJets/MinkowskiTheta.lean`](../ArithmeticJets/MinkowskiTheta.lean), two finite Gaussian profiles $`\sum_{\ell \in S} w(\ell) e^{-\pi t \ell}`$ with nonzero weights that agree for all sufficiently large $`t \ge T_0`$ have identical squared-length supports and weights; distinct spectra differ for all $t$ above an explicit real cutoff $`T_{\mathrm{sep}}`$ (illustrated on $\{1, \sqrt{2}\}$ vs. $\{1, \sqrt{3}\}$). Under $G \mapsto G U$ with $`U \in \mathrm{GL}_n(\mathbb{Z})`$, Euclidean squared-length shells and truncated Gaussian sums are invariant (contrasting with the $10\times$ $\ell^\infty$ jump in $\mathbb{Q}(\sqrt{101})$), the cumulative norm-product Arakelov covolume step $`\frac{1}{n}\log(C_j / C_{j-1})`$ equals the Bost–Harder–Narasimhan log-transition height $\log T_j$ identically, and the single-modulus ratio records the explicit $-\frac{1}{n}\log M_{j-1}$ shift.
 - **Lean 4 Kernel Declarations:** `thetaProfile_ne_zero_of_nonempty`, `theta_profile_unique`, `theta_eventually_ne_of_ne`, `theta_separation_witness`, `sq_length_spectrum_gl_invariant`, `trunc_theta_gl_invariant`, `arakelov_theta_covolume_step`, `arakelov_cumul_covolume_step`
 - **Executable CI Verification:** [`scripts/verify_hankel_and_theta.py`](../scripts/verify_hankel_and_theta.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
+
+### Equal Dedekind zeta functions and strict theta separation
+
+For $K=\mathbb Q(\sqrt[8]{-6})$ and $L=\mathbb Q(\sqrt[8]{-96})$, use the positive form $B_F(x)=\sum_{\sigma:F\to\mathbb C}|\sigma x|^2$ with both embeddings of every complex pair. Put $\Theta_F(t)=\sum_{x\in\mathcal O_F}\exp(-\pi t B_F(x))$. The theorem [`exists_octic_separation`](../ArithmeticJets/OcticSeparation.lean) constructs both fields and proves
+
+$$
+\zeta_K=\zeta_L,\qquad \Theta_K(t)>\Theta_L(t)\quad(t>0).
+$$
+
+The fields are nonisomorphic. The squared length $8\sqrt[4]{6}$ occurs in $K$ and is absent from $L$ (`octic_shell`). The metric here is the positive Minkowski form, which differs from the indefinite algebraic trace pairing.
+
+- **Arithmetic.** Each rational automorphism of the complex numbers fixes a scaling matching the two permutation actions individually (`octic_gassmann`). Independently, `octic_above` matches prime ideals of equal norm over every prime. Reindexing the Euler products and applying uniqueness of Dirichlet series gives `octic_zeta`.
+- **Maximal orders.** Write $\alpha^8=-6$ and $\beta^8=-96$. The integral bases are $\alpha^j$ and $\beta^j/2^{\lfloor5j/8\rfloor}$ for $0\le j<8$. Eisenstein saturation applied to $\beta$ and $\beta^5/8$ yields coprime denominator bounds (`left_span`, `axis_span`).
+- **Analysis.** Rotation of the embeddings proves orthogonality (`gram_off`). For $r=\sqrt[4]{6}$ the squared weights in $K$ are $8r^j$. The second lattice replaces each pair $(a,6a)$ at indices $(1,5)$ and $(3,7)$ by $(2a,3a)$. The strict Jacobi inequality `theta_pair` and the convergent product formula `gaussian_hasSum` give `radical_lattice_strict` and `octic_strict`.
+- **Scope.** The [research note](RadicalTheta.pdf) ([source](RadicalTheta.tex)) proves the extension to degrees divisible by eight with the stated ramification condition and treats the exterior powers. Lean covers the explicit octics and the general diagonal lattice comparison. [Exact finite checks](../scripts/verify_octic_separation.py) run through [the achievement suite](../scripts/verify_achievements.py).
 
 ---
 
@@ -2047,6 +2119,67 @@ Let $q$ count the index-two subgroups of a finite 2-group $G$. Then $G$ has a ge
 [TwoGroupCount.lean](../ArithmeticJets/TwoGroupCount.lean) starts with a minimal generating set. Omitting one element leaves a subgroup contained in a maximal subgroup of index two. Its sign character distinguishes the omitted generator from all the others. Products over distinct subsets give distinct characters, and each nontrivial character is determined by its kernel. The second bound labels the cosets so that the identity coset has label zero. The permutations of the generators determine the stabilizer of zero, recovering the subgroup even when it is not normal.
 
 The proof uses `exists_separating_generators`, `pow_card_le_characters`, `card_characters_le`, `index_count_of_generators`, `exists_generators_card_le` and `index_count_le`. The [verification suite](../scripts/verify_achievements.py) enumerates all subgroups of three groups of order eight and of the trivial group.
+
+---
+
+## Sharp rigidity for square periods
+
+Let $f:\mathbb N\to\mathbb Z$ satisfy $p\mid f(n+p^2)-f(n)$ for every prime $p$ and every $n\ge0$.
+Then
+
+$$
+\limsup_{n\to\infty}\frac{\log(1+|f(n)|)}{\sqrt n}<1
+\quad\implies\quad
+f(n)=P(n)\text{ for all }n\ge0\text{ and some }P\in\mathbb Q[X].
+$$
+
+At equality there are continuum many nonpolynomial solutions, even with a limit.
+This proves the global square-period case of §4 over the integers. Only the first congruence at each prime is used. The finite-window threshold is a separate problem.
+
+**A recurrence with polynomial coefficients.**
+In [PrimorialRecurrence.lean](../ArithmeticJets/PrimorialRecurrence.lean), put
+$M(x)=\prod_{p^2\le x}p$. The prime number theorem gives $\log M(x)\sim\sqrt x$.
+Choose $0\le c<1$ and $B\ge0$ with $|f(n)|\le\exp(B+c\sqrt n)$.
+Set $\delta=(1-c)/5$, fix $K\delta>2$ with integral $K$, and take
+$D=K^2$, $N=K(L+1)$ and $A=\lfloor\exp(\delta\sqrt N)\rfloor$ for sufficiently large $L$.
+
+Use $D$ rows of $L+1$ coefficients from $[0,A]\cap\mathbb Z$ to form
+$G_0=0$ and $G_{i+1}(n)=nG_i(n)+P_i(E)f(n)$, where $E$ is forward shift and $\deg P_i\le L$.
+There are more arrays than the $M(N)^N$ possible residue vectors of the first $N$ outputs.
+Subtract two colliding arrays. The resulting $P_i$ are not all zero. With $x=\max(N,n)$,
+
+$$
+|G_D(n)|\le x^{2D}(L+1)A\max_{0\le j\le L}|f(n+j)|
+\le \exp((c+4\delta)\sqrt x)<M(x).
+$$
+
+Thus the first $N$ outputs vanish. Every $G_i$ inherits the congruences, so all primes $p\le\sqrt n$ divide the next output by comparison with the earlier zero at $n-p^2$. Induction gives $G_D=0$ everywhere.
+
+**A fixed recurrence by commuting shifts.**
+[ShiftContraction.lean](../ArithmeticJets/ShiftContraction.lean) takes the first nonzero row $Q$ and a common bound $R$ for the degrees and coefficient sums in absolute value of all rows and $XQ'$.
+Write $T=4R+4$. The identity
+
+$$
+[Q(E)^m,n]=m(EQ'(E))Q(E)^{m-1}
+$$
+
+gives $2^m|Q(E)^mf(n)|\le H$ when $Tm\le n$, $n+Rm\le U$ and $|f|\le H$ on $[0,U]$.
+Induct on $m$, working backwards from $G_D=0$ through the Horner identities at each step.
+On $[Tm,2Tm]$ take $U=(2T+R)m$. Subexponential growth permits $H=2^m-1$ for large $m$.
+Integrality forces vanishing. To extend every interval one place to the right, apply the next power at the new index minus $\deg Q$. All terms except the leading one already vanish. Repeating this step makes a fixed power annihilate a tail.
+
+A shift absorbs the finite prefix. Factor the annihilator as $(X-1)^r B_0$ with $B_0(1)\ne0$.
+For arbitrarily large primes avoiding $B_0(1)$, period collapse gives $p\mid\Delta^rf(n)$.
+Hence $\Delta^rf=0$ over the integers, and Newton interpolation concludes the proof.
+
+**Equality.**
+[SquareEndpoint.lean](../ArithmeticJets/SquareEndpoint.lean) enumerates rational polynomials $P_n$.
+At step $n$ solve the required congruences for the least residue modulo $M(n)$.
+One freely chosen bit selects either the first two or the next two positive translates.
+At least one avoids $P_n(n)$. This diagonal construction recovers each bit from the value at its own index, and $M(n)\le f(n)<5M(n)$ gives the asserted limit.
+
+The main declarations are `square_limsup_rigidity`, `sharp_square_rigidity`, `horner_contraction`, `widen_windows`, `fixed_recurrence` and `square_endpoint`.
+The [integer replay](../scripts/verify_sharp_rigidity.py) checks commutators, prefix divisors and the endpoint choices.
 
 ---
 
