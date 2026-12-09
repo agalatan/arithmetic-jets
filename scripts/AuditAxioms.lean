@@ -408,6 +408,38 @@ import Achievements
 #print axioms ArithmeticJets.dvd_coeff_zero_mul_legElemAt
 #print axioms ArithmeticJets.two_leg_scalar_intersection_iff
 
+-- Skolem Problem 7-to-3 / 7-to-2 Reductions & ERH Continuation Bridges (#234)
+#print axioms SkolemProblem.AbcStatement.tower_eq_explicit
+#print axioms SkolemProblem.AbcStatement.primrec_tower
+#print axioms SkolemProblem.AbcStatement.computable_tower
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.nonnegBool_eq_true_iff
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.isZeroBool_eq_true_iff
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.primrec_nonnegBool
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.primrec_isZeroBool
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.primrec_torsionBound
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.primrec_skolemPeriod
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.primrec_skolemExplicit
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.computable_skolemExplicit_holds
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.primrec_signsExplicit
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.computable_signsExplicit
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.primrec_recSeqList
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.zipWith_mul_eq_map_range
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.primrec_recurrenceStep
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.primrec_listRecurrence
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.skolemZerosPeriodic_imp_skolemZeroSet
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.skolemZeroSet_imp_skolemDecidable
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.skolemBound_imp_skolemDecidable
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.skolemZerosPeriodic_imp_skolemBound
+#print axioms SkolemProblem.Arithmetic.Roth.Subspace.positivityFinite_imp_positivityDecision
+#print axioms SkolemProblem.skolemProblem_statement_iff
+#print axioms SkolemProblem.skolemProblem_statement_iff_two
+#print axioms ExtendedRiemannHypothesis.regularized_continuation_unique
+#print axioms ExtendedRiemannHypothesis.regularized_rat_unique
+#print axioms ExtendedRiemannHypothesis.regularized_rat_eval
+#print axioms ExtendedRiemannHypothesis.statement_imp_riemannHypothesis
+#print axioms ExtendedRiemannHypothesis.statement_imp_critical_strip_zeros
+#print axioms ExtendedRiemannHypothesis.statement_iff_rh_of_dedekind_quotients
+
 -- Rational-field ERH and the quotient zero test
 #print axioms ArithmeticJets.RationalERH.rational_span_absNorm
 #print axioms ArithmeticJets.RationalERH.rational_ideal_count

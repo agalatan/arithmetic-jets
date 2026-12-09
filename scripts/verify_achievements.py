@@ -2575,6 +2575,9 @@ def main() -> int:
     verify_sharp_mordell()
     verify_rank_two()
     verify_skolem()
+    from verify_skolem_and_erh import main as verify_skolem_and_erh_main
+    if verify_skolem_and_erh_main() != 0:
+        raise SystemExit(1)
     verify_finite_disc()
     verify_skolem_algorithms()
     verify_pluricanonical_and_mellin_main()

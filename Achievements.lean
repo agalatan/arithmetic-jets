@@ -100,6 +100,7 @@ public import ArithmeticJets.TorsionAndSzpiroReductions
 public import ArithmeticJets.DifferenceHeight.RootHeight
 public import ArithmeticJets.DifferenceHeight.RootDegree
 public import ArithmeticJets.PluricanonicalCapacity
+public import ArithmeticJets.SkolemAndErhReductions
 public import ArithmeticJets.MellinLandau
 
 /-!
