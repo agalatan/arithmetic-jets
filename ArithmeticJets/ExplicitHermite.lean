@@ -56,15 +56,15 @@ theorem exists_small_primitive (K : Type) [Field K] [NumberField K]
     simp [B, add_assoc, one_add_one_eq_two]
   obtain ⟨w₀⟩ := (inferInstance : Nonempty (InfinitePlace K))
   by_cases hw₀ : IsReal w₀
-  · have h : minkowskiBound K ↑1 < convexBodyLTFactor K * B := by
-      exact hB.trans_le (le_mul_of_one_le_left (by positivity)
+  · have h : minkowskiBound K ↑1 < convexBodyLTFactor K * B :=
+      hB.trans_le (le_mul_of_one_le_left (by positivity)
         (by exact_mod_cast one_le_convexBodyLTFactor K))
     obtain ⟨x, hx, hw⟩ := exists_primitive_element_lt_of_isReal K hw₀ h
     refine ⟨x, hx, fun w ↦ (hw w).le.trans ?_⟩
     rw [hbound, NNReal.coe_max, NNReal.coe_one]
     exact max_le (by linarith) (by linarith [B.coe_nonneg])
-  · have h : minkowskiBound K ↑1 < convexBodyLT'Factor K * B := by
-      exact hB.trans_le (le_mul_of_one_le_left (by positivity)
+  · have h : minkowskiBound K ↑1 < convexBodyLT'Factor K * B :=
+      hB.trans_le (le_mul_of_one_le_left (by positivity)
         (by exact_mod_cast one_le_convexBodyLT'Factor K))
     obtain ⟨x, hx, hw⟩ := exists_primitive_element_lt_of_isComplex K
       (not_isReal_iff_isComplex.mp hw₀) h

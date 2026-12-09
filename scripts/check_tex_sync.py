@@ -4,7 +4,7 @@
 Verifies that every `\\lean{...}` identifier cited in `ArithmeticJetTheory.tex` either:
 1. Exists as a formal declaration (`theorem`, `lemma`, `def`, `abbrev`, `structure`,
    `class`, or `inductive`) in `ArithmeticJets.lean` / `ArithmeticJets/**/*.lean`, OR
-2. Belongs to the explicit, documented allowlist of 18 external Mathlib and Alpöge
+2. Belongs to the explicit, documented allowlist of external Mathlib and Alpöge
    `statements_only` specification identifiers cited in the manuscript for comparison.
 """
 
@@ -19,9 +19,9 @@ from check_axioms import lean_source_files, split_qual_name, strip_lean_comments
 ROOT = Path(__file__).resolve().parent.parent
 TEX_PATH = ROOT / "ArithmeticJetTheory.tex"
 
-# Explicit allowlist of the 17 external identifiers cited in ArithmeticJetTheory.tex
+# Explicit allowlist of external identifiers cited in ArithmeticJetTheory.tex
 # for comparison with Mathlib predicates (2) and Levent Alpöge's Diophantine
-# `statements_only` formalization archive (15).
+# `statements_only` formalization archive.
 EXTERNAL_ALLOWLIST: dict[str, str] = {
     # Mathlib standard library predicates cited in Theorem 2.2(a)
     "IsCoprime": "Mathlib predicate (`Mathlib.RingTheory.Coprime.Basic`)",
@@ -33,13 +33,8 @@ EXTERNAL_ALLOWLIST: dict[str, str] = {
     "SharpMordellConjecture.lean": "Alpöge `statements_only` archive module",
     # Alpöge `statements_only` declarations cited in §5, §7, §8
     "C.mass": "Alpöge `SharpMordellConjecture.lean` archimedean mass field",
-    "CanonicalLe": "Alpöge `SharpMordellConjecture.lean` (line 436)",
     "DedekindConjecture": "Alpöge `DedekindConjecture.lean` statement",
-    "DedekindConjecture.Quotient": "Alpöge `DedekindConjecture.lean` quotient form",
     "Exceptional": "Alpöge `BombieriLangHeights.lean` exceptional locus predicate",
-    "FormsLe": "Alpöge `SharpMordellConjecture.lean` (line 99)",
-    "HasUnitMass": "Alpöge `SharpMordellConjecture.lean` archimedean norm constraint",
-    "IsLogarithmic": "Alpöge `SharpMordellConjecture.lean` non-archimedean logarithmicity",
     "LevelWith": "Alpöge `BombieriLangHeights.lean` (line 311)",
     "Site.volume": "Alpöge `BombieriLangHeights.lean` (line 195)",
     "count": "Alpöge `BombieriLangHeights.lean` truncated counting function",

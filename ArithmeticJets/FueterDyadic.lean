@@ -43,12 +43,12 @@ theorem odd_collision_residue {n : ℕ} (hn : Odd n) {a b c d : ℤ}
       3 * (d ^ n - b ^ n - s ^ n) - (a ^ n - c ^ n - r ^ n) by linarith]
   exact dvd_sub (dvd_mul_of_dvd_right hd' _) hd
 
-/-- Two odd ratios with n-th powers congruent to three modulo 2ⁿ coincide modulo 2ⁿ. -/
-theorem odd_ratio_dvd {n : ℕ} (hn : Odd n) {r s u v : ℤ}
+/-- Odd powering preserves the precision of the ratio at any power of two. -/
+theorem short_odd_ratio_dvd {n k : ℕ} (hn : Odd n) {r s u v : ℤ}
     (hr : Odd r) (hs : Odd s) (hu : Odd u) (hv : Odd v)
-    (hrs : (2 : ℤ) ^ n ∣ r ^ n - 3 * s ^ n) (huv : (2 : ℤ) ^ n ∣ u ^ n - 3 * v ^ n) :
-    (2 : ℤ) ^ n ∣ r * v - u * s := by
-  have hd : (2 : ℤ) ^ n ∣ (r * v) ^ n - (u * s) ^ n := by
+    (hrs : (2 : ℤ) ^ k ∣ r ^ n - 3 * s ^ n) (huv : (2 : ℤ) ^ k ∣ u ^ n - 3 * v ^ n) :
+    (2 : ℤ) ^ k ∣ r * v - u * s := by
+  have hd : (2 : ℤ) ^ k ∣ (r * v) ^ n - (u * s) ^ n := by
     rw [show (r * v) ^ n - (u * s) ^ n =
       (r ^ n - 3 * s ^ n) * v ^ n - (u ^ n - 3 * v ^ n) * s ^ n by
         rw [mul_pow, mul_pow]
@@ -61,6 +61,13 @@ theorem odd_ratio_dvd {n : ℕ} (hn : Odd n) {r s u v : ℤ}
     emultiplicity_pow_sub_pow_of_prime Int.prime_two he hx hn',
     ← pow_dvd_iff_le_emultiplicity] at hd
   exact hd
+
+/-- Two odd ratios with n-th powers congruent to three modulo 2ⁿ coincide modulo 2ⁿ. -/
+theorem odd_ratio_dvd {n : ℕ} (hn : Odd n) {r s u v : ℤ}
+    (hr : Odd r) (hs : Odd s) (hu : Odd u) (hv : Odd v)
+    (hrs : (2 : ℤ) ^ n ∣ r ^ n - 3 * s ^ n) (huv : (2 : ℤ) ^ n ∣ u ^ n - 3 * v ^ n) :
+    (2 : ℤ) ^ n ∣ r * v - u * s := by
+  exact short_odd_ratio_dvd hn hr hs hu hv hrs huv
 
 /-- In a box whose maximum cross difference is below the modulus, the ratios agree exactly. -/
 theorem odd_ratio_eq {n : ℕ} (hn : Odd n) {r s u v : ℤ}
