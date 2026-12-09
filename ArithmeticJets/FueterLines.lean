@@ -1,5 +1,12 @@
 module
 
+public import Mathlib.Algebra.MvPolynomial.Degrees
+public import Mathlib.Algebra.MvPolynomial.Eval
+public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import Mathlib.Algebra.Polynomial.BigOperators
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Tactic.FinCases
+
 public import Mathlib.Algebra.Polynomial.Eval.Degree
 public import Mathlib.Algebra.Field.Rat
 public import Mathlib.Tactic.FieldSimp
@@ -74,5 +81,61 @@ theorem line_injective_not_surjective (a b : ℚ) {u v : ℚ} (h : u ≠ 0 ∨ v
   · obtain ⟨t, ht⟩ := hs (a + 1, b)
     have ht₀ : t = 0 := by simpa [hv] using congrArg Prod.snd ht
     simp [ht₀] at ht
+
+theorem line_eval (f : MvPolynomial (Fin 2) ℚ) (a b u v t : ℚ) :
+    (MvPolynomial.aeval ![C a + C u * X, C b + C v * X] f : ℚ[X]).eval t =
+      MvPolynomial.eval ![a + u * t, b + v * t] f := by
+  rw [← Polynomial.coe_aeval_eq_eval, MvPolynomial.comp_aeval_apply]
+  have h : (fun i : Fin 2 => Polynomial.aeval t (![C a + C u * X, C b + C v * X] i)) =
+      ![a + u * t, b + v * t] := by
+    funext i
+    fin_cases i <;> simp
+  rw [h]
+  rfl
+
+theorem line_degree_le (f : MvPolynomial (Fin 2) ℚ) (a b u v : ℚ) :
+    (MvPolynomial.aeval ![C a + C u * X, C b + C v * X] f : ℚ[X]).natDegree ≤
+      f.totalDegree := by
+  let g : Fin 2 → ℚ[X] := ![C a + C u * X, C b + C v * X]
+  have hg (i : Fin 2) : (g i).natDegree ≤ 1 := by
+    have h (r s : ℚ) : (C r + C s * X).natDegree ≤ 1 :=
+      natDegree_add_le_of_degree_le (by simp) ((natDegree_C_mul_le s X).trans_eq natDegree_X)
+    fin_cases i
+    · exact h a u
+    · exact h b v
+  change (MvPolynomial.aeval g f).natDegree ≤ f.totalDegree
+  conv_lhs => rw [f.as_sum, map_sum]
+  apply natDegree_sum_le_of_forall_le
+  intro d hd
+  rw [MvPolynomial.aeval_monomial, Polynomial.algebraMap_apply]
+  refine (natDegree_C_mul_le _ _).trans ?_
+  unfold Finsupp.prod
+  refine (natDegree_prod_le _ _).trans (le_trans ?_ (MvPolynomial.le_totalDegree hd))
+  apply Finset.sum_le_sum
+  intro i _
+  simpa only [mul_one] using natDegree_pow_le_of_le (d i) (hg i)
+
+/-- Every nonconstant rational line carries a restriction of degree at least three. -/
+theorem line_degree_ge (f : MvPolynomial (Fin 2) ℚ)
+    (hf : Function.Injective fun z : ℚ × ℚ ↦ MvPolynomial.eval ![z.1, z.2] f)
+    (a b u v : ℚ) (h : u ≠ 0 ∨ v ≠ 0) :
+    3 ≤ (MvPolynomial.aeval ![C a + C u * X, C b + C v * X] f : ℚ[X]).natDegree := by
+  obtain ⟨hi, hns⟩ := line_injective_not_surjective a b h
+  exact proper_curve_degree hf hi hns (line_eval f a b u v)
+
+/-- In particular, a rational polynomial pairing must have total degree at least three. -/
+theorem pairing_degree_ge (f : MvPolynomial (Fin 2) ℚ)
+    (hf : Function.Bijective fun z : ℚ × ℚ ↦ MvPolynomial.eval ![z.1, z.2] f) :
+    3 ≤ f.totalDegree :=
+  (line_degree_ge f hf.1 0 0 1 0 (.inl one_ne_zero)).trans (line_degree_le f 0 0 1 0)
+
+/-- The no-pairing problem reduces to polynomials of degree at least three on every line. -/
+theorem no_pairing_iff_line_test :
+    (∀ f : MvPolynomial (Fin 2) ℚ,
+      ¬ Function.Bijective fun z : ℚ × ℚ ↦ MvPolynomial.eval ![z.1, z.2] f) ↔
+    (∀ f : MvPolynomial (Fin 2) ℚ, (∀ a b u v : ℚ, u ≠ 0 ∨ v ≠ 0 →
+      3 ≤ (MvPolynomial.aeval ![C a + C u * X, C b + C v * X] f : ℚ[X]).natDegree) →
+      ¬ Function.Bijective fun z : ℚ × ℚ ↦ MvPolynomial.eval ![z.1, z.2] f) := by
+  exact ⟨fun h f _ ↦ h f, fun h f hf ↦ h f (line_degree_ge f hf.1) hf⟩
 
 end ArithmeticJets.FueterPolya

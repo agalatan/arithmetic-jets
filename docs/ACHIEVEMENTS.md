@@ -283,6 +283,19 @@ In the first two cases, primitivity prevents the other pair from sharing a facto
 
 ---
 
+## Degree on every rational line
+
+If a polynomial $F$ is injective on $\mathbb{Q}^2$, its restriction $F(a+ut,b+vt)$ has degree at least three for every rational direction $(u,v)\ne(0,0)$ and every rational base point. In particular, a polynomial bijection must have total degree at least three. The line test also excludes some higher-degree polynomials. For example, $x^5-y^5+y^2$ restricts to $t^2$ on the diagonal.
+
+The [curve argument](../ArithmeticJets/FueterLines.lean) works on any injectively parametrized proper subset with polynomial restriction. A quadratic takes equal values at opposite offsets from its vertex. An injective restriction of degree at most two must therefore be affine with nonzero slope. It takes every rational value, including the value of a point outside the subset, contradicting injectivity.
+
+Thus it suffices to prove the no-bijection assertion for polynomials passing every line test. This remaining case of the supplied rational pairing problem is open.
+
+- **Lean 4 Kernel Declarations:** `low_degree_surjective`, `proper_curve_degree`, `line_injective_not_surjective`, `line_eval`, `line_degree_le`, `line_degree_ge`, `pairing_degree_ge`, `no_pairing_iff_line_test`
+- The function `verify_fueter_lines` checks rational reflection and affine collisions, including degree drops along a diagonal.
+
+---
+
 ## Rational collisions of odd powers
 
 For odd $n \ge 3$, consider $a^n+3b^n=c^n+3d^n$ over $\mathbb{Q}$. A collision of distinct inputs is exactly a solution with no vanishing two-term subsum after moving all terms to the left. Indeed, odd powers are injective, and a nonzero mixed cancellation would make $3$ a rational $n$-th power.
