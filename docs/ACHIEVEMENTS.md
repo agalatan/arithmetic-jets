@@ -100,39 +100,51 @@ even-cardinality / single-unit height collapse:
      $T_j = M_j^{1/n} V_j / V_{j+1}$ satisfying $T_j^n = M_j (V_j / V_{j+1})^n$
      (`adelicTransitionHeight_pow`) and $(T_j^{(1)} / T_j^{(0)})^n = M_1(j) / M_0(j)$
      (`adelicTransitionHeight_ratio_pow`).
-   - The discrete lattice box `adelicNewtonBox n T H` of multi-coordinate tuples
-     $c : \mathrm{Fin}\; D \to \mathrm{Fin}\; n \to \mathbb{Z}$ satisfying $|c_{j,i}| T_j \le H$
-     (`mem_adelicNewtonBox_iff`) has exact cardinality $\prod_{j} (2\lfloor H / T_j\rfloor + 1)^n$
-     (`card_adelicNewtonBox`), sandwiched between the piecewise-linear profile
-     $\mathrm{adelicLogProfile}(n, T, H) = n \sum_j \max(0, \log(H / T_j))$ (with **zero** lower
+   - For $H \ge 0$ and $T_j > 0$, the discrete lattice box `adelicNewtonBox n T H` characterizes
+     multi-coordinate tuples $`c : \mathrm{Fin}\; D \to \mathrm{Fin}\; n \to \mathbb{Z}`$ satisfying
+     $`\lvert c_{j,i} \rvert T_j \le H`$ (`mem_adelicNewtonBox_iff`), with exact cardinality
+     $`\prod_{j} (2\lfloor H / T_j\rfloor_+ + 1)^n`$ (`card_adelicNewtonBox`, where
+     $`\lfloor H / T_j \rfloor_+ = \lfloor H / T_j \rfloor`$ for $H \ge 0$ and $T_j > 0$), sandwiched between the piecewise-linear profile
+     $`\mathrm{adelicLogProfile}(n, T, H) = n \sum_j \max(0, \log(H / T_j))`$ (with **zero** lower
      error) and $+ n \cdot \#\{j : T_j \le H\} \log 3 \le + n D \log 3$
      (`adelicNewtonBox_log_card_active_sandwich`, `adelicNewtonBox_log_card_sandwich`), with
      quantized chamber slopes $0, n, 2n, \dots, D n$ (`adelicLogProfile_chamber_eq`,
      `adelicLogProfile_chamber_diff`).
-   - Above $\max_j(T_j^{(0)}, T_j^{(1)})$, differencing two congruence filtrations sharing $V$
+   - Above $`\max_j(T_j^{(0)}, T_j^{(1)})`$, differencing two congruence filtrations sharing $V$
      cancels $V$ and $H$ identically (`adelicLogProfile_archimedean_cancellation`), traps the
      discrete log-ratio within $\pm n D \log 3$ (`adelicNewtonBox_log_ratio_bound`), traps the
-     multiplicative box ratio within $\prod_j \bigl((1 \pm T_j^{(0)} / (2H)) / (1 \mp T_j^{(1)} / (2H))\bigr)^n$
-     of $\prod_j (M_1(j) / M_0(j))$ (`adelicNewtonBox_ratio_multiplicative_sandwich`), and converges
-     to $\prod_j (M_1(j) / M_0(j))$ as $H \to \infty$ (`tendsto_adelicNewtonBox_card_ratio`).
+     multiplicative box ratio within $`\prod_j \bigl((1 \pm T_j^{(0)} / (2H)) / (1 \mp T_j^{(1)} / (2H))\bigr)^n`$
+     of $`\prod_j (M_1(j) / M_0(j))`$ (`adelicNewtonBox_ratio_multiplicative_sandwich`), and converges
+     to $`\prod_j (M_1(j) / M_0(j))`$ as $H \to \infty$ (`tendsto_adelicNewtonBox_card_ratio`).
 
-2. **Critical-Threshold Even Cardinalities $2m$ and Sharp Single-Unit Height Collapse:**
+2. **Prescribed Height Caps Realizing Even Cardinalities $2m$ and Single-Unit Height Collapse:**
    - Using the Newton forward-difference bijection (`newtonSeq_newtonEval`, `newtonEval_newtonSeq`)
      and the exact $\mathbb{Q}[X]$ finite-support characterization
-     (`isPolynomialJet_iff_eventually_zero`), we define the universal divided-congruence space
-     `IsDividedCongruenceJet` (`lcmUpTo_dvd_jetMod`,
-     `isDividedCongruenceJet_imp_congruencePreserving`).
-   - For every $m \in \mathbb{N}$, the monotone nondecreasing integer height cap
-     `criticalHeightCap m` (`monotone_criticalHeightCap`, `prefix_bound_iff_pointwise_bound`)
-     admits **exact finite even cardinality $2m$** ($0, 2, 4, 6, \dots$) of nonpolynomial
-     divided-congruence arithmetic jets vanishing at $0$
+     (`isPolynomialJet_iff_eventually_zero`), `IsDividedCongruenceJet` requires
+     $`\mathrm{jetMod}(r) \mid (\Delta^r f)(x)`$ for all $r \ge 1$ and $x \in \mathbb{N}$, where
+     $\mathrm{jetMod}(0) = 1$, $\mathrm{jetMod}(1) = 4$, and
+     $`\mathrm{jetMod}(r) = r \cdot 2^{4r + 10} \cdot \mathrm{jetMod}(r - 1)`$ for $r \ge 2$.
+     While $r! \mid \mathrm{jetMod}(r)$ and $\mathrm{lcm}(1, \dots, r) \mid \mathrm{jetMod}(r)$
+     (`lcmUpTo_dvd_jetMod`, `isDividedCongruenceJet_imp_congruencePreserving`), this super-exponential
+     modulus condition is strictly stronger than ordinary congruence preservation.
+   - For $m \ge 1$, `criticalHeightCap m` is a prescribed monotone nondecreasing integer height cap
+     constructed directly from the target branch family `branchJet m` — namely
+     $`\mathrm{criticalHeightCap}(m, r) = r`$ for $`r < 2(m + 1)`$ and
+     $`\max(\lvert\mathrm{branchJet}(m, 1, r)\rvert,\, \lvert\mathrm{branchJet}(m, m, r)\rvert)`$
+     for $`r \ge 2(m + 1)`$, with `criticalHeightCap 0 r` defined as
+     $`\mathrm{criticalHeightCap}(1, r) - 1`$ in $\mathbb{N}$ truncated subtraction
+     (`monotone_criticalHeightCap`, `prefix_bound_iff_pointwise_bound`). For every $m \in \mathbb{N}$,
+     this prescribed cap realizes **exact finite even cardinality $2m$** ($0, 2, 4, 6, \dots$) of
+     nonpolynomial jets in `IsDividedCongruenceJet` vanishing at $0$
      (`criticalNonpolyJetSet_eq_evenCardJetFinset`, `natCard_criticalNonpolyJetSet`). In particular,
-     `single_unit_height_collapse` proves that $H_1 = \mathrm{criticalHeightCap}\; 1 \ge 1$ admits
-     **exactly two** nonpolynomial solutions $\{f_\ast, -f_\ast\}$, whereas the single-unit reduced cap
-     $H_1 - 1$ admits **zero** nonpolynomial solutions (`eq_zero_of_le_criticalHeightCap_zero`).
+     `single_unit_height_collapse` proves that $`H_1 = \mathrm{criticalHeightCap}\; 1`$ ($`H_1(r) \ge 1`$
+     for $r \ge 1$) admits **exactly two** nonpolynomial solutions $\{f_\ast, -f_\ast\}$ in
+     `IsDividedCongruenceJet` with $f(0) = 0$, whereas the reduced cap
+     $`\mathrm{criticalHeightCap}(0, r) = H_1(r) - 1`$ admits **zero** nonpolynomial solutions
+     (`eq_zero_of_le_criticalHeightCap_zero`).
 
 - **Lean 4 Kernel Declarations:** `ArithmeticJets.AdelicTransitionHeights.adelicTransitionHeight_pow`, `ArithmeticJets.AdelicTransitionHeights.adelicTransitionHeight_ratio_pow`, `ArithmeticJets.AdelicTransitionHeights.card_adelicNewtonBox`, `ArithmeticJets.AdelicTransitionHeights.adelicNewtonBox_log_card_active_sandwich`, `ArithmeticJets.AdelicTransitionHeights.adelicNewtonBox_log_card_sandwich`, `ArithmeticJets.AdelicTransitionHeights.adelicLogProfile_chamber_eq`, `ArithmeticJets.AdelicTransitionHeights.adelicLogProfile_chamber_diff`, `ArithmeticJets.AdelicTransitionHeights.adelicLogProfile_archimedean_cancellation`, `ArithmeticJets.AdelicTransitionHeights.adelicNewtonBox_log_ratio_bound`, `ArithmeticJets.AdelicTransitionHeights.adelicNewtonBox_ratio_multiplicative_sandwich`, `ArithmeticJets.AdelicTransitionHeights.tendsto_adelicNewtonBox_card_ratio`, `ArithmeticJets.AdelicTransitionHeights.newtonSeq_newtonEval`, `ArithmeticJets.AdelicTransitionHeights.newtonEval_newtonSeq`, `ArithmeticJets.AdelicTransitionHeights.isPolynomialJet_iff_eventually_zero`, `ArithmeticJets.AdelicTransitionHeights.lcmUpTo_dvd_jetMod`, `ArithmeticJets.AdelicTransitionHeights.isDividedCongruenceJet_iff_newtonSeq`, `ArithmeticJets.AdelicTransitionHeights.isDividedCongruenceJet_imp_congruencePreserving`, `ArithmeticJets.AdelicTransitionHeights.card_evenCardJetFinset`, `ArithmeticJets.AdelicTransitionHeights.monotone_criticalHeightCap`, `ArithmeticJets.AdelicTransitionHeights.prefix_bound_iff_pointwise_bound`, `ArithmeticJets.AdelicTransitionHeights.eq_zero_of_le_criticalHeightCap_zero`, `ArithmeticJets.AdelicTransitionHeights.criticalNonpolyJetSet_eq_evenCardJetFinset`, `ArithmeticJets.AdelicTransitionHeights.natCard_criticalNonpolyJetSet`, `ArithmeticJets.AdelicTransitionHeights.single_unit_height_collapse`
-- **Executable CI Verification:** [`scripts/verify_adelic_transition_heights.py`](../scripts/verify_adelic_transition_heights.py) checks discrete `D × n` lattice-box enumeration, active-threshold sandwiches, quantized chamber slopes, exact and asymptotic Archimedean volume cancellation across distinct real ball scales, exhaustive arbitrary-precision integer backtracking for even cardinalities $2m$ ($0 \le m \le 5$) and single-unit collapse $H_1$ vs $H_1 - 1$, and exact 1-to-1 `AuditAxioms.lean` coverage across all 100 propositions.
+- **Executable CI Verification:** [`scripts/verify_adelic_transition_heights.py`](../scripts/verify_adelic_transition_heights.py) checks discrete `D × n` lattice-box enumeration, active-threshold sandwiches, quantized chamber slopes, exact and asymptotic Archimedean volume cancellation across distinct real ball scales, a finite-prefix arbitrary-precision integer backtracking check up to Newton degree $`2(m + 1) + 6`$ (treating a nonzero terminal Newton coefficient as the finite proxy for nonpolynomiality) for even cardinalities $2m$ ($0 \le m \le 5$) and $H_1$ vs $H_1 - 1$, and exact 1-to-1 `AuditAxioms.lean` coverage across all 100 propositions.
 
 ---
 
