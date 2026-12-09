@@ -435,6 +435,16 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.strict_threshold
 #print axioms ArithmeticJets.FueterPolya.tower_threshold
 
+-- Real directions at infinity for polynomials covering all natural numbers
+#print axioms ArithmeticJets.FueterPolya.outside_lattice_box
+#print axioms ArithmeticJets.FueterPolya.compact_boundary_zero
+#print axioms ArithmeticJets.FueterPolya.scaledForm_eval
+#print axioms ArithmeticJets.FueterPolya.scaledForm_continuous
+#print axioms ArithmeticJets.FueterPolya.scaledForm_zero
+#print axioms ArithmeticJets.FueterPolya.scaled_small
+#print axioms ArithmeticJets.FueterPolya.leading_zero_of_covers_nat
+#print axioms ArithmeticJets.FueterPolya.leading_nonzero_excludes_ranges
+
 -- Section 7: Characteristic-`p` Spectral Recurrence Collapse (Hankel Rank Kernel)
 #print axioms ArithmeticJets.X_pow_char_pow_sub_one
 #print axioms ArithmeticJets.isCoprime_X_pow_char_pow_sub_one_of_eval_one_ne_zero

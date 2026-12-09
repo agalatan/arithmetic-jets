@@ -876,6 +876,19 @@ Thus it suffices to prove the no-bijection assertion for polynomials passing eve
 
 ---
 
+## A necessary real zero at infinity for integer lattice ranges
+
+Suppose a rational polynomial $f(x,y)$ of total degree $d \ge 3$ takes every natural number as a value on $\mathbb Z^2$. Its highest homogeneous component $H$ must vanish at some real point $(u,v)$ with $\max(|u|,|v|)=1$. Consequently, if $H$ has no such zero, the range cannot equal the natural numbers and the map cannot be a bijection onto the integers. This proves both integer-lattice exclusions from Fueter–Pólya for this class of polynomials. Forms with real zeros remain outside this criterion.
+
+The [Lean proof](../ArithmeticJets/FueterInfinity.lean) chooses one preimage of each integer from $0$ through $(2B+1)^2$. The square of radius $B$ has only $(2B+1)^2$ lattice points, so some chosen pair has radius $R \ge B+1$. Its value divided by $R^d$ lies between zero and $4/R$. Homogenizing and rescaling gives a point on the unit square boundary with third coordinate $1/R$. Compactness then forces a zero at third coordinate zero, where the homogenization equals $H$.
+
+For example, the leading form $x^4+y^4$ is at least one on that boundary. In contrast, $x^4-y^4+x$ takes every natural value on the diagonal and its leading form vanishes at $(1,1)$. The theorem requires neither injectivity nor a sign condition on all values.
+
+- **Lean 4 Kernel Declarations:** `outside_lattice_box`, `compact_boundary_zero`, `scaledForm_eval`, `scaledForm_continuous`, `scaledForm_zero`, `scaled_small`, `leading_zero_of_covers_nat`, `leading_nonzero_excludes_ranges`
+- The function `verify_fueter_infinity` checks the lattice counts, normalized values and both quartic examples using exact fractions.
+
+---
+
 ## Rational collisions of odd powers
 
 For odd $n \ge 3$, consider $a^n+3b^n=c^n+3d^n$ over $\mathbb{Q}$. A collision of distinct inputs is exactly a solution with no vanishing two-term subsum after moving all terms to the left. Indeed, odd powers are injective, and a nonzero mixed cancellation would make $3$ a rational $n$-th power.

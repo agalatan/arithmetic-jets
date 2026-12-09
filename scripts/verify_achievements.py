@@ -828,6 +828,32 @@ def verify_dyadic_endpoints() -> None:
     assert survivors == [(5, -1, 5), (11, 7, 5)]
 
 
+def verify_fueter_infinity() -> None:
+    """Replay the boundary argument for quartics with and without a diagonal zero."""
+    for b in range(13):
+        box = {(x, y) for x in range(-b, b + 1) for y in range(-b, b + 1)}
+        bound = (2*b + 1)**2
+        assert len(box) == bound
+        preimages = {(n, n) for n in range(bound + 1)}
+        outside = preimages - box
+        assert outside and len(preimages) > len(box)
+        for x, y in outside:
+            r = max(abs(x), abs(y))
+            n = x**4 - y**4 + x
+            assert r >= b + 1 and 0 <= n <= bound
+            assert 0 <= Fraction(n, r**4) <= Fraction(4, r)
+    for x in range(-8, 9):
+        for y in range(-8, 9):
+            r = max(abs(x), abs(y))
+            if r == 0:
+                continue
+            u, v, t = Fraction(x, r), Fraction(y, r), Fraction(1, r)
+            assert max(abs(u), abs(v)) == 1
+            assert u**4 + v**4 >= 1
+            assert (u**4 - v**4 == 0) == (abs(x) == abs(y))
+            assert u**4 - v**4 + u*t**3 == Fraction(x**4 - y**4 + x, r**4)
+
+
 def verify_minimal_exponents() -> None:
     """Check that the proposed test exponents cover every odd n by divisibility."""
     for threshold in range(2, 32):
@@ -1800,6 +1826,7 @@ def main() -> int:
     verify_fueter_values()
     verify_weighted_degrees()
     verify_dyadic_endpoints()
+    verify_fueter_infinity()
     verify_minimal_exponents()
     verify_achievement_5_variational_and_subseq_gap()
     verify_three_gaps()
