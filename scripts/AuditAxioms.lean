@@ -127,6 +127,16 @@ import Achievements
 #print axioms ArithmeticJets.DedekindEuler.regularized_zero
 #print axioms ArithmeticJets.DedekindEuler.erh_zeros_iff
 
+-- Dedekind compositum quotients over intermediate fields
+#print axioms ArithmeticJets.DedekindCompositum.zeta_eq
+#print axioms ArithmeticJets.DedekindCompositum.ratio_comm
+#print axioms ArithmeticJets.DedekindCompositum.ratio_of_le
+#print axioms ArithmeticJets.DedekindCompositum.finite_below
+#print axioms ArithmeticJets.DedekindCompositum.strict_degree
+#print axioms ArithmeticJets.DedekindCompositum.combine
+#print axioms ArithmeticJets.DedekindCompositum.ratio_of_test
+#print axioms ArithmeticJets.DedekindCompositum.compositum_iff_test
+
 -- Nonvanishing of the regularization on the boundary
 #print axioms ArithmeticJets.DedekindEuler.phase_log_nonneg
 #print axioms ArithmeticJets.DedekindEuler.phase_product_bound

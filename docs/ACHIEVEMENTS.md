@@ -235,6 +235,38 @@ critical-line assertion remain open here.
 
 ---
 
+## Splitting the Dedekind compositum quotient
+
+For number fields $A,B$ in an algebraic closure of the rationals, write $D=A\cap B$
+and $L=AB$. The [compositum conjecture](../ArithmeticJets/DedekindCompositum.lean)
+asks for an entire extension of the ratio
+
+$$
+R(A,B)=\frac{\zeta_L\zeta_D}{\zeta_A\zeta_B}
+$$
+
+from the half-plane $\Re(s)>1$. It suffices to check incomparable pairs where every
+subfield of $A$ strictly above $D$ generates $L$ together with $B$, and likewise
+with $A$ and $B$ exchanged. Existence for those pairs remains open.
+
+Indeed, suppose there is a subfield $C$ of $A$ strictly above $D$ with $T=CB$ strictly
+below $L$. Put $U=A\cap T$. Then $UB=T$, $U\cap B=D$ and $AT=L$, so
+
+$$
+R(A,B)=R(U,B)R(A,T).
+$$
+
+The intermediate zeta factors cancel in the half-plane of absolute convergence.
+The product of the two entire extensions then gives the required witness everywhere.
+Both new pairs have a smaller difference between the absolute degrees of their
+compositum and intersection. Comparable pairs have ratio one. The argument allows
+$U$ to be strictly larger than $C$, which matters in a nonmodular field lattice.
+
+- The Lean proof uses `Cut`, `Ratio`, `combine`, `ratio_of_test` and `compositum_iff_test`.
+- The [CI replay](../scripts/verify_achievements.py) checks all 584 ordered choices of a pair and a cut in the reversed subgroup lattice of $S_4$. In 24 cases $U$ strictly contains $C$.
+
+---
+
 ## No zeros on the right boundary of the critical strip
 
 Suppose an entire function $Z$ agrees with $(s-1)\zeta_K(s)$ for $\Re(s)>1$.

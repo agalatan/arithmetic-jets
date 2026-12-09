@@ -9,6 +9,7 @@ public import ArithmeticJets.KummerFibers
 public import ArithmeticJets.FueterGaps
 public import ArithmeticJets.FueterExponents
 public import ArithmeticJets.DedekindBoundary
+public import ArithmeticJets.DedekindCompositum
 public import ArithmeticJets.CMConjugation
 public import ArithmeticJets.MinkowskiTheta
 public import ArithmeticJets.OrderTwoPositivity
