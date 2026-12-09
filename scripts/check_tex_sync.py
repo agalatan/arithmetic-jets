@@ -38,7 +38,6 @@ EXTERNAL_ALLOWLIST: dict[str, str] = {
     "Exceptional": "Alpöge `BombieriLangHeights.lean` exceptional locus predicate",
     "FormsLe": "Alpöge `SharpMordellConjecture.lean` (line 99)",
     "HasUnitMass": "Alpöge `SharpMordellConjecture.lean` archimedean norm constraint",
-    "IsDivisorialForm": "Alpöge `BombieriLangHeights.lean` (line 156)",
     "IsLogarithmic": "Alpöge `SharpMordellConjecture.lean` non-archimedean logarithmicity",
     "LevelWith": "Alpöge `BombieriLangHeights.lean` (line 311)",
     "Site.volume": "Alpöge `BombieriLangHeights.lean` (line 195)",

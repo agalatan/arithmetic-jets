@@ -72,6 +72,7 @@ class EventTests(unittest.TestCase):
                          repository=foreign, pull_request=self.pr)
         for repo, branch in ((foreign, BRANCH), (REPO, "codex-91c50/lookalike"),
                              (REPO, "codex-ffff/other"),
+                             (REPO, "codex-9b3b0/lookalike"),
                              (REPO, "codex-baf60/lookalike")):
             with self.subTest(repo=repo, ref=branch):
                 self.pr["head"].update(repo=repo, ref=branch)
@@ -99,20 +100,24 @@ class EventTests(unittest.TestCase):
         import re
         workflow = (Path(__file__).resolve().parents[1] /
                     ".github/workflows/pr-events.yml").read_text()
-        self.assertEqual(set(PREFIXES), {"codex-baf6/", "codex-91c5/", "codex-58b1/"})
+        self.assertEqual(set(PREFIXES), {"codex-baf6/", "codex-91c5/", "codex-58b1/", "codex-9b3b/"})
         self.assertEqual(set(PREFIXES), set(re.findall(r"'([^'\s]+/)\*\*'", workflow)))
         self.assertEqual(set(PREFIXES), set(re.findall(r"head.ref, '([^']+/)'", workflow)))
 
-    def test_second_owner_status_and_push(self):
-        self.pr["head"]["ref"] = branch = "codex-91c5/dedekind-boundary"
-        self.check_event("pull_request", action="opened", pull_request=self.pr)
-        self.check_event("status", sha=SHA, context="Independent review", state="success")
-        run = {"id": 42, "name": "Lean 4 & Manuscript Verification",
-               "head_repository": REPO, "head_branch": branch, "head_sha": SHA,
-               "event": "push", "conclusion": "success"}
-        self.check_event("workflow_run", action="completed", workflow_run=run)
-        self.check_event("workflow_run", action="completed", accept=False,
-                         workflow_run={**run, "head_branch": BRANCH})
+    def test_all_owners_status_and_push(self):
+        for prefix in PREFIXES:
+            with self.subTest(prefix=prefix):
+                self.pr["head"]["ref"] = branch = prefix + "topic"
+                self.check_event("pull_request", action="opened", pull_request=self.pr)
+                rec = self.check_event("status", sha=SHA, context="Independent review",
+                                       state="success")
+                self.assertEqual(rec["owner"], prefix[:-1])
+                run = {"id": 42, "name": "Lean 4 & Manuscript Verification",
+                       "head_repository": REPO, "head_branch": branch, "head_sha": SHA,
+                       "event": "push", "conclusion": "success"}
+                self.check_event("workflow_run", action="completed", workflow_run=run)
+                self.check_event("workflow_run", action="completed", accept=False,
+                                 workflow_run={**run, "head_branch": BRANCH})
 
     def test_independent_review_status(self):
         for sha in (SHA, OLD):
