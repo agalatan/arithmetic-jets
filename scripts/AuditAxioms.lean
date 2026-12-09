@@ -2018,6 +2018,39 @@ import Achievements
 #print axioms ArithmeticJets.HankelRigidity.crt_rigidity
 #print axioms ArithmeticJets.HankelRigidity.lambda_mat_two_gt
 
+-- Sharp square-period rigidity and its endpoint
+#print axioms ArithmeticJets.SharpRigidity.shift_bound
+#print axioms ArithmeticJets.SharpRigidity.shift_index
+#print axioms ArithmeticJets.SharpRigidity.commute_power
+#print axioms ArithmeticJets.SharpRigidity.horner_step
+#print axioms ArithmeticJets.SharpRigidity.small_shift
+#print axioms ArithmeticJets.SharpRigidity.contract_arith
+#print axioms ArithmeticJets.SharpRigidity.horner_contraction
+#print axioms ArithmeticJets.SharpRigidity.widen_windows
+#print axioms ArithmeticJets.SharpRigidity.fixed_recurrence
+#print axioms ArithmeticJets.SharpRigidity.polynomial_of_recurrence
+#print axioms ArithmeticJets.SharpRigidity.horner_period
+#print axioms ArithmeticJets.SharpRigidity.lift_prefix
+#print axioms ArithmeticJets.SharpRigidity.row_diff
+#print axioms ArithmeticJets.SharpRigidity.horner_sub
+#print axioms ArithmeticJets.SharpRigidity.box_collision
+#print axioms ArithmeticJets.SharpRigidity.horner_size
+#print axioms ArithmeticJets.SharpRigidity.sqrt_large
+#print axioms ArithmeticJets.SharpRigidity.modulus_bounds
+#print axioms ArithmeticJets.SharpRigidity.absorb_power
+#print axioms ArithmeticJets.SharpRigidity.uniform_growth
+#print axioms ArithmeticJets.SharpRigidity.linear_windows
+#print axioms ArithmeticJets.SharpRigidity.shifted_growth
+#print axioms ArithmeticJets.SharpRigidity.box_volume
+#print axioms ArithmeticJets.SharpRigidity.residual_bound
+#print axioms ArithmeticJets.SharpRigidity.polynomial_recurrence
+#print axioms ArithmeticJets.SharpRigidity.sharp_square_rigidity
+#print axioms ArithmeticJets.SharpRigidity.square_limsup_rigidity
+#print axioms ArithmeticJets.SharpRigidity.extend_digit
+#print axioms ArithmeticJets.SharpRigidity.endpoint_sequence
+#print axioms ArithmeticJets.SharpRigidity.endpoint_limit
+#print axioms ArithmeticJets.SharpRigidity.square_endpoint
+
 -- FiniteRigidityBootstrap
 #print axioms ArithmeticJets.FiniteRigidityBootstrap.shiftEval_finset_sum
 #print axioms ArithmeticJets.FiniteRigidityBootstrap.boxDiffPoly_props

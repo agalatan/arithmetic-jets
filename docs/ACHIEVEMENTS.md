@@ -2037,6 +2037,67 @@ The proof uses `exists_separating_generators`, `pow_card_le_characters`, `card_c
 
 ---
 
+## Sharp rigidity for square periods
+
+Let $f:\mathbb N\to\mathbb Z$ satisfy $p\mid f(n+p^2)-f(n)$ for every prime $p$ and every $n\ge0$.
+Then
+
+$$
+\limsup_{n\to\infty}\frac{\log(1+|f(n)|)}{\sqrt n}<1
+\quad\implies\quad
+f(n)=P(n)\text{ for all }n\ge0\text{ and some }P\in\mathbb Q[X].
+$$
+
+At equality there are continuum many nonpolynomial solutions, even with a limit.
+This proves the global square-period case of §4 over the integers. Only the first congruence at each prime is used. The finite-window threshold is a separate problem.
+
+**A recurrence with polynomial coefficients.**
+In [PrimorialRecurrence.lean](../ArithmeticJets/PrimorialRecurrence.lean), put
+$M(x)=\prod_{p^2\le x}p$. The prime number theorem gives $\log M(x)\sim\sqrt x$.
+Choose $0\le c<1$ and $B\ge0$ with $|f(n)|\le\exp(B+c\sqrt n)$.
+Set $\delta=(1-c)/5$, fix $K\delta>2$ with integral $K$, and take
+$D=K^2$, $N=K(L+1)$ and $A=\lfloor\exp(\delta\sqrt N)\rfloor$ for sufficiently large $L$.
+
+Use $D$ rows of $L+1$ coefficients from $[0,A]\cap\mathbb Z$ to form
+$G_0=0$ and $G_{i+1}(n)=nG_i(n)+P_i(E)f(n)$, where $E$ is forward shift and $\deg P_i\le L$.
+There are more arrays than the $M(N)^N$ possible residue vectors of the first $N$ outputs.
+Subtract two colliding arrays. The resulting $P_i$ are not all zero. With $x=\max(N,n)$,
+
+$$
+|G_D(n)|\le x^{2D}(L+1)A\max_{0\le j\le L}|f(n+j)|
+\le \exp((c+4\delta)\sqrt x)<M(x).
+$$
+
+Thus the first $N$ outputs vanish. Every $G_i$ inherits the congruences, so all primes $p\le\sqrt n$ divide the next output by comparison with the earlier zero at $n-p^2$. Induction gives $G_D=0$ everywhere.
+
+**A fixed recurrence by commuting shifts.**
+[ShiftContraction.lean](../ArithmeticJets/ShiftContraction.lean) takes the first nonzero row $Q$ and a common bound $R$ for the degrees and coefficient sums in absolute value of all rows and $XQ'$.
+Write $T=4R+4$. The identity
+
+$$
+[Q(E)^m,n]=m(EQ'(E))Q(E)^{m-1}
+$$
+
+gives $2^m|Q(E)^mf(n)|\le H$ when $Tm\le n$, $n+Rm\le U$ and $|f|\le H$ on $[0,U]$.
+Induct on $m$, working backwards from $G_D=0$ through the Horner identities at each step.
+On $[Tm,2Tm]$ take $U=(2T+R)m$. Subexponential growth permits $H=2^m-1$ for large $m$.
+Integrality forces vanishing. To extend every interval one place to the right, apply the next power at the new index minus $\deg Q$. All terms except the leading one already vanish. Repeating this step makes a fixed power annihilate a tail.
+
+A shift absorbs the finite prefix. Factor the annihilator as $(X-1)^r B_0$ with $B_0(1)\ne0$.
+For arbitrarily large primes avoiding $B_0(1)$, period collapse gives $p\mid\Delta^rf(n)$.
+Hence $\Delta^rf=0$ over the integers, and Newton interpolation concludes the proof.
+
+**Equality.**
+[SquareEndpoint.lean](../ArithmeticJets/SquareEndpoint.lean) enumerates rational polynomials $P_n$.
+At step $n$ solve the required congruences for the least residue modulo $M(n)$.
+One freely chosen bit selects either the first two or the next two positive translates.
+At least one avoids $P_n(n)$. This diagonal construction recovers each bit from the value at its own index, and $M(n)\le f(n)<5M(n)$ gives the asserted limit.
+
+The main declarations are `square_limsup_rigidity`, `sharp_square_rigidity`, `horner_contraction`, `widen_windows`, `fixed_recurrence` and `square_endpoint`.
+The [integer replay](../scripts/verify_sharp_rigidity.py) checks commutators, prefix divisors and the endpoint choices.
+
+---
+
 ## End-to-end finite and global subexponential polynomial rigidity
 
 In [FiniteRigidityBootstrap.lean](../ArithmeticJets/FiniteRigidityBootstrap.lean), the algebraic elimination and CRT kernel of [HankelRigidity.lean](../ArithmeticJets/HankelRigidity.lean) is coupled with finite box pigeonhole, Hasse-derivative `(X - 1)^r` stripping, and an elementary Chebyshev primorial lower bound to close the end-to-end finite-window and global polynomial rigidity bootstrap:
