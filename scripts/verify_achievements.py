@@ -43,6 +43,7 @@ import re
 import sys
 
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
+from verify_pluricanonical_and_mellin import main as verify_pluricanonical_and_mellin_main
 import verify_simultaneous_minima
 from verify_certificates import (
     compute_bernoulli_even,
@@ -875,6 +876,7 @@ def main() -> int:
     verify_kummer_ratios()
     verify_field_count_reductions()
     verify_skolem_algorithms()
+    verify_pluricanonical_and_mellin_main()
     verify_docs_lean_declarations()
     verify_issue2_simultaneous_minima()
     print("OK: all 8 major achievements, documentation-to-Lean sync, and Issue #2 checks passed.")
