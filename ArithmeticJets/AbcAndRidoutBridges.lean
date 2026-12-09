@@ -30,10 +30,10 @@ degree-one number-field `abc` inequality directly to our global three-site Wrons
    together with `AbcInequalityRationals.Statement → ∀ n, SharpInequalityAt 1 (1 / (n + 1)) ...`
    and `sharpInequalityAt_one_iff_fits`.
 3. **Quantitative `EffectiveRidout` to `EffectiveRoth` Reduction**:
-   `RidoutWith C → RothWith (fun d n ↦ (d + 1) * (C d n + 2))` for all `C : ℕ → ℕ → ℕ` (handling
-   `x = 0` and non-coprime `(x, y)` uniformly via an algebraic Liouville bound), plus primitive
-   recursiveness of `ridoutExplicit` yielding `EffectiveRidout.Statement → ∃ C, Computable₂ C ∧
-   RothWith C`.
+   `RidoutWith C → RothWith (fun d n ↦ (d + 1) * (C d n + 3))` for all `C : ℕ → ℕ → ℕ` (and
+   `RothWith (fun d n ↦ max 2 ((d + 1) * C d n))` when `2 ≤ C d n`, handling `x = 0` and
+   non-coprime `(x, y)` uniformly via an algebraic Liouville bound), plus primitive recursiveness
+   of `ridoutExplicit` yielding `EffectiveRidout.Statement → ∃ C, Computable₂ C ∧ RothWith C`.
 -/
 
 @[expose] public section

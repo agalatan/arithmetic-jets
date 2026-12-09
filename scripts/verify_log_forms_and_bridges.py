@@ -199,8 +199,8 @@ def verify_log_forms_divisorial_models() -> None:
     # K = Q(X, Y), boundary G(X, Y) = X * Y * (X + Y - 1) on chart b = 0.
     # Exceptional valuation O_exc = Q(T)[W]_{(W)} where X = W, Y = W * T (so T = Y / X is the
     # residual witness z_1 = T with O.valuation(P(T)) = 1 for all P != 0).
-    # Specialize T to generic rational parameters t_val in {2/3, -5/7, 11/4} (since Q(T) embeds
-    # isomorphically on bounded degrees) AND compute exact 2x2 symbolic Jacobians wrt (d/dX, d/dY)!
+    # Specialize T to sample rational parameters t_val in {2/3, -5/7, 11/4} away from the
+    # boundary fibers and compute exact 2x2 first-order T-jet Jacobians wrt (d/dX, d/dY).
     # Notice: X = W, Y = W * T  =>  d/dW = d/dX + T d/dY,  d/dT = W d/dY,
     # i.e. d/dX = d/dW - (T/W) d/dT,  d/dY = (1/W) d/dT, with det(change of basis) = 1/W != 0!
     for t_val in (Fraction(2, 3), Fraction(-5, 7), Fraction(11, 4)):
@@ -223,13 +223,19 @@ def verify_log_forms_divisorial_models() -> None:
         ) -> tuple[RatFunc1D, RatFunc1D]:
             return (p[0] * q[0], p[0] * q[1] + p[1] * q[0])
 
+        def eq_wt(
+            p: tuple[RatFunc1D, RatFunc1D], q: tuple[RatFunc1D, RatFunc1D]
+        ) -> bool:
+            return (p[0] - q[0]).is_zero() and (p[1] - q[1]).is_zero()
+
         def pow_wt(p: tuple[RatFunc1D, RatFunc1D], k: int) -> tuple[RatFunc1D, RatFunc1D]:
             if k == 0:
                 return (one, RatFunc1D([]))
             if k < 0:
-                # (1/f, -f_T / f^2)
+                # First-order T-jet inverse (1/f, -f_T / f^2) raised to -k >= 1
                 inv0 = p[0] ** (-1)
-                return (inv0, (RatFunc1D([Fraction(-1)]) * p[1]) * (inv0 ** 2))
+                inv = (inv0, (RatFunc1D([Fraction(-1)]) * p[1]) * (inv0 ** 2))
+                return pow_wt(inv, -k)
             acc = (one, RatFunc1D([]))
             for _ in range(k):
                 acc = mul_wt(acc, p)
@@ -253,6 +259,11 @@ def verify_log_forms_divisorial_models() -> None:
         y_wt = make_wt("Y")
         s_wt = make_wt("X+Y-1")
         t_wt = make_wt("T")
+        for sample_wt in (x_wt, y_wt, s_wt):
+            inv_s = pow_wt(sample_wt, -1)
+            assert eq_wt(mul_wt(sample_wt, inv_s), (one, RatFunc1D([])))
+            assert eq_wt(pow_wt(sample_wt, -2), mul_wt(inv_s, inv_s))
+            assert eq_wt(pow_wt(sample_wt, -3), mul_wt(pow_wt(sample_wt, -2), inv_s))
 
         # On-boundary blow-up center (0, 0): G = X * Y * (X + Y - 1) has ord_W = 2 > 0
         g_exc = x_wt[0] * y_wt[0] * s_wt[0]
@@ -354,15 +365,21 @@ def verify_abc_hierarchy_and_degree_one_equivalence() -> None:
 
             # Three-site Wronskian `RationalAbc.Fits` optimal error identity:
             # divRadical(abc) * radical(abc) == a * b * c
-            div_rad = (a * b * c) // _radical(a * b * c)
+            rad_abc = _radical(a * b * c)
+            div_rad = (a * b * c) // rad_abc
+            assert div_rad * rad_abc == a * b * c
             eps = 0.25
-            c_const = 1.7
-            k_const = math.exp(c_const)
-            nat_holds = c <= k_const * (_radical(a * b * c) ** (1.0 + eps))
-            fits_holds = (div_rad / (2.0 * c)) <= (
-                k_const * a * b * (_radical(a * b * c) ** eps) / (2.0 * c)
-            )
-            assert nat_holds == fits_holds
+            k_crit = c / (rad_abc ** (1.0 + eps))
+            for k_const, expected in (
+                (0.5 * k_crit, False),
+                (2.0 * k_crit, True),
+                (math.exp(1.7), c <= math.exp(1.7) * (rad_abc ** (1.0 + eps))),
+            ):
+                nat_holds = c <= k_const * (rad_abc ** (1.0 + eps))
+                fits_holds = (div_rad / (2.0 * c)) <= (
+                    k_const * a * b * (rad_abc ** eps) / (2.0 * c)
+                )
+                assert nat_holds is expected and fits_holds is expected
             checked += 1
 
     assert checked >= 600 and all(v >= 150 for v in regimes.values())
@@ -395,10 +412,21 @@ def verify_ridout_to_roth_bridge() -> None:
         ([-2, 0, 1], math.sqrt(2.0)),
         ([-2, 0, 0, 1], 2.0 ** (1.0 / 3.0)),
         ([-1, -2, 1, 1], 2.0 * math.cos(2.0 * math.pi / 7.0)),
-        ([-5, -3, 0, 0, 2], 1.2407009818130734),  # root of 2 X^4 - 3 X - 5 = 0
+        ([-2, 2, 0, 0, 1], 0.8351223484813536),  # X^4 + 2 X - 2 = 0 (Eisenstein at 2)
     ]
     cases = 0
+    roth_guarded_hits = 0
     for coeffs, alpha in polys:
+        # Rational root check on all integer divisor ratios p / q of c_0 and c_d
+        c0_abs, cd_abs = abs(coeffs[0]), abs(coeffs[-1])
+        p_divs = [d for d in range(1, c0_abs + 1) if c0_abs % d == 0]
+        q_divs = [d for d in range(1, cd_abs + 1) if cd_abs % d == 0]
+        for p_num in p_divs:
+            for q_den in q_divs:
+                for sgn in (-1, 1):
+                    r_cand = Fraction(sgn * p_num, q_den)
+                    assert sum(c * (r_cand**i) for i, c in enumerate(coeffs)) != 0
+
         # Refine root by 8 Newton steps
         for _ in range(8):
             val = sum(c * (alpha**i) for i, c in enumerate(coeffs))
@@ -418,12 +446,13 @@ def verify_ridout_to_roth_bridge() -> None:
         # Test x = 0, small coprime approximations, and non-coprime inflations (g * x', g * y')
         base_pairs = [(0, 1), (1, 1), (3, 2), (7, 5), (17, 12), (99, 70), (-5, 4)]
         for x0, y0 in base_pairs:
-            for g in (1, 2, 6, 120, 5000):
+            for g in (1, 2, 6, 120, 5000, 10**30, 10**40):
                 x = g * x0
                 y = g * y0
+                assert Fraction(x, y) == Fraction(x0, y0)
                 g_xy = math.gcd(abs(x), y)
                 xp, yp = x // g_xy, y // g_xy
-                dist = abs(alpha - x / y)
+                dist = abs(alpha - (x0 / y0))
                 # Algebraic Liouville bound `liouville_algebraic_bound`:
                 liouv_ok = (dist >= 1.0) or (
                     d * (b_bound**d) * (yp**d) * dist >= 1.0 - 1e-11
@@ -435,16 +464,18 @@ def verify_ridout_to_roth_bridge() -> None:
                 for c_rid in (0, 2, 5):
                     c_prime = (d + 1) * (c_rid + 3) if c_rid < 2 else max(2, (d + 1) * c_rid)
                     if (xp == 0 or math.log(yp) <= c_rid * lf) and math.log(y) >= c_prime * lf:
+                        roth_guarded_hits += 1
                         for n_idx in (0, 1, 4, 20):
-                            rhs = y ** (-2.0 - 1.0 / (n_idx + 1.0))
-                            assert rhs < dist, (
+                            rhs = float(y) ** (-2.0 - 1.0 / (n_idx + 1.0))
+                            assert 0.0 < rhs < dist, (
                                 f"Roth bound failed at f={coeffs}, x={x}, y={y}, c={c_rid}"
                             )
                 cases += 1
 
+    assert roth_guarded_hits >= 50, f"Expected >= 50 guarded Roth checks, got {roth_guarded_hits}"
     print(
         f"[Track 5 / 3] Cauchy root bound, algebraic Liouville & EffectiveRidout->EffectiveRoth "
-        f"verified across {cases} (polynomial, approximation, gcd) test cases."
+        f"verified across {cases} test cases ({roth_guarded_hits} guarded Roth threshold hits)."
     )
 
 
