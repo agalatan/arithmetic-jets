@@ -98,6 +98,20 @@ Consequently, a lower bound $a$ on every positive index implies $\mathrm{rad}(D)
 
 ---
 
+## Cube classes over one ideal remainder
+
+Fix a nonzero integral ideal $D$ of a number field $K$. Consider the classes in $K^\times/(K^\times)^3$ admitting a nonzero integral representative $a$ with $(a)=J^3 D$ for some integral ideal $J$. The theorem `card_fixed_remainder` in [CubicClassFibers.lean](../ArithmeticJets/CubicClassFibers.lean) proves finiteness and bounds their number by
+
+$$
+|\mathrm{Cl}(K)[3]|\cdot 3^{[K:\mathbb Q]}.
+$$
+
+The ideal class of $J$ is a cube root of the inverse class of $D$. Dividing by any one such root embeds these labels into the three-torsion subgroup. For the same label, clearing principal factors shows that the generators differ by an integral unit times a field cube. The theorem `unit_cube_card` reduces the exponents of a torsion generator and the fundamental units modulo three using Dirichlet's unit theorem.
+
+The [verification script](../scripts/verify_achievements.py) enumerates cubing fibers in finite abelian groups and checks the unit counts for degree-one through degree-four signatures. The size of class-group three-torsion remains an explicit input.
+
+---
+
 ## Fields whose normal closures have 2-power degree
 
 For $d,m>0$, the number of degree $d$ fields in $\overline{\mathbb Q}$ ramified only at prime divisors of $m$ and whose normal closures have 2-power degree is at most $(d!)^{1+\omega(m)}$. Here $\omega(m)$ counts distinct prime divisors. This proves the original prescribed-ramification bound for this family in every degree, including non-Galois fields. The hypothesis on the normal closure is stronger than asking that $d$ be a power of two.

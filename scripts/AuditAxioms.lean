@@ -72,6 +72,14 @@ import Achievements
 #print axioms ClassGroupsAndFields.unramified_below_tower
 #print axioms ClassGroupsAndFields.statement_iff_above_tower
 
+-- Cube classes over one ideal remainder
+#print axioms ClassGroupsAndFields.CubicKummer.card_le_cube_fibers
+#print axioms ClassGroupsAndFields.CubicKummer.cube_factor_class
+#print axioms ClassGroupsAndFields.CubicKummer.unitCubeMap_mk
+#print axioms ClassGroupsAndFields.CubicKummer.cube_classes_eq_up_to_unit
+#print axioms ClassGroupsAndFields.CubicKummer.unit_cube_card
+#print axioms ClassGroupsAndFields.CubicKummer.card_fixed_remainder
+
 -- Quadratic fields with prescribed ramification
 #print axioms ClassGroupsAndFields.CountingFields.exists_quadratic_generator
 #print axioms ClassGroupsAndFields.CountingFields.exists_signed_squarefree
