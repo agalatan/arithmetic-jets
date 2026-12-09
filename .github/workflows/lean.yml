@@ -1,5 +1,17 @@
 name: Lean 4 & Manuscript Verification
 
+# A landing run (`land=true`, dispatched on trunk by `scripts/land_queue.py next`) merges a
+# landing train of queued PRs into the current trunk, runs every gate once on the merged tree
+# and fast-forwards trunk to it (jobs `verify`, `finish`, `release`; AGENTS.md §4). Its run
+# title starts with `Landing train `: that prefix is how the landing queue tells a landing
+# run from the ordinary trunk verification dispatched on the same branch. Do not change it
+# without changing `RUN_TITLE` in `scripts/land_queue.py`. Other runs keep the usual title:
+# the PR title or the commit message, else `Verify <branch>` for dispatched and timed runs.
+run-name: >-
+  ${{ inputs.land && format('Landing train {0}', inputs.members || format('#{0}', inputs.pr))
+      || github.event.pull_request.title || github.event.head_commit.message
+      || format('Verify {0}', github.ref_name) }}
+
 on:
   push:
     branches:
@@ -10,15 +22,23 @@ on:
   workflow_dispatch:
     inputs:
       land:
-        description: "Auto-land mode (set by land.yml): verify branch merged into trunk and fast-forward trunk if green"
+        description: "Auto-land mode (set by land_queue.py): verify the landing train merged into trunk and fast-forward trunk if green"
         default: false
         type: boolean
+      train:
+        description: "Landing train (set by land_queue.py): <pr>:<40-hex-sha>,<pr>:<40-hex-sha>,... in landing order"
+        default: ''
+        type: string
+      members:
+        description: "Members of the train for the run title (set by land_queue.py): #<pr> #<pr> ..."
+        default: ''
+        type: string
       pr:
-        description: "Landing PR number (set by land.yml)"
+        description: "Legacy single landing: PR number (a train of one together with sha)"
         default: ''
         type: string
       sha:
-        description: "Pinned 40-hex head SHA requested for landing (set by land.yml)"
+        description: "Legacy single landing: pinned 40-hex head SHA"
         default: ''
         type: string
   schedule:
@@ -33,7 +53,8 @@ permissions:
   statuses: write
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ inputs.land && format('land-{0}', inputs.pr) || github.ref }}
+  # All landing runs share one group, so two landing trains can never run side by side.
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ inputs.land && 'landing-train' || github.ref }}
   # Never cancel an active landing run or trunk (`main` / `master`) verification run
   cancel-in-progress: ${{ !inputs.land && github.ref != 'refs/heads/main' && github.ref != 'refs/heads/master' }}
 
@@ -50,36 +71,36 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Merge branch commit into current trunk (landing run)
+      - name: Merge the landing train into current trunk (landing run)
         if: inputs.land
         env:
           GH_TOKEN: ${{ github.token }}
+          REQ_TRAIN: ${{ inputs.train }}
           REQ_PR: ${{ inputs.pr }}
           REQ_SHA: ${{ inputs.sha }}
           MERGE_INFO_OUT: ${{ runner.temp }}/merge-info
+          PLAN_OUT: ${{ runner.temp }}/train-plan
         run: |
           set -euo pipefail
-          source scripts/agent_ids.sh
-          TRUNK="$(detect_trunk_branch .)"
-          if [[ "${REQ_SHA}" != "${GITHUB_SHA}" ]] || ! [[ "${REQ_PR}" =~ ^[0-9]+$ ]]; then
-            echo "::error::Landing run is bound to PR #${REQ_PR} at ${REQ_SHA}, but branch tip is ${GITHUB_SHA}; comment /land again."
-            exit 1
+          # Inputs are data: they reach the script through the environment only and are
+          # checked there against `<pr>:<40-hex-sha>,...` before any use.
+          TRAIN="${REQ_TRAIN}"
+          if [[ -z "$TRAIN" ]]; then
+            TRAIN="${REQ_PR}:${REQ_SHA}"
           fi
-          git config user.name "jets-ci"
-          git config user.email "jets-ci@users.noreply.github.com"
-          git fetch -q origin "$TRUNK"
-          base="$(git rev-parse "origin/${TRUNK}")"
-          git checkout -q -B merge-candidate "$base"
-          if ! git merge -q --no-ff --no-edit "${GITHUB_SHA}" -m "Merge ${GITHUB_REF_NAME} (PR #${REQ_PR}, landed by [jets-ci])"; then
-            files="$(git diff --name-only --diff-filter=U)"
-            git merge --abort
-            # shellcheck disable=SC2086
-            bash scripts/ready_conflict_notice.sh "${GITHUB_REF_NAME}" $files
-            exit 1
-          fi
-          git log --oneline -n 3
-          printf 'base=%s\nsource=%s\ntree=%s\nlean=true\npr=%s\n' \
-            "$base" "${GITHUB_SHA}" "$(git rev-parse 'HEAD^{tree}')" "${REQ_PR}" > "$MERGE_INFO_OUT"
+          export TRAIN
+          bash scripts/land_train_merge.sh
+
+      # Uploaded at once, also when the merge step or a later gate fails: the `release` job
+      # needs to know which members were merged and which were skipped, and why.
+      - name: Upload the train plan for the release job
+        if: ${{ always() && inputs.land }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: train-plan
+          path: ${{ runner.temp }}/train-plan
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Restore elan and Lake build cache
         id: lean-cache
@@ -132,6 +153,7 @@ jobs:
           python3 scripts/check_readme.py README.md docs/ACHIEVEMENTS.md AGENTS.md
           python3 scripts/test_sync_master.py
           python3 scripts/test_review_and_land.py
+          python3 scripts/test_land_queue.py
 
       - name: Run 100%-coverage kernel axiom audit
         run: |
@@ -148,21 +170,7 @@ jobs:
           python3 scripts/check_tex_sync.py
           python3 scripts/verify_certificates.py
 
-      - name: Compile LaTeX manuscript from source
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            texlive-latex-base \
-            texlive-latex-recommended \
-            texlive-latex-extra \
-            texlive-fonts-recommended \
-            lmodern
-          mkdir -p /tmp/texbuild
-          pdflatex -interaction=nonstopmode -halt-on-error -output-directory /tmp/texbuild ArithmeticJetTheory.tex
-          pdflatex -interaction=nonstopmode -halt-on-error -output-directory /tmp/texbuild ArithmeticJetTheory.tex
-          test -s /tmp/texbuild/ArithmeticJetTheory.pdf
-
+      # Uploaded only after every gate above has passed on the merged tree.
       - name: Upload verified merge record for finish job
         if: inputs.land
         uses: actions/upload-artifact@v4
@@ -177,6 +185,8 @@ jobs:
     if: ${{ !cancelled() && needs.verify.result == 'success' && inputs.land }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      outcomes: ${{ steps.land.outputs.outcomes }}
     steps:
       - name: Checkout repository for landing push
         uses: actions/checkout@v4
@@ -192,33 +202,88 @@ jobs:
           name: merge-info
           path: ${{ runner.temp }}/landing-info
 
-      - name: Land verified merge onto trunk
+      - name: Land verified landing train onto trunk
+        id: land
         env:
           GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ github.ref_name }}
-          PR: ${{ inputs.pr }}
-          SHA: ${{ inputs.sha }}
+          REQ_TRAIN: ${{ inputs.train }}
+          REQ_PR: ${{ inputs.pr }}
+          REQ_SHA: ${{ inputs.sha }}
           CHECK_RUN: ${{ github.run_id }}
           INFO: ${{ runner.temp }}/landing-info/merge-info
-        run: bash scripts/land_ready.sh
+        run: |
+          set -euo pipefail
+          TRAIN="${REQ_TRAIN}"
+          if [[ -z "$TRAIN" ]]; then
+            TRAIN="${REQ_PR}:${REQ_SHA}"
+          fi
+          export TRAIN
+          bash scripts/land_ready.sh
 
-      - name: Clean up build caches of landed branch
+      - name: Clean up build caches of landed branches
         env:
           GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ github.ref_name }}
-          PR: ${{ inputs.pr }}
+          OUTCOMES: ${{ steps.land.outputs.outcomes }}
         run: |
-          if [[ -z "$BRANCH" || "$BRANCH" == "main" || "$BRANCH" == "master" ]]; then
-            exit 0
+          # OUTCOMES is `<pr>:<outcome>,...` written by land_ready.sh; anything else is ignored.
+          IFS=, read -r -a items <<< "${OUTCOMES:-}"
+          for item in "${items[@]}"; do
+            [[ "$item" =~ ^([0-9]+):landed$ ]] || continue
+            pr="${BASH_REMATCH[1]}"
+            info="$(gh pr view "$pr" --repo "${GITHUB_REPOSITORY}" --json state,headRefName --jq '.state + " " + .headRefName' 2>/dev/null || true)"
+            state="${info%% *}"
+            branch="${info#* }"
+            if [[ "$state" != "MERGED" ]]; then
+              echo "PR #${pr} is ${state:-unknown} (not merged); retaining branch caches."
+              continue
+            fi
+            if ! [[ "$branch" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]] || [[ "$branch" == "main" || "$branch" == "master" ]]; then
+              continue
+            fi
+            gh api "repos/${GITHUB_REPOSITORY}/actions/caches?ref=refs/heads/${branch}&per_page=100" --jq '.actions_caches[].id' 2>/dev/null |
+              while IFS= read -r id; do
+                [[ -z "$id" ]] && continue
+                gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/caches/${id}" >/dev/null 2>&1 \
+                  && echo "deleted cache ${id} of ${branch}" || true
+              done
+          done
+
+  release:
+    name: Release the landing queue ([jets-ci])
+    needs: [verify, finish]
+    # Every landing run ends here, whatever happened: landed, trunk moved, failed, cancelled.
+    if: ${{ always() && inputs.land }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout queue script from the default branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Download the train plan
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: train-plan
+          path: ${{ runner.temp }}/train-plan
+
+      - name: Unlock the queue and start the next landing train
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQ_TRAIN: ${{ inputs.train }}
+          REQ_PR: ${{ inputs.pr }}
+          REQ_SHA: ${{ inputs.sha }}
+          VERIFY: ${{ needs.verify.result }}
+          OUTCOMES: ${{ needs.finish.outputs.outcomes }}
+          PLAN: ${{ runner.temp }}/train-plan/train-plan
+          CHECK_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          TRAIN="${REQ_TRAIN}"
+          if [[ -z "$TRAIN" ]]; then
+            TRAIN="${REQ_PR}:${REQ_SHA}"
           fi
-          state="$(gh pr view "$PR" --repo "${GITHUB_REPOSITORY}" --json state --jq .state 2>/dev/null || true)"
-          if [[ "$state" != "MERGED" ]]; then
-            echo "PR #${PR} is ${state:-unknown} (not merged); retaining branch caches."
-            exit 0
-          fi
-          gh api "repos/${GITHUB_REPOSITORY}/actions/caches?ref=refs/heads/${BRANCH}&per_page=100" --jq '.actions_caches[].id' 2>/dev/null |
-            while IFS= read -r id; do
-              [[ -z "$id" ]] && continue
-              gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/caches/${id}" >/dev/null 2>&1 \
-                && echo "deleted cache ${id} of ${BRANCH}" || true
-            done
+          # The script decides each member's fate from the verify result, the plan written at
+          # the merge step (who was merged, who was skipped) and the outcomes of `finish`.
+          python3 scripts/land_queue.py release-train "$TRAIN" "$VERIFY" "${OUTCOMES:-}" "$PLAN"

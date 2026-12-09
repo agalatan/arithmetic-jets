@@ -89,8 +89,7 @@ theorem trace_denominator {z : ℂ} (hz : z ≠ 0) {c : ℤ} {d : ℕ} (hd : 0 <
     have hc : (D : ℂ) * (traceNumerator c d m : ℂ) = ((d : ℤ) : ℂ) ^ m * (N : ℂ) := by
       rw [traceNumerator_eq hz ht', mul_left_comm, he]
     exact_mod_cast hc
-  apply (traceNumerator_coprime hcd hm).symm.pow_left.dvd_of_dvd_mul_right
-  exact ⟨N, h⟩
+  exact (traceNumerator_coprime hcd hm).symm.pow_left.dvd_of_dvd_mul_right ⟨N, h⟩
 
 /-- The trace of the ratio is determined by the sum and product of the roots. -/
 theorem circle_trace {a b : ℂ} {s p : ℤ} (ha : a ≠ 0) (hb : b ≠ 0)
