@@ -2768,6 +2768,9 @@ def main() -> int:
     verify_kernel_deficit()
     if verify_hankel_and_theta.main() != 0:
         raise SystemExit(1)
+    from verify_disc_pluriform_stepanov import main as verify_disc_pluriform_stepanov_main
+    if verify_disc_pluriform_stepanov_main() != 0:
+        raise SystemExit(1)
     print("OK: all documented achievements, documentation-to-Lean sync, and Issue #2 checks passed.")
     return 0
 

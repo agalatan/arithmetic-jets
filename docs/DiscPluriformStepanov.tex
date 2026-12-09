@@ -1,0 +1,213 @@
+% docs/DiscPluriformStepanov.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs}
+\usepackage[a4paper,margin=26mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{xcolor,fancyhdr}
+\definecolor{blue}{HTML}{145980}
+\definecolor{deep}{HTML}{142F44}
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue,
+  pdftitle={Adelic disc-to-pluriform duality, 1/8 univalence, and Pade-Stepanov site jets}]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\LARGE\sffamily\bfseries\color{deep}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\normalfont\large\sffamily\bfseries\color{blue}}{\thesubsection}{.6em}{}
+\newtheoremstyle{result}{9pt}{7pt}{\itshape}{}{\color{deep}\bfseries}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{blue} Adelic disc-to-pluriform duality \& Pad\'e--Stepanov jets}
+\fancyhead[R]{\small\sffamily\color{blue} Research note \quad / \quad December 2026}
+\fancyfoot[R]{\sffamily\small\color{deep}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{1.05em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2.5em}
+\raggedbottom
+\widowpenalty=10000\clubpenalty=10000
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do.}
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\newcommand{\route}[2]{\par\medskip\noindent{\sffamily\bfseries\color{blue}#1}\quad #2\par}
+\newcommand{\leanref}[1]{\par\noindent{\small\sffamily\color{blue}Lean:}\ {\small #1}\par}
+
+\begin{document}
+\noindent{\huge\sffamily\bfseries\color{deep} Adelic disc-to-pluriform duality, universal $1/8$ univalence,\\[3pt] and Pad\'e--Stepanov site jets\par}
+\medskip
+\noindent A companion research supplement to \file{ArithmeticJets/DiscPluriformStepanov.lean},
+bridging the pointed-curve disc and pluricanonical form specifications of
+\file{SharpMordellConjecture.lean}, the univalent conformal radius theory of
+\file{IntegralConformalRadius.lean}, and the function-field \texttt{Site} derivation framework of
+\file{BombieriLangHeights.lean} (\file{HeightTransfer.lean}).
+
+\route{Structural synthesis.}{Across \file{SharpMordellConjecture.lean}, every pluricanonical
+form evaluation bound (\texttt{HeightWith}, \texttt{PoleHeightAt}, \texttt{CanonicalHeightWith},
+and \texttt{DivisorFormsAt}) carries an additive constant equal to the corresponding
+\texttt{IsDisc} / \texttt{LineHeightWith} constant \emph{plus $+4s$}, where $[F : \Q] \le s$.
+Sections~\ref{sec:gauss}--\ref{sec:arch} explain and machine-verify the exact local-to-global
+duality behind that $+4s$ increment: at non-archimedean places, Gauss logarithmic-derivative
+contraction pairs \texttt{IsDisc} against \texttt{IsIntegralForm} with \emph{zero} additive loss,
+while at archimedean places the ratio $u(T) = f_{2g}(T)/f_{2g+1}(T)$ of two adjacent monic
+\texttt{IsDisc} poles is \emph{univalent on $|T| \le 1/8$ independently of the genus $g \ge 1$},
+contributing at most $\log(8/\sqrt{\pi}) \approx 1.5071 < 4$ per field degree. Section~\ref{sec:pade}
+formalizes the algebraic Pad\'e--Stepanov multiplicity-$(2m+1)$ jet engine on rational function
+fields, proving its pure-monomial logarithmic \texttt{Site} Wronskian via a one-line hypergeometric
+Euler identity together with complete $p$-adic cancellation of all primes $p \nmid r$.}
+
+\section{Non-archimedean Gauss logarithmic-derivative contraction}\label{sec:gauss}
+
+Let $v$ be a non-archimedean absolute value on a field $E$. For $P(X) = \sum_i P_i X^i \in E[X]$,
+define the Gauss supremum norm $\|P\|_{v,\mathrm{Gauss}} := \max_i v(P_i)$ (with $\|0\|_{v,\mathrm{Gauss}} = 0$).
+
+\begin{theorem}[Gauss multiplicativity and logarithmic-derivative contraction]\label{thm:gauss}
+For every non-archimedean absolute value $v$ on $E$ and all $P, Q \in E[X]$:
+\begin{enumerate}
+\item[\textup{(a)}] $\|P Q\|_{v,\mathrm{Gauss}} = \|P\|_{v,\mathrm{Gauss}} \|Q\|_{v,\mathrm{Gauss}}$
+  and $\|P'\|_{v,\mathrm{Gauss}} \le \|P\|_{v,\mathrm{Gauss}}$.
+\item[\textup{(b)}] The numerator $P' Q - P Q'$ of the rational logarithmic derivative
+  $(P/Q)' / (P/Q)$ satisfies
+  \[
+    \|P' Q - P Q'\|_{v,\mathrm{Gauss}} \;\le\; \|P Q\|_{v,\mathrm{Gauss}}.
+  \]
+\item[\textup{(c)}] \textbf{Local Disc-to-Pluriform Pairing:} If a weight-$m$ pluriform
+  $\theta_T \in E[X]$ on a $\nu$-scaled formal disc ($\nu \in E^\times$,
+  $\theta_T(0) = \nu^m \theta_0$) satisfies
+  $\|(P Q)^m \theta_T\|_{v,\mathrm{Gauss}} \le \|(P' Q - P Q')^m\|_{v,\mathrm{Gauss}}$
+  for non-zero $P, Q \in E[X]$, then $\|\theta_T\|_{v,\mathrm{Gauss}} \le 1$ and
+  \[
+    v(\theta_0) \;\le\; v(\nu)^{-m}, \qquad \text{i.e.,} \qquad
+    \log v(\theta_0) \;\le\; -m \log v(\nu).
+  \]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Since $v$ is non-archimedean, induction gives $v(n) \le 1$ for every $n \in \N$, so
+$v((n+1)P_{n+1}) \le v(P_{n+1}) \le \|P\|_{v,\mathrm{Gauss}}$, proving $\|P'\|_{v,\mathrm{Gauss}}
+\le \|P\|_{v,\mathrm{Gauss}}$. For $P, Q \ne 0$, let $i_0$ and $j_0$ be the \emph{least} indices
+attaining $\|P\|_{v,\mathrm{Gauss}}$ and $\|Q\|_{v,\mathrm{Gauss}}$; every other summand $P_i Q_j$
+with $i + j = i_0 + j_0$ has either $i < i_0$ or $j < j_0$, hence strictly smaller $v$-norm, so
+strict ultrametric equality gives $v((PQ)_{i_0+j_0}) = \|P\|_{v,\mathrm{Gauss}}
+\|Q\|_{v,\mathrm{Gauss}}$. Part~(b) follows from (a) and the ultrametric inequality; in (c),
+multiplicativity cancels $\|PQ\|_{v,\mathrm{Gauss}}^m > 0$ to yield
+$v(\nu^m \theta_0) = v(\theta_T(0)) \le \|\theta_T\|_{v,\mathrm{Gauss}} \le 1$.
+\end{proof}
+\leanref{\lean{nonarchimedean_natCast_le_one}, \lean{polyGauss_mul},
+\lean{polyGauss_derivative_le}, \lean{polyGauss_logDeriv_num_le},
+\lean{nonarchimedean_disc_pluriform_eval_le}}
+
+\section{Universal genus-independent \texorpdfstring{$r = 1/8$}{r = 1/8} univalence and the \texorpdfstring{$+4s$}{+4s} bridge}\label{sec:arch}
+
+At an archimedean place $\sigma : E \hookrightarrow \C$ of a pointed curve of genus $g \ge 1$,
+\texttt{IsDisc} supplies monic Laurent representatives $f_k(T) = T^{-k}(1 + \sum_{j \ge 1} c_{k,j} T^j)$
+for $k \in [2g, 4g]$ with $|\sigma(c_{k,j})| \le 1$. Forming the ratio of the first two adjacent
+representatives $k = 2g$ and $k = 2g + 1$ cancels $T^{-2g}$ completely, leaving a local uniformizer
+\[
+  u(T) \;:=\; \frac{f_{2g}(T)}{f_{2g+1}(T)} \;=\; T\,\frac{1 + A(T)}{1 + B(T)},
+  \qquad A(T) = \sum_{j=1}^N a_j T^j,\quad B(T) = \sum_{j=1}^N b_j T^j,\quad |a_j|, |b_j| \le 1,
+\]
+whose coefficients and univalence radius have \emph{zero dependence on $g$}.
+
+\begin{theorem}[Universal $1/8$ disc univalence and the $+4s$ archimedean budget]\label{thm:arch}
+Let $N \in \N$ and $|a_j|, |b_j| \le 1$ for $1 \le j \le N$.
+\begin{enumerate}
+\item[\textup{(a)}] On the closed disc $|T| \le \frac{1}{8}$, $|A(T)|, |B(T)| \le \frac{1}{7}$,
+  $|A'(T)|, |B'(T)| \le \frac{64}{49}$, $|1 + B(T)| \ge \frac{6}{7}$, and
+  \[
+    \big|u'(T) - 1\big| \;\le\; \frac{1}{3} + \frac{4}{7} \;=\; \frac{19}{21} \;<\; 1,
+    \qquad \Re u'(T) \;\ge\; \frac{2}{21} \;>\; 0.
+  \]
+  Consequently, by convexity of $\overline{\mathbb{D}}_{1/8}$ (Noshiro--Warschawski), $u$ is
+  globally injective on $|T| \le \frac{1}{8}$ independently of $N$ and of the genus $g \ge 1$.
+\item[\textup{(b)}] Since $\overline{\mathbb{D}}_{1/8}$ has Euclidean area $\frac{\pi}{64}$, a
+  holomorphic $m$-pluriform $\omega_T = g(T)(dT)^m$ on $\overline{\mathbb{D}}_{1/8}$ with
+  $g(0) = \mu_v^m \eta_v(0)$ and $\int_{|T| \le 1/8} |g(T)|^{2/m}\,dA \le 1$ satisfies
+  $|\mu_v^m \eta_v(0)|^{1/m} \le (\pi/64)^{-1/2} = \frac{8}{\sqrt{\pi}} < e^4$
+  ($\log\frac{8}{\sqrt{\pi}} \approx 1.50708 < 4$). Summing across infinite places
+  ($\sum_{v \mid \infty} \mathrm{mult}_v = [E:F][F:\Q]$ with $[F:\Q] \le s$) and finite places
+  (Theorem~\ref{thm:gauss}\textup{(c)}) converts \texttt{HeightLe} at $B_{\mathrm{disc}}$ directly
+  into \texttt{FormsLe} at $m [E:F] (B_{\mathrm{disc}} + 4s)$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For $|T| \le r = \frac{1}{8}$, $\sum_{j=1}^N r^j \le \frac{r}{1-r} = \frac{1}{7}$ and
+$\sum_{j=1}^N j r^{j-1} \le \frac{1}{(1-r)^2} = \frac{64}{49}$. Differentiating
+$u(T) - T = T\frac{A(T) - B(T)}{1 + B(T)}$ bounds $|u'(T) - 1|$ by
+$\frac{2/7}{6/7} + \frac{1}{8}\cdot\frac{(128/49)(8/7) + (2/7)(64/49)}{(6/7)^2} = \frac{1}{3} +
+\frac{4}{7} = \frac{19}{21}$, so $\Re u'(T) \ge 1 - \frac{19}{21} = \frac{2}{21}$. For any
+$z_1, z_2 \in \overline{\mathbb{D}}_{1/8}$ with $u(z_1) = u(z_2)$, the real mean value theorem
+applied to $\varphi(t) := \Re\big((u((1-t)z_1 + t z_2) - u(z_1))\overline{(z_2 - z_1)}\big)$ on
+$[0, 1]$ yields $0 = \Re u'(\gamma(c))\,|z_2 - z_1|^2 \ge \frac{2}{21}|z_2 - z_1|^2$, forcing
+$z_1 = z_2$. Part~(b) follows from $\pi > 3 \implies \frac{8}{\sqrt{\pi}} < 8 < 16 < e^4$ and
+linear summation over $v \mid \infty$ and $w \nmid \infty$.
+\end{proof}
+\leanref{\lean{norm_discUniformizerDeriv_sub_one_le}, \lean{discUniformizer_injOn_eighth},
+\lean{disc_submean_area_eval_le}, \lean{eight_div_sqrt_pi_lt_exp_four},
+\lean{archimedean_disc_pluriform_four_s_bound}}
+
+\section{Pad\'e--Stepanov site jets and prime cancellation}\label{sec:pade}
+
+Let $K$ be a field of characteristic $0$, $m \in \N$, and $\nu \in K$. Define the degree-$m$
+Pad\'e--Stepanov polynomials
+\[
+  B_{m, \nu}(X) \;:=\; \sum_{k=0}^m (-1)^k \binom{m - \nu}{k}\binom{2m - k}{m} X^k,
+  \qquad A_{m, \nu}(X) \;:=\; B_{m, -\nu}(X).
+\]
+
+\begin{theorem}[Hypergeometric Euler Wronskian, contiguous Wronskian, and coprime cancellation]\label{thm:pade}
+\leavevmode
+\begin{enumerate}
+\item[\textup{(a)}] \textbf{Gauss Hypergeometric ODE:} $B_{m,\nu}$ satisfies
+  $L_{m,\nu}(B_{m,\nu}) = 0$, where
+  \[
+    L_{m,\nu}(P) \;:=\; X(1 - X)P'' + \big({-2m} - (1 + \nu - 2m)X\big)P' + m(\nu - m)P.
+  \]
+\item[\textup{(b)}] \textbf{Pure-Monomial Logarithmic Site Wronskian:} Set
+  $D_m(X) := (1 - X)(A_{m,\nu}' B_{m,\nu} - A_{m,\nu} B_{m,\nu}') + \nu A_{m,\nu} B_{m,\nu}$.
+  Then the polynomial identity
+  \[
+    X D_m'(X) - 2m D_m(X) \;=\; B_{m,\nu}\,L_{m,-\nu}(A_{m,\nu}) - A_{m,\nu}\,L_{m,\nu}(B_{m,\nu}) \;=\; 0
+  \]
+  forces $D_m(X) = d_m X^{2m}$ to be a pure degree-$2m$ monomial with
+  $d_m = \nu \binom{m+\nu}{m}\binom{m-\nu}{m}$ (non-zero whenever $\nu \notin \{-m,\dots,m\}$).
+\item[\textup{(c)}] \textbf{3-Term Contiguous Recurrence \& Degree-$(2m+1)$ Contiguous Wronskian:}
+  For every $m \ge 1$,
+  \[
+    m(m + 1) B_{m+1,\nu}(X) \;=\; m(2m + 1)(2 - X) B_{m,\nu}(X) - (m^2 - \nu^2) X^2 B_{m-1,\nu}(X),
+  \]
+  forcing $W_m(X) := A_{m+1,\nu}(X) B_{m,\nu}(X) - A_{m,\nu}(X) B_{m+1,\nu}(X)$ to satisfy
+  $m(m+1) W_m(X) = (m^2 - \nu^2) X^2 W_{m-1}(X)$ with $W_0(X) = -2\nu X$, so $W_m(X) = c_m X^{2m+1}$
+  is a pure degree-$(2m+1)$ monomial.
+\item[\textup{(d)}] \textbf{Complete Cancellation of Primes $p \nmid r$:} For $\nu = s/r$
+  ($r \ge 1$) and every prime $p$ coprime to $r$, $p^{v_p(k!)}$ divides
+  $\prod_{j=0}^{k-1}(r(a + j) + s)$ for all $a, s \in \Z$ and $k \in \N$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+In (a), $(k+1)(k - 2m)c_{k+1} = (m - k)(m - k - \nu)c_k$ cancels consecutive powers in
+$L_{m,\nu}(B_{m,\nu})$. Part~(b) is a pure differential-ring identity: expanding $X D_m' - 2m D_m$
+equals $B_{m,\nu} L_{m,-\nu}(A_{m,\nu}) - A_{m,\nu} L_{m,\nu}(B_{m,\nu}) = 0$, so $(k - 2m)[X^k]D_m
+= 0$ for all $k \ne 2m$, while $[X^{2m}]((1 - X)(A_m' B_m - A_m B_m')) = -(m a_m b_m - m a_m b_m) = 0$.
+In (c), pulling out the common factor $\prod_{j=0}^{k-3}(m - 1 - \nu - j)$ and clearing
+$(2m - k - m + 1)$ reduces all binomial terms to $\binom{2m - k}{m}$; cross-multiplying for $\pm\nu$
+cancels the $(2 - X)$ middle term and yields $m(m+1)W_m = (m^2 - \nu^2) X^2 W_{m-1}$.
+In (d), for each $i \ge 1$, $\gcd(p^i, r) = 1$ makes $j \mapsto r(a+j)+s$ hit $0 \pmod{p^i}$ once
+in every block of length $p^i$, contributing $\ge \lfloor k/p^i\rfloor$ to $\sum_{j<k} v_p(|r(a+j)+s|)$
+and summing by Legendre's formula to $v_p(k!)$.
+\end{proof}
+\leanref{\lean{padeCoeff_step}, \lean{padePoly_hypergeom_ode}, \lean{padeSiteWronskian_euler},
+\lean{padeSiteWronskian_eq_monomial},\\
+\lean{padePoly_contiguous_recurrence}, \lean{padeContiguousWronskian_step},
+\lean{padeContiguousWronskian_eq_monomial},\\
+\lean{exists_dvd_in_coprime_block}, \lean{pow_dvd_falling_arith_prog_blocks},
+\lean{prime_pow_factorial_dvd_falling_arith_prog}}
+
+\end{document}
