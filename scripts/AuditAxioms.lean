@@ -88,6 +88,12 @@ import Achievements
 #print axioms ArithmeticJets.interpolate_iff
 #print axioms ArithmeticJets.three_site_poly_interp_iff
 
+-- Uniform cost of ramification at small primes
+#print axioms ClassGroupsAndFields.CountingFields.wild_cost_le
+#print axioms ClassGroupsAndFields.CountingFields.small_support_count
+#print axioms ClassGroupsAndFields.CountingFields.wild_factorial_cost
+#print axioms ClassGroupsAndFields.CountingFields.wild_factorial_pow_le_five
+
 -- Common Galois overfields and ramification
 #print axioms ClassGroupsAndFields.CountingFields.prime_dvd_discr_normalClosure
 #print axioms ClassGroupsAndFields.CountingFields.prime_dvd_discr_sup
