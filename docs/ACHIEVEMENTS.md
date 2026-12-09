@@ -399,6 +399,20 @@ At prime exponents, the odd endpoints above then give $2^k \mid rV-Us$. The stri
 
 ---
 
+## Signed boxes at Fermat and Mersenne primes
+
+Let $q \ge 5$ be prime with either $q-1$ or $q+1$ a power of two. The [signed box theorem](../ArithmeticJets/FueterDyadicPrimes.lean) proves that $x^q+3y^q$ is injective on the integer pairs with $|x|,|y| \le q$. Consequently every collision of distinct rational pairs has multiplicative projective height strictly above $q$ after the four coordinates are taken together. The result places no upper bound on that height, so unrestricted rational injectivity remains open.
+
+For the odd endpoints above, repeated squaring gives $w^{2^m} \equiv 1$ modulo $2^{m+2}$ for every odd $w$ and $m \ge 1$.
+
+- If $q=2^m+1$, the congruence gives $r \equiv 3s$ modulo $4(q-1)$. The second maximum is at most $q-1$, and $s$ is odd, so $|s| \le q-2$. This forces $r=3s$ and hence $u=3v$. The two maxima would be in ratio three and differ by one, which is impossible for integers.
+- If $q+1=2^m$, multiply the congruence by $rs$ to obtain $s \equiv 3r$ modulo $4(q+1)$. The box forces $s=3r$. Cancelling the odd factor in the original congruence gives $2^q \mid 3^{q+1}-1$. Repeated squaring from $3^2-1=8$ gives exactly $m+2$ factors of two, fewer than $q$.
+
+- **Lean 4 Kernel Declarations:** `offLines_integer_collision`, `inverse_endpoint_mod`, `direct_endpoint_mod`, `period_modulus`, `odd_two_power_mod`, `odd_two_power_cancel`, `three_pow_two_exact`, `mersenne_power_small`, `fermat_ratio_impossible`, `mersenne_ratio_eq`, `inverse_ratio_no_lift`, `separates_box_dyadic_primes`, `dyadic_prime_height`
+- The function `verify_dyadic_prime_boxes` checks both congruences, the sharp power of two, and direct signed box enumeration for the small primes in these families.
+
+---
+
 ## Which odd exponents need an injectivity proof?
 
 For $B\ge 2$, injectivity of $x^n+3y^n$ on rational pairs for all odd $n\ge B$ is equivalent to checking the odd primes in range and the odd composites $B\le n<B^2$ whose proper divisors are all below $B$. For example, when $B=10$, the exponent $15$ needs checking but $33$ follows from $11$.

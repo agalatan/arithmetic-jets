@@ -751,6 +751,33 @@ def verify_small_prime_gaps() -> None:
     print("Small-gap lifting and prime cutoff checked for nine prime exponents.")
 
 
+def verify_dyadic_prime_boxes() -> None:
+    """Check both endpoint reductions and enumerate the smaller signed boxes."""
+    for m in range(1, 21):
+        period = 1 << m
+        modulus = 4 * period
+        assert pow(3, period, 2 * modulus) == modulus + 1
+        for w in range(-49, 50, 2):
+            assert pow(w, period, modulus) == 1
+            assert pow(w, period + 1, modulus) == w % modulus
+            assert w * pow(w, period - 1, modulus) % modulus == 1
+    for q in (5, 7, 17, 31, 127, 257, 8191, 65537):
+        direct = (q - 1) & (q - 2) == 0
+        period = q - 1 if direct else q + 1
+        assert period & (period - 1) == 0
+        modulus = 4 * period
+        assert modulus.bit_length() - 1 <= q
+        if direct:
+            assert q + 3 * (q - 2) < modulus
+        else:
+            assert 4 * q < modulus
+            assert pow(3, q + 1, 1 << q) != 1
+        if q <= 127:
+            powers = [x**q for x in range(-q, q + 1)]
+            values = {a + 3*b for a in powers for b in powers}
+            assert len(values) == (2*q + 1)**2
+
+
 def verify_fueter_values() -> None:
     """Check a mixed perturbation of full allowed degree with a denominator p^2."""
     for p in (2, 3, 5):
@@ -1967,6 +1994,7 @@ def main() -> int:
     verify_real_spectrum()
     verify_achievement_4_depth1_vs_depth2()
     verify_small_prime_gaps()
+    verify_dyadic_prime_boxes()
     verify_fueter_values()
     verify_weighted_degrees()
     verify_dyadic_endpoints()
