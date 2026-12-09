@@ -156,6 +156,23 @@ This document records the **8 major mathematical achievements** proved across ou
 
 ---
 
+## Artin products over finite primes
+
+For any finite-dimensional complex representation and any choice of its local Artin
+factors, the reciprocal Euler product converges to a nonzero value when $\Re(s)>1$.
+This includes ramified primes and the case where inertia has no fixed vectors.
+Entire continuation for the nontrivial irreducible representations remains open.
+
+The restricted Frobenius has finite order. Its characteristic roots have modulus one,
+so a determinant in dimension at most $d$ satisfies
+$|\det(1-zA)-1|\le (2^d-1)|z|$ for $|z|<1$.
+The nonzero Dedekind zeta residue gives summability of the ideal weights in this
+half-plane. Restricting to primes and taking $z=(N\mathfrak p)^{-s}$ proves
+absolute convergence. The nonvanishing of each determinant permits inversion.
+
+- **Lean 4 Kernel Declarations:** `det_estimate_of_pow_eq_one`, `summable_prime_norm`, `summable_factor_sub_one`, `hasProd_artin`, `artin_hasProd_iff`
+- The [Lean proof](../ArithmeticJets/ArtinProduct.lean) treats every representation. The [CI replay](../scripts/verify_achievements.py) checks permutation actions by exact rational arithmetic.
+
 ## Conditional reductions for number field counts
 
 In [FieldCounts.lean](../ArithmeticJets/FieldCounts.lean), `statement_iff` reduces the ten bounds to three estimates with five exponentials. They count fields unramified outside a prescribed set of primes, count fields subject to Malle’s index constraint, and bound class group torsion. Fixing the absolute discriminant $D$ restricts ramification to primes dividing $D$. Summing over $1 \le D \le X$ gives the nearly linear bound. The comparison `five_le_six` also covers the torsion parameter $(d+1)\ell$ when $d,\ell \le g$.
