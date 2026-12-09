@@ -8,17 +8,34 @@ on:
     branches:
       - '**'
   workflow_dispatch:
+    inputs:
+      land:
+        description: "Auto-land mode (set by land.yml): verify branch merged into trunk and fast-forward trunk if green"
+        default: false
+        type: boolean
+      pr:
+        description: "Landing PR number (set by land.yml)"
+        default: ''
+        type: string
+      sha:
+        description: "Pinned 40-hex head SHA requested for landing (set by land.yml)"
+        default: ''
+        type: string
   schedule:
     # Weekly cache keepalive so GitHub Actions does not evict the Mathlib/Lake cache
     - cron: '17 4 * * 1'
 
 permissions:
-  contents: read
+  contents: write
+  actions: write
+  issues: write
+  pull-requests: write
+  statuses: write
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
-  # Cancel superseded runs on feature branches / PRs, never on main or master
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/master' }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ inputs.land && format('land-{0}', inputs.pr) || github.ref }}
+  # Never cancel an active landing run or trunk (`main` / `master`) verification run
+  cancel-in-progress: ${{ !inputs.land && github.ref != 'refs/heads/main' && github.ref != 'refs/heads/master' }}
 
 jobs:
   verify:
@@ -30,6 +47,39 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Merge branch commit into current trunk (landing run)
+        if: inputs.land
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQ_PR: ${{ inputs.pr }}
+          REQ_SHA: ${{ inputs.sha }}
+          MERGE_INFO_OUT: ${{ runner.temp }}/merge-info
+        run: |
+          set -euo pipefail
+          source scripts/agent_ids.sh
+          TRUNK="$(detect_trunk_branch .)"
+          if [[ "${REQ_SHA}" != "${GITHUB_SHA}" ]] || ! [[ "${REQ_PR}" =~ ^[0-9]+$ ]]; then
+            echo "::error::Landing run is bound to PR #${REQ_PR} at ${REQ_SHA}, but branch tip is ${GITHUB_SHA}; comment /land again."
+            exit 1
+          fi
+          git config user.name "jets-ci"
+          git config user.email "jets-ci@users.noreply.github.com"
+          git fetch -q origin "$TRUNK"
+          base="$(git rev-parse "origin/${TRUNK}")"
+          git checkout -q -B merge-candidate "$base"
+          if ! git merge -q --no-ff --no-edit "${GITHUB_SHA}" -m "Merge ${GITHUB_REF_NAME} (PR #${REQ_PR}, landed by [jets-ci])"; then
+            files="$(git diff --name-only --diff-filter=U)"
+            git merge --abort
+            # shellcheck disable=SC2086
+            bash scripts/ready_conflict_notice.sh "${GITHUB_REF_NAME}" $files
+            exit 1
+          fi
+          git log --oneline -n 3
+          printf 'base=%s\nsource=%s\ntree=%s\nlean=true\npr=%s\n' \
+            "$base" "${GITHUB_SHA}" "$(git rev-parse 'HEAD^{tree}')" "${REQ_PR}" > "$MERGE_INFO_OUT"
 
       - name: Restore elan and Lake build cache
         id: lean-cache
@@ -75,12 +125,13 @@ jobs:
       - name: Compile Lean formalization (warnings as errors)
         run: LEAN_NUM_THREADS=2 lake build --wfail
 
-      - name: Check forbidden tokens, line length, Markdown MathJax rendering, and sync scripts
+      - name: Check forbidden tokens, line length, Markdown MathJax rendering, and workflow scripts
         run: |
           set -euo pipefail
           python3 scripts/check_forbidden.py
           python3 scripts/check_readme.py README.md docs/ACHIEVEMENTS.md AGENTS.md
           python3 scripts/test_sync_master.py
+          python3 scripts/test_review_and_land.py
 
       - name: Run 100%-coverage kernel axiom audit
         run: |
@@ -111,3 +162,63 @@ jobs:
           pdflatex -interaction=nonstopmode -halt-on-error -output-directory /tmp/texbuild ArithmeticJetTheory.tex
           pdflatex -interaction=nonstopmode -halt-on-error -output-directory /tmp/texbuild ArithmeticJetTheory.tex
           test -s /tmp/texbuild/ArithmeticJetTheory.pdf
+
+      - name: Upload verified merge record for finish job
+        if: inputs.land
+        uses: actions/upload-artifact@v4
+        with:
+          name: merge-info
+          path: ${{ runner.temp }}/merge-info
+          retention-days: 7
+
+  finish:
+    name: Fast-forward trunk to verified merge ([jets-ci])
+    needs: [verify]
+    if: ${{ !cancelled() && needs.verify.result == 'success' && inputs.land }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository for landing push
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          # Optional MERGE_TOKEN secret (PAT with contents + workflows write) allows [jets-ci]
+          # to auto-land PRs that modify .github/workflows/*; otherwise github.token lands normal PRs.
+          token: ${{ secrets.MERGE_TOKEN || github.token }}
+
+      - name: Download verified merge record
+        uses: actions/download-artifact@v4
+        with:
+          name: merge-info
+          path: ${{ runner.temp }}/landing-info
+
+      - name: Land verified merge onto trunk
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          PR: ${{ inputs.pr }}
+          SHA: ${{ inputs.sha }}
+          CHECK_RUN: ${{ github.run_id }}
+          INFO: ${{ runner.temp }}/landing-info/merge-info
+        run: bash scripts/land_ready.sh
+
+      - name: Clean up build caches of landed branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          PR: ${{ inputs.pr }}
+        run: |
+          if [[ -z "$BRANCH" || "$BRANCH" == "main" || "$BRANCH" == "master" ]]; then
+            exit 0
+          fi
+          state="$(gh pr view "$PR" --repo "${GITHUB_REPOSITORY}" --json state --jq .state 2>/dev/null || true)"
+          if [[ "$state" != "MERGED" ]]; then
+            echo "PR #${PR} is ${state:-unknown} (not merged); retaining branch caches."
+            exit 0
+          fi
+          gh api "repos/${GITHUB_REPOSITORY}/actions/caches?ref=refs/heads/${BRANCH}&per_page=100" --jq '.actions_caches[].id' 2>/dev/null |
+            while IFS= read -r id; do
+              [[ -z "$id" ]] && continue
+              gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/caches/${id}" >/dev/null 2>&1 \
+                && echo "deleted cache ${id} of ${BRANCH}" || true
+            done

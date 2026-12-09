@@ -195,6 +195,11 @@ import Achievements
 #print axioms ArithmeticJets.Flags.cubic_counts_three
 #print axioms ArithmeticJets.Flags.excess_zero_iff
 
+-- Uniform complex conjugation for roots of unity and number subfields
+#print axioms ArithmeticJets.CMConjugation.isCM_of_isOfFinOrder
+#print axioms ArithmeticJets.CMConjugation.isCM_map
+#print axioms ArithmeticJets.CMConjugation.cmFieldProperties
+
 -- Weighted LCM minima at prime-power crossings
 #print axioms ArithmeticJets.LcmCrossings.sqrt_support
 #print axioms ArithmeticJets.LcmCrossings.target_support

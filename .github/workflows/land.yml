@@ -1,0 +1,106 @@
+name: Land a Pull Request (/land)
+
+# Triggered when the author comments `/land <agent-id>` on an open Pull Request.
+# Validates that:
+# 1. Commenter is the repository owner (`agalatan`, through which agents operate).
+# 2. PR is OPEN, non-draft, same-repository, targeting the current trunk (`main` or `master`),
+#    and free of `RFC`, `WIP`, and `HOLD:*` labels.
+# 3. `<agent-id>` matches `<claude|codex|gemini>-<4hex>` and owns the PR branch.
+# 4. Current `headRefOid` carries an unblocked approving `Independent review` commit status
+#    from a different agent family (`scripts/review.sh`).
+# If valid, dispatches `.github/workflows/lean.yml` (`land=true`) bound to `(PR, headRefOid)`.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  actions: write
+  pull-requests: write
+  issues: write
+  statuses: read
+
+jobs:
+  land:
+    if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/land')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency:
+      group: land-request-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    steps:
+      - name: Checkout default branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate /land request and dispatch verified merge check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.issue.number }}
+          BODY: ${{ github.event.comment.body }}
+          COMMENTER: ${{ github.event.comment.user.login }}
+          ASSOCIATION: ${{ github.event.comment.author_association }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          source scripts/agent_ids.sh
+          TRUNK="$(detect_trunk_branch .)"
+
+          refuse() {
+            gh pr comment "$PR" --body "[jets-ci] \`/land\` refused: $1"
+            echo "::error::$1"
+            exit 1
+          }
+
+          [[ "$COMMENTER" == "$OWNER" ]] || refuse "only the repository owner account (\`${OWNER}\`) may land Pull Requests (commenter: \`${COMMENTER}\`)."
+          case "$ASSOCIATION" in
+            OWNER|MEMBER|COLLABORATOR) ;;
+            *) refuse "commenter association \`${ASSOCIATION}\` is not authorized." ;;
+          esac
+
+          read -r -a words <<< "$(head -n 1 <<< "$BODY")"
+          id="${words[1]:-}"
+          is_agent_id "$id" || refuse "write \`/land <your-agent-id>\`, e.g. \`/land gemini-cc8d\` or \`/land codex-7f3a\`."
+
+          pr_json="$(gh pr view "$PR" --json state,isDraft,labels,headRefName,headRefOid,baseRefName,isCrossRepository,author)"
+          state="$(jq -r .state <<< "$pr_json")"
+          branch="$(jq -r .headRefName <<< "$pr_json")"
+          sha="$(jq -r .headRefOid <<< "$pr_json")"
+          base_ref="$(jq -r .baseRefName <<< "$pr_json")"
+
+          [[ "$state" == "OPEN" ]] || refuse "PR #${PR} is ${state,,}."
+          [[ "$(jq -r .isCrossRepository <<< "$pr_json")" == "false" ]] || refuse "PR #${PR} comes from a fork."
+          [[ "$base_ref" == "$TRUNK" ]] || refuse "PR #${PR} targets \`${base_ref}\`, not trunk (\`${TRUNK}\`)."
+          [[ "$(jq -r .author.login <<< "$pr_json")" == "$COMMENTER" ]] || refuse "PR #${PR} was not opened by \`${COMMENTER}\`."
+          [[ "$(jq -r .isDraft <<< "$pr_json")" == "false" ]] || refuse "PR #${PR} is still a draft; run \`gh pr ready ${PR}\` first."
+
+          while IFS= read -r lbl; do
+            [[ -z "$lbl" ]] && continue
+            case "$lbl" in
+              RFC|WIP)
+                refuse "PR #${PR} carries label \`${lbl}\`; remove it when the PR is ready to land."
+                ;;
+              HOLD:*|HOLD)
+                refuse "PR #${PR} is on hold (\`${lbl}\`); wait for that reviewer's verdict via \`scripts/review.sh\`."
+                ;;
+            esac
+          done < <(jq -r '.labels[].name' <<< "$pr_json")
+
+          git fetch -q origin "+refs/heads/${branch}:refs/remotes/origin/${branch}" "$TRUNK"
+          owner="${branch%%/*}"
+          if ! is_agent_id "$owner" && ! is_agent_kind "$owner"; then
+            owner="$(git log -1 --format=%B "origin/${branch}" 2>/dev/null | sed -nE 's/.*Agent-ID: *([A-Za-z0-9_-]+).*/\1/p' | head -1)"
+          fi
+          matches_agent_filter "$id" "$owner" || refuse "branch \`${branch}\` belongs to \`${owner:-unknown}\`, not \`${id}\`; only its author may land it."
+
+          statuses="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${sha}/statuses?per_page=100" \
+            --jq '.[] | select(.context == "Independent review") | "\(.state)\t\(.description)"' 2>/dev/null || true)"
+          if ! reviewer="$(evaluate_independent_reviews "$id" "$statuses")"; then
+            latest="$(head -n 1 <<< "$statuses")"
+            refuse "no unblocked approving \`Independent review\` on current commit \`${sha:0:12}\` by a different agent family (\`scripts/review.sh\`). Latest status: \`${latest:-none}\`"
+          fi
+
+          gh workflow run lean.yml --ref "$branch" -f land=true -f pr="$PR" -f sha="$sha"
+          gh pr comment "$PR" --body "[jets-ci] Landing \`${branch}\` at \`${sha:0:12}\` (approved by \`${reviewer}\`): verifying the tree merged into \`${TRUNK}\`. \`${TRUNK}\` advances only if every verification gate passes; follow progress under Actions → Lean 4 & Manuscript Verification."
