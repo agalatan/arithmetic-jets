@@ -86,6 +86,15 @@ import Achievements
 #print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.hermite_cost
 #print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.ncard_discr_le_tower
 
+-- Cube classes split by an elementary abelian extension
+#print axioms ClassGroupsAndFields.CubicKummer.cube_root_in_base
+#print axioms ClassGroupsAndFields.CubicKummer.exists_root_character
+#print axioms ClassGroupsAndFields.CubicKummer.exists_character_root
+#print axioms ClassGroupsAndFields.CubicKummer.class_eq_of_character
+#print axioms ClassGroupsAndFields.CubicKummer.character_eq_of_class
+#print axioms ClassGroupsAndFields.CubicKummer.split_classes_equiv
+#print axioms ClassGroupsAndFields.CubicKummer.split_classes_card
+
 -- Kummer radicals and class group fibers
 #print axioms ArithmeticJets.Kummer.descend_of_embeddings
 #print axioms ArithmeticJets.Kummer.card_le_of_radicals

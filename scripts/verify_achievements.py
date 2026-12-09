@@ -1465,6 +1465,40 @@ def verify_tame_inertia() -> None:
     print("Checked tame and wild inertia characters for seven cyclotomic fields.")
 
 
+def verify_cubic_kummer() -> None:
+    """Compare split classes and Frobenius characters in explicit cubic fields."""
+    from itertools import product
+
+    for p in (7, 13, 19):
+        cubes = {pow(i, 3, p) for i in range(1, p)}
+        roots = {i for i in range(1, p) if pow(i, 3, p) == 1}
+        assert len(roots) == 3 and 3 * len(cubes) == p - 1
+        # A cubic without a root is irreducible. Use the basis 1, t, t² with t³ = d.
+        d = next(i for i in range(1, p) if i not in cubes)
+
+        def mul(x, y):
+            a, b, c = x
+            u, v, w = y
+            return ((a*u + d*(b*w + c*v)) % p,
+                    (a*v + b*u + d*c*w) % p, (a*w + b*v + c*u) % p)
+
+        pairs = set()
+        for x in product(range(p), repeat=3):
+            a, b, c = mul(mul(x, x), x)
+            if not a or b or c:
+                continue
+            # Frobenius(x)/x = x^(p−1) = a^((p−1)/3).
+            frob = (1, 0, 0)
+            for _ in range(p):
+                frob = mul(frob, x)
+            chi = pow(a, (p - 1) // 3, p)
+            assert frob == mul((chi, 0, 0), x)
+            pairs.add((frozenset(a*u % p for u in cubes), chi))
+        assert len(pairs) == len({q for q, _ in pairs}) == 3
+        assert {chi for _, chi in pairs} == roots
+    print("Verified cubic Kummer classes and Frobenius characters over F7, F13 and F19.")
+
+
 def verify_kummer_ratios() -> None:
     # Nonzero elements of F9 are powers of a generator of order 8.
     # F3* has exponents 0 and 4. Frobenius sends exponent i to 3i.
@@ -1688,6 +1722,7 @@ def main() -> int:
     verify_compositum_splits()
     verify_three_point_bound()
     verify_tame_inertia()
+    verify_cubic_kummer()
     verify_kummer_ratios()
     verify_two_group_count()
     verify_kummer_ramification()
