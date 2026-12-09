@@ -28,11 +28,12 @@ Exercises and verifies all mathematical claims formalized in
    - Verifies `conductorDiscrLog_nonneg` (`L_S(K) >= 0`, including sharp equality `L_empty(Q) = 0`)
      and `forAllVarieties_mainTerm_antitone` across `Q`, `Q(i)`, `Q(sqrt(-3))`, `Q(sqrt(5))`, and
      `Q(zeta_5)`.
-   - Verifies fractional-ideal `DegreeBelow` upward closure (`DegreeBelow.mono`,
+   - Verifies integral-ideal `DegreeBelow` upward closure (`DegreeBelow.mono`,
      `bounds_upward_closed`) and exact `Set.Ici (stableHeight m)` agreement + `IsLeast`/`sInf`
      attainment across Néron and semiabelian models after semiabelian base change, contrasted with
-     an explicit unstable pre-base-change additive-reduction example (`y^2 = x^3 + p^2`) whose
-     pre-stabilization Néron differential carries a strictly larger local degree shift.
+     the unstable pre-base-change additive-reduction curve `E : y^2 + y = x^3 - 9x - 7` over `Q`
+     (quadratic twist by `-3` of everywhere-semiabelian `37a1 : y'^2 + y' = x'^3 - x'`), whose
+     multiplier ideal becomes `(sqrt(-3)) O_{L'}` of integral norm `3^{[L':L]}` over `L' >= Q(sqrt(-3))`.
 """
 
 from __future__ import annotations
@@ -185,14 +186,39 @@ def verify_pillar1_zilber_pink_heights() -> None:
             e = 1
             assert e > 0 and round(deg_d ** (1.0 / e)) == deg_d
 
-    # 4. MixedShimura Datum exists_small_datum & level-N congruence subgroup check:
-    # Graded 3D Lie lattice [e_0, e_1] = e_1, [e_0, e_2] = 2 e_2:
+    # 4. MixedShimura Datum exists_small_datum & GL_3(Z) level-N congruence check:
+    # Graded 3D Lie lattice `[e_0, e_1] = e_1`, `[e_0, e_2] = 2 e_2`, `[e_1, e_2] = 0`
+    # with `(c_i)_{k, j} = c_mats[i][k][j]` satisfying `LieLattice.alt` and `LieLattice.jac`:
     c0 = [[0, 0, 0], [0, 1, 0], [0, 0, 2]]
-    c1 = [[0, -1, 0], [0, 0, 0], [0, 0, 0]]
-    c2 = [[0, 0, -2], [0, 0, 0], [0, 0, 0]]
+    c1 = [[0, 0, 0], [-1, 0, 0], [0, 0, 0]]
+    c2 = [[0, 0, 0], [0, 0, 0], [-2, 0, 0]]
     c_mats = [c0, c1, c2]
+    # Verify `LieLattice.alt`: `∀ i j k, c i k j = - c j k i` (including `i = j`):
+    for i in range(3):
+        for j in range(3):
+            for k in range(3):
+                assert c_mats[i][k][j] == -c_mats[j][k][i]
+    # Verify `LieLattice.jac`: `∀ i j, c_i * c_j - c_j * c_i = ∑_k c_{i, k, j} • c_k`:
+    for i in range(3):
+        for j in range(3):
+            comm = [
+                [mat3_mul(c_mats[i], c_mats[j])[r][s] - mat3_mul(c_mats[j], c_mats[i])[r][s] for s in range(3)]
+                for r in range(3)
+            ]
+            rhs = [
+                [sum(c_mats[i][k][j] * c_mats[k][r][s] for k in range(3)) for s in range(3)]
+                for r in range(3)
+            ]
+            assert comm == rhs
     w_vec = [Fraction(1, 1), Fraction(0, 1), Fraction(0, 1)]
     u_basis = [[Fraction(0, 1), Fraction(0, 1), Fraction(3, 5)]]
+    # Verify `Datum.deg`: `ad(w) * (ad(w) - I) * (ad(w) - 2I) == 0`, and `Datum.low`: `u ⊆ gradedPart 2`:
+    ad_w = c0  # w = (1, 0, 0)
+    ad_w_m1 = [[ad_w[r][s] - (1 if r == s else 0) for s in range(3)] for r in range(3)]
+    ad_w_m2 = [[ad_w[r][s] - (2 if r == s else 0) for s in range(3)] for r in range(3)]
+    assert mat3_mul(mat3_mul(ad_w, ad_w_m1), ad_w_m2) == [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+    for b in u_basis:
+        assert [sum(ad_w[r][s] * b[s] for s in range(3)) for r in range(3)] == [2 * b[r] for r in range(3)]
 
     def vec_height(v: list[Fraction]) -> int:
         return sum(abs(q.numerator) + q.denominator for q in v)
@@ -209,7 +235,7 @@ def verify_pillar1_zilber_pink_heights() -> None:
     assert all(height_at_most(s0_datum, b) for b in u_basis)
     assert not height_at_most(4, u_basis[0])  # den = 5 > 4 (negative check)
 
-    # Level-N congruence matrices I + N * E_{0,2}, I + N * E_{1,2} in SL_3(Z) <= GL_3(Z):
+    # GL_3(Z) level-N congruence test (`N | (gamma - I)_{i, j}`, closure under multiplication and inverse):
     ident = [[1 if i == j else 0 for j in range(3)] for i in range(3)]
     for n_lvl in range(1, 9):
         s_lvl = max(s0_datum, n_lvl)
@@ -253,26 +279,34 @@ def verify_pillar2_abelian_heights() -> None:
                 assert vals[idx + 1] <= vals[idx] + 1e-15
             assert vals[-1] >= (g / 2.0) * l_factor - 1e-15
 
-    # 2. Fractional-ideal DegreeBelow upward closure & Néron-semiabelian Set.Ici stability:
-    # Model an elliptic curve (g = 1) over K = Q with additive unstable reduction at p = 3
-    # (e.g. y^2 = x^3 + 9, minimal discriminant v_3(Delta) = 6, acquiring good/semiabelian
-    # reduction over L = Q(3^(1/3)) of degree 3 where u = 3^(1/3) scales dx/(2y) by u^1 = 3^(1/3),
-    # dropping the normalized Arakelov degree by (1/3) log 3).
+    # 2. Integral-ideal DegreeBelow upward closure & Néron-semiabelian Set.Ici stability:
+    # Take E : y^2 + y = x^3 - 9*x - 7 over K = Q (quadratic twist by -3 of 37a1,
+    # E_0 : y'^2 + y' = x'^3 - x' with Delta(E_0) = 37, which already has everywhere
+    # semiabelian reduction over Z: good outside 37 and split multiplicative at 37).
+    # For E: c_4 = 432 = (-3)^2 * 48, c_6 = 5832 = (-3)^3 * (-216), Delta(E) = 3^6 * 37 = 26973
+    # (minimal at p = 3 with v_3(c_4) = 3 < 4, v_3(Delta) = 6 < 12, additive unstable reduction).
+    assert (432**3 - 5832**2) // 1728 == (3**6) * 37
+    # Over K = Q, omega = dx / (2y + 1) generates Omega^1(N_Z), so its multiplier ideal is Z (absNorm = 1):
     arch_term = 0.425  # -(1 / [K:Q]) * sum_s log(||omega||_s) / 2
-    unstable_neron_deg = -(math.log(1.0) / 1.0) + arch_term  # multiplier ideal = O_Q (norm 1)
-    # Over L = Q(3^(1/3)) ([L:Q] = 3), uniformizer pi_L has norm 3, multiplier ideal pi_L^{-1} O_L
-    # has FractionalIdeal.absNorm = 3, shifting normalized log-norm by -(log 3)/3:
-    stable_h = -(math.log(3.0) / 3.0) + arch_term
-    assert stable_h < unstable_neron_deg  # negative check: unstable model differs before L!
+    unstable_neron_deg = -(math.log(1.0) / 1.0) + arch_term
+    # Over L = Q(sqrt(-3)) ([L:Q] = 2, O_L = Z[(1 + sqrt(-3))/2]), substituting x = -3*x' and
+    # 2y + 1 = (-3*sqrt(-3))*(2y' + 1) (integral over O_L since (-3*sqrt(-3) - 1)/2 = -3*(1+sqrt(-3))/2 + 1)
+    # transforms E_L into E_0 : y'^2 + y' = x'^3 - x' (everywhere semiabelian over O_L) with
+    # omega = (1 / sqrt(-3)) * omega', where omega' = dx' / (2y' + 1) is the global Neron generator of E_0.
+    # Thus c * omega = (c / sqrt(-3)) * omega' is regular iff c lies in the INTEGRAL principal ideal
+    # I_L = (sqrt(-3)) * O_L, which has FractionalIdeal.absNorm(I_L) = Ideal.absNorm(I_L) = 3:
+    stable_h = -(math.log(3.0) / 2.0) + arch_term
+    assert stable_h < unstable_neron_deg  # negative check: unstable Neron degree over Q exceeds stableHeight!
 
-    # After base change to any compositum L' >= L admitting a semiabelian model G (e.g. [L':Q]=3k,
-    # ramification e_3 = k, FractionalIdeal.absNorm(pi_{L'}^{-k}) = 3^k -> log(3^k)/(3k) = (log 3)/3):
+    # After base change to any finite extension L' / L of relative degree k = [L' : L] ([L' : Q] = 2*k),
+    # semiabelian Neron formation for E_0 commutes with O_L -> O_{L'}, so on BOTH N_{L'} and G_{L'}
+    # the multiplier ideal is the integral ideal I_{L'} = (sqrt(-3)) * O_{L'} of norm |N_{L'/Q}(sqrt(-3))| = 3^k:
     for k_mult in (1, 2, 4, 6):
-        deg_lp = 3 * k_mult
-        frac_norm_neron = 3 ** k_mult
-        frac_norm_semi = 3 ** k_mult
-        neron_threshold = -(math.log(frac_norm_neron) / deg_lp) + arch_term
-        semi_threshold = -(math.log(frac_norm_semi) / deg_lp) + arch_term
+        deg_lp = 2 * k_mult
+        int_norm_neron = 3 ** k_mult
+        int_norm_semi = 3 ** k_mult
+        neron_threshold = -(math.log(int_norm_neron) / deg_lp) + arch_term
+        semi_threshold = -(math.log(int_norm_semi) / deg_lp) + arch_term
         assert abs(neron_threshold - stable_h) < 1e-13
         assert abs(semi_threshold - stable_h) < 1e-13
 

@@ -53,10 +53,12 @@ themselves open), and proves two unconditional theorem families:
      `modelHeights_imp_pure_optFinite`), and under `PureShimura.WellDefined` deducing
      `ZilberPinkConjecture.PureShimura.AtypFinite` (`modelHeights_imp_pure_atypFinite`).
    - Unconditional Noetherian datum size witness `exists_small_datum` and arithmeticity bridge
-     `Index.toArithmetic`, proving that `MixedShimuraBounds.Models.Heights` produces an arithmetic
-     level-`N` subgroup `Λ` (`N ≥ 1`) and projective model `θ` on which every `Γ ≥ Λ` with
+     `Index.toArithmetic`, proving that for every `μ₀ ∈ periodPoints D` and `N > 0`,
+     `MixedShimuraBounds.Models.Heights` produces an arithmetic level-`N` subgroup `Λ` and finite
+     coordinate map `θ : (Fin n → ℂ) → κ → ℂ` (`[Fintype κ]`) for which every `Γ ≥ Λ` with
      `MixedShimura.Arithmetic D μ₀ Γ` (in particular `Γ = Λ`) has `{W | OptimalWithin D μ₀ Γ V W}`
-     finite for every integer-cut-out closed locus `V` (`heights_imp_exists_level_model_optFinite`).
+     finite for every `Closed` locus `V` cut out over the integers wrt `θ`
+     (`heights_imp_exists_level_model_optFinite`).
 
 2. **`HeightConjecture` Monotonicity, Computability, and Néron–Semiabelian Model-Independence:**
    - Upward monotonicity of `Neron.DegreeBelow`, `Neron.Eventually`, `Semiabelian.bounds`,
@@ -943,7 +945,7 @@ theorem exists_small_datum {n : ℕ} (D : MixedShimura.Datum n) :
 /-- **`MixedShimuraBounds.Models.Heights` Level-`N` Optimal Finiteness Theorem:**
 For every mixed Shimura datum `D : Datum n`, period point `μ₀ ∈ periodPoints D`, and congruence
 level `N > 0`, `MixedShimuraBounds.Models.Heights` produces an arithmetic level-`N` subgroup `Λ`
-(`MixedShimura.Arithmetic D μ₀ Λ`) and a projective model `(κ, _, θ)` such that for every
+(`MixedShimura.Arithmetic D μ₀ Λ`) and a finite coordinate map `(κ, _, θ)` such that for every
 overgroup `Γ ≥ Λ` satisfying `MixedShimura.Arithmetic D μ₀ Γ` (and in particular for `Γ = Λ`
 itself), every `Closed` locus `V` cut out over the integers (`CutOutOverIntegers D μ₀ θ b V`)
 contains only finitely many optimal subvarieties `{W | OptimalWithin D μ₀ Γ V W}`. -/
