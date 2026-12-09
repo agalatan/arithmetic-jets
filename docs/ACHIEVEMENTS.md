@@ -173,7 +173,10 @@ with a divergent power proves necessity even for an arbitrarily small excess.
 
 For a holomorphic coefficient $f$ on a neighborhood of a closed affine polydisk,
 $\lvert f(x)\rvert^p$ at the center is bounded by the iterated normalized circle
-mean on its distinguished boundary for every $p>0$, including $p=2/m$.
+mean over the distinguished boundary of the parameter polydisk for every
+$p>0$, including $p=2/m$. The affine map can send boundary parameters to
+interior points. For example, with directions $1,1$ the parameter pair
+$(1,-1)$ maps to the center of the image disk.
 Jensen's formula and a rescaled logarithm handle zeros on the circles.
 Induction averages independent angular variables along the given directions.
 
