@@ -232,11 +232,12 @@ theorem primitive_coordinates {ι : Type*} [Fintype ι] [Nonempty ι] {x : ι �
   simp only [Function.comp_apply, Pi.smul_apply, smul_eq_mul]
   rw [div_mul_eq_mul_div, eq_div_iff hg0, mul_comm, he]
 
-/-- Every off-line solution has large projective height, independent of the chosen scale. -/
-theorem offLines_height {n : ℕ} (ho : Odd n) (hn : 2 ≤ n) (x : Fin 4 → ℚ)
+/-- Transfer a rational collision to the integer box of its projective height. -/
+theorem offLines_integer_collision {n : ℕ} (ho : Odd n) (hn : 2 ≤ n) (x : Fin 4 → ℚ)
     (hs : ∑ i, coefficients i * x i ^ n = 0)
     (hoff : ∀ i j, i ≠ j → coefficients i * x i ^ n + coefficients j * x j ^ n ≠ 0) :
-    (n : ℝ) < 2 * Height.mulHeight x := by
+    ∃ a b c d : ℤ, (a, b) ≠ (c, d) ∧ a ^ n + 3 * b ^ n = c ^ n + 3 * d ^ n ∧
+      (size a b c d : ℝ) ≤ Height.mulHeight x := by
   have hne := (offLines_iff_ne ho hn x hs).mp hoff
   obtain ⟨y, r, hr, hg, he⟩ := primitive_coordinates (x := x) (by
     intro h
@@ -253,14 +254,23 @@ theorem offLines_height {n : ℕ} (ho : Odd n) (hn : 2 ≤ n) (x : Fin 4 → ℚ
       exact_mod_cast this
     simp only [hy, mul_pow]
     linear_combination r ^ n * hs
+  refine ⟨y 0, y 1, y 2, y 3, hd, hc, ?_⟩
   rw [← Height.mulHeight_smul_eq_mulHeight x hr, ← he,
     Rat.mulHeight_eq_max_abs_of_gcd_eq_one hg]
   have hu : size (y 0) (y 1) (y 2) (y 3) ≤ ⨆ i, |y i| := by
     unfold size
     have h (i : Fin 4) := Finite.le_ciSup (fun j ↦ |y j|) i
     exact max_le (max_le (h 0) (h 2)) (max_le (h 1) (h 3))
-  have ht := collision_size ho hd hc
-  exact_mod_cast ht.trans_le (mul_le_mul_of_nonneg_left hu (by norm_num : (0 : ℤ) ≤ 2))
+  exact_mod_cast hu
+
+/-- Every off-line solution has large projective height, independent of the chosen scale. -/
+theorem offLines_height {n : ℕ} (ho : Odd n) (hn : 2 ≤ n) (x : Fin 4 → ℚ)
+    (hs : ∑ i, coefficients i * x i ^ n = 0)
+    (hoff : ∀ i j, i ≠ j → coefficients i * x i ^ n + coefficients j * x j ^ n ≠ 0) :
+    (n : ℝ) < 2 * Height.mulHeight x := by
+  obtain ⟨a, b, c, d, hd, hc, hu⟩ := offLines_integer_collision ho hn x hs hoff
+  have ht : (n : ℝ) < 2 * (size a b c d : ℝ) := by exact_mod_cast collision_size ho hd hc
+  exact ht.trans_le (mul_le_mul_of_nonneg_left hu (by norm_num))
 
 /-- It suffices to bound the height of off-line points by half the exponent. -/
 theorem injective_iff_height_bound {n : ℕ} (ho : Odd n) (hn : 2 ≤ n) :

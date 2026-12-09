@@ -45,17 +45,23 @@ import re
 import sys
 
 from verify_order_two import verify_order_two
+from verify_height_field import verify_height_field
 from verify_zilber_pink import main as verify_zilber_pink_main
 from verify_skolem import verify_skolem
+from verify_sampled_and_sumproduct import main as verify_sampled_and_sumproduct_main
 from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
 import verify_hankel_and_theta
+import verify_bmy_and_mordell_sharp
 from verify_pluricanonical_and_mellin import main as verify_pluricanonical_and_mellin_main
 from verify_log_forms_and_bridges import main as verify_log_forms_and_bridges_main
 from verify_real_sign import verify_real_sign
+from verify_line_small import verify_line_small
 from verify_real_spectrum import verify_real_spectrum
+from verify_lcm_crossings_cofinal import main as verify_lcm_crossings_cofinal_main
 import verify_simultaneous_minima
 from verify_smoothed_lcm import verify_smoothed_lcm
+from verify_kernel_deficit import verify_kernel_deficit
 from verify_certificates import (
     compute_bernoulli_even,
     compute_euler_gamma,
@@ -154,6 +160,36 @@ def verify_above_tower() -> None:
     print("Checked the degree and tower endpoints and reduction to squarefree moduli.")
 
 
+def verify_cubic_class_fibers() -> None:
+    """Check cubing fibers, unit exponents and the product bound in finite models."""
+    from itertools import product
+    from math import gcd, prod
+
+    for moduli in ((1,), (2,), (3,), (6,), (9,), (3, 3), (3, 12), (6, 9)):
+        group = list(product(*(range(n) for n in moduli)))
+        torsion = prod(gcd(3, n) for n in moduli)
+        for d in group:
+            roots = [x for x in group if all((3*a+b) % n == 0
+                     for a, b, n in zip(x, d, moduli))]
+            if not roots:
+                continue
+            differences = {tuple((a-b) % n for a, b, n in zip(x, roots[0], moduli))
+                           for x in roots}
+            assert len(roots) == len(differences) == torsion
+            assert all(all(3*a % n == 0 for a, n in zip(x, moduli)) for x in differences)
+            for degree in range(1, 5):
+                for pairs in range(degree // 2 + 1):
+                    rank = degree - pairs - 1
+                    for order in (2, 4, 6, 12):
+                        cubes = {3*j % order for j in range(order)}
+                        cosets = {min((j+c) % order for c in cubes) for j in range(order)}
+                        exponents = {i % 3 for i in range(-4, 5)}
+                        units = list(product(cosets, *([exponents] * rank)))
+                        assert len(units) == gcd(3, order) * 3**rank
+                        assert len(roots) * len(units) <= torsion * 3**degree
+    print("Verified cubic class fibers and unit exponents through degree four.")
+
+
 def verify_quadratic_counts() -> None:
     primes = sieve_primes(512)
     # A signed squarefree radicand r gives discriminant r or 4r.
@@ -178,6 +214,67 @@ def verify_quadratic_counts() -> None:
             large = {p for p in primes_m if p >= 2**(g + 1)}
             assert (2**len(large))**(g + 1) <= math.prod(large) <= m
     print("Signed quadratic discriminants and prime cutoffs verified")
+
+
+def verify_ideal_cube_cover() -> None:
+    """Multiply ideals as integral lattices in four quadratic rings of integers."""
+    from itertools import product
+    from math import gcd
+
+    # A full lattice has basis (a, 0), (b, c), where ac is the gcd of the minors.
+    def basis(vectors):
+        index = gcd(*(x*v - u*y for x, y in vectors for u, v in vectors))
+        b = c = 0
+        for x, y in vectors:
+            if y == 0:
+                continue
+            if c == 0:
+                b, c = (x, y) if y > 0 else (-x, -y)
+                continue
+            g = gcd(c, y)
+            t = pow(y // g, -1, c // g)
+            b, c = ((g - t*y) // c)*b + t*x, g
+        assert index > 0 and index % c == 0
+        a = index // c
+        assert all(y % c == 0 and (x - b*(y // c)) % a == 0 for x, y in vectors)
+        return ((a, 0), (b % a, c))
+
+    unit = ((1, 0), (0, 1))
+    for d, expected in ((-1, 3), (-2, 9), (-5, 9), (-6, 3)):
+        def mul(i, j):
+            return basis([(x*u + d*y*v, x*v + y*u) for x, y in i for u, v in j])
+
+        def power(i, n):
+            result = unit
+            for _ in range(n):
+                result = mul(result, i)
+            return result
+
+        # The roots of X²−d modulo 3 give the degree-one primes (3, √d−r).
+        roots = [r for r in range(3) if (r*r - d) % 3 == 0]
+        three = ((3, 0), (0, 3))
+        primes = [basis([(3, 0), (-r, 1)]) for r in roots] or [three]
+        if roots:
+            assert mul(primes[0], primes[-1]) == three
+
+        def combine(exponents):
+            value = unit
+            for p, n in zip(primes, exponents):
+                value = mul(value, power(p, n))
+            return value
+
+        remainders = {combine(e) for e in product(range(3), repeat=len(primes))}
+        assert len(remainders) == expected <= 3**2
+        # Include a cube factor away from 3, with either zero or positive exponent.
+        for e in product(range(9), repeat=len(primes)):
+            rem = combine([n % 3 for n in e])
+            assert rem in remainders
+            for t in (1, 5):
+                away = ((t, 0), (0, t))
+                ideal = mul(combine(e), power(away, 3))
+                root = mul(combine([n // 3 for n in e]), away)
+                assert ideal == mul(power(root, 3), rem)
+    print("Verified ideal cube remainders at inert, split and ramified primes over three.")
 
 
 def verify_inertia_generation() -> None:
@@ -715,7 +812,63 @@ def verify_small_prime_gaps() -> None:
         if all(p % k for k in range(2, math.isqrt(p) + 1)):
             assert len({pow(x, q, p) for x in range(p)}) == 3
             assert tuple(valuation(p, r) for r in primes) in vectors
+        assert 2**q <= q**(q-1)
+        # Check lifting even when q divides a gap to order greater than one.
+        for k in (1, 2, 3):
+            assert valuation((1 + q**k)**q - 1, q) == k + 1
+        # The coprime-order test includes primes larger than the old cutoff.
+        for p in range(2*q + 1, 10*q + 2):
+            if any(p % k == 0 for k in range(2, math.isqrt(p) + 1)):
+                continue
+            image_size = len({pow(x, q, p) for x in range(p)})
+            if (p-1) % q:
+                assert image_size == p
+            else:
+                assert p % (2*q) == 1 and image_size == 1 + (p-1)//q
+        bound = min(350, (2**q-1)//3)
+        blocks = {}
+        for gap in range(1, bound + 1):
+            # Remove exactly the prime powers allowed to differ.
+            core = gap
+            for p in range(2*q + 1, gap + 1, 2*q):
+                if any(p % k == 0 for k in range(2, math.isqrt(p) + 1)):
+                    continue
+                while core % p == 0:
+                    core //= p
+            for other in blocks.setdefault(core, []):
+                g = math.gcd(gap, other)
+                assert (gap//g) % (2*q) == (other//g) % (2*q) == 1
+            blocks[core].append(gap)
+        if q == 7:
+            assert 29 in blocks[1] and 1 in blocks[1]
     print("Small-gap lifting and prime cutoff checked for nine prime exponents.")
+
+
+def verify_dyadic_prime_boxes() -> None:
+    """Check both endpoint reductions and enumerate the smaller signed boxes."""
+    for m in range(1, 21):
+        period = 1 << m
+        modulus = 4 * period
+        assert pow(3, period, 2 * modulus) == modulus + 1
+        for w in range(-49, 50, 2):
+            assert pow(w, period, modulus) == 1
+            assert pow(w, period + 1, modulus) == w % modulus
+            assert w * pow(w, period - 1, modulus) % modulus == 1
+    for q in (5, 7, 17, 31, 127, 257, 8191, 65537):
+        direct = (q - 1) & (q - 2) == 0
+        period = q - 1 if direct else q + 1
+        assert period & (period - 1) == 0
+        modulus = 4 * period
+        assert modulus.bit_length() - 1 <= q
+        if direct:
+            assert q + 3 * (q - 2) < modulus
+        else:
+            assert 4 * q < modulus
+            assert pow(3, q + 1, 1 << q) != 1
+        if q <= 127:
+            powers = [x**q for x in range(-q, q + 1)]
+            values = {a + 3*b for a in powers for b in powers}
+            assert len(values) == (2*q + 1)**2
 
 
 def verify_fueter_values() -> None:
@@ -757,6 +910,48 @@ def verify_fueter_values() -> None:
     print("Diagonal valuation obstruction checked for 12 prime and degree combinations.")
 
 
+def verify_weighted_degrees() -> None:
+    """Group weighted rays independently and check the extreme terms of sums of squares."""
+    def value(poly, x, y):
+        return sum(c*x**i*y**j for (i, j), c in poly.items())
+
+    def degree(poly, u, v):
+        return max((u*i + v*j for i, j in poly), default=0)
+
+    def squares(forms):
+        out = {}
+        for form in forms:
+            for (i, j), a in form.items():
+                for (k, l), b in form.items():
+                    key = (i+k, j+l)
+                    out[key] = out.get(key, 0) + a*b
+        return {key: c for key, c in out.items() if c}
+
+    for poly in ({}, {(0, 0): 7}, squares([{(1, 0): 1, (0, 1): -1}]),
+                 squares([{(2, 0): 2, (0, 3): -1, (0, 0): 1}, {(1, 1): 3}])):
+        for u in range(5):
+            for v in range(5):
+                d = degree(poly, u, v)
+                assert d % 2 == 0
+                top = {k: c for k, c in poly.items() if u*k[0] + v*k[1] == d}
+                if len(top) == 1:
+                    ((i, j), coeff), = top.items()
+                    assert coeff > 0 and i % 2 == j % 2 == 0
+                for x in range(-2, 3):
+                    for y in range(-2, 3):
+                        lead = value(top, x, y)
+                        assert lead >= 0
+                        for t in (-3, 0, 2):
+                            ray = sum(c*x**i*y**j*t**(u*i+v*j)
+                                      for (i, j), c in poly.items())
+                            assert ray == value(poly, x*t**u, y*t**v)
+                assert not poly or any(value(top, x, y) for x in (-1, 1) for y in (-1, 1))
+
+    example = {(6, 0): 1, (5, 2): 1, (0, 8): 1}
+    assert [degree(example, *w) for w in ((1, 1), (1, 0), (0, 1), (3, 2))] == [8, 6, 8, 19]
+    assert value(example, (-2)**3, (-2)**2) < 0 < value(example, 2**3, 2**2)
+
+
 def verify_dyadic_endpoints() -> None:
     """Check all odd endpoint ratios in the prime boxes through 1000."""
     survivors = []
@@ -786,6 +981,32 @@ def verify_dyadic_endpoints() -> None:
     assert survivors == [(5, -1, 5), (11, 7, 5)]
 
 
+def verify_fueter_infinity() -> None:
+    """Replay the boundary argument for quartics with and without a diagonal zero."""
+    for b in range(13):
+        box = {(x, y) for x in range(-b, b + 1) for y in range(-b, b + 1)}
+        bound = (2*b + 1)**2
+        assert len(box) == bound
+        preimages = {(n, n) for n in range(bound + 1)}
+        outside = preimages - box
+        assert outside and len(preimages) > len(box)
+        for x, y in outside:
+            r = max(abs(x), abs(y))
+            n = x**4 - y**4 + x
+            assert r >= b + 1 and 0 <= n <= bound
+            assert 0 <= Fraction(n, r**4) <= Fraction(4, r)
+    for x in range(-8, 9):
+        for y in range(-8, 9):
+            r = max(abs(x), abs(y))
+            if r == 0:
+                continue
+            u, v, t = Fraction(x, r), Fraction(y, r), Fraction(1, r)
+            assert max(abs(u), abs(v)) == 1
+            assert u**4 + v**4 >= 1
+            assert (u**4 - v**4 == 0) == (abs(x) == abs(y))
+            assert u**4 - v**4 + u*t**3 == Fraction(x**4 - y**4 + x, r**4)
+
+
 def verify_minimal_exponents() -> None:
     """Check that the proposed test exponents cover every odd n by divisibility."""
     for threshold in range(2, 32):
@@ -799,6 +1020,26 @@ def verify_minimal_exponents() -> None:
             assert any(n % d == 0 for d in minimal)
         if threshold == 10:
             assert 15 in minimal and 11 in minimal and 33 not in minimal
+
+
+def verify_box_certificates() -> None:
+    """Regenerate the short ratios. Lean checks the table without the search."""
+    def witness(q):
+        for k in range(4, min(30, q + 1)):
+            modulus = 1 << k
+            root = pow(3, pow(q, -1, modulus // 2), modulus)
+            for v in range(1, min(modulus // q, 10*q + 1), 2):
+                u = root * v % modulus
+                if q*(u + v) < modulus and q < u and math.gcd(u, v) == 1:
+                    assert u % 2 == 1 and pow(u, q, modulus) == 3*pow(v, q, modulus) % modulus
+                    return k, u, v
+        raise AssertionError(f"No short ratio for {q}")
+
+    source = (ROOT / "ArithmeticJets" / "FueterBoxCertificates.lean").read_text(encoding="utf-8")
+    table = source.split("def boxWitnesses ", 1)[1].split("]", 1)[0]
+    rows = [tuple(map(int, row)) for row in re.findall(r"\((\d+), (\d+), (\d+)\)", table)]
+    assert rows == [witness(q) for q in range(13, 1000, 2)]
+    assert (-9**7 - 3*5**7) % 128 == 0 and 7*(9 + 5) < 128
 
 
 def verify_achievement_5_variational_and_subseq_gap() -> None:
@@ -849,6 +1090,40 @@ def verify_achievement_5_variational_and_subseq_gap() -> None:
         f"[5/10] Variational & subsequence gap verified: C_*(2)={c2_opt:.6f} < 6.67, "
         f"C_*(4)={c4_opt:.6f}"
     )
+
+
+def verify_integer_quadratics() -> None:
+    """Check the norm obstruction and the transformations for both quadratic ranks."""
+    primes = sieve_primes(4*6**2*8)
+    for step in range(1, 7):
+        for weight in range(1, 9):
+            modulus = 4*step**2*weight - 1
+            p = next(p for p in primes if p % 4 == 3 and modulus % p == 0)
+            assert step % p and (2*step)**2*weight % p == 1
+            # Any solution with nonzero second coordinate would give a root of -weight.
+            assert all((u*u + weight) % p for u in range(p))
+            for offset in range(-9, 10):
+                n = (-offset * pow(step, -1, p)) % p
+                terms = [step*i + offset for i in (n, n+p)]
+                assert all(t % p == 0 for t in terms)
+                assert any(t % (p*p) != 0 for t in terms)
+
+    for a, b, c, d, e, f in ((2, -2, 3, 5, -4, 1), (1, 2, 1, 4, 4, 7),
+                              (4, -4, 1, 2, -1, 3), (0, 0, 0, 0, 0, 9)):
+        def q(x, y):
+            return a*x*x + b*x*y + c*y*y + d*x + e*y + f
+
+        r, s = (e, -d) if d or e else (1, 0)
+        assert (r, s) != (-r, -s) and q(r, s) == q(-r, -s)
+        k, j = 4*a*c - b*b, 2*a*e - b*d
+        for x in range(-5, 6):
+            assert q(-b*x, 2*a*x) == a*k*x*x + j*x + f
+            for y in range(-5, 6):
+                u = 2*a*x + b*y + d
+                v = 4*a*q(x, y) + d*d - 4*a*f
+                assert k*v + j*j == (k*y + j)**2 + k*u*u
+                if k == 0:
+                    assert j == 0 and v == u*u
 
 
 def verify_three_gaps() -> None:
@@ -1035,6 +1310,23 @@ def verify_proportional_centers() -> None:
                     m, r = max(abs(u), abs(w)), max(abs(v), abs(z))
                     assert r < m and m**3 < 3*r**3
     assert (5, 1, -4, 4) in hits and len(hits) == 81
+    assert sum(math.gcd(a, b, c, d) == 1 for a, b, c, d in hits) == 36
+    consecutive = 0
+    for a, b, c, d in hits:
+        assert math.gcd(a, c) == math.gcd(b, d) == math.gcd(a, b, c, d)
+        m, r = max(abs(a), abs(c)), max(abs(b), abs(d))
+        if m == r + 1:
+            consecutive += 1
+            assert math.gcd(d-b, m*r) == 1 and (d-b) % 2 == 1 and abs(d-b) >= 3
+    assert consecutive == 4
+    for n in (3, 5, 9, 15, 21, 25):
+        for p in (2, 3, 5, 7):
+            for x in range(-9, 10):
+                for step in (-p*p, -p, p, p*p):
+                    y = x + step
+                    geom = sum(x**i * y**(n-1-i) for i in range(n))
+                    assert (x-y)*geom == x**n - y**n
+                    assert (geom % p**(n-1) == 0) == (x % p == 0)
     feasible = set()
     for q in range(5, 98):
         if any(q % k == 0 for k in range(2, math.isqrt(q) + 1)):
@@ -1284,6 +1576,37 @@ def verify_rational_zeta_factor() -> None:
     if counts != coeff:
         raise AssertionError("Gaussian zeta coefficients disagree with the rational factor")
     print("Rational zeta factor checked on Gaussian ideal norms through 400.")
+
+
+def verify_artin_transport() -> None:
+    """Transport inertia orbit sums in the permutation representation of S4."""
+    from itertools import permutations
+
+    def mul(g, h):
+        return tuple(g[i] for i in h)
+
+    def act(g, orbit):
+        return frozenset(g[i] for i in orbit)
+
+    def orbits(a):
+        return {frozenset((i, a[i])) for i in range(4)}
+
+    a = (1, 0, 3, 2)
+    checks = swaps = 0
+    for g in permutations(range(4)):
+        inv = tuple(g.index(i) for i in range(4))
+        b = mul(mul(g, a), inv)
+        assert {act(g, o) for o in orbits(a)} == orbits(b)
+        for f in permutations(range(4)):
+            if mul(f, a) != mul(a, f):
+                continue
+            lift = mul(mul(g, f), inv)
+            for h in (lift, mul(b, lift)):
+                for o in orbits(a):
+                    assert act(h, act(g, o)) == act(g, act(f, o))
+                    checks += 1
+                    swaps += int(act(f, o) != o)
+    assert (checks, swaps) == (768, 384)
 
 
 def verify_artin_factors() -> None:
@@ -1611,6 +1934,28 @@ def verify_field_count_reductions() -> None:
     print("Field-counting examples passed for tower inputs and radical cutoffs")
 
 
+def verify_mark_interpolation() -> None:
+    """Check integral separation, including rings with nonzero zero divisors."""
+    for p in (2, 3, 5, 7):
+        for modulus in (p, p**2, p**3):
+            for n in range(p + 1):
+                marks = [i + p * (i + 1) for i in range(n)]
+                values = [(i**2 - 3 * i + 2) % modulus for i in range(n)]
+                for k, x in enumerate(marks):
+                    basis = []
+                    for i, a in enumerate(marks):
+                        delta = math.prod((x - b) * pow(a - b, -1, modulus)
+                                          for j, b in enumerate(marks) if j != i)
+                        basis.append(delta % modulus)
+                    assert basis == [int(i == k) for i in range(n)]
+                    assert sum(b * v for b, v in zip(basis, values)) % modulus == values[k]
+                assert all(math.prod(x - a for a in marks) % modulus == 0 for x in marks)
+                if n == 0:
+                    assert math.prod(1 - a for a in marks) == 1
+            # The two evaluations at 0 and p coincide modulo p and cannot separate.
+            assert all((u * p) % modulus != 1 for u in range(modulus))
+
+
 def verify_sharp_mordell() -> None:
     """Guard the supplied predicates and exercise the diagonal transfer over exact rationals."""
     import hashlib
@@ -1635,7 +1980,58 @@ def verify_sharp_mordell() -> None:
                         for shift in (-5, 0, 4):
                             w = (1 + Fraction(1, s + 1)) * Fraction(mass, degree) + shift
                             assert w * degree <= (1 + eps) * mass + abs(shift) * s
+    # Closed marks on the rational line cut out by X-1, X²+1 and X³-2.
+    # Check every sub-divisor, including the empty one, in ascending coefficients.
+    factors = [[Fraction(x) for x in f] for f in ((-1, 1), (1, 0, 1), (-2, 0, 0, 1))]
+    for mask in range(8):
+        product = [Fraction(1)]
+        degree = 0
+        for i, f in enumerate(factors):
+            if mask & (1 << i):
+                degree += i + 1
+                coeffs = [Fraction(0)] * (len(product) + len(f) - 1)
+                for j, x in enumerate(product):
+                    for k, y in enumerate(f):
+                        coeffs[j + k] += x * y
+                product = coeffs
+        assert len(product) == degree + 1 and product[-1] == 1
+        derivative = [i * product[i] for i in range(1, len(product))]
+        assert poly_gcd_rat(product, derivative) == [1]
+        for i, f in enumerate(factors):
+            assert poly_gcd_rat(product, f) == (f if mask & (1 << i) else [1])
+        for base in (1, 2, 5):
+            for relative in (1, 3):
+                for term in (0, 9):
+                    mass = Fraction(17, 3)
+                    a = 1 + Fraction(1, max(base, degree) + 1)
+                    normalized = a * mass / base + term
+                    assert relative * (a * mass + term) <= base * relative * normalized
+    verify_rational_support()
     print("Sharp Mordell definitions and diagonal height transfer verified")
+
+
+def verify_rational_support() -> None:
+    """Check all rational supports in F_p and add one quadratic closed point."""
+    for p in (3, 7, 11):
+        # In F_p[i] with i² = -1, Frobenius takes (a, b) to (a, -b).
+        extension = {(a, b) for a in range(p) for b in range(p)}
+        quadratic = {(a, b) for a, b in extension
+                     if (a*a - b*b + 1) % p == 0 and 2*a*b % p == 0}
+        assert quadratic == {(0, 1), (0, p - 1)}
+        rational = {(a, 0) for a in range(p)}
+        for mask in range(1 << p):
+            marks = {z for z in rational if mask & (1 << z[0])}
+            for points in (marks, marks | quadratic):
+                fibers = {}
+                for a, b in points:
+                    orbit = frozenset(((a, b), (a, -b % p)))
+                    fibers.setdefault(orbit, set()).add((a, b))
+                assert all(orbit == fiber for orbit, fiber in fibers.items())
+                degree = sum(map(len, fibers))
+                assert len(fibers) <= degree == len(points)
+                assert (len(fibers) == degree) == (points == marks)
+                if len(fibers) == degree:
+                    assert {next(iter(fiber)) for fiber in fibers.values()} == marks
 
 
 def verify_skolem_algorithms() -> None:
@@ -1743,7 +2139,9 @@ def main() -> int:
     verify_fueter_lines()
     verify_fueter_collisions()
     verify_above_tower()
+    verify_cubic_class_fibers()
     verify_quadratic_counts()
+    verify_ideal_cube_cover()
     verify_inertia_generation()
     verify_discriminant_rank_loss()
     verify_discriminant_transfer()
@@ -1760,15 +2158,23 @@ def main() -> int:
     verify_order_two()
     verify_achievement_3_finite_rigidity_and_dead_zone()
     verify_real_sign()
+    verify_line_small()
     verify_real_spectrum()
     verify_achievement_4_depth1_vs_depth2()
     verify_small_prime_gaps()
+    verify_dyadic_prime_boxes()
     verify_fueter_values()
+    verify_weighted_degrees()
     verify_dyadic_endpoints()
+    verify_fueter_infinity()
     verify_minimal_exponents()
+    verify_box_certificates()
     verify_achievement_5_variational_and_subseq_gap()
+    verify_integer_quadratics()
     verify_three_gaps()
     verify_achievement_6_lcm_erh_and_decoder()
+    if verify_bmy_and_mordell_sharp.main() != 0:
+        raise SystemExit(1)
     verify_center_lift()
     verify_proportional_centers()
     verify_achievement_7_carlson_griffiths()
@@ -1778,19 +2184,24 @@ def main() -> int:
     verify_explicit_hermite()
     verify_rational_zeta_factor()
     verify_artin_factors()
+    verify_artin_transport()
     verify_difference_height()
+    verify_height_field()
     verify_maximal_subfields()
     verify_dedekind_sieve()
     verify_compositum_splits()
+    verify_sampled_and_sumproduct_main()
     verify_three_point_bound()
     from verify_mordell_and_lang import main as verify_mordell_and_lang_main
     if verify_mordell_and_lang_main() != 0:
         raise SystemExit(1)
     verify_tame_inertia()
+    verify_lcm_crossings_cofinal_main()
     verify_kummer_ratios()
     verify_two_group_count()
     verify_kummer_ramification()
     verify_field_count_reductions()
+    verify_mark_interpolation()
     verify_sharp_mordell()
     verify_rank_two()
     verify_skolem()
@@ -1801,6 +2212,7 @@ def main() -> int:
     verify_docs_lean_declarations()
     verify_issue2_simultaneous_minima()
     verify_smoothed_lcm()
+    verify_kernel_deficit()
     if verify_hankel_and_theta.main() != 0:
         raise SystemExit(1)
     print("OK: all documented achievements, documentation-to-Lean sync, and Issue #2 checks passed.")
