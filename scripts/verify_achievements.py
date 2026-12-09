@@ -725,6 +725,16 @@ def verify_proportional_centers() -> None:
                     m, r = max(abs(u), abs(w)), max(abs(v), abs(z))
                     assert r < m and m**3 < 3*r**3
     assert (5, 1, -4, 4) in hits and len(hits) == 81
+    feasible = set()
+    for q in range(5, 98):
+        if any(q % k == 0 for k in range(2, math.isqrt(q) + 1)):
+            continue
+        for m in range(2, q + 1):
+            for r in range(1, m):
+                if m**q < 3*r**q:
+                    feasible.add((q, m, r))
+                    assert m == r + 1 and q < m*math.log(3)
+    assert (7, 7, 6) in feasible
     print("Center and height inequalities checked on 81 cubic collisions in both orientations.")
 
 

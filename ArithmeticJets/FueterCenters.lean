@@ -1,6 +1,6 @@
 module
 
-public import ArithmeticJets.FueterCollisions
+public import ArithmeticJets.FueterGaps
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.Convex.SpecificFunctions.Deriv
 public import Mathlib.Tactic.LinearCombination
@@ -197,5 +197,53 @@ theorem proportional_height {n : ℕ} (ho : Odd n) (hn : 3 ≤ n) {a b c d : ℤ
   apply gap_log_three (by exact_mod_cast (show 1 ≤ max |a| |c| by omega))
   have hs := ho.pow_le_pow.mpr (show max |b| |d| ≤ max |a| |c| - 1 by omega)
   exact_mod_cast hp.trans_le (mul_le_mul_of_nonneg_left hs (by norm_num : (0 : ℤ) ≤ 3))
+
+/-- Combining the proportional and nonproportional cases improves the bound
+for every prime exponent at least five. -/
+theorem prime_collision_height {q : ℕ} (hq : q.Prime) (hq5 : 5 ≤ q) {a b c d : ℤ}
+    (hne : (a, b) ≠ (c, d)) (he : a ^ q + 3 * b ^ q = c ^ q + 3 * d ^ q) :
+    (q : ℝ) < size a b c d * Real.log 3 := by
+  by_cases hl : a + 3 * b = c + 3 * d
+  · have hd : d ≠ b := fun h ↦ hne (Prod.ext (by dsimp; omega) h.symm)
+    exact proportional_height (hq.odd_of_ne_two (by omega)) (by omega)
+      (by linarith) (by linarith) hd
+  have hh : (q : ℝ) < size a b c d := by exact_mod_cast nonproportional_size hq hq5 he hl
+  have hlog : 1 < Real.log 3 := (Real.lt_log_iff_exp_lt (by norm_num)).mpr Real.exp_one_lt_three
+  exact hh.trans (lt_mul_of_one_lt_right (lt_of_le_of_lt (by positivity) hh) hlog)
+
+/-- With height at most the prime exponent the two endpoint maxima are consecutive. -/
+theorem consecutive_maxima {q : ℕ} (hq : q.Prime) (hq5 : 5 ≤ q) {a b c d : ℤ}
+    (hne : (a, b) ≠ (c, d)) (he : a ^ q + 3 * b ^ q = c ^ q + 3 * d ^ q)
+    (hs : size a b c d ≤ (q : ℤ)) : max |a| |c| = max |b| |d| + 1 := by
+  have hl : a + 3 * b = c + 3 * d := by
+    by_contra h
+    exact hs.not_gt (nonproportional_size hq hq5 he h)
+  have hd : d ≠ b := fun h ↦ hne (Prod.ext (by dsimp; omega) h.symm)
+  obtain ⟨hlt, hp⟩ := proportional_dominance (hq.odd_of_ne_two (by omega)) (by omega)
+    (a := a) (c := c) (by linarith) (by linarith) hd
+  rw [size, max_eq_left hlt.le] at hs
+  by_contra h
+  let m : ℝ := max |a| |c|
+  let r : ℝ := max |b| |d|
+  have hm : r + 2 ≤ m := by
+    unfold r m
+    exact_mod_cast (show max |b| |d| + 2 ≤ max |a| |c| by omega)
+  have hr : 0 < r := by
+    have hh : 0 < max |b| |d| := by simp only [abs_eq_max_neg]; omega
+    unfold r
+    exact_mod_cast hh
+  have hq' : m ≤ (q : ℝ) := by unfold m; exact_mod_cast hs
+  have hp' : m ^ q < 3 * r ^ q := by unfold m r; exact_mod_cast hp
+  have hratio : 3 ≤ (m / r) ^ q := by
+    have hlo : (3 : ℝ) ≤ 1 + q * (2 / r) := by
+      rw [← mul_div_assoc]
+      field_simp
+      linarith
+    refine hlo.trans ((one_add_mul_le_pow (by linarith [show 0 < 2 / r by positivity]) q).trans ?_)
+    apply pow_le_pow_left₀ (by positivity)
+    field_simp
+    linarith
+  rw [div_pow, le_div_iff₀ (by positivity)] at hratio
+  exact hp'.not_ge hratio
 
 end ArithmeticJets.FueterPolya

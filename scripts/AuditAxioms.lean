@@ -387,6 +387,8 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.proportional_dominance
 #print axioms ArithmeticJets.FueterPolya.gap_log_three
 #print axioms ArithmeticJets.FueterPolya.proportional_height
+#print axioms ArithmeticJets.FueterPolya.prime_collision_height
+#print axioms ArithmeticJets.FueterPolya.consecutive_maxima
 
 -- Uniform complex conjugation for roots of unity and number subfields
 #print axioms ArithmeticJets.CMConjugation.isCM_of_isOfFinOrder
