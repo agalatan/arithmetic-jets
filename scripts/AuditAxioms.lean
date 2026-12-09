@@ -425,6 +425,18 @@ import Achievements
 #print axioms ArithmeticJets.Achievements.variational_k4_min
 #print axioms ArithmeticJets.Achievements.variational_k2_min
 
+-- Local pole threshold and holomorphic submeans
+#print axioms ArithmeticJets.CG.radial_endpoint
+#print axioms ArithmeticJets.CG.radial_integrable_iff
+#print axioms ArithmeticJets.CG.radial_pole_iff
+#print axioms ArithmeticJets.CG.log_norm_le_circleAverage
+#print axioms ArithmeticJets.CG.scaled_log_le_rpow
+#print axioms ArithmeticJets.CG.norm_rpow_le_circleAverage
+#print axioms ArithmeticJets.CG.norm_rpow_le_lineAverage
+#print axioms ArithmeticJets.CG.mem_of_polydiskIn
+#print axioms ArithmeticJets.CG.continuous_torusAverage
+#print axioms ArithmeticJets.CG.norm_rpow_le_torusAverage
+
 -- Achievement 6: Carlson–Griffiths Uniformity vs Unweighted Puncture Divergence
 #print axioms ArithmeticJets.Achievements.cgRadialPrimitive_hasDerivAt
 #print axioms ArithmeticJets.Achievements.unweightedRadialPrimitive_hasDerivAt
