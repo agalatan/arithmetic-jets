@@ -22,6 +22,23 @@ import Achievements
 #print axioms ClassGroupsAndFields.torsion_of_unramified
 #print axioms ClassGroupsAndFields.statement_iff_unramified
 
+-- Effective Mordell, Uniform Mordell Count, and Uniform Bombieri-Lang Deductions
+#print axioms EffectiveMordell.statement_imp_jointStatement
+#print axioms EffectiveMordell.plane_imp_mordellPlaneCurves
+#print axioms EffectiveMordell.effectiveMordell_imp_joint_and_planeCurves
+#print axioms UniformMordellCountSharp.self_le_iterate_of_self_le
+#print axioms UniformMordellCountSharp.apply_le_iterate_of_pos
+#print axioms UniformMordellCountSharp.le_jump_and_invariant
+#print axioms UniformMordellCountSharp.le_iterate_jump
+#print axioms UniformMordellCountSharp.ack_eleven_le_degreeBound
+#print axioms UniformMordellCountSharp.uniformMordellCountSharp_count_imp_uniformMordellCount
+#print axioms UniformMordellCountSharp.statement_imp_uniformMordellCount
+#print axioms UniformBombieriLang.closed_subset
+#print axioms UniformBombieriLang.vanishingIdeal_isPrime
+#print axioms UniformBombieriLang.subsingleton_of_irred_not_dominates
+#print axioms UniformBombieriLang.lang_imp_count
+#print axioms UniformBombieriLang.uniformBombieriLang_statement_iff
+
 -- Generation by finite-prime inertia
 #print axioms ClassGroupsAndFields.CountingFields.ramificationIdx_eq_one_of_inertia_le
 #print axioms ClassGroupsAndFields.CountingFields.inertia_le_of_liesOver
@@ -71,6 +88,12 @@ import Achievements
 #print axioms ArithmeticJets.interpolate_iff
 #print axioms ArithmeticJets.three_site_poly_interp_iff
 
+-- Uniform cost of ramification at small primes
+#print axioms ClassGroupsAndFields.CountingFields.wild_cost_le
+#print axioms ClassGroupsAndFields.CountingFields.small_support_count
+#print axioms ClassGroupsAndFields.CountingFields.wild_factorial_cost
+#print axioms ClassGroupsAndFields.CountingFields.wild_factorial_pow_le_five
+
 -- Common Galois overfields and ramification
 #print axioms ClassGroupsAndFields.CountingFields.prime_dvd_discr_normalClosure
 #print axioms ClassGroupsAndFields.CountingFields.prime_dvd_discr_sup
@@ -85,6 +108,15 @@ import Achievements
 #print axioms ClassGroupsAndFields.CountingFields.ncard_discr_le
 #print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.hermite_cost
 #print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.ncard_discr_le_tower
+
+-- Field counts for 2-power normal closures
+#print axioms ClassGroupsAndFields.CountingFields.finite_subfields_le
+#print axioms ClassGroupsAndFields.CountingFields.ncard_subfields_eq_index
+#print axioms ClassGroupsAndFields.CountingFields.ncard_quadratic_le_of_support
+#print axioms ClassGroupsAndFields.CountingFields.two_group_field_count
+#print axioms ClassGroupsAndFields.CountingFields.factorial_small_prime_cost
+#print axioms ClassGroupsAndFields.CountingFields.factorial_pow_le_five
+#print axioms ClassGroupsAndFields.CountingFields.unramified_two_group
 
 -- Kummer radicals and class group fibers
 #print axioms ArithmeticJets.Kummer.descend_of_embeddings
@@ -103,6 +135,37 @@ import Achievements
 #print axioms ArithmeticJets.TwoGroup.index_count_of_generators
 #print axioms ArithmeticJets.TwoGroup.exists_generators_card_le
 #print axioms ArithmeticJets.TwoGroup.index_count_le
+
+-- Zero-Loss SzpiroConjectureSharp.OverField and SerreUniformityQuestion Reductions
+#print axioms SzpiroConjectureSharp.Corollaries.logMinDisc_le_naiveCurveHeight
+#print axioms SzpiroConjectureSharp.Corollaries.jInv_variableChange
+#print axioms SzpiroConjectureSharp.Corollaries.posLog_eq_log_max_one
+#print axioms SzpiroConjectureSharp.Corollaries.arch_sum_log_max_eq_sum_infinitePlace
+#print axioms SzpiroConjectureSharp.Corollaries.integralAt_c₄_and_Δ
+#print axioms SzpiroConjectureSharp.Corollaries.exists_model_not_divAt
+#print axioms SzpiroConjectureSharp.Corollaries.posLog_adicAbv_jInv_le_minDiscOrd
+#print axioms SzpiroConjectureSharp.Corollaries.finite_gt_one_places
+#print axioms SzpiroConjectureSharp.Corollaries.finite_support_minDiscOrd
+#print axioms SzpiroConjectureSharp.Corollaries.absoluteLogHeight_jInv_le_naiveCurveHeight
+#print axioms SzpiroConjectureSharp.Corollaries.generalisedSzpiro_imp_szpiro
+#print axioms SzpiroConjectureSharp.Corollaries.generalisedSzpiro_imp_jInvariantHeight
+#print axioms SzpiroConjectureSharp.Corollaries.szpiro_three_iff_generalised
+#print axioms SzpiroConjectureSharp.overField_iff_generalised
+#print axioms SerreUniformityQuestion.full_imp_containsSpecialLinear
+#print axioms SerreUniformityQuestion.pow2_lt_pow2
+#print axioms SerreUniformityQuestion.pow2_le_pow2
+#print axioms SerreUniformityQuestion.tower_mul_self_lt_next
+#print axioms SerreUniformityQuestion.serre_threshold_lt_strong_threshold
+#print axioms SerreUniformityQuestion.largeImageAbove_imp_strongUniformity
+#print axioms SerreUniformityQuestion.serre_statement_iff
+#print axioms SerreUniformityQuestion.prime_not_dvd_discr_rat
+#print axioms SerreUniformityQuestion.largeImageAbove_imp_serreUniformityRatAbove
+#print axioms SerreUniformityQuestion.strongUniformity_imp_serreUniformityRatAbove
+#print axioms SerreUniformityQuestion.serreUniformity_imp_serreUniformityRatAbove
+#print axioms SerreUniformityQuestion.two_pow_two_pow_lt_mul
+#print axioms SerreUniformityQuestion.two_pow_two_pow_mul_lt
+#print axioms SerreUniformityQuestion.tower3_lt_tower3
+#print axioms SerreUniformityQuestion.serre_rat_threshold_hierarchy
 
 -- Section 2: Machine-Verified Depth-1 Counterexample (`ℚ[X^2, X^3]`)
 #print axioms ArithmeticJets.CuspRing.natDegree_ne_one
@@ -171,6 +234,87 @@ import Achievements
 #print axioms ArithmeticJets.DedekindEuler.boundary_ne_zero
 #print axioms ArithmeticJets.DedekindEuler.erh_open_strip_iff
 #print axioms ArithmeticJets.DedekindEuler.erh_statement_iff
+
+-- Sampled arithmetic jet growth, zero-prefix binomial minima, and sparse Mahler series
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_apply
+#print axioms ArithmeticJets.SampledGrowth.firstCongModulus_pos
+#print axioms ArithmeticJets.SampledGrowth.mahlerMod1_pos
+#print axioms ArithmeticJets.SampledGrowth.evenJetModulus_pos
+#print axioms ArithmeticJets.SampledGrowth.firstCongModulus_dvd_mahlerMod1
+#print axioms ArithmeticJets.SampledGrowth.prime_dvd_choose_add_prime_pow_sub
+#print axioms ArithmeticJets.SampledGrowth.prime_dvd_firstCongModulus_mul_choose_sub
+#print axioms ArithmeticJets.SampledGrowth.prod_primes_dvd_of_forall
+#print axioms ArithmeticJets.SampledGrowth.firstCongModulus_dvd_iff
+#print axioms ArithmeticJets.SampledGrowth.prime_dvd_mahlerMod1_mul_choose_sub
+#print axioms ArithmeticJets.SampledGrowth.mahlerMod1_one_eq_lcmUpTo
+#print axioms ArithmeticJets.SampledGrowth.nat_log_div_two_eq_log_sqrt
+#print axioms ArithmeticJets.SampledGrowth.evenJetModulus_eq_lcmUpTo_sqrt
+#print axioms ArithmeticJets.SampledGrowth.evenJetModulus_sq_eq_lcmUpTo
+#print axioms ArithmeticJets.SampledGrowth.prime_dvd_evenJetModulus_mul_choose_sub
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_congr
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_zero
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_add
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_const_mul
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_sum
+#print axioms ArithmeticJets.SampledGrowth.newton_forward_expansion
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_zero_on_grid_of_succ
+#print axioms ArithmeticJets.SampledGrowth.natAbs_le_gridSupNorm
+#print axioms ArithmeticJets.SampledGrowth.zero_prefix_newton_multiple
+#print axioms ArithmeticJets.SampledGrowth.zero_prefix_min_sup_norm
+#print axioms ArithmeticJets.SampledGrowth.zero_prefix_eq_min_iff
+#print axioms ArithmeticJets.SampledGrowth.evenSquareMinNorm_attained
+#print axioms ArithmeticJets.SampledGrowth.even_square_minima_recover_weighted_lcm
+#print axioms ArithmeticJets.SampledGrowth.sparseJet_zero
+#print axioms ArithmeticJets.SampledGrowth.sparseJet_eq_sum_range_of_le
+#print axioms ArithmeticJets.SampledGrowth.sparseJet_eq_stage_of_le
+#print axioms ArithmeticJets.SampledGrowth.sparseJet_sup_norm_le
+#print axioms ArithmeticJets.SampledGrowth.sparseJet_mod_prime_period
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_choose_succ
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_choose_zero
+#print axioms ArithmeticJets.SampledGrowth.sparseJet_fwdDiff_at_gap
+#print axioms ArithmeticJets.SampledGrowth.sparseJet_fwdDiff_ne_zero
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_pow_eq_zero_of_lt
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_poly_eval_eq_zero
+#print axioms ArithmeticJets.SampledGrowth.fwdDiff_iterate_intCast_rat
+#print axioms ArithmeticJets.SampledGrowth.sparseJet_not_polynomial
+#print axioms ArithmeticJets.SampledGrowth.signWeight_ne_zero
+#print axioms ArithmeticJets.SampledGrowth.signedSparseJet_injective
+#print axioms ArithmeticJets.SampledGrowth.signedSparseJet_family_properties
+
+-- Explicit Erdos-Szemeredi h-fold reduction and Dedekind Grassmann fixed-subspace bounds
+#print axioms ErdosSzemeredi.AbcStatement.tower_mono
+#print axioms ErdosSzemeredi.AbcStatement.id_le_tower
+#print axioms ErdosSzemeredi.AbcStatement.one_le_tower_of_pos
+#print axioms ErdosSzemeredi.AbcStatement.two_mul_tower_le_succ
+#print axioms ErdosSzemeredi.AbcStatement.tower_eight_sq_le_succ
+#print axioms ErdosSzemeredi.AbcStatement.tower_nine_pow_le_succ
+#print axioms ErdosSzemeredi.AbcStatement.two_pow_le_tower_nine_succ
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.sums_nonempty
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.prods_nonempty
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.sums_mono
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.prods_mono
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.card_sums_le_pow
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.card_prods_le_pow
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.card_le_card_sums_one
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.card_le_card_prods_one
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.add_sums_subset_sums_succ
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.mul_prods_subset_prods_succ
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.zero_notMem_prods
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.ExplicitConstantsForm.manyTerms_of_threeSets
+#print axioms ErdosSzemeredi.Corollaries.SumProduct.ExplicitConstantsForm.statement_iff_threeSets
+#print axioms DedekindConjecture.entireFactor_refl
+#print axioms DedekindConjecture.entireFactor_trans
+#print axioms DedekindConjecture.quotient_tower_trans
+#print axioms DedekindConjecture.compositum_of_le_left
+#print axioms DedekindConjecture.compositum_of_le_right
+#print axioms DedekindConjecture.entire_quotient_eval_one
+#print axioms DedekindConjecture.mem_fixedSubmodule_iff
+#print axioms DedekindConjecture.fixedSubmodule_anti
+#print axioms DedekindConjecture.fixedSubmodule_sup_eq_inf
+#print axioms DedekindConjecture.sup_fixedSubmodule_le_inf
+#print axioms DedekindConjecture.grassmann_fixed_finrank_le
+#print axioms DedekindConjecture.grassmann_fixed_finrank_deficit_eq
+#print axioms DedekindConjecture.rep_grassmann_fixed_finrank_le
 
 -- Global Wronskian attainment for primitive integer triples
 #print axioms ArithmeticJets.wronskian_linear_combination
@@ -250,6 +394,10 @@ import Achievements
 #print axioms ArithmeticJets.ArtinFactors.factor_bound_on_halfPlane
 #print axioms ArithmeticJets.ArtinFactors.differentiableOn_artinProduct
 #print axioms ArithmeticJets.ArtinFactors.artin_condition_iff
+#print axioms ArithmeticJets.ArtinFactors.transport_invariants
+#print axioms ArithmeticJets.ArtinFactors.IsEulerFactor.unique
+#print axioms ArithmeticJets.ArtinFactors.existsUnique_eulerFactor
+#print axioms ArithmeticJets.ArtinFactors.artin_condition_iff_one
 
 -- Zilber-Pink Effective-to-Qualitative and Combinatorial Habegger-Pila Reductions
 #print axioms ZilberPinkConjecture.PureShimuraBounds.abs_lie_coeff_le_triple_sum
@@ -359,6 +507,16 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.leading_valuation_classes
 #print axioms ArithmeticJets.FueterPolya.diagonal_not_surjective
 #print axioms ArithmeticJets.FueterPolya.diagonal_not_pairing
+#print axioms ArithmeticJets.FueterPolya.small_prime_coprime
+#print axioms ArithmeticJets.FueterPolya.coprime_prime_gap
+#print axioms ArithmeticJets.FueterPolya.coprime_gap_lift
+#print axioms ArithmeticJets.FueterPolya.prime_exp_gap_emultiplicity
+#print axioms ArithmeticJets.FueterPolya.prime_exp_gap_lift
+#print axioms ArithmeticJets.FueterPolya.exponential_gap_unit
+#print axioms ArithmeticJets.FueterPolya.exponential_gap_valuation
+#print axioms ArithmeticJets.FueterPolya.modEq_one_of_prime_factors
+#print axioms ArithmeticJets.FueterPolya.reduced_gap_prime
+#print axioms ArithmeticJets.FueterPolya.reduced_collision_gaps
 #print axioms ArithmeticJets.FueterPolya.small_prime_gap
 #print axioms ArithmeticJets.FueterPolya.gap_eq_of_small_factors
 #print axioms ArithmeticJets.FueterPolya.small_power_bound
@@ -388,12 +546,34 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.strict_threshold
 #print axioms ArithmeticJets.FueterPolya.tower_threshold
 
+-- Real directions at infinity for polynomials covering all natural numbers
+#print axioms ArithmeticJets.FueterPolya.outside_lattice_box
+#print axioms ArithmeticJets.FueterPolya.compact_boundary_zero
+#print axioms ArithmeticJets.FueterPolya.scaledForm_eval
+#print axioms ArithmeticJets.FueterPolya.scaledForm_continuous
+#print axioms ArithmeticJets.FueterPolya.scaledForm_zero
+#print axioms ArithmeticJets.FueterPolya.scaled_small
+#print axioms ArithmeticJets.FueterPolya.leading_zero_of_covers_nat
+#print axioms ArithmeticJets.FueterPolya.leading_nonzero_excludes_ranges
+
 -- Section 7: Characteristic-`p` Spectral Recurrence Collapse (Hankel Rank Kernel)
 #print axioms ArithmeticJets.X_pow_char_pow_sub_one
 #print axioms ArithmeticJets.isCoprime_X_pow_char_pow_sub_one_of_eval_one_ne_zero
 #print axioms ArithmeticJets.isUnit_of_dvd_X_pow_char_pow_sub_one
 #print axioms ArithmeticJets.dvd_X_sub_one_pow_of_dvd_mul_and_period
 #print axioms ArithmeticJets.int_poly_natDegree_eq_zero_of_mod_p_period
+
+-- Weighted degrees on the integer lattice
+#print axioms ArithmeticJets.FueterPolya.leading_sum_nonneg
+#print axioms ArithmeticJets.FueterPolya.weighted_ray_eval
+#print axioms ArithmeticJets.FueterPolya.weighted_part_eval
+#print axioms ArithmeticJets.FueterPolya.weighted_top_nonzero
+#print axioms ArithmeticJets.FueterPolya.weighted_top_nonneg
+#print axioms ArithmeticJets.FueterPolya.lattice_weighted_even
+#print axioms ArithmeticJets.FueterPolya.weighted_degree_of_support
+#print axioms ArithmeticJets.FueterPolya.odd_weighted_unbounded
+#print axioms ArithmeticJets.FueterPolya.natural_range_degrees
+#print axioms ArithmeticJets.FueterPolya.exposed_coeff_even
 
 -- Comparison of the exact rational injectivity thresholds
 #print axioms FueterPolyaConjecture.kappa10_seed
@@ -607,6 +787,18 @@ import Achievements
 #print axioms ArithmeticJets.Achievements.lcm_rh_cubic_cases_five_to_eight
 #print axioms ArithmeticJets.Achievements.lcm_rh_cubic_cases_one_to_eight
 
+-- Quadratics on the full integer lattice
+#print axioms ArithmeticJets.FueterPolya.anisotropic_prime
+#print axioms ArithmeticJets.FueterPolya.anisotropic_square_dvd
+#print axioms ArithmeticJets.FueterPolya.missing_norm_progression
+#print axioms ArithmeticJets.FueterPolya.nonneg_quad_coeff
+#print axioms ArithmeticJets.FueterPolya.positive_lead_misses
+#print axioms ArithmeticJets.FueterPolya.nonnegative_quadratic_misses
+#print axioms ArithmeticJets.FueterPolya.integer_quad_collision
+#print axioms ArithmeticJets.FueterPolya.integer_quadratic_form
+#print axioms ArithmeticJets.FueterPolya.integer_quad_not_onto_nat
+#print axioms ArithmeticJets.FueterPolya.integer_quad_no_pairing
+
 -- Lifting collisions at three
 #print axioms ArithmeticJets.FueterPolya.odd_pow_mod_three
 #print axioms ArithmeticJets.FueterPolya.three_dvd_pow_gap
@@ -648,6 +840,16 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.height_le_radius
 #print axioms ArithmeticJets.FueterPolya.injective_iff_box
 #print axioms ArithmeticJets.FueterPolya.explicit_iff_box
+
+-- Short witnesses for the signed prime boxes
+#print axioms ArithmeticJets.FueterPolya.short_odd_ratio_dvd
+#print axioms ArithmeticJets.FueterPolya.boxCert_sound
+#print axioms ArithmeticJets.FueterPolya.boxRows_sound
+#print axioms ArithmeticJets.FueterPolya.short_determinant_impossible
+#print axioms ArithmeticJets.FueterPolya.separates_box_of_cert
+#print axioms ArithmeticJets.FueterPolya.separates_box_seven
+#print axioms ArithmeticJets.FueterPolya.small_box_witness
+#print axioms ArithmeticJets.FueterPolya.separates_box_thousand
 
 -- Local flag costs and path inequalities
 #print axioms ArithmeticJets.Flags.weight_multiples
@@ -894,6 +1096,57 @@ import Achievements
 #print axioms ArithmeticJets.RankTwo.hasZero_iff
 #print axioms ArithmeticJets.RankTwo.hasZero_correct
 
+-- Deficit series and quantitative Möbius rigidity for the signed quadratic kernels
+#print axioms ArithmeticJets.Kernel.theta_errors
+#print axioms ArithmeticJets.Kernel.theta_block
+#print axioms ArithmeticJets.Kernel.count_block
+#print axioms ArithmeticJets.Kernel.primeWeight_scale
+#print axioms ArithmeticJets.Kernel.reciprocal_cubes
+#print axioms ArithmeticJets.Kernel.sum_divisor_bound
+#print axioms ArithmeticJets.Kernel.inversion_bound
+#print axioms ArithmeticJets.Kernel.gap_at_one
+#print axioms ArithmeticJets.Kernel.deficit_series
+#print axioms ArithmeticJets.Kernel.prime_budget
+#print axioms ArithmeticJets.Kernel.prime_deficit
+#print axioms ArithmeticJets.Kernel.block_budget
+#print axioms ArithmeticJets.Kernel.prime_tail_deficit
+#print axioms ArithmeticJets.Kernel.mass_ramp
+#print axioms ArithmeticJets.Kernel.rampSum_pad
+#print axioms ArithmeticJets.Kernel.mass_rampSum
+#print axioms ArithmeticJets.Kernel.sum_ramp_formula
+#print axioms ArithmeticJets.Kernel.mass_rampSum_mul
+#print axioms ArithmeticJets.Kernel.mass_ramp_limit
+#print axioms ArithmeticJets.Kernel.mass_rampSum_limit
+#print axioms ArithmeticJets.Kernel.mass_gap_limit
+#print axioms ArithmeticJets.Kernel.knotWeight_eq
+#print axioms ArithmeticJets.Kernel.sum_knots_le_mass
+#print axioms ArithmeticJets.Kernel.mass_gap
+#print axioms ArithmeticJets.Kernel.mass_add_endpoint
+#print axioms ArithmeticJets.Kernel.hasSum_knots
+#print axioms ArithmeticJets.Kernel.divisor_variation
+#print axioms ArithmeticJets.Kernel.moebius_rigidity
+#print axioms ArithmeticJets.Kernel.missing_squarefree
+#print axioms ArithmeticJets.Kernel.cardinal_deficit
+#print axioms ArithmeticJets.Kernel.cardinal_height
+#print axioms ArithmeticJets.Kernel.slope_rampSum
+#print axioms ArithmeticJets.Kernel.slope_gap
+#print axioms ArithmeticJets.Kernel.sum_floor_jump
+#print axioms ArithmeticJets.Kernel.slope_gap_jump
+#print axioms ArithmeticJets.Kernel.slope_gap_one
+#print axioms ArithmeticJets.Kernel.slope_gap_prime
+#print axioms ArithmeticJets.Kernel.gap_two
+#print axioms ArithmeticJets.Kernel.sum_primeWeight_le
+#print axioms ArithmeticJets.Kernel.prime_charge
+#print axioms ArithmeticJets.Kernel.charge_two
+#print axioms ArithmeticJets.Kernel.coeff_one_le
+#print axioms ArithmeticJets.Kernel.positive_charge
+#print axioms ArithmeticJets.Kernel.odd_square_budget
+#print axioms ArithmeticJets.Kernel.squarefree_count
+#print axioms ArithmeticJets.Kernel.knotMass_nonneg
+#print axioms ArithmeticJets.Kernel.gap_of_knotMass
+#print axioms ArithmeticJets.Kernel.variation_eq
+#print axioms ArithmeticJets.Kernel.local_variation
+
 -- Signed quadratic kernels for the weighted LCM
 #print axioms ArithmeticJets.Smoothed.shape_deriv
 #print axioms ArithmeticJets.Smoothed.slope_antitone
@@ -963,6 +1216,49 @@ import Achievements
 #print axioms ArithmeticJets.SimultaneousMinima.lbCoeffSum_mul_le_weighted_lcm
 #print axioms ArithmeticJets.SimultaneousMinima.lt_mul_sqrt_of_sq_lt
 #print axioms ArithmeticJets.SimultaneousMinima.lcm_rh_target_one_to_twentyFive
+
+-- Sharp Mordell specification and reductions
+#print axioms SharpMordellConjecture.computable_iterated_bound
+#print axioms SharpMordellConjecture.nested_computable
+#print axioms SharpMordellConjecture.ack_le_nested
+#print axioms SharpMordellConjecture.conductor_mul_degree_le
+#print axioms SharpMordellConjecture.pointed_of_disc
+#print axioms SharpMordellConjecture.disc_sandwich
+#print axioms SharpMordellConjecture.least_of_comparisons
+#print axioms SharpMordellConjecture.disc_is_psi
+#print axioms SharpMordellConjecture.comparable_of_disc
+#print axioms SharpMordellConjecture.degree_of_height
+#print axioms SharpMordellConjecture.bounded_difference
+#print axioms SharpMordellConjecture.psi_exists
+#print axioms SharpMordellConjecture.psi_of_one
+#print axioms SharpMordellConjecture.conductor_nonneg
+#print axioms SharpMordellConjecture.sharp_disc
+#print axioms SharpMordellConjecture.explicit_of_disc
+#print axioms SharpMordellConjecture.all_with_of_disc
+#print axioms SharpMordellConjecture.all_of_all_with
+#print axioms SharpMordellConjecture.divisor_forms_mono
+#print axioms SharpMordellConjecture.divisor_forms_of_ack
+#print axioms SharpMordellConjecture.sharp_disc_mono
+#print axioms SharpMordellConjecture.statement_iff
+#print axioms SharpMordellConjecture.etale_localization_integrally_closed
+#print axioms SharpMordellConjecture.chart_localization_integrally_closed
+#print axioms SharpMordellConjecture.stalk_integrally_closed
+#print axioms SharpMordellConjecture.closed_residue_degree_pos
+#print axioms SharpMordellConjecture.stalk_constants
+#print axioms SharpMordellConjecture.local_relation
+#print axioms SharpMordellConjecture.polynomial_degree_le
+#print axioms SharpMordellConjecture.divisor_height_mono
+#print axioms SharpMordellConjecture.bound_bad
+#print axioms SharpMordellConjecture.root_count
+#print axioms SharpMordellConjecture.disc_of_degree
+#print axioms SharpMordellConjecture.regular_of_monic
+#print axioms SharpMordellConjecture.marked_degree
+#print axioms SharpMordellConjecture.vanishes_of_pow
+#print axioms SharpMordellConjecture.marked_squarefree
+#print axioms SharpMordellConjecture.marked_roots_injective
+#print axioms SharpMordellConjecture.marked_ideal_radical
+#print axioms SharpMordellConjecture.disc_of_heights
+#print axioms SharpMordellConjecture.statement_iff_without_disc
 
 -- Inertia and rank loss at discriminant primes
 #print axioms ClassGroupsAndFields.CountingFields.pow_corank_dvd_det
