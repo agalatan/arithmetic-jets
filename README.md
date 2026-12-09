@@ -126,6 +126,10 @@ Lean proves the number-field Euler product and nonvanishing for $\Re(s)>1$. Both
 
 [The simultaneous minima note](docs/SimultaneousMinima.pdf) ([TeX](docs/SimultaneousMinima.tex)) addresses Issue #2. For every grid $Y \ge t^2 - 1$ the unnormalized product of zero-prefix minima is at least the lattice covolume $\exp S(t)$, strictly if $t \ge 2$ and $Y > t^2 - 1$. On the long grid $Y = t^8$ the binomially normalized product equals the covolume. On the minimal grid the target becomes a successive-minima inequality. So any improvement must come from arithmetic, not geometry. [Lean](ArithmeticJets/SimultaneousMinima.lean) proves the covolume identity, the short-grid witness, the $\zeta$-free cubic bound for every $t$, and the target for $t \le 25$. Run `python3 scripts/verify_simultaneous_minima.py` for the range $t \le 10^5$ and every constant quoted in the note.
 
+## Dependent phases in the Skolem sign problem
+
+[Lean](ArithmeticJets/PhaseSigns.lean) proves that a negative value of the dominant sum forces a negative sample in every sufficiently long block, allowing arbitrary multiplicative relations. A separate [written proof](docs/PhaseBoxes.md) gives both archived sign implications with five exponentiations for simple inputs through order nine and for any order when each modulus layer has rank at most one. The general boundary case remains open.
+
 ## Order-two positivity decisions
 
 [Two primitive recursive tests](ArithmeticJets/OrderTwoPositivity.lean) decide global and eventual nonnegativity for the archived valid lists of length at most two. The [proof and examples](docs/ACHIEVEMENTS.md#integer-decisions-for-global-and-eventual-nonnegativity) use a fixed number of integer comparisons on the even and odd subsequences. Orders three through five remain open here.

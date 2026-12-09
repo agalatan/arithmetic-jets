@@ -793,6 +793,36 @@ import Achievements
 #print axioms ArithmeticJets.OrderTwo.test_correct
 #print axioms ArithmeticJets.OrderTwo.positivityOrderTwo
 
+-- Finite phase products and the two sign tests
+#print axioms ArithmeticJets.PhaseBox.phase_unit
+#print axioms ArithmeticJets.PhaseBox.hit_error
+#print axioms ArithmeticJets.PhaseBox.sample_error
+#print axioms ArithmeticJets.PhaseBox.one_block
+#print axioms ArithmeticJets.PhaseBox.leading_bound
+#print axioms ArithmeticJets.PhaseBox.mem_box
+#print axioms ArithmeticJets.PhaseBox.box_mono
+#print axioms ArithmeticJets.PhaseBox.box_unit
+#print axioms ArithmeticJets.PhaseBox.box_nonempty
+#print axioms ArithmeticJets.PhaseBox.box_card
+#print axioms ArithmeticJets.PhaseBox.mul_mem_box
+#print axioms ArithmeticJets.PhaseBox.box_loss
+#print axioms ArithmeticJets.PhaseBox.box_exists
+#print axioms ArithmeticJets.PhaseBox.tail_bound
+#print axioms ArithmeticJets.PhaseBox.sign_tests
+#print axioms ArithmeticJets.PhaseBox.boxSize_pos
+#print axioms ArithmeticJets.PhaseBox.box_growth
+#print axioms ArithmeticJets.PhaseBox.expand_weight
+#print axioms ArithmeticJets.PhaseBox.resonance_sum
+#print axioms ArithmeticJets.PhaseBox.kernel_mean
+#print axioms ArithmeticJets.PhaseBox.mean_bound
+#print axioms ArithmeticJets.PhaseBox.twist_bound
+#print axioms ArithmeticJets.PhaseBox.cost_nonneg
+#print axioms ArithmeticJets.PhaseBox.cost_separated
+#print axioms ArithmeticJets.PhaseBox.negative_block
+#print axioms ArithmeticJets.PhaseBox.bounded_gaps
+#print axioms ArithmeticJets.PhaseBox.eventual_leading
+#print axioms ArithmeticJets.PhaseBox.pure_iff
+
 -- SkolemWave
 #print axioms ArithmeticJets.Skolem.wave_difference
 #print axioms ArithmeticJets.Skolem.wave_order
