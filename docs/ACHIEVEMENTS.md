@@ -56,6 +56,19 @@ Consequently, a lower bound $a$ on every positive index implies $\mathrm{rad}(D)
 
 ---
 
+## Counting quadratic fields by ramification
+
+For $m\ge 1$, at most $2\cdot 2^{\omega(m)}$ quadratic subfields of $\overline{\mathbb Q}$ ramify only at primes dividing $m$, where $\omega(m)$ counts distinct prime factors. The [Lean proof](../ArithmeticJets/QuadraticCounting.lean) works with the actual subfields inside the fixed algebraic closure.
+
+For an integral basis $b_0,b_1$, the element $b_0\mathrm{Tr}(b_1)-b_1\mathrm{Tr}(b_0)$ has opposite nonzero images under the two embeddings. Its square is the signed discriminant, so it generates the field. Removing square factors leaves a sign and a subset of the primes dividing $m$. The two choices of square root generate the same field.
+
+For any $g\ge 0$, each prime $p\ge 2^{g+1}$ contributes a factor $2\le p^{1/(g+1)}$. The five-exponential constant covers the sign and every smaller prime. Degrees zero and one contribute at most one field for each fixed degree. Thus the original prescribed-ramification estimate holds through degree two, and only degrees at least three remain.
+
+- **Lean declarations** include `exists_quadratic_generator`, `exists_signed_squarefree`, `quadratic_count`, `quadratic_support_bound`, `unramified_of_degree_le_two` and `unramified_iff_degree_ge_three`.
+- The [verification suite](../scripts/verify_achievements.py) checks signed quadratic discriminants, including negative values and powers of two, and the large-prime cutoff.
+
+---
+
 ## 1. Arakelov / Bost–Harder–Narasimhan Characterization of Jet Transition Heights & Two-Species Volume Cancellation
 
 - **Context & Problem Solved:** Earlier treatments introduced the polynomial-jet transition heights $`T_j = (N I_j)^{1/n} V_{j-1, N} / V_{j, N}`$ and $`U_j = Q_j (\sqrt{\lvert\Delta_K\rvert}\, N I_j)^{1/n}`$ as ad-hoc combinatorial thresholds governing lattice counts $`C_{\mathcal{L}}(N, H)`$. We identify these transitions intrinsically in Arakelov geometry as the successive Bost–Harder–Narasimhan slopes of the filtered adelic jet bundle $`\overline{\mathcal{P}_{\le 2d}}`$, explaining simultaneously why the transition piece is piecewise-linear with slopes $0, n, 2n, \ldots$ and why comparing two congruence species cancels all archimedean Newton volumes identically.
