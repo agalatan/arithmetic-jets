@@ -120,8 +120,8 @@ theorem small_support_le_five (d g : ℕ) :
       _ ≤ a := Nat.le_mul_of_pos_left _ (by positivity)
   have he (h : ℕ) : tower h a + 1 ≤ tower (h + 1) a := Nat.lt_two_pow_self
   have h₁ : 2 ^ (g + 1) ≤ tower 1 a := Nat.pow_le_pow_right (by omega) ha
-  have h₂ : 2 ^ (g + 1) + 1 ≤ tower 4 a := by
-    exact ((Nat.succ_le_succ h₁).trans (he 1)).trans
+  have h₂ : 2 ^ (g + 1) + 1 ≤ tower 4 a :=
+    ((Nat.succ_le_succ h₁).trans (he 1)).trans
       ((Nat.le_of_lt (he 2)).trans (Nat.le_of_lt (he 3)))
   rw [mul_comm, ← pow_succ]
   exact Nat.pow_le_pow_right (by omega) h₂
@@ -214,9 +214,9 @@ theorem low_degree_count {d m : ℕ} (hd : d ≤ 1) :
     T.Finite ∧ T.ncard ≤ 1 := by
   intro T
   have hs : T.Subsingleton := by
-    have H (K : Subfields) (hK : K ∈ T) : K.1 = ⊥ := by
-      apply IntermediateField.finrank_eq_one_iff.mp
-      exact le_antisymm (hK.1.le.trans hd) (Module.finrank_pos (R := ℚ) (M := K.1))
+    have H (K : Subfields) (hK : K ∈ T) : K.1 = ⊥ :=
+      IntermediateField.finrank_eq_one_iff.mp
+        (le_antisymm (hK.1.le.trans hd) (Module.finrank_pos (R := ℚ) (M := K.1)))
     exact fun K hK L hL ↦ Subtype.ext ((H K hK).trans (H L hL).symm)
   exact ⟨hs.finite, (Set.ncard_le_one hs.finite).mpr hs⟩
 

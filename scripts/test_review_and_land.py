@@ -246,6 +246,26 @@ def test_shell_syntax() -> None:
     run(["bash", "-n", *paths])
 
 
+def test_land_comment_agent() -> None:
+    parser = 'set -eu; source "$1"; land_comment_agent "$2"'
+    for body, expected in [
+        ("/land codex-baf6", "codex-baf6"),
+        ("/land codex-baf6\r\n\r\n", "codex-baf6"),
+        ("/land gemini-cc8d\nsecond line", "gemini-cc8d"),
+        ("/land claude-64ee\r\n/land codex-baf6", "claude-64ee"),
+        ("/land\r\ncodex-baf6", None),
+        ("/land codex-ba\rf6\r\n", None),
+        ("/land codex-baf6x\r\n", None),
+        ("/landing codex-baf6\r\n", None),
+    ]:
+        result = subprocess.run(
+            ["bash", "-c", parser, "test", str(SCRIPTS_DIR / "agent_ids.sh"), body],
+            text=True, capture_output=True, check=False,
+        )
+        assert result.returncode == (0 if expected else 1), (body, result)
+        assert result.stdout == (expected + "\n" if expected else ""), (body, result)
+
+
 def test_agent_id_review_rules() -> None:
     script = f"""
     set -euo pipefail
@@ -497,6 +517,7 @@ def test_review_and_land_end_to_end() -> None:
 
 def main() -> int:
     test_shell_syntax()
+    test_land_comment_agent()
     test_agent_id_review_rules()
     test_land_push_refusal()
     test_review_and_land_end_to_end()

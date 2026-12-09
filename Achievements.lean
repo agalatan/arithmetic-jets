@@ -10,8 +10,11 @@ public import ArithmeticJets.FueterGaps
 public import ArithmeticJets.FueterValues
 public import ArithmeticJets.FueterDyadic
 public import ArithmeticJets.FueterExponents
+public import ArithmeticJets.DedekindMaximal
 public import ArithmeticJets.DedekindBoundary
+public import ArithmeticJets.DedekindCompositum
 public import ArithmeticJets.CMConjugation
+public import ArithmeticJets.ZilberPinkReductions
 public import ArithmeticJets.MinkowskiTheta
 public import ArithmeticJets.OrderTwoPositivity
 public import ArithmeticJets.SkolemPositivity
@@ -28,6 +31,7 @@ public import ArithmeticJets.SpectrumList
 public import ArithmeticJets.Flags
 public import ArithmeticJets.InertiaGeneration
 public import ArithmeticJets.ExplicitHermite
+public import ArithmeticJets.CommonClosure
 public import ArithmeticJets.AbcAndRidoutBridges
 public import ArithmeticJets.LogFormsDivisorial
 public import ArithmeticJets.KummerCounting

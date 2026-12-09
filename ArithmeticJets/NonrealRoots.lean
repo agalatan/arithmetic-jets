@@ -59,8 +59,8 @@ theorem nonreal_test {a b : ℝ} (hd : b ^ 2 + 4 * a < 0) (x : ℕ → ℝ)
       induction j with
       | zero => simp
       | succ j ih =>
-        have hj : r j ≤ r 0 := by
-          exact le_trans (le_add_of_nonneg_right
+        have hj : r j ≤ r 0 :=
+          le_trans (le_add_of_nonneg_right
             (mul_nonneg (Nat.cast_nonneg _) (div_pos hd' (hr 0)).le)) ih
         have hdiff : 0 < r j - r (j + 1) :=
           pos_of_mul_pos_left (hd'.trans_le (step j)) (hr j).le
