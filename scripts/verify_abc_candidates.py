@@ -77,7 +77,34 @@ def check_sextic():
     assert t.numerator % q and (t+1).numerator % q
 
 
+def check_quadratic():
+    # Build A = b*2^j modulo q^(2m+1). The integer A itself can be enormous.
+    for b in (1, 3, 5, 7, 11, 17, 101):
+        q = 5 if b == 3 else 3
+        for m in range(1, 13):
+            target = 4+q**(2*m)
+            period, mod = q-1, q
+            j = next(i for i in range(period) if (b*pow(2, i, mod)-target) % mod == 0)
+            for _ in range(2*m):
+                mod *= q
+                lifts = [j+t*period for t in range(q)]
+                j, = [i for i in lifts if (b*pow(2, i, mod)-target) % mod == 0]
+                period *= q
+            a = b*pow(2, j, mod) % mod
+            assert a == target and (a*(a-4)//q**(2*m)-4) % q == 0
+            if b == 1:
+                assert j % 6 == 2
+                if m == 1:
+                    assert j == 8
+    # In the quadratic algebra, (2+alpha)alpha = (2alpha+A)(1+alpha).
+    for a in range(5, 300):
+        assert (a-3)**2 < a*(a-4) < (a-2)**2
+        # Coefficients in the basis (1, alpha) after alpha^2 = -A(1+alpha).
+        assert (-a, 2-a) == (a-2*a, 2+a-2*a)
+
+
 def verify_abc_candidates():
+    check_quadratic()
     check_sextic()
     report = loads((Path(__file__).resolve().parents[1] / 'docs/abc-candidates.json').read_text())
     rows = report['records']['rows']
