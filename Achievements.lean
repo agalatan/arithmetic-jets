@@ -51,6 +51,7 @@ public import ArithmeticJets.FueterBoxCertificates
 public import ArithmeticJets.FueterThreshold
 public import ArithmeticJets.FueterCenters
 public import ArithmeticJets.RationalERH
+public import ArithmeticJets.FueterCoprime
 public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.LcmCrossingsCofinal
 public import ArithmeticJets.SimultaneousMinima
