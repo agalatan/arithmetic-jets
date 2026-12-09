@@ -93,6 +93,8 @@ public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.SmoothedLcm
 public import ArithmeticJets.SquareJetModulus
 public import ArithmeticJets.DepthTwoInterpolation
+public import ArithmeticJets.NoGoObstructions
+public import ArithmeticJets.GateFourObstructions
 public import ArithmeticJets.KernelRigidity
 public import ArithmeticJets.ArtinOrbits
 public import ArithmeticJets.ArtinHolomorphic
