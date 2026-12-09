@@ -507,6 +507,33 @@ def verify_achievement_2_q101_and_gassmann() -> None:
     )
 
 
+def verify_fueter_threshold() -> None:
+    """Replay the rank-one seed and five remaining layers without huge powers."""
+    for q in (0, 1, 9, 64):
+        for t in (0, 1, 143):
+            k6 = (8*(q+1)).bit_length()
+            k7 = 1 + (k6+1) + k6
+            k8 = k6 + 2*k7 + 4
+            k9 = 16*k8*(t+1)
+            exponent = (k9+3+k6+1)//2
+            assert k8 >= 4 and k9 >= 64 and exponent >= 5
+            assert 4**min(exponent, 5) - 1 >= 421
+
+    # k = 0 in the dimension-two summand of the supplied subspace bound.
+    n, r, d = 2, 3, 1
+    t = math.comb(n, 2) + 1
+    s = n*n*(t+1) - 1
+    u = 2*r**n*n*n*(n+r+1)*(t+1) - 1
+    assert (math.comb(n, 0), r**n, d, 2*(n+r+1)*(s+1)-1, u) == (1, 9, 1, 143, 1295)
+    # Test the input inequalities used before each symbolic exponentiation.
+    for k in (1, 2, 421, 2**421):
+        block = 32*(k+1)**2 * (128*(k+2)**2*(k+2)**5 + 16*(k+2)**5 + 16*(k+1)**3)
+        assert k <= block and k <= 1000*k**8+4
+        assert k <= 100000*(2*k*100)+100000
+        assert k <= 24+2*k < 24+2*k+1
+    print("Fueter–Pólya threshold seed, rank-one input and multiplier bounds verified.")
+
+
 def verify_achievement_3_finite_rigidity_and_dead_zone() -> None:
     # A. Exact Stieltjes identity sum_{p <= y} p^a log p = d * theta(y) - (d + 1) * S_a(d)
     primes = sieve_primes(200)
@@ -1113,6 +1140,25 @@ def verify_explicit_hermite() -> None:
     print("Explicit Hermite count checked on coefficient boxes and binary exponents.")
 
 
+def verify_rational_zeta_factor() -> None:
+    """Check the rational zeta factor in the Gaussian ideal series coefficient by coefficient."""
+    limit = 400
+    counts = [0] * (limit + 1)
+    # Each nonzero Gaussian ideal has a single generator with real part > 0, imaginary part >= 0.
+    for a in range(1, math.isqrt(limit) + 1):
+        for b in range(math.isqrt(limit - a*a) + 1):
+            counts[a*a + b*b] += 1
+    # Convolution with the all-ones sequence of rational ideal counts.
+    coeff = [0] * (limit + 1)
+    for d in range(1, limit + 1, 2):
+        character = 1 if d % 4 == 1 else -1
+        for n in range(d, limit + 1, d):
+            coeff[n] += character
+    if counts != coeff:
+        raise AssertionError("Gaussian zeta coefficients disagree with the rational factor")
+    print("Rational zeta factor checked on Gaussian ideal norms through 400.")
+
+
 def verify_artin_factors() -> None:
     """A permutation cycle of length m contributes 1 - z**m to the determinant."""
     for cycles in ((), (1,), (2,), (1, 1, 1), (2, 3), (1, 3, 5)):
@@ -1127,6 +1173,39 @@ def verify_artin_factors() -> None:
                     if det == 0 or not abs(det - 1) <= pointwise <= majorant:
                         raise AssertionError((cycles, z, det))
     print("Artin determinant bounds verified on permutation cycles.")
+
+
+def verify_difference_height() -> None:
+    """Compare multiplicative projective heights over Q without taking logs."""
+    from itertools import product
+
+    def height(coords):
+        xs = tuple(coords)
+        den = math.lcm(*(x.denominator for x in xs))
+        nums = [abs(int(x * den)) for x in xs]
+        divisor = math.gcd(*nums)
+        return max(nums) // divisor if divisor else 1
+
+    def differences(ys):
+        return [a - b for a in ys for b in ys]
+
+    grid = (Fraction(-3, 2), Fraction(-1), Fraction(0), Fraction(1, 3), Fraction(2))
+    for n in range(5):
+        for ys in product(grid, repeat=n):
+            d = differences(ys)
+            h = height(d)
+            assert h == height(differences([Fraction(-2, 3) * y + 7 for y in ys]))
+            assert height(differences(ys[1:])) <= h
+            for base in ys:
+                centered = height(y - base for y in ys)
+                assert centered <= h <= 2 * centered
+            if len(set(ys)) <= 2:
+                assert h == 1
+            if n == 3 and ys[1] != ys[0]:
+                z = (ys[2] - ys[0]) / (ys[1] - ys[0])
+                assert h == height([1, z, 1 - z])
+                assert height([1, z]) <= h
+    assert height(differences([0, 1, -1])) == 2 * height([0, 1, -1]) == 2
 
 
 def verify_dedekind_sieve() -> None:
@@ -1205,6 +1284,31 @@ def verify_kummer_ratios() -> None:
                 if 2 * i % 8 == 2 * j % 8:
                     assert (i - j) % 4 == 0
     print("Kummer ratio descent checked over F9/F3")
+
+
+def verify_two_group_count() -> None:
+    from collections import Counter
+
+    # Encode a rotation i and reflection bit j by i + 4*j in the dihedral group.
+    def dihedral(a, b):
+        return (a % 4 + (-1)**(a // 4) * (b % 4)) % 4 + 4 * ((a // 4) ^ (b // 4))
+
+    for size, mul, expected in (
+        (1, lambda a, b: 0, {1: 1}),
+        (8, lambda a, b: (a + b) % 8, {1: 1, 2: 1, 4: 1, 8: 1}),
+        (8, lambda a, b: a ^ b, {1: 1, 2: 7, 4: 7, 8: 1}),
+        (8, dihedral, {1: 1, 2: 3, 4: 5, 8: 1}),
+    ):
+        counts = Counter()
+        for mask in range(1, 1 << size, 2):
+            subset = {a for a in range(size) if mask & (1 << a)}
+            if all(mul(a, b) in subset for a in subset for b in subset):
+                counts[size // len(subset)] += 1
+        assert counts == expected
+        r = (counts[2] + 1).bit_length() - 1
+        assert 2**r == counts[2] + 1
+        assert all(count <= math.factorial(d)**r for d, count in counts.items())
+    print("Subgroup counts checked for the trivial group, C8, C2^3 and D8.")
 
 
 def verify_kummer_ramification() -> None:
@@ -1361,6 +1465,7 @@ def main() -> int:
     verify_ramification_finiteness()
     verify_achievement_1_arakelov()
     verify_achievement_2_q101_and_gassmann()
+    verify_fueter_threshold()
     verify_order_two()
     verify_achievement_3_finite_rigidity_and_dead_zone()
     verify_real_sign()
@@ -1377,11 +1482,14 @@ def main() -> int:
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
     verify_explicit_hermite()
+    verify_rational_zeta_factor()
     verify_artin_factors()
+    verify_difference_height()
     verify_dedekind_sieve()
     verify_three_point_bound()
     verify_tame_inertia()
     verify_kummer_ratios()
+    verify_two_group_count()
     verify_kummer_ramification()
     verify_field_count_reductions()
     verify_rank_two()

@@ -97,6 +97,10 @@ Lean proves the number-field Euler product and nonvanishing for $\Re(s)>1$. Both
 
 Run `node scripts/lcm_crossings.js` to check the bound through ten million. The script scans 665,134 prime powers and needs four full slack comparisons for the coefficient-one bound. The [expected output](scripts/lcm_crossings.txt) includes a separate stronger test starting at 65,536.
 
+## The rational-field case of extended RH
+
+Lean proves that [the assertion over $\mathbb Q$](docs/ACHIEVEMENTS.md#extended-rh-over-the-rational-field) is equivalent to classical RH. The proof also separates the zero conditions for any entire Dedekind quotient over the rationals. RH remains open.
+
 ## Artin Euler products
 
 Lean proves the Euler product is holomorphic and nonzero for every finite-dimensional complex representation in the half-plane $\Re(s)>1$. [Determinant bound and proof](docs/ACHIEVEMENTS.md#artin-products-over-finite-primes) · [Lean](ArithmeticJets/ArtinHolomorphic.lean)

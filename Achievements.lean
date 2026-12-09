@@ -14,6 +14,7 @@ public import ArithmeticJets.CMConjugation
 public import ArithmeticJets.MinkowskiTheta
 public import ArithmeticJets.OrderTwoPositivity
 public import ArithmeticJets.SkolemPositivity
+public import ArithmeticJets.TwoGroupCount
 public import ArithmeticJets.RankTwoTest
 public import ArithmeticJets
 public import ArithmeticJets.SkolemProblem
@@ -32,7 +33,9 @@ public import ArithmeticJets.QuadraticCounting
 public import ArithmeticJets.TameInertia
 public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.FueterSearch
+public import ArithmeticJets.FueterThreshold
 public import ArithmeticJets.FueterCenters
+public import ArithmeticJets.RationalERH
 public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.ArtinHolomorphic
@@ -42,6 +45,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import ArithmeticJets.DiscriminantTransfer
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import ArithmeticJets.RationalAbc
+public import ArithmeticJets.DifferenceHeight.Centered
 public import ArithmeticJets.PluricanonicalCapacity
 public import ArithmeticJets.MellinLandau
 

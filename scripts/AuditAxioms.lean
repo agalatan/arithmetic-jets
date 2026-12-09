@@ -90,6 +90,14 @@ import Achievements
 #print axioms ArithmeticJets.Kummer.exists_realizing_extension
 #print axioms ArithmeticJets.Kummer.torsion_le_of_cover
 
+-- Subgroup growth in finite 2-groups
+#print axioms ArithmeticJets.TwoGroup.exists_separating_generators
+#print axioms ArithmeticJets.TwoGroup.pow_card_le_characters
+#print axioms ArithmeticJets.TwoGroup.card_characters_le
+#print axioms ArithmeticJets.TwoGroup.index_count_of_generators
+#print axioms ArithmeticJets.TwoGroup.exists_generators_card_le
+#print axioms ArithmeticJets.TwoGroup.index_count_le
+
 -- Section 2: Machine-Verified Depth-1 Counterexample (`ℚ[X^2, X^3]`)
 #print axioms ArithmeticJets.CuspRing.natDegree_ne_one
 #print axioms ArithmeticJets.CuspRing.isUnit_of_natDegree_eq_zero
@@ -175,6 +183,23 @@ import Achievements
 #print axioms ArithmeticJets.dvd_coeff_zero_mul_legElemAt
 #print axioms ArithmeticJets.two_leg_scalar_intersection_iff
 
+-- Rational-field ERH and the quotient zero test
+#print axioms ArithmeticJets.RationalERH.rational_span_absNorm
+#print axioms ArithmeticJets.RationalERH.rational_ideal_count
+#print axioms ArithmeticJets.RationalERH.rational_dedekind_eq
+#print axioms ArithmeticJets.RationalERH.regularized_one
+#print axioms ArithmeticJets.RationalERH.regularized_eq
+#print axioms ArithmeticJets.RationalERH.regularized_entire
+#print axioms ArithmeticJets.RationalERH.entire_eq
+#print axioms ArithmeticJets.RationalERH.regularized_zeros_iff
+#print axioms ArithmeticJets.RationalERH.rational_agreement
+#print axioms ArithmeticJets.RationalERH.rational_unique
+#print axioms ArithmeticJets.RationalERH.rational_erh_iff
+#print axioms ArithmeticJets.RationalERH.rh_of_erh
+#print axioms ArithmeticJets.RationalERH.quotient_agreement
+#print axioms ArithmeticJets.RationalERH.field_erh_iff_of_quotient
+#print axioms ArithmeticJets.RationalERH.erh_iff_of_quotients
+
 -- Local Artin factors at finite places
 #print axioms ArithmeticJets.ArtinFactors.map_inertiaInvariants
 #print axioms ArithmeticJets.ArtinFactors.exists_eulerFactor
@@ -226,6 +251,21 @@ import Achievements
 #print axioms ArithmeticJets.deWegerTwoPrimeJet_affine_error
 #print axioms ArithmeticJets.deWeger_two_prime_chord_lower
 
+-- Projective heights of pairwise differences
+#print axioms ArithmeticJets.DifferenceHeight.affine
+#print axioms ArithmeticJets.DifferenceHeight.restrict_le
+#print axioms ArithmeticJets.DifferenceHeight.ratio_le
+#print axioms ArithmeticJets.DifferenceHeight.signed_le
+#print axioms ArithmeticJets.DifferenceHeight.two_values
+#print axioms ArithmeticJets.DifferenceHeight.small
+#print axioms ArithmeticJets.DifferenceHeight.three
+#print axioms ArithmeticJets.DifferenceHeight.three_normalized
+#print axioms ArithmeticJets.DifferenceHeight.nonarch_max
+#print axioms ArithmeticJets.DifferenceHeight.local_max_le
+#print axioms ArithmeticJets.DifferenceHeight.centered_bounds
+#print axioms ArithmeticJets.DifferenceHeight.normalized_bounds
+#print axioms ArithmeticJets.DifferenceHeight.sharp_example
+
 -- Proportional small gaps at prime exponents
 #print axioms ArithmeticJets.FueterPolya.inverse_class_gap
 #print axioms ArithmeticJets.FueterPolya.missing_class_below
@@ -261,6 +301,21 @@ import Achievements
 #print axioms ArithmeticJets.isUnit_of_dvd_X_pow_char_pow_sub_one
 #print axioms ArithmeticJets.dvd_X_sub_one_pow_of_dvd_mul_and_period
 #print axioms ArithmeticJets.int_poly_natDegree_eq_zero_of_mod_p_period
+
+-- Comparison of the exact rational injectivity thresholds
+#print axioms FueterPolyaConjecture.kappa10_seed
+#print axioms FueterPolyaConjecture.kappa2_lower
+#print axioms FueterPolyaConjecture.kappa22_seed
+#print axioms FueterPolyaConjecture.tower_mono
+#print axioms FueterPolyaConjecture.blockSize_lower
+#print axioms FueterPolyaConjecture.constantZero_tower
+#print axioms FueterPolyaConjecture.kappa37_lower
+#print axioms FueterPolyaConjecture.sumOfTwoBounds_lower
+#print axioms FueterPolyaConjecture.termsConst_lower
+#print axioms FueterPolyaConjecture.kappa41_tower
+#print axioms FueterPolyaConjecture.tower_le_termsConst
+#print axioms FueterPolyaConjecture.rational_injectivity_of_explicit
+#print axioms FueterPolyaConjecture.rationalCase_iff_of_explicit
 
 -- Explicit parity cutoffs for integral characteristic roots (#69)
 #print axioms ArithmeticJets.RealSign.sign_tests

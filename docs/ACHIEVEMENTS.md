@@ -188,6 +188,34 @@ A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsio
 
 ---
 
+## The first nonzero difference heights on the line
+
+The [difference height](../ArithmeticJets/DifferenceHeight.lean) in the Sharp Mordell
+line estimate is the projective logarithmic height of all ordered differences.
+It is invariant under invertible affine coordinate changes and bounds the
+height of each ratio of differences. It vanishes on any tuple taking at most
+two values, including the empty tuple. For three entries with $y_1\ne y_0$, put
+$z=(y_2-y_0)/(y_1-y_0)$. The exact height is then $h([1:z:1-z])$.
+
+Squaring the coordinates removes signs and doubles the height. Selection of
+coordinates can only decrease height, so the two orientations of each edge
+and the diagonal zeros contribute nothing extra. This reduces the first
+potentially nonzero case to a triple with a linear relation. Bounding that
+height by the conductor is still open.
+
+There is a [sharp comparison](../ArithmeticJets/DifferenceHeight/Centered.lean)
+for every finite tuple over a number field $K$. Fix any entry $y_o$. Replacing
+all pairwise differences by the single tuple $(y_i-y_o)_i$ decreases the
+logarithmic height by at most $[K:\mathbb{Q}]\log 2$. At each finite place the
+two maxima agree by the ultrametric inequality. At each infinite place the
+triangle inequality gives a factor of at most two. The triple $(0,1,-1)$
+with base point zero attains the upper bound over the rationals.
+
+- **Lean 4 Kernel Declarations:** `DifferenceHeight.affine`, `restrict_le`, `ratio_le`, `signed_le`, `two_values`, `small`, `three`, `three_normalized`, `centered_bounds`, `normalized_bounds`, `sharp_example`
+- The rational checks clear denominators and divide by the common gcd before comparing heights.
+
+---
+
 ## Small gaps at prime exponents
 
 Let $q\ge 5$ be prime and suppose $a^q+3b^q=c^q+3d^q$ over the integers. The [small-gap theorem](../ArithmeticJets/FueterGaps.lean) shows that if $|a-c|<3(2q+1)$ and $|d-b|<2q+1$, then $a-c=3(d-b)$.
@@ -227,6 +255,19 @@ If $n=mk$ is odd, first raise both coordinates to the power $k$, then apply the 
 - **Lean 4 Kernel Declarations:** `nearCritObj`, `variational_k4_min`, `variational_k2_min`
 - **Executable CI Verification:** `verify_achievement_5_variational_and_subseq_gap` in [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 - **Manuscript Reference:** [`ArithmeticJetTheory.pdf`](../ArithmeticJetTheory.pdf) §4, Theorems 4.1(b) and 4.3
+
+---
+
+## Comparing the two rational injectivity thresholds
+
+Let $T(x)=2^x$ and let $A$ be the supplied subspace constant `termsConst`. The [symbolic comparison](../ArithmeticJets/FueterThreshold.lean) proves unconditionally that applying $T$ six times to $421$ gives a number at most $A$. Thus the explicit injectivity statement implies the other statement's full rational injectivity clause at the strict threshold $24+2A$.
+
+The [numerical definitions](../ArithmeticJets/FueterConstants.lean) retain the original recurrence. In dimension two, the index-zero term of the sum in `kappa37` selects rank one. There the tenth constant is at least $4^5-1$, so the sixteenth supplies at least $2^{421}$ to the twenty-second. The block size preserves this bound. Three exponential layers in the size argument and two in the auxiliary constant give five further iterations. This avoids evaluating the tower.
+
+Under `FueterPolyaExplicit.Statement`, the full rational case is therefore equivalent to the assertion that no bivariate polynomial over the rationals is a bijection from rational pairs to the rationals. The explicit statement and this no-bijection assertion both remain open.
+
+- **Lean 4 Kernel Declarations:** `kappa10_seed`, `kappa2_lower`, `kappa22_seed`, `tower_mono`, `blockSize_lower`, `constantZero_tower`, `kappa37_lower`, `sumOfTwoBounds_lower`, `termsConst_lower`, `kappa41_tower`, `tower_le_termsConst`, `rational_injectivity_of_explicit`, `rationalCase_iff_of_explicit`
+- The function `verify_fueter_threshold` checks the dimension-two indices, rank-one seed and multiplier bounds.
 
 ---
 
@@ -353,6 +394,31 @@ density differs from the unweighted mass in the Sharp Mordell specification.
 - **Lean 4 Kernel Declarations:** `exceptional_cubic_parametrization`, `exceptional_cubic_outside_boundary`, `cauchy_mirimanoff_poly_roots`, `cauchy_mirimanoff_flag_exact_and_slack`, `min_supermodular`, `flag_truncated_rearrangement_le`, `flag_truncated_le_cartan_untruncated`
 - **Executable CI Verification:** `verify_achievement_8_cauchy_mirimanoff_and_cubic` in [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 - **Manuscript Reference:** [`ArithmeticJetTheory.pdf`](../ArithmeticJetTheory.pdf) §8, Theorem 8.1
+
+---
+
+## Extended RH over the rational field
+
+The rational-field clause of the extended Riemann hypothesis is equivalent to
+Mathlib's Riemann hypothesis. In particular, the full all-fields statement
+implies classical RH without any assumption about Dedekind quotients.
+
+Over $\mathbb Q$, there is [one integral ideal of each norm](../ArithmeticJets/RationalIdealSeries.lean).
+The series therefore agrees with Riemann zeta for $\Re(s)>1$. Assigning the residue
+$1$ at $s=1$ makes $(s-1)\zeta(s)$ [entire](../ArithmeticJets/RiemannRegularized.lean).
+The identity theorem forces any entire witness to be this function. Away from the
+pole its zeros agree with those of zeta, and the zeros with $\Re(s)\le 0$ are
+exactly the negative even integers.
+
+For any number field $K$, suppose an entire $g$ satisfies $g(s)\zeta(s)=\zeta_K(s)$
+on $\Re(s)>1$. Multiplication by the regularized Riemann zeta gives the entire
+witness for $K$. Its zero condition is equivalent to classical RH together with
+$\Re(s)=1/2$ for every zero of $g$ with positive real part.
+The [all-fields equivalence](../ArithmeticJets/RationalERH.lean) assumes the
+existence of such quotients over $\mathbb Q$. It leaves RH and the quotient zero tests open.
+
+- **Lean 4 Kernel Declarations:** `rational_ideal_count`, `rational_dedekind_eq`, `regularized_entire`, `regularized_zeros_iff`, `rational_unique`, `rational_erh_iff`, `rh_of_erh`, `field_erh_iff_of_quotient`, `erh_iff_of_quotients`
+- The [CI replay](../scripts/verify_achievements.py) checks the finite coefficient identity for $\mathbb Q(i)$ by counting Gaussian ideals directly and comparing with the divisor sum of the character modulo four.
 
 ---
 
@@ -516,6 +582,16 @@ The function `verify_field_count_reductions` in [the verification suite](../scri
 
 - **Lean 4 Kernel Declarations:** `statement_iff`, `five_le_six`, `multiplicity_of_unramified`, `nearlyLinear_of_discriminantMultiplicity`, `support_pow_le`, `malle_of_local_index`, `statement_iff_of_local_index`, `local_index_bound`, `statement_iff_two_bounds`, `exists_integral_realizing_extension`, `reducedRows_injective_of_not_dvd_discr`, `exists_local_generator`, `eq_of_pow_eq_of_sub_mem`, `prime_dvd_discr_radical`, `exists_field_cover`, `five_kummer_slack`, `torsion_of_unramified`, `statement_iff_unramified`
 
+
+---
+
+## Counting subgroups of finite 2-groups
+
+Let $q$ count the index-two subgroups of a finite 2-group $G$. Then $G$ has a generating set of size $r$ with $2^r \le q+1$. For every $d \ge 1$ the number of subgroups of index $d$ is at most $(d!)^r$. In particular, if $q \le 2^n$ for $n \ge 1$, then $(d!)^n$ suffices. For a finite Galois extension these subgroups correspond to intermediate fields of degree $d$.
+
+[TwoGroupCount.lean](../ArithmeticJets/TwoGroupCount.lean) starts with a minimal generating set. Omitting one element leaves a subgroup contained in a maximal subgroup of index two. Its sign character distinguishes the omitted generator from all the others. Products over distinct subsets give distinct characters, and each nontrivial character is determined by its kernel. The second bound labels the cosets so that the identity coset has label zero. The permutations of the generators determine the stabilizer of zero, recovering the subgroup even when it is not normal.
+
+The proof uses `exists_separating_generators`, `pow_card_le_characters`, `card_characters_le`, `index_count_of_generators`, `exists_generators_card_le` and `index_count_le`. The [verification suite](../scripts/verify_achievements.py) enumerates all subgroups of three groups of order eight and of the trivial group.
 
 ---
 
