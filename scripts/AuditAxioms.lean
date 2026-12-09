@@ -141,6 +141,16 @@ import Achievements
 #print axioms ArithmeticJets.deWegerTwoPrimeJet_affine_error
 #print axioms ArithmeticJets.deWeger_two_prime_chord_lower
 
+-- Projective heights of pairwise differences
+#print axioms ArithmeticJets.DifferenceHeight.affine
+#print axioms ArithmeticJets.DifferenceHeight.restrict_le
+#print axioms ArithmeticJets.DifferenceHeight.ratio_le
+#print axioms ArithmeticJets.DifferenceHeight.signed_le
+#print axioms ArithmeticJets.DifferenceHeight.two_values
+#print axioms ArithmeticJets.DifferenceHeight.small
+#print axioms ArithmeticJets.DifferenceHeight.three
+#print axioms ArithmeticJets.DifferenceHeight.three_normalized
+
 -- Odd exponents minimal for divisibility
 #print axioms ArithmeticJets.FueterPolya.separates_of_dvd
 #print axioms ArithmeticJets.FueterPolya.minimal_exponents

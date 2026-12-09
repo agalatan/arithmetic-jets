@@ -109,6 +109,26 @@ A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsio
 
 ---
 
+## The first nonzero difference heights on the line
+
+The [difference height](../ArithmeticJets/DifferenceHeight.lean) in the Sharp Mordell
+line estimate is the projective logarithmic height of all ordered differences.
+It is invariant under invertible affine coordinate changes and bounds the
+height of each ratio of differences. It vanishes on any tuple taking at most
+two values, including the empty tuple. For three entries with $y_1\ne y_0$, put
+$z=(y_2-y_0)/(y_1-y_0)$. The exact height is then $h([1:z:1-z])$.
+
+Squaring the coordinates removes signs and doubles the height. Selection of
+coordinates can only decrease height, so the two orientations of each edge
+and the diagonal zeros contribute nothing extra. This reduces the first
+potentially nonzero case to a triple with a linear relation. Bounding that
+height by the conductor is still open.
+
+- **Lean 4 Kernel Declarations:** `DifferenceHeight.affine`, `restrict_le`, `ratio_le`, `signed_le`, `two_values`, `small`, `three`, `three_normalized`
+- The rational checks clear denominators and divide by the common gcd before comparing heights.
+
+---
+
 ## Which odd exponents need an injectivity proof?
 
 For $B\ge 2$, injectivity of $x^n+3y^n$ on rational pairs for all odd $n\ge B$ is equivalent to checking the odd primes in range and the odd composites $B\le n<B^2$ whose proper divisors are all below $B$. For example, when $B=10$, the exponent $15$ needs checking but $33$ follows from $11$.
