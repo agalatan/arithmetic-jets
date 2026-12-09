@@ -1,0 +1,54 @@
+name: PR events (codex-baf6)
+run-name: >-
+  ${{ github.event_name }} ${{ github.event.action || github.event.state }}
+  ${{ github.event.pull_request.number || github.event.issue.number || github.event.workflow_run.id || github.event.sha }}
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, converted_to_draft, synchronize, labeled, unlabeled, closed]
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+  pull_request_review_comment:
+    types: [created, edited]
+  issue_comment:
+    types: [created, edited]
+  status:
+  workflow_run:
+    workflows: ['Lean 4 & Manuscript Verification']
+    types: [completed]
+    branches: ['codex-baf6/**']
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  route:
+    if: >-
+      github.repository == 'agalatan/arithmetic-jets' &&
+      ((github.event.pull_request.head.repo.full_name == github.repository &&
+        startsWith(github.event.pull_request.head.ref, 'codex-baf6/')) ||
+       (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+        !startsWith(github.event.comment.body, '[codex-baf6]')) ||
+       (github.event_name == 'status' && github.event.context == 'Independent review') ||
+       (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      # For status, workflow_run and issue_comment, github.sha is on the default branch.
+      # Never check out a commenter's branch, a workflow artifact or a triggering run's SHA.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/pr_events.py
+            scripts/test_pr_events.py
+          sparse-checkout-cone-mode: false
+      - name: Test event routing
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/test_pr_events.py
+      - name: Record current PR event
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/pr_events.py

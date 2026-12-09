@@ -480,6 +480,47 @@ import ArithmeticJets.RankTwoTest
 
 ---
 
+## A square-root height bound for integral characteristic roots
+
+Suppose an integer recurrence of order $k$ satisfies the simple recurrence hypotheses in
+[the Skolem statement](../ArithmeticJets/SkolemProblem.lean). The initial values and
+coefficients have absolute value at most $H$, and the constant coefficient is nonzero.
+Assume its characteristic polynomial has $k$ distinct integer roots. Put $B=1+kH$ and
+
+$$
+M=\lfloor\sqrt H\rfloor\, k\bigl(1+18(1+\lfloor\log_2 B\rfloor)\bigr).
+$$
+
+From index $2M$ onwards the sign, including zero, depends only on parity. Consequently
+global nonnegativity and the existence of a zero are decided by the prefix through
+$2M+1$ inclusive. Ultimate nonnegativity needs only the two values at $2M$ and $2M+1$.
+For $k,H>0$ the two sign conclusions and the zero-periodicity conclusion hold at the
+exact larger cutoffs and period in the archived statement.
+
+Vandermonde inversion gives the exponential expansion. On each parity, collect equal
+squares and discard cancellations, including an entire vanishing parity. For $d$ active
+squares, applying the $d-1$ shifts $E-q$ for all competing squares $q$ projects onto
+one amplitude times a nonzero product of integer gaps. This integer projection and
+the first $d$ samples bound the ratio of any two active amplitudes by $B^{2k+4d}$.
+
+The key saving comes from factoring two distinct monic linear factors over the integers.
+For magnitudes $0<s<t$ their product divides the absolute constant coefficient, so
+$s^2\le st\le H$. Thus the squared bases have ratio at least
+$1+1/\lfloor\sqrt H\rfloor$. Every block of $\lfloor\sqrt H\rfloor$ parity steps
+at least doubles the relative contribution of the largest active base. The stated
+number of blocks beats even $kB^{18k}$, giving strict dominance. Zero height and
+order zero are handled separately.
+
+For general real expansions the [conditional theorem](../ArithmeticJets/RealSignCutoff.lean)
+uses at most $k$ terms on each parity, amplitude ratios to the leading term at most
+$B^{18k}$, and a positive leading base dominating the other absolute bases by a factor
+at least $1+B^{-2(k-1)}$. It also allows identically zero parities. Deriving these
+bounds for algebraic real roots is still a [written argument in #69](https://github.com/agalatan/arithmetic-jets/issues/69).
+The general nonreal case remains open.
+
+- **Lean 4 Kernel Declarations:** `integer_stable`, `finite_tests`, `integer_explicit`, `pair_root_bound`, `integer_projection`, `collect_separated`, `explicit_tests`
+- [Lean proof](../ArithmeticJets/IntegerRootCutoff.lean) and [exact CI replay](../scripts/verify_real_sign.py) on 264 recurrences of orders one through six and eight.
+
 ## Effective Skolem algorithms
 
 For integer linear recurrences, the seven assertions of `SkolemProblem.lean` are equivalent

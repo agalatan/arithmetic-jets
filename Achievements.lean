@@ -15,6 +15,7 @@ public import ArithmeticJets
 public import ArithmeticJets.SkolemProblem
 public import ArithmeticJets.FueterThree
 public import ArithmeticJets.FueterLines
+public import ArithmeticJets.IntegerRootCutoff
 public import ArithmeticJets.Flags
 public import ArithmeticJets.ExplicitHermite
 public import ArithmeticJets.KummerCounting
