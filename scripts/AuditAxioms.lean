@@ -102,6 +102,13 @@ import Achievements
 #print axioms ArithmeticJets.mason_stothers
 #print axioms ArithmeticJets.polynomial_flt
 
+-- Dedekind quotient reduction to maximal embedded subfields
+#print axioms ArithmeticJets.DedekindMaximal.ideal_count_eq
+#print axioms ArithmeticJets.DedekindMaximal.zeta_eq
+#print axioms ArithmeticJets.DedekindMaximal.degree_lt
+#print axioms ArithmeticJets.DedekindMaximal.factor_of_le
+#print axioms ArithmeticJets.DedekindMaximal.quotient_iff_maximal
+
 -- Dedekind Euler products, quotient equations and regularized zeros
 #print axioms ArithmeticJets.DedekindEuler.summable_ideal_cpow
 #print axioms ArithmeticJets.DedekindEuler.dedekind_eq_ideal_tsum

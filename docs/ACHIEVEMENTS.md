@@ -200,6 +200,26 @@ If $n=mk$ is odd, first raise both coordinates to the power $k$, then apply the 
 
 ---
 
+## Testing Dedekind quotients on maximal subfields
+
+The [maximal subfield reduction](../ArithmeticJets/DedekindMaximal.lean) proves that the
+quotient conjecture for all extensions of number fields is equivalent to the following test.
+Take number fields $A$ and $B$ in a fixed algebraic closure of the rationals.
+Suppose $A$ is a maximal proper subfield of $B$. There must exist an entire function $g$ satisfying
+$g(s)\zeta_A(s)=\zeta_B(s)$ whenever $\Re(s)>1$. The index of such a pair can be composite.
+
+A field isomorphism transports integral ideals and preserves their norms via isomorphisms
+of the quotient rings. The Dirichlet coefficients therefore agree. Embed the larger field
+in the fixed closure and restrict the embedding to the smaller one. Every proper split of
+the resulting interval decreases the difference of the absolute degrees on both sides.
+Multiplying the two entire factors proves the induction step without dividing at any zeros.
+Existence for maximal pairs and the separate compositum conjecture remain open.
+
+- The Lean declarations are `ideal_count_eq`, `zeta_eq`, `degree_lt`, `factor_of_le` and `quotient_iff_maximal`.
+- The [CI replay](../scripts/verify_achievements.py) checks Gaussian ideal conjugation through norm 400 and recovers every subgroup interval of $A_4$ from covers, including four of index four.
+
+---
+
 ## Dedekind zeta and its quotients
 
 For every number field $K$ and $\Re(s)>1$, Lean proves
