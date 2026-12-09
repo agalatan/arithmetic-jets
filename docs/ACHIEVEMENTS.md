@@ -231,6 +231,18 @@ and the diagonal zeros contribute nothing extra. This reduces the first
 potentially nonzero case to a triple with a linear relation. Bounding that
 height by the conductor is still open.
 
+For nonnegative $a,b,B$, the [Sharp Mordell line estimate](../ArithmeticJets/SharpMordell/LineRange.lean)
+holds in degrees zero, one and two. The left side vanishes and the prime
+and discriminant terms are nonnegative. For a cubic it suffices to check
+distinct roots and the single projective triple above. The inequality still
+uses $h_E([1:z:1-z])/[E:F]$ over the original fields and the same set of
+primes. At diagonal index $s$, this leaves the cubic case when $s\ge 3$
+and the original estimates for $4\le n\le s$. Both coefficients remain
+$1+1/(s+1)$ and the additive constant remains $\mathrm{ack}(16,s+5)$.
+
+- **Lean 4 Kernel Declarations:** `line_bound_nonneg`, `line_height_small`, `cubic_injective`, `line_height_three_iff`, `line_range_iff`, `diagonal_line_iff`
+- The [rational replay](../scripts/verify_line_small.py) checks all 259 ordered lists of length at most three on a six-element grid, including repeated entries.
+
 There is a [sharp comparison](../ArithmeticJets/DifferenceHeight/Centered.lean)
 for every finite tuple over a number field $K$. Fix any entry $y_o$. Replacing
 all pairwise differences by the single tuple $(y_i-y_o)_i$ decreases the

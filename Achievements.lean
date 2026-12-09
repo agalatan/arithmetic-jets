@@ -52,6 +52,7 @@ public import ArithmeticJets.CarlsonGriffiths.Radial
 public import ArithmeticJets.CarlsonGriffiths.Submean
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import ArithmeticJets.DiscriminantTransfer
+public import ArithmeticJets.SharpMordell.LineRange
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import ArithmeticJets.SharpMordell
 public import ArithmeticJets.RationalAbc

@@ -361,6 +361,12 @@ import Achievements
 #print axioms ArithmeticJets.DifferenceHeight.centered_bounds
 #print axioms ArithmeticJets.DifferenceHeight.normalized_bounds
 #print axioms ArithmeticJets.DifferenceHeight.sharp_example
+#print axioms SharpMordellConjecture.line_bound_nonneg
+#print axioms SharpMordellConjecture.line_height_small
+#print axioms SharpMordellConjecture.cubic_injective
+#print axioms SharpMordellConjecture.line_height_three_iff
+#print axioms SharpMordellConjecture.line_range_iff
+#print axioms SharpMordellConjecture.diagonal_line_iff
 #print axioms ArithmeticJets.DifferenceHeight.logHeight_le_sum_logHeight₁
 #print axioms ArithmeticJets.DifferenceHeight.anchored_sum
 #print axioms ArithmeticJets.DifferenceHeight.anchored_sum_erase
