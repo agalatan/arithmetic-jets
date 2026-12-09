@@ -27,6 +27,10 @@ standard library (`math`, `fractions`, `decimal`) to exercise and verify:
    `Y^3 = 27 X Z (X + Y + Z)`.
 9. Documentation-to-Lean declaration sync: every Lean declaration backtick-cited in
    `docs/ACHIEVEMENTS.md` exists in `ArithmeticJets.lean` or `Achievements.lean`.
+
+Issue #2 supplement: runs `scripts/verify_simultaneous_minima.py` (simultaneous jet
+minima, zeta-free cubic bounds, target range 1 <= t <= 100000) and checks that every
+`\\lean{...}` citation in `docs/SimultaneousMinima.tex` resolves to a Lean declaration.
 """
 
 from __future__ import annotations
@@ -38,7 +42,8 @@ from pathlib import Path
 import re
 import sys
 
-from check_tex_sync import collect_lean_declarations
+from check_tex_sync import collect_lean_declarations, collect_tex_citations
+import verify_simultaneous_minima
 from verify_certificates import (
     compute_bernoulli_even,
     compute_euler_gamma,
@@ -49,6 +54,7 @@ from verify_certificates import (
 
 ROOT = Path(__file__).resolve().parent.parent
 ACHIEVEMENTS_DOC = ROOT / "docs" / "ACHIEVEMENTS.md"
+SIMULTANEOUS_MINIMA_TEX = ROOT / "docs" / "SimultaneousMinima.tex"
 
 
 def verify_achievement_1_arakelov() -> None:
@@ -683,6 +689,28 @@ def verify_docs_lean_declarations() -> None:
     )
 
 
+def verify_issue2_simultaneous_minima() -> None:
+    if verify_simultaneous_minima.main() != 0:
+        raise SystemExit(1)
+    decls = collect_lean_declarations()
+    citations = collect_tex_citations(SIMULTANEOUS_MINIMA_TEX)
+    if not citations:
+        raise RuntimeError("found 0 \\lean{...} citations in docs/SimultaneousMinima.tex")
+    missing = sorted(name for name in citations if name not in decls)
+    if missing:
+        for name in missing:
+            print(
+                f"FAIL: docs/SimultaneousMinima.tex cites \\lean{{{name}}} "
+                f"(line(s) {citations[name]}), not found in Lean sources",
+                file=sys.stderr,
+            )
+        raise SystemExit(1)
+    print(
+        f"[Issue #2] Simultaneous minima suite passed and all {len(citations)} \\lean{{...}} "
+        f"citations in docs/SimultaneousMinima.tex resolve to Lean declarations."
+    )
+
+
 def main() -> int:
     verify_achievement_1_arakelov()
     verify_achievement_2_q101_and_gassmann()
@@ -693,7 +721,8 @@ def main() -> int:
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
     verify_docs_lean_declarations()
-    print("OK: all 8 major achievements and documentation-to-Lean sync checks passed.")
+    verify_issue2_simultaneous_minima()
+    print("OK: all 8 major achievements, documentation-to-Lean sync, and Issue #2 checks passed.")
     return 0
 
 
