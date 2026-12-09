@@ -890,6 +890,20 @@ import Achievements
 #print axioms ArithmeticJets.SimultaneousMinima.lt_mul_sqrt_of_sq_lt
 #print axioms ArithmeticJets.SimultaneousMinima.lcm_rh_target_one_to_twentyFive
 
+-- Exact Newton modulus of the square-shift jets (Issue #2)
+#print axioms ArithmeticJets.SquareJet.IsSquareJet.const_mul
+#print axioms ArithmeticJets.SquareJet.IsSquareJet.mono
+#print axioms ArithmeticJets.SquareJet.prime_pow_dvd_of_prefix
+#print axioms ArithmeticJets.SquareJet.dvd_of_prefix
+#print axioms ArithmeticJets.SquareJet.lcmUpto_sqrt_dvd
+#print axioms ArithmeticJets.SquareJet.prime_pow_dvd_lcmUpto_mul_choose
+#print axioms ArithmeticJets.SquareJet.newton_isSquareJet
+#print axioms ArithmeticJets.SquareJet.newton_modulus_exact
+#print axioms ArithmeticJets.SquareJet.exists_lcmUpto_le_natAbs
+#print axioms ArithmeticJets.SquareJet.minimal_grid_attained
+#print axioms ArithmeticJets.SquareJet.joint_product_lower
+#print axioms ArithmeticJets.SquareJet.weighted_lcm_le_sum_log
+
 -- Inertia and rank loss at discriminant primes
 #print axioms ClassGroupsAndFields.CountingFields.pow_corank_dvd_det
 #print axioms ClassGroupsAndFields.CountingFields.exists_inertia_of_dvd_discr
