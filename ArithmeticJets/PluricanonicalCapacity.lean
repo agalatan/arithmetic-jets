@@ -347,7 +347,7 @@ theorem unweightedPole_polydisk_tendsto_atTop {s : ℕ} (j₀ : Fin s) {r : Fin 
       (nhdsWithin 0 (Set.Ioi 0)) atTop := by
   refine tendsto_atTop_mono' (nhdsWithin 0 (Set.Ioi 0)) ?_ (singleLog_polydisk_tendsto_atTop j₀ hr)
   have hnhds : Set.Iio (1 : ℝ) ∈ nhds (0 : ℝ) := Iio_mem_nhds zero_lt_one
-  rw [eventually_nhdsWithin_iff]
+  rw [Filter.EventuallyLE, eventually_nhdsWithin_iff]
   filter_upwards [hnhds] with ρ hρ1 hρ0
   have hcoord : ∀ j : Fin s,
       0 < Function.update r j₀ ρ j ∧ Function.update r j₀ ρ j ≤ 1 := by
