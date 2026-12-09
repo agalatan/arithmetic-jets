@@ -46,6 +46,7 @@ public import ArithmeticJets.LcmCrossings
 public import ArithmeticJets.SimultaneousMinima
 public import ArithmeticJets.SmoothedLcm
 public import ArithmeticJets.ArtinHolomorphic
+public import ArithmeticJets.ArtinPrimes
 public import ArithmeticJets.CarlsonGriffiths.Radial
 public import ArithmeticJets.CarlsonGriffiths.Submean
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv

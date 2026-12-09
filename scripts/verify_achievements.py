@@ -1357,6 +1357,56 @@ def verify_dedekind_sieve() -> None:
     print("Dedekind sieve verified at ramified, split and inert Gaussian primes.")
 
 
+def verify_prime_orbits(group, subgroups, generated) -> None:
+    """Compare Frobenius cycles on I-orbits of G/H with H-orbits of primes G/D."""
+    mul = {(a, b): tuple(a[i] for i in b) for a in group for b in group}
+    inv = {g: tuple(g.index(i) for i in range(len(g))) for g in group}
+
+    def labels(left, right):
+        # Label all elements in a double coset by the smallest representative.
+        result = {}
+        for g in group:
+            if g not in result:
+                for a in left:
+                    for b in right:
+                        result[mul[mul[a, g], b]] = g
+        return result
+
+    cases = ramified = 0
+    for d in subgroups:
+        primes = {h: labels(h, d) for h in subgroups}
+        for inertia in subgroups:
+            if not inertia <= d:
+                continue
+            lifts = [s for s in d if generated(inertia | {s}) == d
+                     and all(mul[mul[s, i], inv[s]] in inertia for i in inertia)]
+            if not lifts:
+                continue
+            for h in subgroups:
+                orbit = labels(inertia, h)
+                target = {g: primes[h][inv[g]] for g in group}
+                assert all(target[g] == target[orbit[g]] for g in group)
+                for s in lifts:
+                    step = {x: orbit[mul[s, x]] for x in set(orbit.values())}
+                    assert all(step[orbit[g]] == orbit[mul[s, g]] for g in group)
+                    remaining = set(step)
+                    seen = set()
+                    while remaining:
+                        start = x = min(remaining)
+                        assert target[x] not in seen
+                        seen.add(target[x])
+                        while x in remaining:
+                            assert target[x] == target[start]
+                            remaining.remove(x)
+                            x = step[x]
+                        assert x == start
+                    assert seen == set(primes[h].values())
+                    cases += 1
+                    ramified += len(inertia) > 1
+    assert 0 < ramified < cases
+    print(f"Prime orbit bijections verified on {cases} S4 cases ({ramified} ramified).")
+
+
 def verify_compositum_splits() -> None:
     """Check all ordered compositum cuts in the reversed subgroup lattice of S₄."""
     from collections import Counter
@@ -1392,6 +1442,8 @@ def verify_compositum_splits() -> None:
                     subgroups.add(K)
                     pending.append(K)
     assert len(subgroups) == 30
+
+    verify_prime_orbits(group, subgroups, generated)
 
     # Each field is represented by its fixing subgroup, reversing inclusion.
     def meet(X, Y):
