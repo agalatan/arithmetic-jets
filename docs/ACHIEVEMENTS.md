@@ -1022,6 +1022,27 @@ existence of such quotients over $\mathbb Q$. It leaves RH and the quotient zero
 
 ---
 
+## Artin holomorphy for representations without fixed vectors
+
+For each finite Galois extension $L/K$, the [direct-sum argument](../ArithmeticJets/ArtinSplitting.lean)
+proves that the archived Artin conjecture for this extension is equivalent to
+entire continuation for every finite-dimensional complex representation $V$
+whose only vector fixed by **all** group elements is zero.
+
+For a stable decomposition $V=U\oplus W$, uniqueness of the two components
+splits the inertia-fixed space at each prime. Using the same prime and
+Frobenius lift in both summands makes the local determinant a product.
+Multiplying the two entire witnesses gives the required product identity on
+$\Re(s)>1$. Maschke's theorem now gives induction on dimension. The zero
+space contributes the constant one. Conversely, the fixed subspace of a
+nontrivial irreducible action must vanish. Entire continuation for those
+irreducible actions remains open.
+
+- **Lean 4 Kernel Declarations:** `split_eulerFactor`, `entireFactors_of_split`, `entireFactors_zero`, `entireFactors_of_no_fixed`, `artin_iff_no_fixed`
+- The [CI replay](../scripts/verify_achievements.py) checks the sign-twisted permutation representation of $S_3$ on the sign line and sum-zero plane for every cyclic inertia generator and every normalizing lift.
+
+---
+
 ## Artin products over finite primes
 
 For any finite-dimensional complex representation and any choice of its local Artin
@@ -1059,6 +1080,62 @@ Euler product to an entire function. This continuation remains open.
 ---
 
 
+## From Artin holomorphy to Dedekind quotients
+
+Assume the nontrivial irreducible Artin holomorphy assertion for a finite
+Galois extension $L/K$. Then for every intermediate field $M$, there is an
+entire function $g$ satisfying
+
+$$
+g(s)\zeta_K(s)=\zeta_M(s) \qquad (\Re(s)>1).
+$$
+
+[ArtinQuotient.lean](../ArithmeticJets/ArtinQuotient.lean) splits the
+permutation representation into the line of constant functions and a stable
+complement. Transitivity makes this line the full space of fixed vectors.
+At every prime the line contributes $1-z$, so its reciprocal product gives
+$\zeta_K$. The complement has no nonzero fixed vector, and the Artin hypothesis
+gives its entire function. Uniqueness of the convergent product identifies
+the product of the two functions with $\zeta_M$.
+
+This implication allows non-normal $M/K$ and the zero-dimensional complement
+when $M=K$. The Artin hypothesis remains open.
+
+- **Lean 4 Kernel Declarations:** `perm_fixed_rank`, `IsEulerFactor.trivial_line`, `quotient_of_fixed_line`, `subfield_quotient_of_artin`
+- The [CI replay](../scripts/verify_achievements.py) computes the determinant on the sum-zero subspace independently of the cycle product for all permutations on one to five points at five integer arguments, including $z=1$.
+
+---
+
+## Permutation Artin products and subfield zeta functions
+
+For a finite Galois extension $L/K$, let $M$ be any intermediate field,
+$G=\mathrm{Gal}(L/K)$ and $H=\mathrm{Gal}(L/M)$. The representation on complex
+functions on $G/H$ has the following local factor at every finite prime $v$.
+
+$$
+P_v(z)=\prod_{p\mid v} (1-z^{f(p/v)}).
+$$
+
+The primes $p$ here belong to $M$. The proof in
+[ArtinSubfield.lean](../ArithmeticJets/ArtinSubfield.lean) labels the Frobenius
+cycles on inertia orbits by these primes and uses their residue degrees as the
+cycle lengths. Thus a ramified prime contributes once, with no extra ramification
+multiplicity. At $z=(Nv)^{-s}$ each power is $(Np)^{-s}$.
+Regrouping the convergent Dedekind Euler product by contraction gives
+
+$$
+\prod_v P_v((Nv)^{-s})^{-1}=\zeta_M(s) \qquad (\Re(s)>1).
+$$
+
+This holds for every choice of local witnesses in the Artin statement.
+The proof does not assume $M/K$ is Galois. Entire continuation of the
+nontrivial irreducible Artin products remains open.
+
+- **Lean 4 Kernel Declarations:** `cycleProduct_labels`, `IsEulerFactor.subfield`, `IsEulerFactor.subfield_norm`, `primeFiber`, `dedekind_by_base`, `subfield_hasProd`, `artinProduct_subfield`
+- The [CI replay](../scripts/verify_achievements.py) compares exact partial products at $s=2$ for the Gaussian field. It computes the determinants from Frobenius and the prime norms independently from the factorization of $X^2+1$ modulo each prime through 31.
+
+---
+
 ## Frobenius cycles and primes of an intermediate field
 
 Let $L/K$ be a Galois extension of number fields, $M$ an intermediate field,
@@ -1094,6 +1171,33 @@ index by cancelling $f(R/P)$ from $f(R/v)=f(R/P)f(P/v)$.
 For a Galois extension of number fields and a complex representation of its Galois group, [ArtinFactors.lean](../ArithmeticJets/ArtinFactors.lean) shows that an arithmetic Frobenius at a prime above any finite place stabilizes that prime, hence normalizes inertia and acts on the inertia-fixed subspace. The determinant of $1 - z\,\mathrm{Frob}$ on this subspace is a local Euler factor at every finite place, ramified places included. This proves the local existence clause of the Artin holomorphy statement.
 
 - **Lean 4 Kernel Declarations:** `map_inertiaInvariants`, `exists_eulerFactor`
+
+---
+
+## Artin factors of permutation representations
+
+Let $X$ be a finite Galois set and $I$ the inertia group at a prime above a finite
+place. For the permutation representation on complex functions on $X$, every local
+factor in the supplied Artin statement has the form
+
+$$
+P(z)=\prod_C (1-z^{|C|}),
+$$
+
+where $C$ ranges over the cycles of arithmetic Frobenius on the set of $I$-orbits
+in $X$. Each fixed orbit contributes $1-z$. The empty set gives the constant one.
+This includes ramified places. Identifying the cycles with primes of an intermediate
+field is a separate arithmetic step.
+
+[The determinant proof](../ArithmeticJets/ArtinCycles.lean) splits the matrix into
+blocks using any labels that distinguish exactly the cycles. On a nonsingleton cycle,
+a nonzero term in the determinant expansion must use either every diagonal entry or
+every cyclic shift. [The application](../ArithmeticJets/ArtinOrbits.lean) identifies
+invariant functions with functions on the orbit set and transports the given
+Frobenius restriction along this equivalence.
+
+- **Lean 4 Kernel Declarations:** `det_single`, `det_by_orbits`, `det_perm_action`, `det_cycle_product`, `det_orbit_action`, `IsEulerFactor.permutation`
+- The [CI replay](../scripts/verify_achievements.py) compares restricted determinants with cycle products for every cyclic inertia generator and normalizing permutation on up to five letters.
 
 ---
 

@@ -1529,6 +1529,48 @@ def verify_common_closure() -> None:
     print("Checked discriminant primes for pairs of signed quadratic radicands.")
 
 
+def verify_artin_split() -> None:
+    """Sign-twisted S3 permutation module = sign line plus sum-zero plane."""
+    from itertools import permutations
+
+    def mul(g, h):
+        return tuple(g[i] for i in h)
+
+    def act(g, x):
+        sign = (-1)**sum(g[i] > g[j] for i in range(3) for j in range(i+1, 3))
+        return tuple(sign * x[g.index(i)] for i in range(3))
+
+    def det(m):
+        a, b, c = m
+        return (a[0]*(b[1]*c[2]-b[2]*c[1]) - a[1]*(b[0]*c[2]-b[2]*c[0])
+                + a[2]*(b[0]*c[1]-b[1]*c[0]))
+
+    identity = (0, 1, 2)
+    checks = 0
+    for a in permutations(range(3)):
+        inertia = {identity, a, mul(a, a)}
+        for f in permutations(range(3)):
+            if {mul(f, h) for h in inertia} != {mul(h, f) for h in inertia}:
+                continue
+
+            def image(x):
+                # Compose the inertia projector with f. The kernel contributes determinant one.
+                return act(f, tuple(Fraction(sum(act(h, x)[i] for h in inertia), len(inertia))
+                                    for i in range(3)))
+
+            line = image((1, 1, 1))
+            assert line[0] == line[1] == line[2]
+            u, v = image((1, 0, -1)), image((0, 1, -1))
+            assert sum(u) == sum(v) == 0
+            columns = [image(e) for e in ((1, 0, 0), (0, 1, 0), (0, 0, 1))]
+            for z in (-2, -1, 0, 1, 2):
+                full = det([[int(i == j) - z*columns[j][i] for j in range(3)] for i in range(3)])
+                plane = (1-z*u[0])*(1-z*v[1]) - z*z*u[1]*v[0]
+                assert full == (1-z*line[0])*plane
+                checks += 1
+    assert checks == 120
+
+
 def verify_explicit_hermite() -> None:
     from itertools import product
 
@@ -1607,6 +1649,63 @@ def verify_artin_transport() -> None:
                     checks += 1
                     swaps += int(act(f, o) != o)
     assert (checks, swaps) == (768, 384)
+
+
+def verify_artin_orbits() -> None:
+    """Compare restricted determinants with cycle products for cyclic inertia in S_0 to S_5."""
+    from itertools import permutations
+
+    def orbits(p):
+        seen = set()
+        for start in range(len(p)):
+            if start in seen:
+                continue
+            block = []
+            i = start
+            while i not in seen:
+                seen.add(i)
+                block.append(i)
+                i = p[i]
+            yield block
+
+    def determinant(a):
+        if not a:
+            return 1
+        return sum((-1)**j * x * determinant([r[:j] + r[j+1:] for r in a[1:]])
+                   for j, x in enumerate(a[0]) if x)
+
+    cases = twists = 0
+    for n in range(6):
+        points = tuple(range(n))
+        perms = list(permutations(points))
+        for t in perms:
+            blocks = list(orbits(t))
+            label = {x: j for j, block in enumerate(blocks) for x in block}
+            powers = {points}
+            p = t
+            while p not in powers:
+                powers.add(p)
+                p = tuple(t[x] for x in p)
+            for s in perms:
+                inv = [s.index(x) for x in points]
+                conjugate = tuple(s[t[i]] for i in inv)
+                if conjugate not in powers:
+                    continue
+                twists += conjugate != t
+                # Pull back the invariant indicator functions, then read one row per block.
+                rows = [[int(inv[x] in block) for block in blocks] for x in points]
+                assert all(rows[x] == rows[t[x]] for x in points)
+                a = [rows[block[0]] for block in blocks]
+                action = [label[s[block[0]]] for block in blocks]
+                lengths = [len(c) for c in orbits(action)]
+                for z in (-2, -1, 0, 1, 3):
+                    mat = [[int(i == j) - z * x for j, x in enumerate(row)]
+                           for i, row in enumerate(a)]
+                    assert determinant(mat) == math.prod(1 - z**m for m in lengths)
+                    cases += 1
+    assert twists > 0
+    print(f"Artin inertia orbits verified in {cases} determinant tests, "
+          f"including {twists} noncommuting normalizer pairs.")
 
 
 def verify_artin_factors() -> None:
@@ -1736,6 +1835,66 @@ def verify_dedekind_sieve() -> None:
     print("Dedekind sieve verified at ramified, split and inert Gaussian primes.")
 
 
+def verify_artin_quotient() -> None:
+    """Compare the augmentation determinant times 1-z with the full cycle product."""
+    from itertools import permutations
+
+    def det(rows):
+        if not rows:
+            return 1
+        return sum((-1)**j * a * det([row[:j] + row[j+1:] for row in rows[1:]])
+                   for j, a in enumerate(rows[0]) if a)
+
+    cases = 0
+    for n in range(1, 6):
+        for sigma in permutations(range(n)):
+            remaining = set(range(n))
+            lengths = []
+            while remaining:
+                i = min(remaining)
+                length = 0
+                while i in remaining:
+                    remaining.remove(i)
+                    i = sigma[i]
+                    length += 1
+                lengths.append(length)
+            # The sum-zero basis is e_j - e_last. For n=1 this is the empty basis.
+            for z in (-2, -1, 0, 1, 3):
+                rows = [[int(i == j) - z * (int(i == sigma[j]) - int(i == sigma[-1]))
+                         for j in range(n - 1)] for i in range(n - 1)]
+                assert det(rows) * (1 - z) == math.prod(1 - z**k for k in lengths)
+                cases += 1
+    assert cases == 765
+    print(f"Artin fixed-line factorization verified in {cases} exact determinant checks.")
+
+
+def verify_subfield_product() -> None:
+    """Compare two exact partial products for Q(i)/Q at s = 2."""
+    artin = Fraction(1)
+    norms = []
+    kinds = set()
+    for p in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31):
+        # Distinct irreducible factors of X^2 + 1 label the Gaussian primes.
+        roots = [x for x in range(p) if (x*x + 1) % p == 0]
+        norms.extend([p] * len(roots) if roots else [p*p])
+        # Independently compute the determinant from the action on the two embeddings.
+        z = Fraction(1, p*p)
+        if p == 2:
+            kinds.add("ramified")
+            det = 1 - z  # inertia is transitive, leaving just the constants
+        else:
+            # Frobenius sends i to i^p, swapping the embeddings exactly when p = 3 mod 4.
+            swap = int(p % 4 == 3)
+            kinds.add("inert" if swap else "split")
+            diagonal = 1 - (1 - swap)*z
+            det = diagonal*diagonal - (swap*z)**2
+        artin /= det
+        dedekind = math.prod(Fraction(q*q, q*q - 1) for q in sorted(norms))
+        assert artin == dedekind
+    assert kinds == {"ramified", "inert", "split"}
+    print(f"Subfield Euler products agree on all 11 prefixes ({len(norms)} Gaussian primes).")
+
+
 def verify_prime_orbits(group, subgroups, generated) -> None:
     """Compare Frobenius cycles on I-orbits of G/H with H-orbits of primes G/D."""
     mul = {(a, b): tuple(a[i] for i in b) for a in group for b in group}
@@ -1831,6 +1990,8 @@ def verify_compositum_splits() -> None:
     assert len(subgroups) == 30
 
     verify_prime_orbits(group, subgroups, generated)
+    verify_subfield_product()
+    verify_artin_quotient()
 
     # Each field is represented by its fixing subgroup, reversing inclusion.
     def meet(X, Y):
@@ -2233,9 +2394,11 @@ def main() -> int:
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
     verify_small_prime_cost()
     verify_common_closure()
+    verify_artin_split()
     verify_explicit_hermite()
     verify_rational_zeta_factor()
     verify_artin_factors()
+    verify_artin_orbits()
     verify_artin_transport()
     verify_difference_height()
     verify_height_field()
