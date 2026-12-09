@@ -1097,8 +1097,13 @@ a finite prime $v$ of $K$, with inertia group $I$ and decomposition group $D$.
 The Frobenius cycles on the set of $I$-orbits in $G/H$ are in bijection with
 the primes of $M$ above $v$. This holds even when $v$ ramifies or $M/K$ is not Galois.
 
-[ArtinPrimes.lean](../ArithmeticJets/ArtinPrimes.lean) sends $gH$ to the contraction
-of $g^{-1}Q$ to $M$. Transitivity on primes over the same base prime proves
+Write $[x]$ for the $I$-orbit of $x \in G/H$. For a Frobenius lift $\sigma \in D$,
+[ArtinPrimes.lean](../ArithmeticJets/ArtinPrimes.lean) takes as input a permutation
+$\tau$ of the inertia orbits satisfying $\tau([x]) = [\sigma x]$ for every $x$.
+This action is well defined because $\sigma$ normalizes $I$.
+
+The proof sends $gH$ to the contraction of $g^{-1}Q$ to $M$.
+Transitivity on primes over the same base prime proves
 surjectivity and identifies each fiber with a single $D$-orbit. On residue fields,
 Frobenius generates the finite Galois group. Its lift therefore generates $D$ modulo
 $I$, giving the cycle description. Each cycle has length $f(P/v)$ for its corresponding prime $P$ of $M$.
