@@ -1198,6 +1198,63 @@ def verify_rational_zeta_factor() -> None:
     print("Rational zeta factor checked on Gaussian ideal norms through 400.")
 
 
+def verify_artin_orbits() -> None:
+    """Compare restricted determinants with cycle products for cyclic inertia in S_0 to S_5."""
+    from itertools import permutations
+
+    def orbits(p):
+        seen = set()
+        for start in range(len(p)):
+            if start in seen:
+                continue
+            block = []
+            i = start
+            while i not in seen:
+                seen.add(i)
+                block.append(i)
+                i = p[i]
+            yield block
+
+    def determinant(a):
+        if not a:
+            return 1
+        return sum((-1)**j * x * determinant([r[:j] + r[j+1:] for r in a[1:]])
+                   for j, x in enumerate(a[0]) if x)
+
+    cases = twists = 0
+    for n in range(6):
+        points = tuple(range(n))
+        perms = list(permutations(points))
+        for t in perms:
+            blocks = list(orbits(t))
+            label = {x: j for j, block in enumerate(blocks) for x in block}
+            powers = {points}
+            p = t
+            while p not in powers:
+                powers.add(p)
+                p = tuple(t[x] for x in p)
+            for s in perms:
+                inv = [s.index(x) for x in points]
+                conjugate = tuple(s[t[i]] for i in inv)
+                if conjugate not in powers:
+                    continue
+                twists += conjugate != t
+                # Pull back the invariant indicator functions, then read one row per block.
+                rows = [[int(inv[x] in block) for block in blocks] for x in points]
+                assert all(rows[x] == rows[t[x]] for x in points)
+                a = [rows[block[0]] for block in blocks]
+                action = [label[s[block[0]]] for block in blocks]
+                lengths = [len(c) for c in orbits(action)]
+                for z in (-2, -1, 0, 1, 3):
+                    mat = [[int(i == j) - z * x for j, x in enumerate(row)]
+                           for i, row in enumerate(a)]
+                    assert determinant(mat) == math.prod(1 - z**m for m in lengths)
+                    cases += 1
+    assert twists > 0
+    print(f"Artin inertia orbits verified in {cases} determinant tests, "
+          f"including {twists} noncommuting normalizer pairs.")
+
+
 def verify_artin_factors() -> None:
     """A permutation cycle of length m contributes 1 - z**m to the determinant."""
     for cycles in ((), (1,), (2,), (1, 1, 1), (2, 3), (1, 3, 5)):
@@ -1648,6 +1705,7 @@ def main() -> int:
     verify_common_closure()
     verify_explicit_hermite()
     verify_rational_zeta_factor()
+    verify_artin_orbits()
     verify_artin_factors()
     verify_difference_height()
     verify_maximal_subfields()
