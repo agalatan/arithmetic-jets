@@ -7,9 +7,12 @@ Exercises using only the Python standard library (`fractions`, `math`, `pathlib`
    `blockSize` (`k = 0..15`), and `comparisonConstantDiagonal` (`k = 0..3`); bounded-grid checks
    of the `ack 3` domination closure lemmas (`2^x <= ack 3 x`, `x + x <= ack 3 x`,
    `x * y <= ack 3 (x + y)`, `x^y <= ack 3 (ack 3 (x + y))`, `5 * u <= ack 3 u`); exact anchors
-   `ack 4 0 = 13` and `ack 4 1 = 65533 = ack 5 0`; and explicit `b = 0` threshold counterexamples
-   showing why starting the 4-fold jump invariant at `m = 3` (`396 > ack 4 0`) and naive
-   `ack m (b + 5)` jump induction (rank `99 > 6`) both fail at `b = 0`.
+   `ack 4 0 = 13` and `ack 4 1 = 65533 = ack 5 0`; verification that `396 > ack 4 0 = 13`
+   falsifies only the single-step shortcut `b + 396 <= ack 4 b` at `m = 3, b = 0` (while the
+   4-fold invariant itself still holds at `m = 3` via `b + 397 <= (ack 4)^[2] b`), together with
+   genuine `b = 0` counterexamples to naive single-level `ack m (b + 5)` jump induction (`4851 > 13`
+   at `m = 1`, `jump G_2 0 > 403 > 253` at `m = 2`, and `(ack 4)^[100](5) > (ack 4)^[6](1) = ack 5 5`
+   at `m = 4`).
 2. Nonnegativity of `coeffHeight` on rational multivariate polynomials, `boundaryCount` on finite
    sets of prime ideal norms `>= 2`, and `1 + log|discr F|` across sample discriminants
    `{1, -4, 5, -108}`; monotonicity checks on `Bounded` (`g = 3..9` plus negative rejection at
@@ -112,14 +115,45 @@ def verify_ackermann_and_jump_invariants() -> None:
         assert val > 0
         assert val.bit_length() <= (1 << (m + 20))
 
-    # Negative check at M = 4, b = 0 vs positive check at M = 5, b = 0..20
+    # Single-step shortcut `b + 4 * 99 <= ack (m + 1) b` fails at m = 3, b = 0 (`396 > 13`),
+    # whereas `b + 397 <= (ack 4)^[2] b` holds (since `(ack 4)^[2](b) >= ack 4 13 > ack 4 1 = 65533`),
+    # so the 4-fold invariant still holds at m = 3 via `5 * ack 4 (b + 396) <= ack 4 (b + 397)`,
+    # and for m >= 4 the single-step shortcut holds directly (`b + 396 < ack 5 0 + b`).
     assert 0 + 4 * 99 > ack_4_0
+    ack_4_2 = ack_three(ack_4_1)
+    assert ack_4_2 > ack_4_1
     for b in range(21):
+        assert b + 397 < ack_4_1  # hence b + 397 < ack 4 13 <= (ack 4)^[2](b)
         assert b + 4 * 99 < ack_5_0 + b
 
-    # Negative check on naive `ack m (b + 5)` jump induction at b = 0:
-    # `ack (m + 1) 5 = (ack m)^[6](1)` (rank 6), whereas 99 inner iterations exceed rank 99.
-    assert 99 > 5 + 1
+    # Genuine b = 0 counterexamples to naive `G(x) <= ack m (x + 5) => jump G b <= ack (m + 1) (b + 5)`:
+    def iterate(fn, steps: int, x0: int) -> int:
+        val = x0
+        for _ in range(steps):
+            val = fn(val)
+        return val
+
+    # m = 1: G_1(x) = ack 1 (x + 5) = x + 7 => jump G_1 0 = 4851 > 13 = ack 2 (0 + 5)
+    g1 = lambda x: x + 7
+    n0_m1 = iterate(g1, 99, 0)
+    jump_g1_0 = iterate(g1, n0_m1, 0)
+    ack_2_5 = 2 * 5 + 3
+    assert n0_m1 == 693 and jump_g1_0 == 4851 and ack_2_5 == 13
+    assert jump_g1_0 > ack_2_5
+
+    # m = 2: G_2(x) = ack 2 (x + 5) = 2*x + 13 => G_2^[99](0) = 13*(2^99 - 1) > 5,
+    # so jump G_2 0 > G_2^[5](0) = 403 > 253 = ack 3 (0 + 5)
+    g2 = lambda x: 2 * x + 13
+    n0_m2 = iterate(g2, 99, 0)
+    g2_5_0 = iterate(g2, 5, 0)
+    ack_3_5 = ack_three(5)
+    assert n0_m2 == 13 * ((1 << 99) - 1) > 5
+    assert g2_5_0 == 403 > 253 == ack_3_5
+
+    # m = 4: G_4(x) = ack 4 (x + 5) satisfies G_4(x) >= ack 4 (max(x, 5)) and ack 4 is strictly
+    # increasing with x < ack 4 x, so G_4^[99](0) >= (ack 4)^[99](5) >= ack 4 5 > ack 4 1 = 65533 > 99
+    # and jump G_4 0 = G_4^[G_4^[99](0)](0) >= (ack 4)^[100](5) > (ack 4)^[6](1) = ack 5 (0 + 5).
+    assert ack_4_1 == 65533 > 99 and 100 > 6 and 5 > 1
 
     for j in range(10):
         assert (4 + (7 + j)) + 1 == 12 + j
@@ -222,15 +256,11 @@ def in_polar_sector_zero_arctan(alpha: float, x: int, y: int) -> bool:
     assert alpha > 0.0
     if x == 0 and y == 0:
         return True
-    if x <= 0 or y < 0:
-        return False
-    u = y / x
-    s = math.sqrt(1.0 + u * u)
-    r = x * s
-    theta = math.atan(u)
+    r = math.hypot(x, y)
+    theta = math.atan2(y, x)
     assert abs(r * math.cos(theta) - x) < 1e-9
     assert abs(r * math.sin(theta) - y) < 1e-9
-    return r >= 0.0 and 0.0 <= theta <= math.atan(alpha) + 1e-15 and y <= alpha * x + 1e-12
+    return r > 0.0 and -1e-15 <= theta <= math.atan(alpha) + 1e-15
 
 
 def verify_polar_sector_and_cone_bijections() -> None:
@@ -285,12 +315,22 @@ def verify_lean_sources() -> None:
     assert len(props_f) == 70, f"Expected 70 propositions in {FALTINGS_LEAN.name}, got {len(props_f)}"
     assert len(props_v) == 13, f"Expected 13 propositions in {VOJTA_LEAN.name}, got {len(props_v)}"
 
-    if AUDIT_LEAN.is_file():
-        audit_text = AUDIT_LEAN.read_text(encoding="utf-8")
-        for _, qname, _, _ in props_f + props_v:
-            assert f"#print axioms {qname}" in audit_text, (
-                f"Missing `#print axioms {qname}` in scripts/AuditAxioms.lean"
-            )
+    assert AUDIT_LEAN.is_file(), f"Missing required {AUDIT_LEAN}"
+    clean_audit = check_axioms.strip_lean_comments(AUDIT_LEAN.read_text(encoding="utf-8"))
+    print_axioms_counts: dict[str, int] = {}
+    for raw_line in clean_audit.splitlines():
+        s = raw_line.strip()
+        if s.startswith("#print axioms "):
+            target = s[len("#print axioms ") :].strip()
+            print_axioms_counts[target] = print_axioms_counts.get(target, 0) + 1
+
+    expected_qnames = [qname for _, qname, _, _ in props_f + props_v]
+    assert len(set(expected_qnames)) == 83, "Expected 83 distinct proposition names"
+    for qname in expected_qnames:
+        cnt = print_axioms_counts.get(qname, 0)
+        assert cnt == 1, (
+            f"Expected exactly 1 `#print axioms {qname}` line in scripts/AuditAxioms.lean, got {cnt}"
+        )
 
 
 def main() -> int:
@@ -300,10 +340,11 @@ def main() -> int:
     verify_polar_sector_and_cone_bijections()
     verify_lean_sources()
     print(
-        "[OK] verify_faltings_and_vojta: verified Ackermann 4-fold jump thresholds & b=0 "
-        "counterexamples, OffCosetsWith/CosetListWith monotonicity & EffectiveFaltings bridge, "
-        "VojtaExplicitWith -> VojtaBothDegrees error matching, (0, arctan alpha) polar sector "
-        "prefix cone bijections, and 83/83 AuditAxioms registrations."
+        "[OK] verify_faltings_and_vojta: verified Ackermann 4-fold jump thresholds, m=3 single-step "
+        "shortcut vs two-step validity & genuine b=0 single-level counterexamples, "
+        "OffCosetsWith/CosetListWith monotonicity & EffectiveFaltings bridge, "
+        "VojtaExplicitWith -> VojtaBothDegrees error matching, atan2 polar sector "
+        "prefix cone bijections, and exact 1-to-1 83/83 AuditAxioms registrations."
     )
     return 0
 

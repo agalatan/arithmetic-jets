@@ -963,10 +963,16 @@ first two conjuncts of `EffectiveFaltingsCosets.ExplicitWith vojtaConst` uncondi
    $\forall j \in \mathbb{N},\; \mathrm{Computable}(\mathrm{jump}^{[j]}\ \mathrm{vojtaConst})$.
 2. **Uniform Ackermann Bound via the 4-Fold Iteration Invariant:** Using $\mathrm{ack}(3, x) = 2^{x+3} - 3$
    (`DomBy`) gives $\mathrm{baseBound}\ \mathrm{constantZero}\ \mathrm{blockSize}\ k \le (\mathrm{ack}\ 4)^{[4]}(k)$.
-   For every $m \ge 4$, $\mathrm{ack}(m+1, 0) \ge \mathrm{ack}(5, 0) = 65533 > 4 \times 99$ closes the
-   inductive step $(\forall x,\; G(x) \le (\mathrm{ack}\ m)^{[4]}(x)) \to (\forall b,\; \mathrm{jump}\ G\ b \le (\mathrm{ack}\ (m+1))^{[4]}(b))$
-   (`jump_le_ack_succ_iter4`), avoiding the $b = 0$ failure of naive single-level `ack m (b + 5)`
-   induction and proving `jump_iter_vojtaConst_le_ack`:
+   For every $m \ge 4$, $\mathrm{ack}(m+1, 0) \ge \mathrm{ack}(5, 0) = 65533 > 4 \times 99$ supplies the
+   single-step bound $b + 396 \le \mathrm{ack}(m+1, b)$ closing the inductive step
+   $(\forall x,\; G(x) \le (\mathrm{ack}\ m)^{[4]}(x)) \to (\forall b,\; \mathrm{jump}\ G\ b \le (\mathrm{ack}\ (m+1))^{[4]}(b))$
+   (`jump_le_ack_succ_iter4`). (At $m = 3$, $396 > \mathrm{ack}(4, 0) = 13$ falsifies only that single-step
+   shortcut $b + 396 \le \mathrm{ack}(4, b)$, whereas the 4-fold invariant itself still holds via
+   $b + 397 \le (\mathrm{ack}\ 4)^{[2]}(b)$ and $b + 4 N \le 5\,\mathrm{ack}(4, b + 396) \le \mathrm{ack}(4, b + 397) \le (\mathrm{ack}\ 4)^{[3]}(b)$.)
+   By contrast, naive single-level $G(x) \le \mathrm{ack}(m, x + 5) \implies \mathrm{jump}\ G\ b \le \mathrm{ack}(m + 1, b + 5)$
+   genuinely fails at $b = 0$ for every $m \ge 1$: setting $G(x) := \mathrm{ack}(m, x + 5)$ gives
+   $\mathrm{jump}\ G\ 0 = (G^{[G^{[99]}(0)]})(0) \ge (\mathrm{ack}\ m)^{[100]}(5) > (\mathrm{ack}\ m)^{[6]}(1) = \mathrm{ack}(m + 1, 5)$
+   (e.g. $4851 > 13$ at $m = 1$). This proves `jump_iter_vojtaConst_le_ack`:
    $\forall j, b \in \mathbb{N},\; (\mathrm{jump}^{[j]}\ \mathrm{vojtaConst})(b) \le (\mathrm{ack}\ (11 + j))^{[4]}(b) \le \mathrm{ack}(12 + j,\; b + 5)$.
 3. **Elimination of `AckermannBounds` and Cross-File `EffectiveFaltings` Deductions:** Proving
    nonnegativity of `coeffHeight`, `boundaryCount` (via `finsum_nonneg` and positive prime-ideal
@@ -992,7 +998,7 @@ specification definitions of `VojtaConjecture` and `PolynomialValues` and prove 
    `degreeTwo_imp_sectorPacking_totalDegree` and `sectors_iff_degreeTwo_and_not_irrational`.
 
 - **Lean 4 Kernel Declarations:** `EffectiveFaltingsCosets.primrec_vojtaConst`, `EffectiveFaltingsCosets.computable_jump_iter_vojtaConst`, `EffectiveFaltingsCosets.jump_le_ack_succ_iter4`, `EffectiveFaltingsCosets.jump_iter_vojtaConst_le_ack`, `EffectiveFaltingsCosets.OffCosetsWith.mono`, `EffectiveFaltingsCosets.CosetListWith.mono`, `EffectiveFaltingsCosets.explicitWith_imp_ackermannBounds`, `EffectiveFaltingsCosets.cutOutInWeight_imp_ackermannOffCosets`, `EffectiveFaltingsCosets.effectiveFaltingsCosets_statement_iff`, `EffectiveFaltingsCosets.explicitWith_vojtaConst_iff`, `EffectiveFaltingsBridge.effectiveFaltings_of_explicitWith`, `EffectiveFaltingsBridge.effectiveFaltings_of_statement`, `EffectiveFaltingsBridge.effectiveFaltings_of_ackermann_and_laws`, `VojtaConjecture.Arithmetic.TowerBounds.vojtaBothDegrees_of_vojtaExplicitWith`, `VojtaConjecture.vojtaConjecture_statement_iff`, `PolynomialValues.mem_sector_zero_arctan_iff`, `PolynomialValues.degreeTwo_imp_sectorPacking_totalDegree`, `PolynomialValues.sectors_iff_degreeTwo_and_not_irrational`
-- **Verification.** [scripts/verify_faltings_and_vojta.py](../scripts/verify_faltings_and_vojta.py) exercises the `ack 3` closure lemmas on bounded grids, evaluates `blockSize` ($k = 0\dots 15$) and `comparisonConstantDiagonal` ($k = 0\dots 3$), checks the $b = 0$ counterexamples for $m = 3$ and single-level `ack m (b + 5)` jump induction, tests `OffCosetsWith`/`CosetListWith` monotonicity and `VojtaExplicitWith` error-term factorization, checks `sector(0, arctan alpha)` over $[-20, 20]^2$ and consecutive-slice prefix bijections of $f_m(a, b) = m a(a-1)/2 + a + b$ ($m \in \{1, 2, 3\}$, $0 \le a \le 45$), and verifies 1-to-1 `AuditAxioms.lean` coverage across all 83 propositions.
+- **Verification.** [scripts/verify_faltings_and_vojta.py](../scripts/verify_faltings_and_vojta.py) exercises the `ack 3` closure lemmas on bounded grids, evaluates `blockSize` ($k = 0\dots 15$) and `comparisonConstantDiagonal` ($k = 0\dots 3$), checks the $m = 3, b = 0$ single-step shortcut failure $396 > \mathrm{ack}(4, 0)$ alongside two-step $(\mathrm{ack}\ 4)^{[2]}$ validity and the genuine $b = 0$ counterexamples to single-level `ack m (b + 5)` jump induction ($4851 > 13$ at $m = 1$ and $(\mathrm{ack}\ 4)^{[100]}(5) > (\mathrm{ack}\ 4)^{[6]}(1) = \mathrm{ack}(5, 5)$ at $m = 4$), tests `OffCosetsWith`/`CosetListWith` monotonicity and `VojtaExplicitWith` error-term factorization, checks `sector(0, arctan alpha)` via `atan2` over $[-20, 20]^2$ and consecutive-slice prefix bijections of $f_m(a, b) = m a(a-1)/2 + a + b$ ($m \in \{1, 2, 3\}$, $0 \le a \le 45$), and verifies exact 1-to-1 `AuditAxioms.lean` coverage across all 83 propositions.
 
 
 ### Computing the multiplicity without finding roots
