@@ -15,6 +15,13 @@ source "${SCRIPT_DIR}/agent_ids.sh"
 : "${INFO:?}" "${BRANCH:?}" "${PR:?}" "${SHA:?}" "${CHECK_RUN:?}"
 : "${GITHUB_REPOSITORY:?}" "${GITHUB_SERVER_URL:=https://github.com}"
 
+# Tell lean.yml's `release` job what happened, so the landing queue can react.
+outcome() {
+  if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+    echo "outcome=$1" >> "$GITHUB_OUTPUT"
+  fi
+}
+
 remote_name="${LAND_REMOTE:-origin}"
 trunk="$(detect_trunk_branch .)"
 check_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${CHECK_RUN}"
@@ -99,6 +106,7 @@ delete_branch() {
 if [[ "$(git rev-parse merge-candidate)" == "$base" ]]; then
   echo "${BRANCH} is already contained in ${trunk}"
   delete_branch
+  outcome landed
   exit 0
 fi
 
@@ -146,14 +154,17 @@ if [[ "$push_rc" -eq 0 ]]; then
   gh workflow run ready-sweep.yml --ref "$trunk" >/dev/null 2>&1 || true
   gh pr comment "$PR" --body "[jets-ci] Landed as \`${merged:0:12}\` on \`${trunk}\` (reviewed by \`${reviewer}\`): ${check_url}" >/dev/null || true
   echo "landed ${BRANCH} (PR #${PR}) onto ${trunk} as ${merged:0:12} (reviewed by ${reviewer})"
+  outcome landed
   exit 0
 fi
 
 git fetch -q "$remote_name" "$trunk"
 if [[ "$(git rev-parse "${remote_name}/${trunk}")" != "$base" ]]; then
   rm -f "$push_err"
-  echo "::notice::${trunk} moved during landing check: re-dispatching PR #${PR} against new ${trunk}"
-  gh workflow run lean.yml --ref "${BRANCH}" -f land=true -f pr="${PR}" -f sha="${source_sha}"
+  # The PR keeps its `LAND:<sha>` label and its place at the head of the queue. The `release`
+  # job starts it again against the new trunk once this run has ended.
+  echo "::notice::${trunk} moved during landing check: PR #${PR} stays first in the landing queue"
+  outcome requeue
   exit 0
 fi
 
