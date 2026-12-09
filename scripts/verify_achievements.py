@@ -1173,6 +1173,31 @@ def verify_kummer_ratios() -> None:
     print("Kummer ratio descent checked over F9/F3")
 
 
+def verify_two_group_count() -> None:
+    from collections import Counter
+
+    # Encode a rotation i and reflection bit j by i + 4*j in the dihedral group.
+    def dihedral(a, b):
+        return (a % 4 + (-1)**(a // 4) * (b % 4)) % 4 + 4 * ((a // 4) ^ (b // 4))
+
+    for size, mul, expected in (
+        (1, lambda a, b: 0, {1: 1}),
+        (8, lambda a, b: (a + b) % 8, {1: 1, 2: 1, 4: 1, 8: 1}),
+        (8, lambda a, b: a ^ b, {1: 1, 2: 7, 4: 7, 8: 1}),
+        (8, dihedral, {1: 1, 2: 3, 4: 5, 8: 1}),
+    ):
+        counts = Counter()
+        for mask in range(1, 1 << size, 2):
+            subset = {a for a in range(size) if mask & (1 << a)}
+            if all(mul(a, b) in subset for a in subset for b in subset):
+                counts[size // len(subset)] += 1
+        assert counts == expected
+        r = (counts[2] + 1).bit_length() - 1
+        assert 2**r == counts[2] + 1
+        assert all(count <= math.factorial(d)**r for d, count in counts.items())
+    print("Subgroup counts checked for the trivial group, C8, C2^3 and D8.")
+
+
 def verify_kummer_ramification() -> None:
     # At equal residues the difference-of-powers factor is the derivative.
     # Test the two excluded cases too, including a zero residue with exponent 1.
@@ -1347,6 +1372,7 @@ def main() -> int:
     verify_three_point_bound()
     verify_tame_inertia()
     verify_kummer_ratios()
+    verify_two_group_count()
     verify_kummer_ramification()
     verify_field_count_reductions()
     verify_rank_two()
