@@ -64,6 +64,52 @@ def poly_mul(a: list[int], b: list[int]) -> list[int]:
     return res
 
 
+def poly_add_frac(
+    a: list[fractions.Fraction], b: list[fractions.Fraction]
+) -> list[fractions.Fraction]:
+    n = max(len(a), len(b))
+    return [
+        (a[i] if i < len(a) else fractions.Fraction(0))
+        + (b[i] if i < len(b) else fractions.Fraction(0))
+        for i in range(n)
+    ]
+
+
+def poly_mul_frac(
+    a: list[fractions.Fraction], b: list[fractions.Fraction]
+) -> list[fractions.Fraction]:
+    res = [fractions.Fraction(0)] * (len(a) + len(b) - 1)
+    for i, ai in enumerate(a):
+        for j, bj in enumerate(b):
+            res[i + j] += ai * bj
+    return res
+
+
+def poly_eval_frac(poly: list[fractions.Fraction], x: int) -> fractions.Fraction:
+    acc = fractions.Fraction(0)
+    xp = fractions.Fraction(1)
+    for c in poly:
+        acc += c * xp
+        xp *= x
+    return acc
+
+
+def lagrange_interpolate(xs: list[int], ys: list[int]) -> list[fractions.Fraction]:
+    res = [fractions.Fraction(0)]
+    for k, (xk, yk) in enumerate(zip(xs, ys)):
+        basis = [fractions.Fraction(1)]
+        denom = fractions.Fraction(1)
+        for m, xm in enumerate(xs):
+            if m != k:
+                basis = poly_mul_frac(basis, [fractions.Fraction(-xm), fractions.Fraction(1)])
+                denom *= xk - xm
+        scale = fractions.Fraction(yk, 1) / denom
+        res = poly_add_frac(res, [c * scale for c in basis])
+    while len(res) > 1 and res[-1] == 0:
+        res.pop()
+    return res
+
+
 def verify_trace_moduli_and_p_integrality() -> None:
     for s in (1, 2, 3):
         for j in range(0, 45):
@@ -73,11 +119,12 @@ def verify_trace_moduli_and_p_integrality() -> None:
                 vc = v_p_fact(j // (p ** s), p)
                 assert vc + prefix == v_p_fact(j, p)
 
-    # Check C_{s, j} * binom(b + p^s Y, j) has p-integral coefficients
+    # Check C_{s, j} * binom(b + p^s Y, j) has p-integral coefficients for all s in {1, 2, 3}
+    # and all residues 0 <= b < p^s (matching the module docstring).
     for p in (2, 3, 5):
-        for s in (1, 2):
+        for s in (1, 2, 3):
             step = p ** s
-            for b in range(min(step, 4)):
+            for b in range(step):
                 for j in range(0, 14):
                     poly = [1]
                     for i in range(j):
@@ -100,6 +147,28 @@ def verify_separation_witness_and_growth() -> None:
         cur = [cur[i + 1] - cur[i] for i in range(len(cur) - 1)]
     assert cur == [4]
     assert cur[0] % trace_modulus(1, 8) != 0
+
+    # Compute the unique degree-<=4 Lagrange interpolant of n |-> f(2n) on {0, 1, 2, 3, 4},
+    # verify it equals (1/6) n(n-1)(n-2)(n-3), and verify it is not 2-integral.
+    nodes = [0, 1, 2, 3, 4]
+    even_vals = [4 * math.comb(2 * n, 8) for n in nodes]
+    assert even_vals == [0, 0, 0, 0, 4]
+    interp = lagrange_interpolate(nodes, even_vals)
+    for n, y in zip(nodes, even_vals):
+        assert poly_eval_frac(interp, n) == y
+    expected_falling = [fractions.Fraction(1, 6)]
+    for r in (0, 1, 2, 3):
+        expected_falling = poly_mul_frac(
+            expected_falling, [fractions.Fraction(-r), fractions.Fraction(1)]
+        )
+    assert interp == expected_falling == [
+        fractions.Fraction(0, 1),
+        fractions.Fraction(-1, 1),
+        fractions.Fraction(11, 6),
+        fractions.Fraction(-1, 1),
+        fractions.Fraction(1, 6),
+    ]
+    assert any(c.denominator % 2 == 0 for c in interp)
 
     # Congruence f(x + p^2) == f(x) (mod p) for all primes p <= 53 and x <= 40
     for p in primes_up_to(53):
