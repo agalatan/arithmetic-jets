@@ -51,6 +51,9 @@ from verify_skolem import verify_skolem
 from verify_sampled_and_sumproduct import main as verify_sampled_and_sumproduct_main
 from verify_rank_two import verify_rank_two
 from check_tex_sync import collect_lean_declarations, collect_tex_citations
+from verify_zilber_pink_heights_and_abelian import (
+    main as verify_zilber_pink_heights_and_abelian_main,
+)
 import verify_hankel_and_theta
 import verify_bmy_and_mordell_sharp
 from verify_pluricanonical_and_mellin import main as verify_pluricanonical_and_mellin_main
@@ -73,6 +76,70 @@ from verify_certificates import (
 ROOT = Path(__file__).resolve().parent.parent
 ACHIEVEMENTS_DOC = ROOT / "docs" / "ACHIEVEMENTS.md"
 SIMULTANEOUS_MINIMA_TEX = ROOT / "docs" / "SimultaneousMinima.tex"
+
+
+def verify_rational_cubics() -> None:
+    """Construct exact collisions using five Hessian probes and at most three shifts."""
+    from itertools import product
+
+    cases = set()
+    for a, b, c, d, e, f, g, h, i in product((-1, 0, 1), repeat=9):
+        def top(x, y):
+            return a*x**3 + b*x*x*y + c*x*y*y + d*y**3
+
+        def value(x, y):
+            return top(x, y) + e*x*x + f*x*y + g*y*y + h*x + i*y + 7
+
+        for x, y in ((0, 0), (1, 0), (-1, 0), (0, 1), (1, 1)):
+            E, F, G = 3*a*x+b*y+e, 2*b*x+2*c*y+f, c*x+3*d*y+g
+            H = 3*a*x*x + 2*b*x*y + c*y*y + 2*e*x + f*y + h
+            I = b*x*x + 2*c*x*y + 3*d*y*y + f*x + 2*g*y + i
+            if 4*E*G != F*F:
+                u, v = (-I, H) if H else (1, 0)
+                assert H*u + I*v == 0
+                break
+        else:
+            assert 3*a*c == b*b and 9*a*d == b*c
+            u, v = (-b, 3*a) if a else (1, 0)
+            assert top(u, v) == 0
+            cases.add("singular")
+
+        def point(t):
+            return x + u*t, y + v*t
+
+        L, Q, C = H*u + I*v, E*u*u + F*u*v + G*v*v, top(u, v)
+        if not C:
+            if Q:
+                t = Fraction(-L, 2*Q)
+                p, q = point(t+1), point(t-1)
+                cases.add("quadratic")
+            elif L:
+                p = (x-v, y+u)
+                q = point(Fraction(value(*p)-value(x, y), L))
+                cases.add("affine")
+            else:
+                p, q = point(0), point(1)
+                cases.add("constant")
+        elif Q:
+            p, q = point(0), point(Fraction(-Q, C))
+            cases.add("tangent")
+        else:
+            r, s = (1, 0) if 2*E*u + F*v else (0, 1)
+            A = (2*E*u+F*v)*r + (F*u+2*G*v)*s
+            assert A
+            for k in (1, -1, 2):
+                B = top(k*r+u, k*s+v) - top(k*r, k*s)
+                if B:
+                    t = Fraction(-k*A, B)
+                    p = (x + k*r*t, y + k*s*t)
+                    q = (p[0] + u*t, p[1] + v*t)
+                    break
+            else:
+                raise AssertionError("all three translated cubic differences vanished")
+            cases.add("shift")
+        assert p != q and value(*p) == value(*q)
+    assert cases == {"singular", "quadratic", "affine", "constant", "tangent", "shift"}
+    print("Constructed rational collisions for 19,683 binary polynomials of degree at most three.")
 
 
 def verify_fueter_lines() -> None:
@@ -100,7 +167,7 @@ def verify_fueter_lines() -> None:
 def verify_fueter_collisions() -> None:
     """Check all repeated values on signed grids, including primitive cubic examples."""
     cubic = 0
-    for n in (3, 5, 7, 11, 61):
+    for n in (3, 5, 7, 9, 11, 43, 45, 61):
         seen = {}
         for a in range(-30, 31):
             for b in range(-30, 31):
@@ -112,10 +179,22 @@ def verify_fueter_collisions() -> None:
                     height = max(map(abs, (a, b, c, d))) // g
                     assert height**n <= 7*(height - 1)**n
                     assert n < 2*height
+                    assert n < height*math.log(4)
+                    x, y, z, w = (t//g for t in (a, b, c, d))
+                    assert (x-z) % 3 == 0
+                    if max(abs(y), abs(w)) == height:
+                        assert height**n <= 3*(height-1)**n
+                    elif abs(y) == abs(w) == height-1:
+                        assert y == -w and (x-z) % 2**n == 0
+                        assert n <= height
+                    else:
+                        assert height**n <= 3*(height-1)**n + 4*(height-2)**n
+                        assert height**n < 4*(height-1)**n
                     if n == 3 and g == 1:
                         cubic += 1
                 seen[value].append((a, b))
-        if n == 61:
+        if n in (43, 45, 61):
+            assert 4**30 * 3**n < 8**n  # 4^30 < (8/3)^n < exp(n)
             assert len(seen) == 61**2
     assert cubic > 0
     # Small stand-ins for the two independent strict cutoffs in boxTest.
@@ -1005,6 +1084,48 @@ def verify_fueter_infinity() -> None:
             assert u**4 + v**4 >= 1
             assert (u**4 - v**4 == 0) == (abs(x) == abs(y))
             assert u**4 - v**4 + u*t**3 == Fraction(x**4 - y**4 + x, r**4)
+
+
+def verify_fueter_wieferich() -> None:
+    """Check all lifts of the zero line through 31 and signed samples at higher powers."""
+    exceptional = []
+    for q in range(5, 32):
+        if any(q % p == 0 for p in range(2, math.isqrt(q) + 1)):
+            continue
+        m = q*q
+        coefficient = 3*(pow(3, q-1, m) - 1)
+        special = coefficient % m == 0
+        if special:
+            exceptional.append(q)
+        # Each residue class of b has q lifts, as does its required partner a.
+        powers = [pow(x, q, m) for x in range(m)]
+        digits = {}
+        for b in range(m):
+            for a in range((-3*b) % q, m, q):
+                v = (powers[a] + 3*powers[b]) % m
+                assert v == -coefficient*powers[b] % m
+                assert (v == 0) == (special or b % q == 0)
+                if not special:
+                    assert digits.setdefault(v, (a % q, b % q)) == (a % q, b % q)
+        assert len(digits) == (0 if special else q)
+        for t in range(4):
+            for x in range(-4, 5):
+                for y in range(-4, 5):
+                    a, b = q**t*x, q**t*y
+                    value = a**q + 3*b**q
+                    assert (value % q == 0) == ((a + 3*b) % q == 0)
+                    assert (value % m == 0) == ((a + 3*b) % q == 0 and
+                                                (special or b % q == 0))
+                    if special:
+                        continue
+                    for k in range(4):
+                        step = q**(k+1)
+                        detected = value % q**(q*k+2) == 0
+                        assert detected == (a % step == b % step == 0)
+                        assert detected == (value % step**q == 0)
+    assert exceptional == [11]
+    assert ((-3)**11 + 3) % 121 == 0
+    print("Exponent-prime lift, residue recovery and common-power thresholds verified.")
 
 
 def verify_minimal_exponents() -> None:
@@ -1973,6 +2094,9 @@ def verify_sharp_mordell() -> None:
                         for shift in (-5, 0, 4):
                             w = (1 + Fraction(1, s + 1)) * Fraction(mass, degree) + shift
                             assert w * degree <= (1 + eps) * mass + abs(shift) * s
+    from verify_split_degree import verify_split_degree
+    verify_split_degree()
+
     # Closed marks on the rational line cut out by X-1, X²+1 and X³-2.
     # Check every sub-divisor, including the empty one, in ascending coefficients.
     factors = [[Fraction(x) for x in f] for f in ((-1, 1), (1, 0, 1), (-2, 0, 0, 1))]
@@ -2129,6 +2253,7 @@ def verify_issue2_simultaneous_minima() -> None:
 
 
 def main() -> int:
+    verify_rational_cubics()
     verify_fueter_lines()
     verify_fueter_collisions()
     verify_above_tower()
@@ -2159,6 +2284,7 @@ def main() -> int:
     verify_weighted_degrees()
     verify_dyadic_endpoints()
     verify_fueter_infinity()
+    verify_fueter_wieferich()
     verify_minimal_exponents()
     verify_box_certificates()
     verify_achievement_5_variational_and_subseq_gap()
@@ -2169,12 +2295,17 @@ def main() -> int:
         raise SystemExit(1)
     verify_center_lift()
     verify_proportional_centers()
+    if verify_zilber_pink_heights_and_abelian_main() != 0:
+        raise SystemExit(1)
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
     verify_small_prime_cost()
     verify_common_closure()
     verify_explicit_hermite()
     verify_rational_zeta_factor()
+    from verify_relative_abc_and_subspace import main as verify_relative_abc_and_subspace_main
+    if verify_relative_abc_and_subspace_main() != 0:
+        raise SystemExit(1)
     verify_artin_factors()
     verify_artin_transport()
     verify_difference_height()

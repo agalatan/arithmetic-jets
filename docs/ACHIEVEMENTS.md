@@ -411,6 +411,40 @@ Write $x=(a-c)/3$ and $y=d-b$. For each prime $p<2q+1$, raising to $q$ is inject
 
 ---
 
+## Recovering residues at the exponent prime
+
+Let $q\ge 5$ be prime and put $F(a,b)=a^q+3b^q$ for integers $a,b$.
+Fermat reduction gives $q\mid F(a,b)$ exactly on the line $q\mid a+3b$.
+On that line the [lift modulo the square](../ArithmeticJets/FueterWieferich.lean) is
+
+$$
+q^2\mid F(a,b)+3(3^{q-1}-1)b^q.
+$$
+
+Indeed, the difference of two $q$-th powers of congruent integers gains a second
+factor of $q$ from the geometric sum. Apply this to $a$ and $-3b$.
+For a base-three Wieferich prime, meaning $q^2\mid 3^{q-1}-1$, the whole line lifts
+to zero. For instance, $121\mid F(-3,1)$ at $q=11$.
+
+Otherwise, when $q\mid F(a,b)$, agreement with $F(c,d)$ modulo $q^2$ is equivalent
+to agreement of both coordinates modulo $q$. In particular, divisibility by $q^2$
+forces both inputs to be multiples of $q$. Removing that common factor divides the
+value by $q^q$, so for every $k\ge 0$ we have
+
+$$
+q^{qk+2}\mid F(a,b)\quad\text{if and only if}\quad
+q^{k+1}\mid a\ \text{ and }\ q^{k+1}\mid b.
+$$
+
+Thus any nonzero value has valuation congruent to zero or one modulo $q$, and equal
+values have identical common powers of $q$ in their two representations. This local
+condition leaves rational injectivity open.
+
+- **Lean 4 Kernel Declarations:** `pow_shift_sq`, `prime_pow_reduction`, `wieferich_cancel`, `value_dvd_iff_line`, `value_next_digit`, `value_square_iff`, `value_residues_iff`, `value_power_descent`, `value_power_iff`, `collision_common_powers`, `value_power_jump`, `eleven_zero_lift`
+- The function `verify_fueter_wieferich` checks every lift of the line modulo $q^2$ for primes from 5 through 31 and tests signed inputs at four scales.
+
+---
+
 ## Which odd endpoints can survive a collision?
 
 Suppose distinct integer pairs satisfy $a^q+3b^q=c^q+3d^q$ at a prime $q\ge 5$, with all coordinates of absolute value at most $q$. The [dyadic reduction](../ArithmeticJets/FueterDyadic.lean) orders the signed pairs $(a,-c)$ and $(d,-b)$ as $(r,u)$ and $(s,v)$ with $r,s$ odd and $u,v$ even. Indeed, the gaps are proportional, and an even gap would force the two consecutive maxima to have the same parity by the local unit test at two. The reordered endpoints satisfy
@@ -460,6 +494,17 @@ For $B\ge 2$, injectivity of $x^n+3y^n$ on rational pairs for all odd $n\ge B$ i
 If $n=mk$ is odd, first raise both coordinates to the power $k$, then apply the map at exponent $m$. Both steps preserve injectivity if the map at $m$ is injective. Consequently a least failing exponent has no proper divisor in range. If composite, it is the product of two proper divisors, giving the strict upper bound. [The proof](../ArithmeticJets/FueterExponents.lean) treats the sixfold tower threshold and the strict rational threshold without any height hypothesis. Proving injectivity at the remaining exponents is open. The function `verify_minimal_exponents` checks the divisor reduction on small intervals.
 
 - **Lean 4 Kernel Declarations:** `separates_of_dvd`, `minimal_exponents`, `strict_threshold`, `tower_threshold`
+
+---
+
+## Relative `abc` All-Degrees Diagonal Deductions and Effective Subspace-to-Roth Bridges
+
+In [RelativeAbcAndSubspaceBridges.lean](../ArithmeticJets/RelativeAbcAndSubspaceBridges.lean), the verbatim specification of `EffectiveSubspace` is formalized alongside `AbcInequalityRelative` and `AbcInequalityRationals` (from [AbcAndRidoutBridges.lean](../ArithmeticJets/AbcAndRidoutBridges.lean)), proving unconditional diagonal `SlopeOneWith` deductions, explicit tower computability, adelic height comparisons, and the $r = 2$ Subspace-to-Roth hyperplane height and Northcott finiteness bridge (leaving the underlying open `abc` and Subspace conjectures themselves open):
+
+- **Diagonal $r = 1$ All-Degrees `SlopeOneWith` Deduction & Rational `abc` (`AbcInequalityRelative`):** Specializing `RelativeForm.RelativeAt 1 n C E` along the identity algebra $k := F$ (`Algebra.id F`, `Module.finrank F F = 1`) across every number field $F$ of arbitrary degree $[F : \mathbb{Q}]$ yields `ConstantSlope.AllFieldsAt (1 + 1 / ((n : ℝ) + 1)) (1 + 1 / ((n : ℝ) + 1) + C) C E` (`relativeAt_one_imp_allFieldsAt_tight`), and hence `AllFieldsAt (1 + 1 / ((n : ℝ) + 1)) (C + 2) C E` (`relativeAt_one_imp_allFieldsAt`, tight at $n = 0$ where $1 + 1/(0 + 1) + C = C + 2$) via $`0 \le \log|\mathrm{discr}(F)| / [F : \mathbb{Q}]`$ (`discrLogRatio_nonneg`). Consequently, the $r = 1$ slice of `FixedDegree.AbcRelativeFixedDegree` alone implies uniform all-degrees `SlopeOneWith diagSlopeOneB diagSlopeOneC diagSlopeOneE` (`abcRelativeFixedDegree_imp_slopeOneWith`). Moreover, `AllFieldsAt A B C E` is monotone in all four parameters (`allFieldsAt_mono`, `slopeOneWith_mono`, `slopeTwoWith_mono`), all explicit tower functions in `AbcInequalityRelative` are primitive recursive and computable (`primrec_relFixedConstC`, `primrec_relFixedConstE`, `primrec_slopeTwoExplicitC`, `primrec_slopeOneExplicitB`, `primrec_slopeOneExplicitC`, `computable_abcRelative_towers`), and specializing `AllFieldsAt (1 + ε) B C E` or `RelativeAt 1 n C E` at $F = \mathbb{Q}$ (`finrank ℚ ℚ = 1`, `discr ℚ = 1`) yields `AbcInequalityRationals.AbcStatement.NaturalInequalityAt` and `AbcInequalityFields.AbcStatement.SharpInequalityAt 1` (`allFieldsAt_imp_naturalInequalityAt`, `relativeAt_one_imp_naturalInequalityAt`).
+- **`EffectiveSubspace` Computability, Adelic Heights, & $r = 2$ Subspace-to-Roth Hyperplane Finiteness:** A one-step power-threshold recurrence `log2Rec` (`log2Rec_eq_nat_log2`) proves `Primrec (Nat.log 2)` (`primrec_nat_log2`) and hence `Primrec` and `Computable` for `EffectiveSubspace.Arithmetic.Roth.Subspace.singleBound` (`primrec_singleBound_uncurried`, `computable_singleBound_uncurried`, `primrec₂_singleBound`, `computable₂_singleBound`). For every nonzero $x : \mathrm{Fin}\;n \to K$, `relativeLogHeight x` agrees with `Height.mulHeight x` (`relativeLogHeight_eq_mulHeight`, `one_le_relativeLogHeight_of_ne_zero`, `affineHeight_eq_logHeight_div`) and vanishes at $x = 0$ (`relativeLogHeight_zero`), establishing unconditional nonnegativity of `infiniteNorm`, `finiteNorm`, `relativeLogHeight`, `affineHeight`, `formHeight`, and `listHeight` across all $n, R \ge 0$. At $r = 2$, for any $x : \mathrm{Fin}\;2 \to K$ with $x_0 \ne 0$, every nonzero orthogonal form $y$ ($y \cdot x = 0$) satisfies $y_1 \ne 0$, $x_1 / x_0 = -y_0 / y_1$, and the exact height identity `Height.logHeight₁ (x 1 / x 0) = (finrank ℚ K : ℝ) * affineHeight y` (`hyperplane_orth_ratio_logHeight₁_eq`, `hyperplane_orth_ratio_logHeight₁_le`), confining bounded-height hyperplane ratios to a Northcott-finite set (`finite_ratios_of_hyperplane_bound`) and proving that under `EffectiveSubspace.Statement`, for any $r = 2$ frame $(L, T, f_I, f_F)$, the entire set of projective ratios $x_1 / x_0 \in K$ of solutions ($x_0 \ne 0$) to the $r = 2$ Subspace inequality is finite (`effectiveSubspace_r2_imp_finite_approx_ratios`).
+- **Lean 4 Kernel Declarations:** `relativeAt_one_imp_allFieldsAt_tight`, `relativeAt_one_imp_allFieldsAt`, `diagSlopeOneB`, `diagSlopeOneC`, `diagSlopeOneE`, `abcRelativeFixedDegree_imp_slopeOneWith`, `allFieldsAt_mono`, `slopeOneWith_mono`, `slopeTwoWith_mono`, `computable_abcRelative_towers`, `allFieldsAt_imp_naturalInequalityAt`, `relativeAt_one_imp_naturalInequalityAt`, `log2Rec`, `primrec_nat_log2`, `primrec_singleBound_uncurried`, `computable_singleBound_uncurried`, `primrec₂_singleBound`, `computable₂_singleBound`, `infiniteNorm_nonneg`, `infiniteNorm_pos_of_ne_zero`, `finiteNorm_nonneg`, `finiteNorm_pos_of_ne_zero`, `relativeLogHeight_eq_mulHeight`, `one_le_relativeLogHeight_of_ne_zero`, `relativeLogHeight_nonneg`, `affineHeight_eq_logHeight_div`, `affineHeight_nonneg`, `formHeight_nonneg`, `listHeight_nonneg`, `hyperplane_orth_ratio_logHeight₁_eq`, `hyperplane_orth_ratio_logHeight₁_le`, `finite_ratios_of_hyperplane_bound`, `effectiveSubspace_r2_imp_finite_approx_ratios`
+- **Executable CI Verification:** [`scripts/verify_relative_abc_and_subspace.py`](../scripts/verify_relative_abc_and_subspace.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 
 ---
 
@@ -728,6 +773,23 @@ Consequently $\deg f$ is at most the sum of the residue degrees, as required
 to apply the line estimate. The constant case has degree zero. The other part
 uses the pair estimate on precisely the bad primes.
 
+The [splitting degree theorem](../ArithmeticJets/SharpMordell/SplitDegree.lean)
+settles the size of **every** supplied splitting in characteristic zero.
+After passing to an algebraic closure of the splitting field, count the points
+above the marked support in two ways. The pullback lifts each geometric
+point uniquely, and a lift centred on a rational section factors through it.
+Thus the listed sections enumerate all these points exactly once. Over a
+closed mark the points correspond to embeddings of its residue field, so
+separability makes their number equal to the residue degree. Hence the list
+length equals the sum of those degrees, including for empty support.
+
+The archived splitting condition now requires only existence of a splitting
+over some further number field. Its list length need not be prescribed.
+Constructing this extension and splitting remains open here.
+
+- **Lean 4 Kernel Declarations:** `section_unique`, `centre_injective`, `residue_structure_map`, `split_points`, `geometric_fiber_card`, `split_degree`, `splitting_iff_exists`
+- The finite-field check counts Frobenius orbits of lengths one, two, three and six and tests when all their geometric points become rational.
+
 Normality also shows that if a positive power vanishes at a mark, so does the
 function itself. Hence the marked ideal in a Laurent expansion is radical and
 the polynomial cutting out the marks is squarefree. Over a perfect field this
@@ -941,6 +1003,17 @@ The exponent-one target $S(t) > \frac{2}{3}t^3 - t^{5/2}$ is proved in the kerne
 
 - **Lean 4 Kernel Declarations:** `joint_newton_covolume_prod`, `joint_newton_covolume_eq_weighted_lcm`, `shortGridWitness_vandermonde_sum`, `mul_choose_dvd_lcmUpTo`, `two_pow_pred_le_lcmUpTo`, `zeta_free_weighted_lcm_cubic_lower_exact`, `log_lcmUpTo_succ_sub`, `lcm_rh_target_one_to_twentyFive`
 - **Executable CI Verification:** `verify_issue2_simultaneous_minima` runs [`scripts/verify_simultaneous_minima.py`](../scripts/verify_simultaneous_minima.py) for $1 \le t \le 10^5$ and checks the note's Lean citations.
+
+---
+
+## Zilber–Pink model-height reductions & Néron–semiabelian abelian height bridges
+
+In [ZilberPinkHeightsAndAbelianHeights.lean](../ArithmeticJets/ZilberPinkHeightsAndAbelianHeights.lean), the specification definitions of `ZilberPinkHeights` (`PureShimura`, `OptimalSubvarieties`, `MixedShimura`, `PureShimuraBounds`, `MixedShimuraBounds`, `MixedShimuraBounds.Models`) and `HeightConjecture` (`TopFormModel`, `AbelianVariety`, `IsCompositum`, `Neron`, `Dual`, `Semiabelian`) are formalized verbatim and connected by unconditional structural, recursion-theoretic, and cross-archive reductions:
+
+- **`ZilberPinkHeights` $\to$ `ZilberPinkConjecture` Pure & Mixed Shimura Deductions:** Proves upward parameter monotonicity for `PureShimuraBounds.SizeAtMost`, `CutOutOverIntegers`, and `ProjectiveModel` and for `MixedShimuraBounds.HeightAtMost`, `Small`, `Index`, `Models.SizeAtMost`, `Models.AlgebraicOfSize`, `Models.CutOutOverIntegers`, and `Models.Model`, together with primitive recursiveness and computability of every fixed-level Ackermann slice `ack m` (`primrec_ack_slice`), `iteratedTower` (`primrec_iteratedTower`), `towerBound` (`primrec_towerBound`), and both `ackermannBound` functions (`primrec_ackermannBound_iter12`). Identifying `ZilberPinkHeights.PureShimura` with `ZilberPinkConjecture.PureShimura` (`ofConjectureLattice`, `optimal_ofConjecture_iff`), specializing `PureShimuraBounds.ModelHeights` at $M = 3$, $`s = \max(s_0, 3)`$, and $e = 1$ proves, for every period point $`J_0 \in \mathrm{periodPoints}(L)`$ and arithmetic subgroup $\Gamma$ (`Arithmetic L J₀ Γ`), finiteness of optimal subvarieties on every closed locus and subvariety (`modelHeights_imp_closed_optFinite`, `modelHeights_imp_pure_optFinite`) and deduces `ZilberPinkConjecture.PureShimura.AtypFinite` under `WellDefined` (`modelHeights_imp_pure_atypFinite`, `statement_imp_pure_zilberPink`). For any mixed Shimura datum $D$, Noetherian finite generation of $D.u$ supplies an unconditional `MixedShimuraBounds.Small D s₀` bound (`exists_small_datum`), and for every period point $`\mu_0 \in \mathrm{periodPoints}(D)`$ and congruence level $N > 0$, `MixedShimuraBounds.Models.Heights` produces an arithmetic level $N$ subgroup $\Lambda$ (`Index.toArithmetic`) and finite coordinate map $\theta$ (`Fintype κ`) such that every arithmetic overgroup $\Gamma \ge \Lambda$ (in particular $\Gamma = \Lambda$) has finitely many optimal subvarieties `{W | OptimalWithin D μ₀ Γ V W}` inside every `Closed` locus $V$ satisfying `CutOutOverIntegers D μ₀ θ b V` (`heights_imp_exists_level_model_optFinite`). The effective height conjectures `ZilberPinkHeights.Statement` and structural `WellDefined` axioms themselves remain open.
+- **`HeightConjecture` Monotonicity, Conductor-Discriminant Positivity, & Néron–Semiabelian Model-Independence:** Proves upward monotonicity of `Neron.DegreeBelow`, `Neron.Eventually`, `Semiabelian.bounds` (`bounds_upward_closed`), `Semiabelian.StableHeightWith`, and `Dual.StableNeronHeightWith`, primitive recursiveness and computability of $(g, n, d) \mapsto \mathrm{ack}(28, g + n + d + 5)$ (`primrec_heightConjectureConst`, `computable_heightConjectureConst`), and unconditional nonnegativity of the normalized bad-reduction and discriminant logarithmic factor $`L_S(K) = (\sum_{w \in S} \log N(w) + \log\lvert\mathrm{discr}\;K\rvert) / [K : \mathbb{Q}] \ge 0`$ (`conductorDiscrLog_nonneg`), making the slope term $`(g / 2 + 1 / (n + 1)) L_S(K)`$ antitone in $n$ (`forAllVarieties_mainTerm_antitone`). Under `Semiabelian.DegreeIsStable`, for every regular top-form model $m$ (`m.Regular`) and compositum base change $(L, A')$ admitting semiabelian-reduction models $`\mathcal{G}_1, \mathcal{G}_2`$, all smooth models $`\mathcal{N}_1, \mathcal{N}_2`$ satisfying $`\mathcal{N}_i.\mathrm{IsNeron} \lor \mathcal{N}_i = \mathcal{G}_i`$ share the identical `DegreeBelow` interval $`[\mathrm{stableHeight}(m), \infty)`$ (`degreeBelow_set_eq_Ici`, `degreeBelow_model_iff`), attaining their least element and `sInf` at `stableHeight m` (`isLeast_degreeBelow`, `sInf_degreeBelow_eq`), and `DegreeIsStable ∧ StableHeightWith C` implies the explicit Néron/semiabelian `DegreeBelow` upper bound across all base changes admitting semiabelian reduction (`degreeBelow_of_stable`). The five top-level clauses of `HeightConjecture.Statement` themselves remain open.
+- **Lean 4 Kernel Declarations:** `primrec_ack_slice`, `iteratedTower`, `ProjectiveModel`, `ModelBound`, `ModelHeights`, `HeightsAtMost`, `primrec_iteratedTower`, `primrec_towerBound`, `primrec_ackermannBound_iter12`, `ofConjectureLattice`, `optimal_ofConjecture_iff`, `modelHeights_imp_closed_optFinite`, `modelHeights_imp_pure_optFinite`, `modelHeights_imp_pure_atypFinite`, `statement_imp_pure_zilberPink`, `exists_small_datum`, `heights_imp_exists_level_model_optFinite`, `TopFormModel`, `AbelianVariety`, `SmoothModel`, `DegreeBelow`, `HasSemiabelianReduction`, `DegreeIsStable`, `StableHeightWith`, `StableNeronHeightWith`, `conductorDiscrLog_nonneg`, `forAllVarieties_mainTerm_antitone`, `bounds_upward_closed`, `degreeBelow_set_eq_Ici`, `degreeBelow_model_iff`, `isLeast_degreeBelow`, `sInf_degreeBelow_eq`, `degreeBelow_of_stable`, `primrec_heightConjectureConst`, `computable_heightConjectureConst`
+- **Executable CI Verification:** [`scripts/verify_zilber_pink_heights_and_abelian.py`](../scripts/verify_zilber_pink_heights_and_abelian.py) via [`scripts/verify_achievements.py`](../scripts/verify_achievements.py)
 
 ---
 
@@ -1161,6 +1234,26 @@ Thus it suffices to prove the no-bijection assertion for polynomials passing eve
 - **Lean 4 Kernel Declarations:** `low_degree_surjective`, `proper_curve_degree`, `line_injective_not_surjective`, `line_eval`, `line_degree_le`, `line_degree_ge`, `pairing_degree_ge`, `no_pairing_iff_line_test`
 - The function `verify_fueter_lines` checks rational reflection and affine collisions, including degree drops along a diagonal.
 
+### Rational cubic obstruction
+
+Every polynomial injection from $\mathbb{Q}^2$ to $\mathbb{Q}$ has total degree at least four. The [proof for cubics](../ArithmeticJets/FueterRationalCubics.lean) also rules out forms such as $x^3+3y^3$ whose degree stays three on every rational line.
+
+Suppose a polynomial of degree at most three is injective. At any rational base point write its translated polynomial as a constant plus the linear, quadratic and cubic forms $L,Q,P$. The line test gives $P(v)\ne 0$ in every nonzero rational direction. Choose such a $v$ with $L(v)=0$. Comparing the base point with the line in direction $v$ forces $Q(v)=0$, since otherwise the parameter $-Q(v)/P(v)$ gives a collision.
+
+Now compare directions $tw+v$ and $tw$ at a common parameter $s$. Their value difference is
+
+$$
+s^2 t B(w,v)+s^3(P(tw+v)-P(tw)),
+\qquad B(w,v)=Q(w+v)-Q(w)-Q(v).
+$$
+
+If $B(w,v)\ne 0$, injectivity forces the cubic difference to vanish at $t=1,-1,2$. It has degree at most two in $t$, yet its constant term is $P(v)\ne 0$. Thus $v$ belongs to the kernel of the Hessian at the base point, and the Hessian determinant vanishes everywhere.
+
+Write $P(x,y)=ax^3+bx^2y+cxy^2+dy^3$. Second differences of the determinant give $3ac=b^2$ and $9ad=bc$. If $a=0$, then $P(1,0)=0$. Otherwise $P(-b,3a)=0$. Either direction contradicts the line test. This reduces the rational no-pairing clause of `FueterPolyaConjecture` to total degree at least four. The higher-degree case remains open.
+
+- **Lean 4 Kernel Declarations:** `cubic_expansion`, `cubic_top_ne`, `cubic_det_direction`, `ray_coeff_dichotomy`, `cubic_tangent_kernel`, `cubic_hessian_zero`, `cubic_not_injective`, `rational_injection_degree`, `no_pairing_iff_degree_four`
+- The function `verify_rational_cubics` constructs distinct rational inputs of equal value for all 19,683 choices of the nine nonconstant coefficients in $\{-1,0,1\}$ with constant term seven. It checks each equality by exact substitution.
+
 ---
 
 ## Theory Roadmap: Hankel rigidity (§4)
@@ -1197,15 +1290,23 @@ For example, the leading form $x^4+y^4$ is at least one on that boundary. In con
 
 For odd $n \ge 3$, consider $a^n+3b^n=c^n+3d^n$ over $\mathbb{Q}$. A collision of distinct inputs is exactly a solution with no vanishing two-term subsum after moving all terms to the left. Indeed, odd powers are injective, and a nonzero mixed cancellation would make $3$ a rational $n$-th power.
 
-[FueterCollisions.lean](../ArithmeticJets/FueterCollisions.lean) clears a common denominator and divides out the gcd. For these primitive integer coordinates, let $H$ be the largest absolute coordinate. This is the multiplicative projective height. If the first coordinate pair has larger maximum, its power difference is at least $H^n-(H-1)^n$, while the weighted second difference is at most $6(H-1)^n$. Otherwise the weighted gap is at least $3(H^n-(H-1)^n)$ and the first difference is at most $2H^n$. Thus
+[FueterCollisions.lean](../ArithmeticJets/FueterCollisions.lean) clears a common denominator and divides out the gcd. The largest absolute coordinate $H$ of this primitive representative is its multiplicative projective height. The initial comparison of the two power differences gives $H^n \le 7(H-1)^n$. The [sharper bound](../ArithmeticJets/FueterLogFour.lean) holds for every odd $n\ge 3$, including composite exponents.
 
 $$
-H^n \le 7(H-1)^n, \qquad n \le H\log 7 < 2H.
+n < H\log 4.
 $$
 
-This rules out all collisions with $2H \le n$. For the exact sixfold tower threshold in `FueterPolyaExplicit`, it remains to prove an upper bound $2H \le n$ for every such off-line solution, or otherwise exclude the large-height case. The finite checks in `verify_fueter_collisions` include primitive cubic collisions and all 3,721 inputs in $[-30,30]^2$ at $n=61$.
+If $b$ or $d$ attains $H$, its coefficient gives $H^n\le 3(H-1)^n$. Otherwise $3\mid a-c$, so the absolute first power difference is at least $H^n-(H-2)^n$. Unless both $|b|$ and $|d|$ equal $H-1$, their power difference is at most $(H-1)^n+(H-2)^n$. Hence
 
-- **Lean 4 Kernel Declarations:** `power_gap`, `collision_gap`, `exponent_le_log`, `collision_size`, `injective_iff_no_offLines`, `primitive_coordinates`, `offLines_height`, `statement_iff_height_bound`
+$$
+H^n \le 3(H-1)^n+4(H-2)^n.
+$$
+
+Since $H(H-2)<(H-1)^2$, this implies $H^n<4(H-1)^n$. Taking logarithms gives the strict bound above. In the tied case $d=-b$, and $a,c$ have the same parity. If both were even, then $b$ would be odd and $4$ would divide $6b^n$. Thus $a,c$ are odd and $b$ is even. Lifting at two gives $2^n\mid a-c$, so $H\ge 2^{n-1}\ge n$.
+
+At the exact sixfold tower threshold in `FueterPolyaExplicit`, it now suffices to prove $H\log 4\le n$ for every off-line solution. That upper bound remains open. The function `verify_fueter_collisions` checks the new inequalities on the signed grid, including primitive cubic collisions. It also checks all 3,721 inputs in $[-30,30]^2$ at exponents 43, 45 and 61.
+
+- **Lean 4 Kernel Declarations:** `power_gap`, `collision_gap`, `exponent_le_log`, `collision_size`, `injective_iff_no_offLines`, `primitive_coordinates`, `offLines_integer_collision`, `offLines_height`, `statement_iff_height_bound`, `second_dominates_four`, `two_step_gap`, `untied_span`, `three_step_four`, `gap_log_four`, `tied_second_large`, `first_untied_four`, `collision_log_four`, `offLines_log_four`, `injective_iff_log_four`, `statement_iff_log_four`
 
 ### Finite test conditional on the four-term height bound
 
