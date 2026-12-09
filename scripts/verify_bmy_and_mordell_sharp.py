@@ -20,8 +20,11 @@ Exercises using only the Python standard library (`fractions`, `itertools`, `mat
      and two-sided Néron–Tate regulator determinant checks (`reg > 0` independent vs `reg == 0` dependent).
 3. `EffectiveMordellSharp`:
    - Exact rational Northcott sublevel counts `{x in Q | absoluteLogHeight(x) <= B}`,
-     two-sided `SuperellipticCondition(N, m)` genus-cutoff classification (`g >= 2` accepted vs
-     `g <= 1` rejected) and `|{s in Q : s^N == c}| <= N` root-fiber finiteness (vs `N = 0` failure),
+     two-sided `SuperellipticCondition(N, m)` divisibility/multiplicity classification
+     (`2 <= N` and `exists a, 3 <= a*(N - 1)` with `m == a*N` or `m + 1 == a*N`; note e.g.
+     `(3, 4)` has smooth projective genus `3` for squarefree `y^3 = x^4 - 1` and is rejected by
+     failing `m in {3a, 3a - 1}`, not by genus) and `|{s in Q : s^N == c}| <= N` root-fiber
+     finiteness (vs `N = 0` failure),
      and existence/uniqueness of `IsNormalizedProjRep` unit scaling across `Q^3 \\ {0}` and Fermat
      quartic projective points.
 4. Structural source-fidelity check on both Lean modules.
@@ -326,7 +329,9 @@ def verify_effective_mordell_sharp() -> None:
                     sublevel.add(q)
         assert len(sublevel) == exp_card
 
-    # 3B. Two-sided SuperellipticCondition(N, m) & N-th root fiber finiteness
+    # 3B. Two-sided SuperellipticCondition(N, m) (`2 <= N` and `exists a, 3 <= a*(N - 1)` with
+    # `m == a*N` or `m + 1 == a*N`; note rejected `(3, 4)` has genus 3 for squarefree `y^3 = x^4 - 1`,
+    # failing `m in {3a, 3a - 1}` divisibility rather than genus) & N-th root fiber finiteness
     accepted = [(2, 5), (2, 6), (3, 5), (3, 6), (4, 3), (4, 4), (5, 4), (5, 5)]
     rejected = [(1, 5), (2, 2), (2, 3), (2, 4), (3, 2), (3, 3), (3, 4)]
     for n_exp, m_deg in accepted:

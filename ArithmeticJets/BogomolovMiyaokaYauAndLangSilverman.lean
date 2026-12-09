@@ -61,13 +61,15 @@ conjectures themselves open) and proves three unconditional, zero-loss structura
 2. **Unconditional Sharp Parshin–Zhang Envelope & Zero-Loss 5-to-3 `BoundsWith` Reduction
    (`rho_nonneg_of_nonneg`, `rho_le_min`, `tau_nonneg`, `tau_le_two_mul_genus_sub_two`,
    `tau_le_min_toNat`, `boundsWith_iff_three`, `computableBounds_iff_three`):**
-   Proves `0 ≤ rho g s ≤ min (2g - 2) (3s)` for all `1 ≤ g` and `0 ≤ s` via the identity
-   `3s - (2g - 2 - (g - 1)^2 / (3s)) = (3s - (g - 1))^2 / (3s) ≥ 0`. Using `(1 : ℝ) / (m : ℝ) ≤ 1`
-   for every `m : ℕ` (including `m = 0`) together with infimum attainment in `ℕ∞` when `nu C l < ⊤`,
-   proves `0 ≤ tau C l ≤ ((min ((2 * C.genus - 2 : ℕ) : ℕ∞) (3 * nu C l)).toNat : ℝ)` and
+   Proves `0 ≤ rho g s ≤ min (2g - 2) (3s)` for all `1 ≤ g` and `s : ℝ`: on `3s ≤ g - 1`,
+   `rho g s = 3s` directly without division (covering `s ≤ 0` and `s = 0`), while on `3s > g - 1`
+   (`3s > 0`), `3s - (2g - 2 - (g - 1)^2 / (3s)) = (3s - (g - 1))^2 / (3s) ≥ 0`. Using
+   `(1 : ℝ) / (m : ℝ) ≤ 1` for every `m : ℕ` (including `m = 0`) together with infimum attainment
+   in `ℕ∞` when `nu C l < ⊤`, proves
+   `0 ≤ tau C l ≤ ((min ((2 * C.genus - 2 : ℕ) : ℕ∞) (3 * nu C l)).toNat : ℝ)` and
    `tau C l ≤ 2 * (C.genus : ℝ) - 2` unconditionally (without `NodeIdentities`), deducing
-   Conjuncts 2 and 3 of `BoundsWith` from Conjuncts 4 and 5 with zero constant loss for all
-   `2 ≤ g` and `0 ≤ ε`.
+   Conjuncts 2 and 3 of `BoundsWith` from Conjuncts 1 (`{l | nu C l ≠ 0}.Finite`), 4, and 5 with
+   zero constant loss for all `2 ≤ g` and `0 ≤ ε`.
 3. **Zero-Loss 3-to-2 Internal Reduction of `LangSilvermanConjecture.OverGround`
    (`module_mono`, `generates_mono`, `overGround_iff_two`,
    `langSilvermanConjecture_statement_iff`):**
