@@ -441,6 +441,14 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.three_collision_size
 #print axioms ArithmeticJets.FueterPolya.three_gap_shift
 
+-- Squared center congruences
+#print axioms ArithmeticJets.FueterPolya.center_cube_dvd
+#print axioms ArithmeticJets.FueterPolya.three_dvd_proportional_gap
+#print axioms ArithmeticJets.FueterPolya.proportional_center_square
+#print axioms ArithmeticJets.FueterPolya.opposite_mod_three
+#print axioms ArithmeticJets.FueterPolya.center_sum_lift
+#print axioms ArithmeticJets.FueterPolya.consecutive_center_lift
+
 -- Rational collisions of odd powers
 #print axioms ArithmeticJets.FueterPolya.power_gap
 #print axioms ArithmeticJets.FueterPolya.power_span
