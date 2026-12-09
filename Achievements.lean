@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
+public import ArithmeticJets.KummerFibers
 public import ArithmeticJets.CMConjugation
 public import ArithmeticJets
 public import ArithmeticJets.SkolemPeriod

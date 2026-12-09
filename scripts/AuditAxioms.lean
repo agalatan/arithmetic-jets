@@ -29,6 +29,16 @@ import Achievements
 #print axioms ArithmeticJets.interpolate_iff
 #print axioms ArithmeticJets.three_site_poly_interp_iff
 
+-- Kummer radicals and class group fibers
+#print axioms ArithmeticJets.Kummer.descend_of_embeddings
+#print axioms ArithmeticJets.Kummer.card_le_of_radicals
+#print axioms ArithmeticJets.Kummer.mk0_eq_of_kummer
+#print axioms ArithmeticJets.Kummer.exists_adjoin_radical
+#print axioms ArithmeticJets.Kummer.pow_eq_one_of_realized
+#print axioms ArithmeticJets.Kummer.card_realizedClasses_le
+#print axioms ArithmeticJets.Kummer.exists_realizing_extension
+#print axioms ArithmeticJets.Kummer.torsion_le_of_cover
+
 -- Section 2: Machine-Verified Depth-1 Counterexample (`ℚ[X^2, X^3]`)
 #print axioms ArithmeticJets.CuspRing.natDegree_ne_one
 #print axioms ArithmeticJets.CuspRing.isUnit_of_natDegree_eq_zero
