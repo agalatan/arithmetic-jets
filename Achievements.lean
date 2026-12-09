@@ -8,7 +8,7 @@ public import ArithmeticJets.KummerFibers
 public import ArithmeticJets.CMConjugation
 public import ArithmeticJets.SkolemPositivity
 public import ArithmeticJets
-public import ArithmeticJets.SkolemPeriod
+public import ArithmeticJets.SkolemProblem
 public import ArithmeticJets.Flags
 public import ArithmeticJets.FieldCountReduction
 public import ArithmeticJets.FueterCollisions
