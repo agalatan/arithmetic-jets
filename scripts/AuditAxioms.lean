@@ -1054,6 +1054,17 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.small_box_witness
 #print axioms ArithmeticJets.FueterPolya.separates_box_thousand
 
+-- Reflected differences and individual search radii
+#print axioms ArithmeticJets.FueterPolya.mem_positiveGaps
+#print axioms ArithmeticJets.FueterPolya.positiveGaps_card_le
+#print axioms ArithmeticJets.FueterPolya.gapTest_iff
+#print axioms ArithmeticJets.FueterPolya.exceptional_box_failure
+#print axioms ArithmeticJets.FueterPolya.separates_gapTest
+#print axioms ArithmeticJets.FueterPolya.exceptional_not_gapTest
+#print axioms ArithmeticJets.FueterPolya.separates_iff_gapTests
+#print axioms ArithmeticJets.FueterPolya.injective_iff_differenceSearch
+#print axioms ArithmeticJets.FueterPolya.explicit_iff_differenceSearch
+
 -- Local flag costs and path inequalities
 #print axioms ArithmeticJets.Flags.weight_multiples
 #print axioms ArithmeticJets.Flags.weight_scaled

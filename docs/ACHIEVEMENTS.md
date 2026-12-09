@@ -1302,6 +1302,23 @@ The theorem `explicit_iff_box` retains the sixfold tower at 421. The four-term h
 
 - **Lean 4 Kernel Declarations:** `height_budget`, `exponent_budget`, `exponent_lt_ceiling`, `eventual_injectivity`, `height_le_radius`, `injective_iff_box`, `explicit_iff_box`
 
+### Testing two sets of power differences
+
+For odd $n\ge 3$ and an integer radius $R\ge 0$, form the [finite set](../ArithmeticJets/FueterDifferenceSearch.lean)
+
+$$
+D_n(R)=\{x^n-y^n:1\le x\le R,\ -x\le y<x,\ x,y\in\mathbb{Z}\}.
+$$
+
+Every positive difference in the signed box occurs here. When $x+y<0$, replace $(x,y)$ by $(-y,-x)$. The difference stays fixed and the new pair belongs to the displayed triangle. This leaves $R(R+1)$ candidate pairs before removing repetitions.
+
+The map $a^n+3b^n$ separates the signed box exactly when $D_n(R)$ and $3D_n(R)$ are disjoint. A collision can be oriented so $a>c$ and then $d>b$, giving a common element. Conversely two witnesses for a common element give such a collision. For example, $D_3(3)$ contains $9$ and $27$, giving $3^3+3(-1)^3=0^3+3(2^3)$. Testing all radii characterizes rational injectivity unconditionally, by clearing a common denominator.
+
+Under the same four-term hypothesis, take $B\ge 7$ and $T=\lceil C\rceil$. For each odd $B\le n<T$ with all proper divisors below $B$, use the individual radius $R_n=\lceil\exp(C/n)\rceil$. Test only when $n<2R_n$. The reduction to minimal exponents uses rational injectivity before restricting the coordinates. The original sixfold tower at 421 is retained. Neither the four-term estimate nor success of this finite search at the stated constants is proved here.
+
+- **Lean 4 Kernel Declarations:** `offLines_integer_collision`, `mem_positiveGaps`, `positiveGaps_card_le`, `gapTest_iff`, `exceptional_box_failure`, `separates_gapTest`, `exceptional_not_gapTest`, `separates_iff_gapTests`, `injective_iff_differenceSearch`, `explicit_iff_differenceSearch`
+- The function `verify_difference_search` compares both sets with all signed differences and full images on 315 grids, checks the cubic obstruction and tests the exponent cutoffs.
+
 ---
 
 ## Zero-Loss Effective Mordell, Uniform Mordell Count, and Uniform Bombieri–Lang Deductions
