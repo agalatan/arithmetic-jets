@@ -113,7 +113,7 @@ For simple recurrences with distinct integer roots, Lean gives a [finite sign an
 
 ## Dedekind zeta
 
-Lean proves the number-field Euler product and nonvanishing for $\Re(s)>1$. Both [Dedekind quotients](docs/ACHIEVEMENTS.md#dedekind-zeta-and-its-quotients) are holomorphic there. Their entire continuation remains open.
+Lean proves the number-field Euler product and nonvanishing for $\Re(s)>1$. Both [Dedekind quotients](docs/ACHIEVEMENTS.md#dedekind-zeta-and-its-quotients) are holomorphic there. Their entire continuation remains open. Any entire extension of $(s-1)\zeta_K(s)$ is [nonzero on $\Re(s)=1$](docs/ACHIEVEMENTS.md#no-zeros-on-the-right-boundary-of-the-critical-strip), so the ERH zero test reduces to the open critical strip.
 
 ## Sampling arithmetic jets
 

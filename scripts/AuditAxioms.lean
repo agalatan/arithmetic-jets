@@ -118,6 +118,16 @@ import Achievements
 #print axioms ArithmeticJets.DedekindEuler.regularized_zero
 #print axioms ArithmeticJets.DedekindEuler.erh_zeros_iff
 
+-- Nonvanishing of the regularization on the boundary
+#print axioms ArithmeticJets.DedekindEuler.phase_log_nonneg
+#print axioms ArithmeticJets.DedekindEuler.phase_product_bound
+#print axioms ArithmeticJets.DedekindEuler.norm_factor_bound
+#print axioms ArithmeticJets.DedekindEuler.three_point_bound
+#print axioms ArithmeticJets.DedekindEuler.shifted_bound
+#print axioms ArithmeticJets.DedekindEuler.boundary_ne_zero
+#print axioms ArithmeticJets.DedekindEuler.erh_open_strip_iff
+#print axioms ArithmeticJets.DedekindEuler.erh_statement_iff
+
 -- Global Wronskian attainment for primitive integer triples
 #print axioms ArithmeticJets.wronskian_linear_combination
 #print axioms ArithmeticJets.wronskian_reflection

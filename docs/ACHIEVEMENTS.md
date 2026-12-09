@@ -43,6 +43,7 @@ This document records the mathematics machine-checked in Lean 4 (`v4.36.0` / Mat
 | **[Computability of explicit bounds](#computability-of-explicit-bounds)** | Skolem and Szpiro constants are primitive recursive | `ExplicitBounds`, `SkolemPeriod` | `primrec_tower`, `computable_skolemExplicit`, `computable_szpiroFieldSharpConst` | — |
 | **[Effective Skolem algorithms](#effective-skolem-algorithms)** | Seven Skolem assertions reduced to two estimates | `SkolemProblem` | `skolemStatement_iff`, `zeroTable_spec`, `primrec_recSeqList` | — |
 | **[A square-root height bound for integral characteristic roots](#a-square-root-height-bound-for-integral-characteristic-roots)** | Recurrences with distinct integer roots: sign depends only on parity from index $2M$, with $M$ of order $\sqrt{H}$ | `SkolemProblem`, `RealSignCutoff`, `IntegerRootCutoff` | `integer_stable`, `finite_tests`, `integer_explicit` | — |
+| **[No zeros on the right boundary of the critical strip](#no-zeros-on-the-right-boundary-of-the-critical-strip)** | See the section | `DedekindPhase`, `DedekindBoundary` | `phase_log_nonneg`, `norm_factor_bound`, `three_point_bound` | — |
 | **[Theory Roadmap Pillar #3](#theory-roadmap-pillar-3-snc-polydisk-radial-regimes--conditional-adelic-pluricanonical-capacity-7)** | Three radial weight regimes on SNC polydisks; conditional adelic capacity comparison | `PluricanonicalCapacity` | `unweightedPoleRadial`, `singleLogRadial`, `cgRadial` | — |
 | **[Theory Roadmap Pillar #4](#theory-roadmap-pillar-4-mellinlandau-positivity-sparse-hölder-strip-sampling--bohr-means-56)** | Mellin ramp transform, Landau positivity, sparse Hölder sampling, Bohr means | `MellinLandau` | `rampMellinPrimitive`, `rampMellinPrimitive_hasDerivAt`, `ramp_mellin_integrableOn` | — |
 
@@ -703,6 +704,31 @@ The general nonreal case remains open.
 
 - **Lean 4 Kernel Declarations:** `integer_stable`, `finite_tests`, `integer_explicit`, `pair_root_bound`, `integer_projection`, `collect_separated`, `explicit_tests`
 - [Lean proof](../ArithmeticJets/IntegerRootCutoff.lean) and [exact CI replay](../scripts/verify_real_sign.py) on 264 recurrences of orders one through six and eight.
+
+---
+
+## No zeros on the right boundary of the critical strip
+
+Suppose an entire function $Z$ agrees with $(s-1)\zeta_K(s)$ for $\Re(s)>1$.
+Then $Z$ has no zero on $\Re(s)=1$. This reduces the zero condition in the
+extended Riemann hypothesis to $0<\Re(s)<1$. The existence of such an extension
+and the location of zeros inside the strip remain open here.
+
+For $x>1$ and real $t$, the [local factor estimate](../ArithmeticJets/DedekindPhase.lean)
+and the Euler product give
+
+$$
+1\le \left|\zeta_K(x)^3\zeta_K(x+it)^4\zeta_K(x+2it)\right|.
+$$
+
+Each term in the real logarithm of the local product is a nonnegative multiple
+of $(1+\cos(n\theta))^2$. If $Z(1+it)=0$ for $t\ne0$, set $x=1+u$.
+After clearing the shifts, the left side tends to $2|t|^5$ while the right side
+contains $u$ times bounded factors, including the fourth power of the difference
+quotient of $Z$ at $1+it$. This is impossible. At $t=0$ the residue is nonzero.
+
+- **Lean 4 Kernel Declarations:** `phase_log_nonneg`, `norm_factor_bound`, `three_point_bound`, `shifted_bound`, `boundary_ne_zero`, `erh_open_strip_iff`, `erh_statement_iff`
+- The [boundary proof](../ArithmeticJets/DedekindBoundary.lean) works over all number fields. The [CI replay](../scripts/verify_achievements.py) checks the squared local inequality at rational points of the unit circle.
 
 ---
 
