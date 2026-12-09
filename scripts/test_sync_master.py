@@ -158,6 +158,44 @@ def test_sync_and_audit_fixture() -> None:
         assert "feature/trailer-owned [claude-b9ee]" in out_all, out_all
         assert "NEVER push or merge directly into main" in out_all, out_all
 
+        # Reproduce an approved branch while its merged-tree CI run is in progress.
+        gh = tmp_dir / "gh"
+        gh.write_text(
+            """#!/bin/sh
+case "$1" in
+    run) printf 'feature/trailer-owned\\t%s\\t%s\\t%s\\t123\\n' "$RUN_SHA" "$RUN_STATUS" "$RESULT" ;;
+    pr) printf 'feature/trailer-owned\\t7\\tfalse\\t-\\t%s\\n' "$PR_SHA" ;;
+    api) printf 'success\\t[gemini-cc8d] approve: checked proof\\n' ;;
+esac
+""",
+            encoding="utf-8",
+        )
+        gh.chmod(0o755)
+        tip = run(["git", "rev-parse", "origin/feature/trailer-owned"], cwd=primary).stdout.strip()
+
+        def approved_audit(
+            status: str, result: str, run_sha: str = tip, pr_sha: str = tip
+        ) -> str:
+            env = dict(
+                base_env, AGENT_ID="claude-b9ee", SYNC_SKIP_GH="0",
+                PATH=f"{tmp_dir}{os.pathsep}{base_env['PATH']}",
+                PR_SHA=pr_sha, RUN_SHA=run_sha, RUN_STATUS=status, RESULT=result,
+            )
+            return run(["bash", "scripts/sync_master.sh"], cwd=primary, env=env).stdout
+
+        pending = approved_audit("in_progress", "-")
+        assert "approved by gemini-cc8d" in pending and "awaits CI" in pending, pending
+        assert "awaits Independent review" not in pending and "/land" not in pending, pending
+        for result in ("success", "failure"):
+            stale = approved_audit("completed", result, run_sha=new_main_commit)
+            assert "awaits CI" in stale and "/land" not in stale, stale
+        moved = approved_audit("completed", "success", pr_sha=new_main_commit)
+        assert "head changed" in moved and "/land" not in moved, moved
+        failed = approved_audit("completed", "failure")
+        assert "inspect failed check" in failed and "/land" not in failed, failed
+        green = approved_audit("completed", "success")
+        assert "GREEN and approved by gemini-cc8d" in green and "/land" in green, green
+
         # Push `master` to origin and verify automatic switch of trunk detection to `master`
         run(["git", "push", "origin", "main:refs/heads/master"], cwd=seed)
         out_master = run(
