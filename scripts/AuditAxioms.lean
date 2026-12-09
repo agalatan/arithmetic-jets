@@ -5,6 +5,23 @@ import Achievements
 -- Part I: Core Algebraic Formalization (`ArithmeticJets.lean`, 93 propositions)
 -- ============================================================================
 
+-- Kummer ramification and reduction to a single counting estimate
+#print axioms ClassGroupsAndFields.CountingFields.reducedRows_injective_of_not_dvd_discr
+#print axioms ClassGroupsAndFields.CountingFields.embeddings_eq_of_not_dvd_discr
+#print axioms ArithmeticJets.Kummer.eq_of_pow_eq_of_sub_mem
+#print axioms ArithmeticJets.Kummer.map_eq_span_of_radical
+#print axioms ArithmeticJets.Kummer.exists_local_generator
+#print axioms ArithmeticJets.Kummer.radical_eq_of_congr
+#print axioms ArithmeticJets.Kummer.prime_dvd_discr_radical
+#print axioms ArithmeticJets.Kummer.exists_integral_realizing_extension
+#print axioms ArithmeticJets.Kummer.tower_strictMono
+#print axioms ArithmeticJets.Kummer.five_mono
+#print axioms ArithmeticJets.Kummer.five_kummer_slack
+#print axioms ClassGroupsAndFields.CountingFields.exists_field_cover
+#print axioms ClassGroupsAndFields.kummer_count_bound
+#print axioms ClassGroupsAndFields.torsion_of_unramified
+#print axioms ClassGroupsAndFields.statement_iff_unramified
+
 -- Exact field-counting reductions
 #print axioms ClassGroupsAndFields.Arithmetic.Variants.ExplicitInequalities.Torsion.multiplicity_of_unramified
 #print axioms ClassGroupsAndFields.AbcStatement.tower_mono

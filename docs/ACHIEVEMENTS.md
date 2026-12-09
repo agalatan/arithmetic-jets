@@ -75,7 +75,7 @@ For $\ell\ge 1$, call an ideal class realized in $L/K$ if some representative $I
 
 [The fiber bound](../ArithmeticJets/KummerFibers.lean) gives at most $\ell^{[L:K]}$ realized classes in a fixed finite extension. For each embedding $\varphi$ over $K$, the ratio $\varphi(a)/a$ is an $\ell$-th root of unity. If two ratio lists coincide, the quotient of the chosen roots descends to $K$ by separability. Clearing denominators and cancelling equal ideal powers identifies the two classes. This works even when $L/K$ is not normal.
 
-A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsion classes. The remaining steps are to restrict the ramification of the chosen fields and count them. The [verification suite](../scripts/verify_achievements.py) checks the ratio argument over the quadratic extension of the field with three elements.
+A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsion classes. The [counting argument](../ArithmeticJets/KummerCounting.lean) below uses the ramification of these fields to construct such a cover. The [verification suite](../scripts/verify_achievements.py) checks the ratio argument over the quadratic extension of the field with three elements.
 
 - **Lean 4 Kernel Declarations:** `descend_of_embeddings`, `card_le_of_radicals`, `mk0_eq_of_kummer`, `exists_adjoin_radical`, `pow_eq_one_of_realized`, `card_realizedClasses_le`, `exists_realizing_extension`, `torsion_le_of_cover`
 
@@ -181,12 +181,21 @@ A covering family of $N$ such fields therefore gives at most $N\ell^\ell$ torsio
 
 ---
 
-## Reduction of ten number field bounds to two
+## Reduction of ten number field bounds to one
 
 In [FieldCounts.lean](../ArithmeticJets/FieldCounts.lean), `statement_iff` reduces the ten bounds to three estimates with five exponentials. They count fields unramified outside a prescribed set of primes, count fields subject to Malle’s index constraint, and bound class group torsion. Fixing the absolute discriminant $D$ restricts ramification to primes dividing $D$. Summing over $1 \le D \le X$ gives the nearly linear bound. The comparison `five_le_six` also covers the torsion parameter $(d+1)\ell$ when $d,\ell \le g$.
 
-The conditional theorem `malle_of_local_index` assumes that for each prime $p \mid D$ some automorphism $\sigma$ has $`0 < \mathrm{index}_K(\sigma) \le v_p(D)`$. If every positive index is at least $a$, then $\mathrm{rad}(D)^a \le D$. For $D \le X$, summing the unramified estimate over integers $1 \le m \le X^{1/a}$ therefore gives the Malle bound $`C(d,g) X^{1/a + 1/(g+1)}`$. The [combined proof](../ArithmeticJets/FieldCountReduction.lean) supplies the local hypothesis from the local index theorem above. Thus the original ten bounds are equivalent to the prescribed-ramification and class group torsion estimates with their five-exponential constants. Both estimates remain open.
+The conditional theorem `malle_of_local_index` assumes that for each prime $p \mid D$ some automorphism $\sigma$ has $`0 < \mathrm{index}_K(\sigma) \le v_p(D)`$. If every positive index is at least $a$, then $\mathrm{rad}(D)^a \le D$. For $D \le X$, summing the unramified estimate over integers $1 \le m \le X^{1/a}$ therefore gives the Malle bound $`C(d,g) X^{1/a + 1/(g+1)}`$. The [combined proof](../ArithmeticJets/FieldCountReduction.lean) supplies the local hypothesis from the local index theorem above. Thus the original ten bounds are equivalent to the prescribed-ramification and class group torsion estimates with their five-exponential constants. The final step derives the torsion estimate from the first of these.
 
-The function `verify_field_count_reductions` in [the verification suite](../scripts/verify_achievements.py) checks finite examples of the tower comparison and radical bound.
+Write $D=|\mathrm{disc}(K)|$ and $d=[K:\mathbb Q]$. If $I^\ell=(x)$ and $\alpha^\ell=x$, then $I$ extends to $(\alpha)$ in $L=K(\alpha)$. At a prime of $L$, choose $c\in I$ with $c=\alpha u$ for a local unit $u$. This is possible because otherwise the extended ideal would be contained in its product with that prime. For $p\nmid \ell D$, two embeddings congruent on integers agree on $K$ by nonsingularity of the reduced trace form. Their images of $u$ have the same $\ell$-th power. In the difference of powers the geometric sum reduces to $\ell u^{\ell-1}$, which is nonzero at the prime. The two images of $u$ coincide and hence so do the images of $\alpha$. This rules out nontrivial inertia and [bounds ramification](../ArithmeticJets/KummerRamification.lean) even when $\alpha$ reduces to zero.
 
-- **Lean 4 Kernel Declarations:** `statement_iff`, `five_le_six`, `multiplicity_of_unramified`, `nearlyLinear_of_discriminantMultiplicity`, `support_pow_le`, `malle_of_local_index`, `statement_iff_of_local_index`, `local_index_bound`, `statement_iff_two_bounds`
+Let $F(d,g)$ be the original five-exponential constant. For each relative degree $i\le\ell$, the absolute degree is $di$. Forgetting the base is injective on intermediate fields inside a fixed algebraic closure. Applying the prescribed-ramification bound with $m=\ell D$ and the fixed-extension bound gives
+$$
+\#\mathrm{Cl}(K)[\ell]\le (\ell+1)\ell^\ell F(d\ell,g)(\ell D)^{1/(g+1)}
+\le F((d+1)\ell,g)D^{1/(g+1)}.
+$$
+The [one-bound equivalence](../ArithmeticJets/KummerCounting.lean) leaves exactly the following open estimate. For every $d,g\ge 0$ and $m\ge 1$, the set of subfields of $\overline{\mathbb Q}$ of degree $d$ ramified only at primes dividing $m$ is finite and has cardinality at most $F(d,g)m^{1/(g+1)}$.
+
+The function `verify_field_count_reductions` in [the verification suite](../scripts/verify_achievements.py) checks finite examples of the tower comparison and radical bound. The Kummer tests check local cancellation in residue fields and the exponent gap that absorbs the counting factors.
+
+- **Lean 4 Kernel Declarations:** `statement_iff`, `five_le_six`, `multiplicity_of_unramified`, `nearlyLinear_of_discriminantMultiplicity`, `support_pow_le`, `malle_of_local_index`, `statement_iff_of_local_index`, `local_index_bound`, `statement_iff_two_bounds`, `exists_integral_realizing_extension`, `reducedRows_injective_of_not_dvd_discr`, `exists_local_generator`, `eq_of_pow_eq_of_sub_mem`, `prime_dvd_discr_radical`, `exists_field_cover`, `five_kummer_slack`, `torsion_of_unramified`, `statement_iff_unramified`

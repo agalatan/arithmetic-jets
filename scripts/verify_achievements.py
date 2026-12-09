@@ -679,6 +679,28 @@ def verify_kummer_ratios() -> None:
     print("Kummer ratio descent checked over F9/F3")
 
 
+def verify_kummer_ramification() -> None:
+    # At equal residues the difference-of-powers factor is the derivative.
+    # Test the two excluded cases too, including a zero residue with exponent 1.
+    for p in (2, 3, 5, 7, 11, 13):
+        for ell in range(1, 21):
+            for u in range(p):
+                v = u + p
+                factor = sum(u**j * v**(ell - 1 - j) for j in range(ell))
+                assert (v - u) * factor == v**ell - u**ell
+                assert factor % p == ell * u**(ell - 1) % p
+                assert (factor % p != 0) == (ell % p != 0 and (u != 0 or ell == 1))
+
+    # Bounding the added factors needs only the input gap, even for composite ell.
+    for ell in range(1, 33):
+        loss = (ell + 1) * ell**ell * ell
+        budget = ell**2 + 2 * ell
+        assert loss <= 2**budget
+        for d in range(17):
+            assert 7 * ((d + 1) * ell + 4)**4 - 7 * (d * ell + 4)**4 >= budget
+    print("Kummer local cancellation and tower gap verified")
+
+
 def verify_field_count_reductions() -> None:
     # Compare exponents before applying the five common powers of two.
     for g in range(17):
@@ -755,6 +777,7 @@ def main() -> int:
     verify_achievement_7_carlson_griffiths()
     verify_achievement_8_cauchy_mirimanoff_and_cubic()
     verify_kummer_ratios()
+    verify_kummer_ramification()
     verify_field_count_reductions()
     verify_docs_lean_declarations()
     print("OK: all 8 major achievements and documentation-to-Lean sync checks passed.")
