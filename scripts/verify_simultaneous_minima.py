@@ -107,6 +107,36 @@ def checkbox_one() -> None:
         check(ok, f"unitriangular evaluation t={t}")
     print("  regime III unitriangular evaluation, Minkowski sandwich slack log(D!) = O(t^2 log t)")
 
+    # (1e) Minimal grid t = 4, D = Y = 15: exact zero-prefix minima by exhaustive search in
+    # the congruence lattice f(0) = 0, f(x+4) = f(x) mod 2, f(x+9) = f(x) mod 3. The product
+    # of the individual minima is 2^8 * 6^7 = 8 exp S(4): a strict lower bound, not equality.
+    def minimal_grid_min(d: int, k: int, bmax: int) -> int:
+        mods = ((4, 2), (9, 3))
+        for bound in range(1, bmax + 1):
+            vals = [0] * (d + 1)
+
+            def dfs(x: int, nonzero: bool) -> bool:
+                if x > d:
+                    return nonzero
+                for v in range(-bound, bound + 1):
+                    if all(x < per or (v - vals[x - per]) % mod == 0 for per, mod in mods):
+                        vals[x] = v
+                        if dfs(x + 1, nonzero or v != 0):
+                            return True
+                vals[x] = 0
+                return False
+
+            if dfs(k, False):
+                return bound
+        return -1
+
+    mins = [minimal_grid_min(15, k, 6) for k in range(1, 16)]
+    check(mins == [2] * 8 + [6] * 7, f"t = 4 minimal-grid minima {mins}")
+    prod_mins = math.prod(mins)
+    cov4 = math.prod(lcm_upto(j) ** (2 * j + 1) for j in range(1, 4))
+    check(prod_mins == 71_663_616 == 8 * cov4, "t = 4 product of minima = 8 exp S(4)")
+    print(f"  minimal grid t=4: A_k(15) = {mins}, product {prod_mins} = 8 * exp S(4)")
+
 
 # ---------------------------------------------------------------------------
 # Checkbox 2: zeta-free lower bounds
@@ -208,10 +238,15 @@ def checkbox_two() -> None:
             * ((29.0 * u * u - 11.0 * u + 1.0) ** 2)
         )
 
-    p76_sup = max(abs(aparicio_p76(i / 10000.0)) for i in range(10001))
-    p76_rate = -math.log(p76_sup) / 76.0
-    check(0.839 < p76_rate < C30, "1D integer-polynomial Aparicio P_76 rate")
-    print(f"  1D integer-poly barrier (Aparicio deg 76): rate = {p76_rate:.6f}, "
+    # Rigorous lower bound on the rate: P_76 is symmetric about 1/2, and Markov's inequality
+    # |P'| <= 2 * 76^2 * ||P|| on [0, 1] gives ||P|| <= grid_max / (1 - 76^2 * h) for mesh h.
+    mesh = 500_000
+    h_step = 0.5 / mesh
+    p76_grid = max(abs(aparicio_p76(i * h_step)) for i in range(mesh + 1))
+    p76_sup_upper = p76_grid / (1.0 - 76 * 76 * h_step)
+    p76_rate = -math.log(p76_sup_upper) / 76.0
+    check(0.839 < p76_rate < C30, "1D integer-polynomial Aparicio P_76 rate (Markov-certified)")
+    print(f"  1D integer-poly barrier (Aparicio deg 76): certified rate >= {p76_rate:.6f}, "
           f"cubic = {2 * p76_rate / 3:.6f} < (2/3) c30")
 
     n = 300

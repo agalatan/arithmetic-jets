@@ -55,10 +55,12 @@ simultaneously rather than one degree at a time. The target is
 $S(t)>\frac23t^3-t^{5/2}$ for every integer $t\ge1$.
 
 \route{Answer in one line.}{Simultaneity does not help on the long grid
-$Y=t^8$: there the joint product of the zero-prefix minima \emph{is} a
-lattice determinant, with zero index slack (Theorem~\ref{sm:exact}).
-On every grid $Y\ge D$ the individual bound $\widetilde A_k(Y)\ge M_k$
-already gives the product $\exp S(t)$ with zero loss, while on short
+$Y=t^8$: there the binomially normalized product
+$\prod_k\widetilde A_k(Y)/\binom Yk$ of the zero-prefix minima
+\emph{equals} the lattice determinant $\exp S(t)$, with zero index slack
+(Theorem~\ref{sm:exact}). On every grid $Y\ge D$ the individual bound
+$\widetilde A_k(Y)\ge M_k$ already gives $\exp S(t)$ as a lower bound for
+the unnormalized product, while on short
 grids the long-grid binomial factor fails exponentially
 (Theorem~\ref{sm:short}). Unconstrained successive minima lose at most
 $\log((t^2-1)!)=O(t^2\log t)$ on every grid, and on the minimal grid
@@ -76,8 +78,10 @@ numerically (the integer replay of \file{docs/LcmCrossings.tex}
 reaches $10^7$).}
 
 \route{What is not proved.}{The target for all $t$. It has the strength
-of the Riemann hypothesis; every $\zeta$-free method we know loses a
-multiple of $t^3$ (Section~\ref{sm:loss}).}
+of the Riemann hypothesis. Every fixed $\zeta$-free factorial or
+polynomial kernel studied below loses a positive multiple of $t^3$,
+and the elementary prime number theorem gives $o(t^3)$ with no power
+saving (Section~\ref{sm:loss}).}
 
 \section{The block covolume identity}\label{sm:blocks}
 
@@ -272,10 +276,16 @@ at $t=11$ ($D=120$, $Y=144$, $k=72$) the witness gives
 $\widetilde A_{72}(144)/T_{72}(144)\le
 3\binom{145}{121}/\binom{144}{72}<3.25\cdot10^{-15}$.
 So the long-grid value $T_k(Y)$ of the prefix theorem fails on short
-grids. The product of the individual minima still dominates
-$\exp S(t)$ with zero loss. Simultaneity is therefore not stronger than
-the individual bounds on short grids either: in every regime the
-zero-prefix filtration returns exactly the covolume.
+grids. The product of the individual minima still has $\exp S(t)$ as a
+lower bound, so simultaneity is not stronger than the individual bounds
+on short grids either: in every regime the zero-prefix filtration gives
+the covolume as a lower bound. The inequality is strict. For $Y>D$ the
+last prefix lattice is $M_D\Z\binom xD$, so
+$\widetilde A_D(Y)=M_D\binom YD$ and the product is at least
+$\binom YD\exp S(t)$. Even on the minimal grid it can be strict: for
+$t=4$, $D=Y=15$, an exhaustive search gives $\widetilde A_k(15)=2$ for
+$k\le8$ and $6$ for $9\le k\le15$, so the product is
+$2^8\cdot6^7=8\exp S(4)$.
 
 \subsection{Regime III: the minimal grid}
 
@@ -309,8 +319,13 @@ $\lambda_r(\Lambda_t,\mathcal B_{D,Y})\ge\lambda_r(\mathcal J_t)$.
 Apply Theorem~\ref{sm:minimal}.
 \end{proof}
 
-Together with Proposition~\ref{sm:cheb}, on $Y\ge D^3$ the unconstrained
-product lies between $\exp(S(t))/D!$ and $2^DD!\exp(S(t))\prod_kL_k(Y)$.
+More precisely, with $h=\lfloor Y/D\rfloor$, evaluation at
+$h,2h,\ldots,Dh$ maps $\mathcal B_{D,Y}$ into $[-1,1]^D$ and has
+determinant $\det[\binom{ih}{k}]_{i,k=1}^{D}=h^{D(D+1)/2}$, so the same
+argument gives $\prod_r\lambda_r(\Lambda_t,\mathcal B_{D,Y})\ge
+h^{D(D+1)/2}\exp(S(t))/D!$. Together with Proposition~\ref{sm:cheb}, on
+$Y\ge D^3$ the unconstrained product lies between this bound and
+$2^DD!\exp(S(t))\prod_kL_k(Y)$.
 
 \begin{corollary}\label{sm:equiv}
 The inequality $\sum_r\log\lambda_r(\mathcal J_t)>\frac23t^3-t^{5/2}$
@@ -430,7 +445,8 @@ constant of $[0,1]$ exceeds $0.4213$ (Pritsker, Flammang); the
 corresponding cubic coefficient is at most $0.5763$. An explicit integer
 polynomial of degree $76$, a product of powers of $x(1-x)$, $2x-1$,
 $5x^2-5x+1$, $9x^2-9x+2$ and $29u^2-11u+1$ with $u=x(1-x)$, already
-realises the rate $0.8393$. Factorial ratios do better, as the two
+realises a rate of at least $0.8392$ (certified with Markov's
+inequality on a grid, in Python). Factorial ratios do better, as the two
 propositions above show, and by Diamond and
 Erd\H{o}s they approach every constant below one, but each fixed ratio
 keeps a loss of order $t^3$. The elementary prime number theorem gives
