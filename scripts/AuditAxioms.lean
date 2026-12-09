@@ -36,6 +36,18 @@ import Achievements
 #print axioms ClassGroupsAndFields.statement_iff
 #print axioms ClassGroupsAndFields.statement_iff_of_local_index
 
+-- Quadratic fields with prescribed ramification
+#print axioms ClassGroupsAndFields.CountingFields.exists_quadratic_generator
+#print axioms ClassGroupsAndFields.CountingFields.exists_signed_squarefree
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.one_le_five
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.small_support_le_five
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.quadratic_support_bound
+#print axioms ClassGroupsAndFields.CountingFields.adjoin_eq_of_square_factor
+#print axioms ClassGroupsAndFields.CountingFields.quadratic_count
+#print axioms ClassGroupsAndFields.CountingFields.low_degree_count
+#print axioms ClassGroupsAndFields.CountingFields.unramified_of_degree_le_two
+#print axioms ClassGroupsAndFields.unramified_iff_degree_ge_three
+
 -- Section 1: Abstract Arithmetic Jets, Product Laws, and Three-Site Interpolation
 #print axioms ArithmeticJets.IsJet.dvd_apply
 #print axioms ArithmeticJets.wronskian_dvd_branches
@@ -635,6 +647,14 @@ import Achievements
 #print axioms ArithmeticJets.TraceRank.trace_rank_le
 #print axioms ArithmeticJets.TraceRank.trace_rank_le_mod_prime
 #print axioms ClassGroupsAndFields.CountingFields.exists_index_le_discr
+
+-- From fixed discriminants to prescribed ramification
+#print axioms ClassGroupsAndFields.CountingFields.exists_discriminant_patterns
+#print axioms ClassGroupsAndFields.CountingFields.prime_support_bound
+#print axioms ClassGroupsAndFields.CountingFields.discr_rpow_le
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.tower_square_step
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.transfer_cost
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.unramified_of_multiplicity
 
 -- Discriminant upper bounds and finiteness with prescribed ramification
 #print axioms ClassGroupsAndFields.CountingFields.cancel_small_factor

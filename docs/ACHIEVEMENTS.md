@@ -18,6 +18,16 @@ This document records the main mathematical results in the manuscript and topic 
 
 ---
 
+## From fixed discriminants to prescribed ramification
+
+[DiscriminantTransfer.lean](../ArithmeticJets/DiscriminantTransfer.lean) proves a sufficient condition for the prescribed-ramification estimate. Write $T_5$ for five iterations of $x \mapsto 2^x$. Suppose the number of subfields of degree $d$ with absolute discriminant $D>0$ is at most $`T_5(2^{(d+4)^4}(h+1)^6) D^{1/(h+1)}`$ for all natural $d,h$. Then the count with ramification supported on $m>0$ is at most $`T_5(2^{7(d+4)^4}(g+1)^6) m^{1/(g+1)}`$. The fixed-discriminant hypothesis has a smaller constant than the original multiplicity conjecture and remains open.
+
+Set $B=2d^2$ and $h+1=2(B+1)(g+1)$. Each prime dividing $m$ allows at most $B+1$ discriminant exponents, and $D \le m^B$. Thus each fiber uses at most half the available exponent of $m$. Primes at least $N=(B+1)^{2(g+1)}$ pay for their exponent choices from the other half. Smaller primes contribute at most $(B+1)^N$. A strict increase in the tower input absorbs this factor along with the change in precision.
+
+The proof uses `exists_discriminant_patterns`, `prime_support_bound`, `discr_rpow_le`, `tower_square_step`, `transfer_cost` and `unramified_of_multiplicity`. The [verification suite](../scripts/verify_achievements.py) checks empty and repeated prime support, the prime cutoff and the strict gap in tower inputs using integer arithmetic.
+
+---
+
 ## Finiteness for prescribed ramification in every degree
 
 Let $K$ have degree $d$ and absolute discriminant $D$. For every prime $p$, the [trace argument](../ArithmeticJets/RamificationFinite.lean) gives $v_p(D)\le 2d^2$. Thus if every prime dividing $D$ divides a fixed positive integer $m$, then $D\mid m^{2d^2}$. Hermite’s theorem gives finiteness of the set of such subfields of $\overline{\mathbb Q}$ in each degree.
@@ -53,6 +63,19 @@ Consequently, a lower bound $a$ on every positive index implies $\mathrm{rad}(D)
 
 - **Lean 4 Kernel Declarations:** `exists_index_le_discr`, `exists_inertia_on_embeddings`, `card_image_add_perm_index_le`, `trace_rank_le_mod_prime`, `pow_corank_dvd_det`
 - The [verification suite](../scripts/verify_achievements.py) checks the rank loss on integral trace matrices for quadratic and cubic fields.
+
+---
+
+## Counting quadratic fields by ramification
+
+For $m\ge 1$, at most $2\cdot 2^{\omega(m)}$ quadratic subfields of $\overline{\mathbb Q}$ ramify only at primes dividing $m$, where $\omega(m)$ counts distinct prime factors. The [Lean proof](../ArithmeticJets/QuadraticCounting.lean) works with the actual subfields inside the fixed algebraic closure.
+
+For an integral basis $b_0,b_1$, the element $b_0\mathrm{Tr}(b_1)-b_1\mathrm{Tr}(b_0)$ has opposite nonzero images under the two embeddings. Its square is the signed discriminant, so it generates the field. Removing square factors leaves a sign and a subset of the primes dividing $m$. The two choices of square root generate the same field.
+
+For any $g\ge 0$, each prime $p\ge 2^{g+1}$ contributes a factor $2\le p^{1/(g+1)}$. The five-exponential constant covers the sign and every smaller prime. Degrees zero and one contribute at most one field for each fixed degree. Thus the original prescribed-ramification estimate holds through degree two, and only degrees at least three remain.
+
+- **Lean declarations** include `exists_quadratic_generator`, `exists_signed_squarefree`, `quadratic_count`, `quadratic_support_bound`, `unramified_of_degree_le_two` and `unramified_iff_degree_ge_three`.
+- The [verification suite](../scripts/verify_achievements.py) checks signed quadratic discriminants, including negative values and powers of two, and the large-prime cutoff.
 
 ---
 

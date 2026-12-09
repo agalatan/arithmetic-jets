@@ -102,6 +102,32 @@ def verify_fueter_collisions() -> None:
     print(f"Fueter–Pólya height checks passed, including {cubic} primitive cubic collisions.")
 
 
+def verify_quadratic_counts() -> None:
+    primes = sieve_primes(512)
+    # A signed squarefree radicand r gives discriminant r or 4r.
+    by_support = {}
+    for r in range(-256, 257):
+        if r in (0, 1) or any(r % (p * p) == 0 for p in primes):
+            continue
+        disc = r if r % 4 == 1 else 4 * r
+        support = frozenset(p for p in primes if disc % p == 0)
+        odd = frozenset(p for p in support if r % p == 0)
+        assert abs(r) == math.prod(odd) and disc // r in (1, 4)
+        code = (disc < 0, odd)
+        assert code not in by_support
+        by_support[code] = support
+    for m in range(1, 257):
+        primes_m = {p for p in primes if m % p == 0}
+        count = sum(s <= primes_m for s in by_support.values())
+        assert count <= 2 * 2**len(primes_m)
+        if m in (1, 2, 6):
+            assert count == {1: 0, 2: 3, 6: 7}[m]
+        for g in range(9):
+            large = {p for p in primes_m if p >= 2**(g + 1)}
+            assert (2**len(large))**(g + 1) <= math.prod(large) <= m
+    print("Signed quadratic discriminants and prime cutoffs verified")
+
+
 def verify_discriminant_rank_loss() -> None:
     """Check tame and wild examples by computing the image of the trace matrix modulo p."""
     from itertools import product
@@ -125,6 +151,31 @@ def verify_discriminant_rank_loss() -> None:
         det = (a * d - b * c) * (gram[0][0] if n == 3 else 1)
         assert det != 0 and det % p**expected_corank == 0
     print("Trace rank and discriminant divisibility verified at 2, 3 and 5")
+
+
+def verify_discriminant_transfer() -> None:
+    from itertools import product
+
+    for d in range(7):
+        b = 2 * d**2 + 1
+        for g in range(6):
+            e = 2 * (g + 1)
+            h = b * e - 1
+            u = 2**((d + 4)**4) * (h + 1)**6
+            assert b * (e + 1) <= u < 2**(7 * (d + 4)**4) * (g + 1)**6
+            assert Fraction(b - 1, h + 1) + Fraction(1, e) <= Fraction(1, g + 1)
+
+    for m in (1, 2, 12, 72, 210, 2 * 7 * 11 * 83):
+        primes = [p for p in sieve_primes(84) if m % p == 0]
+        for b in (1, 2, 3, 9):
+            patterns = {math.prod(p**k for p, k in zip(primes, ks))
+                        for ks in product(range(b), repeat=len(primes))}
+            assert len(patterns) == b**len(primes)
+            assert all(x > 0 and m**(b - 1) % x == 0 for x in patterns)
+            for e in (2, 4):
+                small = sum(p < b**e for p in primes)
+                assert small <= b**e and (b**(len(primes) - small))**e <= m
+    print("Discriminant patterns, exponent budget and tower inputs verified.")
 
 
 def verify_ramification_finiteness() -> None:
@@ -1097,7 +1148,9 @@ def verify_issue2_simultaneous_minima() -> None:
 
 def main() -> int:
     verify_fueter_collisions()
+    verify_quadratic_counts()
     verify_discriminant_rank_loss()
+    verify_discriminant_transfer()
     verify_ramification_finiteness()
     verify_achievement_1_arakelov()
     verify_achievement_2_q101_and_gassmann()
