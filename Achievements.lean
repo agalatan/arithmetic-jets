@@ -9,6 +9,7 @@ public import ArithmeticJets
 public import ArithmeticJets.Flags
 public import ArithmeticJets.FieldCounts
 public import ArithmeticJets.LcmCrossings
+public import ArithmeticJets.KummerFibers
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
