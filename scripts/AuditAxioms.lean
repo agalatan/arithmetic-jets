@@ -437,6 +437,17 @@ import Achievements
 #print axioms ArithmeticJets.ArtinFactors.map_inertiaInvariants
 #print axioms ArithmeticJets.ArtinFactors.exists_eulerFactor
 
+-- Prime labels for Frobenius cycles on inertia orbits
+#print axioms ArithmeticJets.ArtinFactors.sameCycle_iff_decomposition
+#print axioms ArithmeticJets.ArtinFactors.stabilizer_eq_inertia_mul_pow
+#print axioms ArithmeticJets.ArtinFactors.IsFrobeniusAt.exists_inertia_mul_pow
+#print axioms ArithmeticJets.ArtinFactors.under_inv_smul_eq_iff
+#print axioms ArithmeticJets.ArtinFactors.primeOfCoset_mk
+#print axioms ArithmeticJets.ArtinFactors.primeOfCoset_surjective
+#print axioms ArithmeticJets.ArtinFactors.primeOfCoset_eq_iff
+#print axioms ArithmeticJets.ArtinFactors.primeOfInertia_surjective
+#print axioms ArithmeticJets.ArtinFactors.IsFrobeniusAt.prime_eq_iff
+
 -- Absolute convergence and nonvanishing of the Artin product
 #print axioms ArithmeticJets.ArtinFactors.det_one_sub_smul_eq_prod
 #print axioms ArithmeticJets.ArtinFactors.norm_charpoly_root

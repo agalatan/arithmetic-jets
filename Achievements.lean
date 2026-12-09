@@ -77,6 +77,7 @@ public import ArithmeticJets.KernelRigidity
 public import ArithmeticJets.ArtinOrbits
 public import ArithmeticJets.ArtinHolomorphic
 public import ArithmeticJets.ArtinUnique
+public import ArithmeticJets.ArtinPrimes
 public import ArithmeticJets.CarlsonGriffiths.Radial
 public import ArithmeticJets.SharpMordell.FiniteDisc
 public import ArithmeticJets.CarlsonGriffiths.Submean

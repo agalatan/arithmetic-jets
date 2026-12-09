@@ -1206,6 +1206,26 @@ Euler product to an entire function. This continuation remains open.
 ---
 
 
+## Frobenius cycles and primes of an intermediate field
+
+Let $L/K$ be a Galois extension of number fields, $M$ an intermediate field,
+$G=\mathrm{Gal}(L/K)$ and $H=\mathrm{Gal}(L/M)$. Fix a prime $Q$ of $L$ above
+a finite prime $v$ of $K$, with inertia group $I$ and decomposition group $D$.
+The Frobenius cycles on the set of $I$-orbits in $G/H$ are in bijection with
+the primes of $M$ above $v$. This holds even when $v$ ramifies or $M/K$ is not Galois.
+
+[ArtinPrimes.lean](../ArithmeticJets/ArtinPrimes.lean) sends $gH$ to the contraction
+of $g^{-1}Q$ to $M$. Transitivity on primes over the same base prime proves
+surjectivity and identifies each fiber with a single $D$-orbit. On residue fields,
+Frobenius generates the finite Galois group. Its lift therefore generates $D$ modulo
+$I$, giving the cycle description. The comparison of cycle lengths with residue degrees
+is a separate step.
+
+- **Lean 4 Kernel Declarations:** `sameCycle_iff_decomposition`, `stabilizer_eq_inertia_mul_pow`, `IsFrobeniusAt.exists_inertia_mul_pow`, `under_inv_smul_eq_iff`, `primeOfCoset_mk`, `primeOfCoset_surjective`, `primeOfCoset_eq_iff`, `primeOfInertia_surjective`, `IsFrobeniusAt.prime_eq_iff`, `IsFrobeniusAt.cycleEquiv`
+- The [CI replay](../scripts/verify_achievements.py) compares the cycles with $H$-orbits on $G/D$ for all eligible subgroups and lifts in $S_4$, giving 7,920 cases.
+
+---
+
 ## Local Artin Euler factors
 
 For a Galois extension of number fields and a complex representation of its Galois group, [ArtinFactors.lean](../ArithmeticJets/ArtinFactors.lean) shows that an arithmetic Frobenius at a prime above any finite place stabilizes that prime, hence normalizes inertia and acts on the inertia-fixed subspace. The determinant of $1 - z\,\mathrm{Frob}$ on this subspace is a local Euler factor at every finite place, ramified places included. This proves the local existence clause of the Artin holomorphy statement.
