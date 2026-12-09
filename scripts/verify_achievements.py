@@ -1997,6 +1997,9 @@ def main() -> int:
     if verify_mordell_and_lang_main() != 0:
         raise SystemExit(1)
     verify_tame_inertia()
+    from verify_integral_conformal_radius import main as verify_integral_conformal_radius_main
+    if verify_integral_conformal_radius_main() != 0:
+        raise SystemExit(1)
     verify_kummer_ratios()
     verify_two_group_count()
     verify_kummer_ramification()
