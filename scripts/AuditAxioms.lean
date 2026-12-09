@@ -360,7 +360,10 @@ import Achievements
 #print axioms ArithmeticJets.FueterPolya.compact_boundary_zero
 #print axioms ArithmeticJets.FueterPolya.scaledForm_eval
 #print axioms ArithmeticJets.FueterPolya.scaledForm_continuous
+#print axioms ArithmeticJets.FueterPolya.scaledForm_zero
 #print axioms ArithmeticJets.FueterPolya.scaled_small
+#print axioms ArithmeticJets.FueterPolya.leading_zero_of_covers_nat
+#print axioms ArithmeticJets.FueterPolya.leading_nonzero_excludes_ranges
 
 -- Section 7: Characteristic-`p` Spectral Recurrence Collapse (Hankel Rank Kernel)
 #print axioms ArithmeticJets.X_pow_char_pow_sub_one

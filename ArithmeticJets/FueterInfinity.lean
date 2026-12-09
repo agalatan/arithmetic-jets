@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.Algebra.Rat
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Algebra.MvPolynomial.Eval
@@ -8,6 +9,7 @@ public import Mathlib.Algebra.Order.Group.Abs
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Int.Interval
+public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
@@ -102,6 +104,20 @@ theorem scaledForm_continuous (f : MvPolynomial (Fin 2) ℚ) :
   exact ((continuous_const.mul (continuous_fst.fst.pow _)).mul
     (continuous_fst.snd.pow _)).mul (continuous_snd.pow _)
 
+theorem scaledForm_zero (f : MvPolynomial (Fin 2) ℚ) (z : ℝ × ℝ) :
+    scaledForm f z 0 = MvPolynomial.aeval ![z.1, z.2] (homogeneousComponent f.totalDegree f) := by
+  rw [scaledForm, homogeneousComponent_apply, map_sum, Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro m hm
+  have hdeg : m.degree ≤ f.totalDegree := le_totalDegree hm
+  rw [Finsupp.degree_eq_sum, Fin.sum_univ_two] at hdeg ⊢
+  rcases hdeg.eq_or_lt with he | hl
+  · rw [ite_eq_left he, he, Nat.sub_self, pow_zero, mul_one, aeval_monomial,
+      Finsupp.prod_fintype _ _ (fun _ ↦ pow_zero _), Fin.prod_univ_two,
+      Matrix.cons_val_zero, Matrix.cons_val_one, mul_assoc]
+    rfl
+  · rw [ite_eq_right hl.ne, zero_pow (Nat.sub_pos_of_lt hl).ne', mul_zero]
+
 /-- The box count grows quadratically. At degree at least three, its contribution
 after rescaling is strictly smaller than any prescribed positive tolerance. -/
 theorem scaled_small {B n d : ℕ} (hd : 3 ≤ d) (hn : n ≤ (2 * B + 1) ^ 2) {z : ℤ × ℤ}
@@ -131,5 +147,51 @@ theorem scaled_small {B n d : ℕ} (hd : 3 ≤ d) (hn : n ≤ (2 * B + 1) ^ 2) {
       _ < ε * R * R ^ 2 := mul_lt_mul_of_pos_right heR (by positivity)
       _ = ε * R ^ 3 := by ring
       _ ≤ ε * R ^ d := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hR hd) he.le
+
+/-- Covering the natural numbers in degree at least three forces a real direction
+where the highest homogeneous component vanishes. No injectivity is needed. -/
+theorem leading_zero_of_covers_nat (f : MvPolynomial (Fin 2) ℚ) (hd : 3 ≤ f.totalDegree)
+    (h : ∀ n : ℕ, ∃ z : ℤ × ℤ, eval ![(z.1 : ℚ), (z.2 : ℚ)] f = (n : ℚ)) :
+    ∃ z : ℝ × ℝ, ‖z‖ = 1 ∧ aeval ![z.1, z.2] (homogeneousComponent f.totalDegree f) = 0 := by
+  suffices hh : ∃ z : ℝ × ℝ, ‖z‖ = 1 ∧ scaledForm f z 0 = 0 by
+    simpa only [scaledForm_zero] using hh
+  apply compact_boundary_zero _ (scaledForm_continuous f)
+  intro ε he
+  obtain ⟨B, hb⟩ := exists_nat_gt (4 / ε)
+  obtain ⟨z, n, hn, hN, hz⟩ := outside_lattice_box
+    (fun z ↦ eval ![(z.1 : ℚ), (z.2 : ℚ)] f) h B
+  obtain ⟨hr, hunit, ht, hsmall⟩ := scaled_small hd hN hz he hb
+  let R : ℝ := ↑(max |z.1| |z.2|)
+  refine ⟨((z.1 : ℝ) / R, (z.2 : ℝ) / R), R⁻¹, hunit, ht, ?_⟩
+  change |scaledForm f _ R⁻¹| < ε
+  change eval ![(z.1 : ℚ), (z.2 : ℚ)] f = (n : ℚ) at hn
+  rw [scaledForm_eval f z R hr, hn, Rat.cast_natCast]
+  exact hsmall
+
+/-- The nonvanishing hypothesis on the unit square boundary excludes both
+integer-lattice range claims, even without requiring integer-valued coefficients. -/
+theorem leading_nonzero_excludes_ranges (f : MvPolynomial (Fin 2) ℚ) (hd : 3 ≤ f.totalDegree)
+    (hf : ∀ z : ℝ × ℝ, ‖z‖ = 1 → aeval ![z.1, z.2] (homogeneousComponent f.totalDegree f) ≠ 0) :
+    let g := fun z : ℤ × ℤ ↦ eval ![(z.1 : ℚ), (z.2 : ℚ)] f
+    Set.range g ≠ Set.range (Nat.cast : ℕ → ℚ) ∧
+      ¬ Set.BijOn g Set.univ (Set.range (Int.cast : ℤ → ℚ)) := by
+  intro g
+  have hm : ¬ ∀ n : ℕ, ∃ z, g z = (n : ℚ) := by
+    intro h
+    obtain ⟨z, hz, he⟩ := leading_zero_of_covers_nat f hd h
+    exact hf z hz he
+  constructor
+  · intro hr
+    apply hm
+    intro n
+    change (n : ℚ) ∈ Set.range g
+    rw [hr]
+    exact ⟨n, rfl⟩
+  · intro h
+    apply hm
+    intro n
+    obtain ⟨z, _, hz⟩ := h.surjOn (show (n : ℚ) ∈ Set.range (Int.cast : ℤ → ℚ) from
+      ⟨(n : ℤ), Int.cast_natCast n⟩)
+    exact ⟨z, hz⟩
 
 end ArithmeticJets.FueterPolya
