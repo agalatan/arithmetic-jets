@@ -2742,6 +2742,8 @@ def main() -> int:
     from verify_continuous_frobenius_nogo import main as verify_continuous_frobenius_nogo_main
     verify_continuous_frobenius_nogo_main()
     verify_mark_interpolation()
+    from verify_shifted_progression_trace import main as verify_shifted_progression_trace_main
+    verify_shifted_progression_trace_main()
     verify_sharp_mordell()
     verify_rank_two()
     from verify_dedekind_frobenius_filtration import (

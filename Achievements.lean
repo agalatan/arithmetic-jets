@@ -16,6 +16,7 @@ public import ArithmeticJets.MultiPointVandermondeJets
 public import ArithmeticJets.FueterInfinity
 public import ArithmeticJets.ContinuousFrobeniusNoGo
 public import ArithmeticJets.FueterWieferich
+public import ArithmeticJets.ShiftedProgressionTrace
 public import ArithmeticJets.FueterExponents
 public import ArithmeticJets.DedekindMaximal
 public import ArithmeticJets.DedekindBoundary
