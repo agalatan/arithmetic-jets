@@ -79,12 +79,13 @@ def strip_comments_and_strings(src: str) -> str:
 
 def lean_source_files() -> list[Path]:
     files: list[Path] = []
-    root_file = ROOT / "ArithmeticJets.lean"
-    if root_file.is_file():
-        files.append(root_file)
-    pkg_dir = ROOT / "ArithmeticJets"
-    if pkg_dir.is_dir():
-        files.extend(sorted(pkg_dir.rglob("*.lean")))
+    for root_name in ("ArithmeticJets", "Achievements"):
+        root_file = ROOT / f"{root_name}.lean"
+        if root_file.is_file():
+            files.append(root_file)
+        pkg_dir = ROOT / root_name
+        if pkg_dir.is_dir():
+            files.extend(sorted(pkg_dir.rglob("*.lean")))
     if not files:
         raise FileNotFoundError(f"no Lean sources found under {ROOT}")
     return files

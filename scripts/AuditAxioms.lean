@@ -1,4 +1,9 @@
 import ArithmeticJets
+import Achievements
+
+-- ============================================================================
+-- Part I: Core Algebraic Formalization (`ArithmeticJets.lean`, 93 propositions)
+-- ============================================================================
 
 -- Section 1: Abstract Arithmetic Jets, Product Laws, and Three-Site Interpolation
 #print axioms ArithmeticJets.IsJet.dvd_apply
@@ -110,3 +115,54 @@ import ArithmeticJets
 #print axioms ArithmeticJets.recover_integer
 #print axioms ArithmeticJets.squareJump_normLayer
 #print axioms ArithmeticJets.three_layer_stable_recovery
+
+-- ============================================================================
+-- Part II: Flagship Proven Achievements (`Achievements.lean`, 31 propositions)
+-- ============================================================================
+
+-- Achievement 1: Arakelov Bost–Harder–Narasimhan Jet Slopes & Volume Cancellation
+#print axioms ArithmeticJets.Achievements.arakelov_slope_eq_neg_log_transition
+#print axioms ArithmeticJets.Achievements.arakelov_degree_telescopes
+#print axioms ArithmeticJets.Achievements.harder_narasimhan_polygon_piecewise_slope
+#print axioms ArithmeticJets.Achievements.arakelov_two_species_volume_cancellation
+
+-- Achievement 2: `ℚ(√101)` Unimodular Basis `10×` Minimum Separation
+#print axioms ArithmeticJets.Achievements.q101_unimodular_det
+#print axioms ArithmeticJets.Achievements.q101_unimodular_inv
+#print axioms ArithmeticJets.Achievements.q101_L1_iff_mod101
+#print axioms ArithmeticJets.Achievements.q101_basis0_min_sup_norm_one
+#print axioms ArithmeticJets.Achievements.q101_basis1_min_sup_norm_ten
+
+-- Achievement 3: Hasse–Schmidt Trinomial Dead-Zone Barrier for `deg P > N/2`
+#print axioms ArithmeticJets.Achievements.hasse_schmidt_trinomial_dead_zone
+#print axioms ArithmeticJets.Achievements.hasse_schmidt_dead_zone_nontrivial
+
+-- Achievement 4: Depth-1 `ℤ` Non-Polynomial Jet vs Depth-2 `ℤ[X]` Collapse
+#print axioms ArithmeticJets.Achievements.twentyFour_dvd_four_consecutive
+#print axioms ArithmeticJets.Achievements.mul_two_jetBinom4
+#print axioms ArithmeticJets.Achievements.jetBinom4_isJet
+#print axioms ArithmeticJets.Achievements.fourthDiff_poly_dvd_twentyFour
+#print axioms ArithmeticJets.Achievements.jetBinom4_not_int_poly
+#print axioms ArithmeticJets.Achievements.depth2_zx_kills_nonpoly_binom4
+
+-- Achievement 5: Variational Near-Critical Rigidity Constants `C_*(4)` & `C_*(2)`
+#print axioms ArithmeticJets.Achievements.variational_k4_min
+#print axioms ArithmeticJets.Achievements.variational_k2_min
+
+-- Achievement 6: Carlson–Griffiths Uniformity vs Unweighted Puncture Divergence
+#print axioms ArithmeticJets.Achievements.cgRadialPrimitive_hasDerivAt
+#print axioms ArithmeticJets.Achievements.unweightedRadialPrimitive_hasDerivAt
+#print axioms ArithmeticJets.Achievements.carlson_griffiths_uniform_bound
+#print axioms ArithmeticJets.Achievements.unweighted_puncture_diverges
+
+-- Achievement 7: Cauchy–Mirimanoff Flag Attainment & Rational Exceptional Cubic
+#print axioms ArithmeticJets.Achievements.exceptional_cubic_parametrization
+#print axioms ArithmeticJets.Achievements.exceptional_cubic_outside_boundary
+#print axioms ArithmeticJets.Achievements.cauchy_mirimanoff_poly_roots
+#print axioms ArithmeticJets.Achievements.cauchy_mirimanoff_flag_exact_and_slack
+
+-- Achievement 8: Critical-Line Phase Alignment & Extended All-`k` LCM RH Base Cases
+#print axioms ArithmeticJets.Achievements.critical_line_pair_neg_at_zero
+#print axioms ArithmeticJets.Achievements.three_fifths_lt_log_two
+#print axioms ArithmeticJets.Achievements.lcm_rh_cubic_cases_five_to_eight
+#print axioms ArithmeticJets.Achievements.lcm_rh_cubic_cases_one_to_eight
