@@ -35,6 +35,7 @@ This document records the mathematics machine-checked in Lean 4 (`v4.36.0` / Mat
 | **[An explicit Hermite count in each degree](#an-explicit-hermite-count-in-each-degree)** | At most $d(2C+1)^{d+1}$ fields of degree $d$ with discriminant at most $N$ | `ExplicitHermite` | `ncard_discr_le`, `minkowski_le_degree_bound`, `exists_small_primitive` | — |
 | **[Counting quadratic fields by ramification](#counting-quadratic-fields-by-ramification)** | At most $2\cdot 2^{\omega(m)}$ quadratic fields ramified only at primes dividing $m$ | `QuadraticCounting` | `exists_quadratic_generator`, `exists_signed_squarefree`, `quadratic_count` | — |
 | **[Local indices at discriminant primes](#local-indices-at-discriminant-primes)** | At every $p \mid D$ some automorphism has permutation index between $1$ and $v_p(D)$ | `LocalIndex` | `exists_index_le_discr`, `exists_inertia_on_embeddings`, `card_image_add_perm_index_le` | — |
+| **[Generation by finite-prime inertia](#generation-by-finite-prime-inertia)** | Inertia groups at finite primes generate the Galois group of every finite Galois extension of $\mathbb{Q}$ | `InertiaGeneration` | `ramificationIdx_eq_one_of_inertia_le`, `eq_top_of_inertia_le`, `inertia_le_of_liesOver` | — |
 | **[Class-group torsion in a fixed extension](#class-group-torsion-in-a-fixed-extension)** | At most $\ell^{[L:K]}$ realized torsion classes | `KummerFibers`, `KummerCounting` | `descend_of_embeddings`, `card_le_of_radicals`, `mk0_eq_of_kummer` | — |
 | **[Local Artin Euler factors](#local-artin-euler-factors)** | Local Euler factor on inertia invariants at every finite place | `ArtinFactors` | `map_inertiaInvariants`, `exists_eulerFactor` | — |
 | **[Artin products over finite primes](#artin-products-over-finite-primes)** | Reciprocal Artin Euler product is holomorphic and nonzero for $\Re(s) > 1$ | `ArtinProduct`, `ArtinHolomorphic` | `det_estimate_of_pow_eq_one`, `summable_prime_norm`, `summable_factor_sub_one` | — |
@@ -43,7 +44,8 @@ This document records the mathematics machine-checked in Lean 4 (`v4.36.0` / Mat
 | **[Uniform complex conjugation](#uniform-complex-conjugation)** | Uniform complex conjugate for roots of unity and totally real or CM subfields | `CMConjugation` | `isCM_of_isOfFinOrder`, `isCM_map`, `cmFieldProperties` | — |
 | **[Computability of explicit bounds](#computability-of-explicit-bounds)** | Skolem and Szpiro constants are primitive recursive | `ExplicitBounds`, `SkolemPeriod` | `primrec_tower`, `computable_skolemExplicit`, `computable_szpiroFieldSharpConst` | — |
 | **[Effective Skolem algorithms](#effective-skolem-algorithms)** | Seven Skolem assertions reduced to two estimates | `SkolemProblem` | `skolemStatement_iff`, `zeroTable_spec`, `primrec_recSeqList` | — |
-| **[A square-root height bound for integral characteristic roots](#a-square-root-height-bound-for-integral-characteristic-roots)** | Recurrences with distinct integer roots: sign depends only on parity from index $2M$, with $M$ of order $\sqrt{H}$ | `SkolemProblem`, `RealSignCutoff`, `IntegerRootCutoff` | `integer_stable`, `finite_tests`, `integer_explicit` | — |
+| **[A square-root height bound for integral characteristic roots](#a-square-root-height-bound-for-integral-characteristic-roots)** | Recurrences with distinct integer roots: sign depends only on parity from index $2M$, with $M$ of order $\sqrt{H}$ | `SkolemProblem`, `IntegerRootCutoff` | `integer_stable`, `finite_tests`, `integer_explicit` | — |
+| **[Effective signs and zeros for all simple real spectra](#effective-signs-and-zeros-for-all-simple-real-spectra)** | For separable real-split recurrences each parity class has a constant sign from an explicit index $M$ | `SkolemProblem`, `SpectrumProduct`, `SpectrumAmplitude` | `nonzero_spectrum_product`, `spectrum_gap`, `spectrum_numerator` | — |
 | **[Theory Roadmap, Hankel rigidity](#theory-roadmap-hankel-rigidity-4)** | Finite polynomiality, period collapse modulo $p$, CRT rigidity, $\lambda_{\mathrm{mat}}(2)$ certificate | `HankelRigidity` | `newton_forward_expansion`, `finite_poly_iff`, `period_collapse` | — |
 | **[Theory Roadmap, Minkowski theta profiles](#theory-roadmap-minkowski-theta-profiles-61)** | Uniqueness of finite Gaussian theta profiles and their invariance under unimodular bases | `MinkowskiTheta` | `thetaProfile_ne_zero_of_nonempty`, `theta_profile_unique`, `theta_eventually_ne_of_ne` | — |
 | **[Theory Roadmap Pillar #3](#theory-roadmap-pillar-3-snc-polydisk-radial-regimes--conditional-adelic-pluricanonical-capacity-7)** | Three radial weight regimes on SNC polydisks; conditional adelic capacity comparison | `PluricanonicalCapacity` | `unweightedPoleRadial`, `singleLogRadial`, `cgRadial` | — |
@@ -562,6 +564,16 @@ Consequently, a lower bound $a$ on every positive index implies $\mathrm{rad}(D)
 
 ---
 
+## Generation by finite-prime inertia
+
+Let $E/\mathbb Q$ be a finite Galois extension. Its inertia groups at finite primes generate the full Galois group. Choosing one prime of $E$ above each rational prime dividing the discriminant gives normal generation. When the Galois group is nilpotent, the selected groups already generate it. If each selected inertia group is cyclic, the Galois group therefore has a generating set of size at most the number of distinct discriminant primes.
+
+[InertiaGeneration.lean](../ArithmeticJets/InertiaGeneration.lean) proves `ramificationIdx_eq_one_of_inertia_le` by comparing the inertia orders over the rationals and over the fixed field of a subgroup containing inertia. The tower formula forces the intervening ramification index to be one. If the subgroup contains all inertia groups, Minkowski's discriminant bound forces its fixed field to equal $\mathbb Q$, giving `eq_top_of_inertia_le`.
+
+Conjugacy gives `inertia_le_of_liesOver` and `eq_top_of_normal_of_inertia`. Every maximal subgroup of a finite nilpotent group is normal. Applying `eq_top_of_normal_overgroups` gives `eq_top_of_nilpotent_of_inertia` and then `exists_generators_of_cyclic_inertia`. Cyclicity of the inertia groups is an explicit hypothesis of the last result. The [verification suite](../scripts/verify_achievements.py) checks examples from cyclotomic fields and compares normal and ordinary generation in two dihedral groups.
+
+---
+
 ## Class-group torsion in a fixed extension
 
 For $\ell\ge 1$, call an ideal class realized in $L/K$ if some representative $I$ satisfies $I^\ell=(x)$ with $x=a^\ell$ for $a\in L$. Every $\ell$-torsion class is realized in an extension of degree at most $\ell$, by adjoining a root of $T^\ell-x$.
@@ -722,15 +734,69 @@ at least doubles the relative contribution of the largest active base. The state
 number of blocks beats even $kB^{18k}$, giving strict dominance. Zero height and
 order zero are handled separately.
 
-For general real expansions the [conditional theorem](../ArithmeticJets/RealSignCutoff.lean)
-uses at most $k$ terms on each parity, amplitude ratios to the leading term at most
-$B^{18k}$, and a positive leading base dominating the other absolute bases by a factor
-at least $1+B^{-2(k-1)}$. It also allows identically zero parities. Deriving these
-bounds for algebraic real roots is still a [written argument in #69](https://github.com/agalatan/arithmetic-jets/issues/69).
-The general nonreal case remains open.
-
 - **Lean 4 Kernel Declarations:** `integer_stable`, `finite_tests`, `integer_explicit`, `pair_root_bound`, `integer_projection`, `collect_separated`, `explicit_tests`
 - [Lean proof](../ArithmeticJets/IntegerRootCutoff.lean) and [exact CI replay](../scripts/verify_real_sign.py) on 264 recurrences of orders one through six and eight.
+
+---
+
+## Effective signs and zeros for all simple real spectra
+
+Let $u$ be an integer recurrence of order $k$ whose coefficients and first $k$ terms
+have absolute value at most $H$. Assume the characteristic polynomial $\chi$ is
+separable, has nonzero constant coefficient, and splits over the reals. Only the
+splitting hypothesis is added to the [archived simple inputs](../ArithmeticJets/SkolemProblem.lean).
+Write $B=1+kH$ and for positive order set
+
+$$
+L=B^{2(k-1)},\qquad M=L k\bigl(1+18(1+\lfloor\log_2 B\rfloor)\bigr).
+$$
+
+**Theorem.** For each $r=0,1$, either $u_{2m+r}$ vanishes for all $m$, or it is
+strictly positive for every $m\ge M$, or it is strictly negative for every $m\ge M$.
+The inclusive prefix through $2M+1$ therefore decides global nonnegativity and the
+existence of a zero. Ultimate nonnegativity needs only the two terms at $2M$ and
+$2M+1$. Order zero gives the zero sequence. Lean also proves $M\le20kB^{2k-1}$
+for positive order and the three conclusions at the original archived sign and
+zero cutoffs, including the prescribed zero period.
+
+**Proof.** Write $u_n=\sum_i c_i x_i^n$ using the real roots $x_i$ and Vandermonde
+inversion. Put $R_i=\max(1,|x_i|)$. Evaluating at the imaginary unit gives
+$\prod_i R_i\le|\chi(\mathrm{i})|\le B$. The key observation is that the absolute
+product of the nonzero eigenvalues of an integer matrix equals the absolute value
+of its lowest nonzero characteristic coefficient, hence is at least one.
+The [matrix argument](../ArithmeticJets/SpectrumProduct.lean) applies this twice.
+
+1. For the companion matrix $C$, the Kronecker difference of $C^2$ with itself
+   has eigenvalues $x_i^2-x_j^2$. Normalize each off-diagonal factor by $R_i^2 R_j^2$,
+   replacing zero gaps by one before normalizing. All normalized factors are at most
+   one. The total denominator is at most $L^2$. Keeping both orders of one unequal
+   pair gives $x_j^2\ge(1+1/L)x_i^2$ whenever $x_j^2>x_i^2$.
+2. Apply the moment functional $T^j\mapsto u_j$ to the divided difference
+   $(\chi(T)-\chi(X))/(T-X)$. The resulting integer polynomial $N$ satisfies
+   $N(x_i)=c_iD(x_i)$ for $D=\chi'$. Both polynomials are bounded at $x$ by
+   $B^2\max(1,|x|)^{k-1}$. On parity $r$ put $P(X)=X^rN(X)$. If $x,-x$ both
+   occur, combine their contributions before taking the lower bound. The common
+   numerator is $P(X)D(-X)+P(-X)D(X)$, bounded by $B^5\max(1,|X|)^{2k}$.
+   For each polynomial $G$ used here, apply the product observation to $G(C)$.
+   A nonzero value $G(x_i)$ cannot be smaller in modulus than the reciprocal of
+   the product bound for the other values. This argument allows exact cancellations.
+
+After equal squares are collected, [the amplitude estimates](../ArithmeticJets/SpectrumAmplitude.lean)
+give $B^{-11k}\le |A|\le B^{6k}$ for each nonzero amplitude. Every block of $L$
+parity steps at least doubles the leading term relative to each smaller term.
+The chosen $M$ makes the leading term strictly dominate the entire remainder.
+This proves the [real-root case of #69](https://github.com/agalatan/arithmetic-jets/issues/69).
+General nonreal spectra remain open.
+
+**Execution.** [The list procedure](../ArithmeticJets/SpectrumList.lean) accepts
+coefficients ordered oldest first and an equal-length initial list. It uses the sum
+of the absolute input entries as $H$ and scans the prefix once. Its three booleans
+report global nonnegativity, ultimate nonnegativity and existence of a zero, in that
+order. It assumes the stated polynomial hypotheses. No roots are supplied or
+computed during the scan. The cutoff can make direct execution impractical.
+
+- **Lean 4 Kernel Declarations:** `nonzero_spectrum_product`, `spectrum_gap`, `spectrum_numerator`, `amplitude_bounds`, `real_parity_sign`, `real_stable`, `realCutoff_le`, `real_explicit`, `realTests`, `realTests_correct`
+- [Main theorem](../ArithmeticJets/RealSpectrum.lean) and [exact CI replay](../scripts/verify_real_spectrum.py) over $\mathbb Q(\sqrt5)$ on 20 recurrences with 685 samples, including opposite irrational roots and cancellations.
 
 ---
 
