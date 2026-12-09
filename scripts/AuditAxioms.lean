@@ -121,6 +121,37 @@ import Achievements
 #print axioms ArithmeticJets.TwoGroup.exists_generators_card_le
 #print axioms ArithmeticJets.TwoGroup.index_count_le
 
+-- Zero-Loss SzpiroConjectureSharp.OverField and SerreUniformityQuestion Reductions
+#print axioms SzpiroConjectureSharp.Corollaries.logMinDisc_le_naiveCurveHeight
+#print axioms SzpiroConjectureSharp.Corollaries.jInv_variableChange
+#print axioms SzpiroConjectureSharp.Corollaries.posLog_eq_log_max_one
+#print axioms SzpiroConjectureSharp.Corollaries.arch_sum_log_max_eq_sum_infinitePlace
+#print axioms SzpiroConjectureSharp.Corollaries.integralAt_c₄_and_Δ
+#print axioms SzpiroConjectureSharp.Corollaries.exists_model_not_divAt
+#print axioms SzpiroConjectureSharp.Corollaries.posLog_adicAbv_jInv_le_minDiscOrd
+#print axioms SzpiroConjectureSharp.Corollaries.finite_gt_one_places
+#print axioms SzpiroConjectureSharp.Corollaries.finite_support_minDiscOrd
+#print axioms SzpiroConjectureSharp.Corollaries.absoluteLogHeight_jInv_le_naiveCurveHeight
+#print axioms SzpiroConjectureSharp.Corollaries.generalisedSzpiro_imp_szpiro
+#print axioms SzpiroConjectureSharp.Corollaries.generalisedSzpiro_imp_jInvariantHeight
+#print axioms SzpiroConjectureSharp.Corollaries.szpiro_three_iff_generalised
+#print axioms SzpiroConjectureSharp.overField_iff_generalised
+#print axioms SerreUniformityQuestion.full_imp_containsSpecialLinear
+#print axioms SerreUniformityQuestion.pow2_lt_pow2
+#print axioms SerreUniformityQuestion.pow2_le_pow2
+#print axioms SerreUniformityQuestion.tower_mul_self_lt_next
+#print axioms SerreUniformityQuestion.serre_threshold_lt_strong_threshold
+#print axioms SerreUniformityQuestion.largeImageAbove_imp_strongUniformity
+#print axioms SerreUniformityQuestion.serre_statement_iff
+#print axioms SerreUniformityQuestion.prime_not_dvd_discr_rat
+#print axioms SerreUniformityQuestion.largeImageAbove_imp_serreUniformityRatAbove
+#print axioms SerreUniformityQuestion.strongUniformity_imp_serreUniformityRatAbove
+#print axioms SerreUniformityQuestion.serreUniformity_imp_serreUniformityRatAbove
+#print axioms SerreUniformityQuestion.two_pow_two_pow_lt_mul
+#print axioms SerreUniformityQuestion.two_pow_two_pow_mul_lt
+#print axioms SerreUniformityQuestion.tower3_lt_tower3
+#print axioms SerreUniformityQuestion.serre_rat_threshold_hierarchy
+
 -- Section 2: Machine-Verified Depth-1 Counterexample (`ℚ[X^2, X^3]`)
 #print axioms ArithmeticJets.CuspRing.natDegree_ne_one
 #print axioms ArithmeticJets.CuspRing.isUnit_of_natDegree_eq_zero
