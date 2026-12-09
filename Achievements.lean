@@ -14,6 +14,7 @@ public import ArithmeticJets.FueterValues
 public import ArithmeticJets.FueterDyadic
 public import ArithmeticJets.MultiPointVandermondeJets
 public import ArithmeticJets.FueterInfinity
+public import ArithmeticJets.ContinuousFrobeniusNoGo
 public import ArithmeticJets.FueterWieferich
 public import ArithmeticJets.ShiftedProgressionTrace
 public import ArithmeticJets.FueterExponents
@@ -53,6 +54,7 @@ public import ArithmeticJets.Flags
 public import ArithmeticJets.NilpotentCount
 public import ArithmeticJets.CubicIdealFactors
 public import ArithmeticJets.IteratedFrobeniusTower
+public import ArithmeticJets.PastenSupNormSeparation
 public import ArithmeticJets.InertiaGeneration
 public import ArithmeticJets.SmallPrimeCost
 public import ArithmeticJets.ExplicitHermite
