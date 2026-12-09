@@ -77,6 +77,8 @@ Run `node scripts/triangles.js` to check all 646,422 maximal minors in odd dimen
 
 Lean reduces the seven Skolem assertions to the explicit zero-periodicity and sign estimates. The proof constructs a finite zero-set description and implements the search in both coefficient conventions. [Proof and remaining estimates](docs/ACHIEVEMENTS.md#effective-skolem-algorithms) · [Lean](ArithmeticJets/SkolemProblem.lean)
 
+For simple recurrences with distinct integer roots, Lean gives a [finite sign and zero test](docs/ACHIEVEMENTS.md#a-square-root-height-bound-for-integral-characteristic-roots) through index $O(k\sqrt H\log(1+kH))$ for positive order $k$ and height bound $H$.
+
 ## Dedekind zeta
 
 Lean proves the number-field Euler product and nonvanishing for $\Re(s)>1$. Both [Dedekind quotients](docs/ACHIEVEMENTS.md#dedekind-zeta-and-its-quotients) are holomorphic there. Their entire continuation remains open.
@@ -84,6 +86,10 @@ Lean proves the number-field Euler product and nonvanishing for $\Re(s)>1$. Both
 ## Sampling arithmetic jets
 
 [The sampling supplement](docs/SampledGrowth.pdf) ([TeX](docs/SampledGrowth.tex)) gives the sharp strict-inequality gap criterion at the scale of §4 throughout the available finite rigidity range. It also treats a smaller growth scale, including the number of nonpolynomial solutions at the pointwise endpoint. The final part of §2 recovers the weighted LCM product from finite jet minima. The proofs are written arguments and the collective lower bound remains open.
+
+## Order-two positivity decisions
+
+[Two primitive recursive tests](ArithmeticJets/OrderTwoPositivity.lean) decide global and eventual nonnegativity for the archived valid lists of length at most two. The [proof and examples](docs/ACHIEVEMENTS.md#integer-decisions-for-global-and-eventual-nonnegativity) use a fixed number of integer comparisons on the even and odd subsequences. Orders three through five remain open here.
 
 ## Weighted LCM crossings
 

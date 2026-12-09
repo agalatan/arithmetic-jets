@@ -18,6 +18,16 @@ This document records the main mathematical results in the manuscript and topic 
 
 ---
 
+## From fixed discriminants to prescribed ramification
+
+[DiscriminantTransfer.lean](../ArithmeticJets/DiscriminantTransfer.lean) proves a sufficient condition for the prescribed-ramification estimate. Write $T_5$ for five iterations of $x \mapsto 2^x$. Suppose the number of subfields of degree $d$ with absolute discriminant $D>0$ is at most $`T_5(2^{(d+4)^4}(h+1)^6) D^{1/(h+1)}`$ for all natural $d,h$. Then the count with ramification supported on $m>0$ is at most $`T_5(2^{7(d+4)^4}(g+1)^6) m^{1/(g+1)}`$. The fixed-discriminant hypothesis has a smaller constant than the original multiplicity conjecture and remains open.
+
+Set $B=2d^2$ and $h+1=2(B+1)(g+1)$. Each prime dividing $m$ allows at most $B+1$ discriminant exponents, and $D \le m^B$. Thus each fiber uses at most half the available exponent of $m$. Primes at least $N=(B+1)^{2(g+1)}$ pay for their exponent choices from the other half. Smaller primes contribute at most $(B+1)^N$. A strict increase in the tower input absorbs this factor along with the change in precision.
+
+The proof uses `exists_discriminant_patterns`, `prime_support_bound`, `discr_rpow_le`, `tower_square_step`, `transfer_cost` and `unramified_of_multiplicity`. The [verification suite](../scripts/verify_achievements.py) checks empty and repeated prime support, the prime cutoff and the strict gap in tower inputs using integer arithmetic.
+
+---
+
 ## Finiteness for prescribed ramification in every degree
 
 Let $K$ have degree $d$ and absolute discriminant $D$. For every prime $p$, the [trace argument](../ArithmeticJets/RamificationFinite.lean) gives $v_p(D)\le 2d^2$. Thus if every prime dividing $D$ divides a fixed positive integer $m$, then $D\mid m^{2d^2}$. Hermite’s theorem gives finiteness of the set of such subfields of $\overline{\mathbb Q}$ in each degree.
@@ -53,6 +63,19 @@ Consequently, a lower bound $a$ on every positive index implies $\mathrm{rad}(D)
 
 - **Lean 4 Kernel Declarations:** `exists_index_le_discr`, `exists_inertia_on_embeddings`, `card_image_add_perm_index_le`, `trace_rank_le_mod_prime`, `pow_corank_dvd_det`
 - The [verification suite](../scripts/verify_achievements.py) checks the rank loss on integral trace matrices for quadratic and cubic fields.
+
+---
+
+## Counting quadratic fields by ramification
+
+For $m\ge 1$, at most $2\cdot 2^{\omega(m)}$ quadratic subfields of $\overline{\mathbb Q}$ ramify only at primes dividing $m$, where $\omega(m)$ counts distinct prime factors. The [Lean proof](../ArithmeticJets/QuadraticCounting.lean) works with the actual subfields inside the fixed algebraic closure.
+
+For an integral basis $b_0,b_1$, the element $b_0\mathrm{Tr}(b_1)-b_1\mathrm{Tr}(b_0)$ has opposite nonzero images under the two embeddings. Its square is the signed discriminant, so it generates the field. Removing square factors leaves a sign and a subset of the primes dividing $m$. The two choices of square root generate the same field.
+
+For any $g\ge 0$, each prime $p\ge 2^{g+1}$ contributes a factor $2\le p^{1/(g+1)}$. The five-exponential constant covers the sign and every smaller prime. Degrees zero and one contribute at most one field for each fixed degree. Thus the original prescribed-ramification estimate holds through degree two, and only degrees at least three remain.
+
+- **Lean declarations** include `exists_quadratic_generator`, `exists_signed_squarefree`, `quadratic_count`, `quadratic_support_bound`, `unramified_of_degree_le_two` and `unramified_iff_degree_ge_three`.
+- The [verification suite](../scripts/verify_achievements.py) checks signed quadratic discriminants, including negative values and powers of two, and the large-prime cutoff.
 
 ---
 
@@ -366,6 +389,27 @@ The theorem `explicit_iff_box` retains the sixfold tower at 421. The four-term h
 
 ---
 
+## Proportional collisions of odd powers
+
+Suppose $a^n-c^n=3(d^n-b^n)$, $a-c=3(d-b)$ and $d\ne b$, with odd $n\ge 3$. For real coordinates the [center inequalities](../ArithmeticJets/FueterCenters.lean) give
+
+$$
+0<|d+b|-|a+c|<2|d-b|.
+$$
+
+For $t>0$, the function $f(x)=(x+t)^n-(x-t)^n$ is even and strictly convex. Its second derivative is positive because $n-2$ is odd. Split the longer interval into thirds. The power equation equates the average of three values of $f$ to the value at the doubled center of the shorter interval, using $t=|d-b|$ and doubling all endpoints. This average lies strictly between the central value and the value at the furthest of the three centers.
+
+For integer coordinates the center difference is even, so $|d-b|\ge 2$. Put $H=\max(|a|,|c|)$ and $D=\max(|b|,|d|)$. The same center inequalities imply $D<H$ and $H^n<3D^n$, hence $n<H\log 3$. Indeed, orient the pairs so that $d>b$, then write the two power differences as $H^n+u^n$ and $D^n+v^n$. The residual endpoints $u=3t-H$ and $v=t-D$ satisfy both $u>v$ and $u>3v$, so $u^n>3v^n$ for either sign of $v$.
+
+Combining this estimate with the nonproportional bound gives $q<\max(H,D)\log 3$ for every nontrivial integer collision at a prime exponent $q\ge 5$. If $\max(H,D)\le q$, the collision must be proportional and $H=D+1$. Indeed, a gap of at least two would imply $(H/D)^q\ge 1+2q/D\ge 3$ by Bernoulli's inequality.
+
+These conditions restrict the proportional case without excluding it. For instance, $(a,b,c,d)=(5,1,-4,4)$ gives a cubic collision.
+
+- **Lean 4 Kernel Declarations:** `centeredGap_even`, `centeredGap_deriv`, `centeredGap_strict`, `even_strict_center`, `even_center_mono`, `center_average`, `proportional_centers`, `proportional_separation`, `oriented_power_sum`, `proportional_dominance`, `gap_log_three`, `proportional_height`, `prime_collision_height`, `consecutive_maxima`
+- The function `verify_proportional_centers` checks the three-term inequality for five exponents and the endpoint bounds on 81 signed cubic examples in both orientations. It also checks the consecutive maxima implication for primes from 5 through 97.
+
+---
+
 ## Reduction of ten number field bounds to one
 
 In [FieldCounts.lean](../ArithmeticJets/FieldCounts.lean), `statement_iff` reduces the ten bounds to three estimates with five exponentials. They count fields unramified outside a prescribed set of primes, count fields subject to Malle’s index constraint, and bound class group torsion. Fixing the absolute discriminant $D$ restricts ramification to primes dividing $D$. Summing over $1 \le D \le X$ gives the nearly linear bound. The comparison `five_le_six` also covers the torsion parameter $(d+1)\ell$ when $d,\ell \le g$.
@@ -411,6 +455,55 @@ positivity on tame inputs. The equivalence alone supplies none of those algorith
 | 7 | At order at most five, the dominant multiplicity is at most five, hence every class is tame. |
 | 9 and 10 | Apply the simple-dominant procedures from conjunct 6 to the list recurrences covered by conjunct 8. |
 | 3 and 5 | These are precisely the two remaining obligations. |
+
+### Integer decisions for global and eventual nonnegativity
+
+The [order-two theorem](../ArithmeticJets/OrderTwoPositivity.lean) specializes the archived
+`PositivityOrderFive` by changing only the length bound from five to two. For equal-length
+coefficient and initial lists with nonzero constant characteristic coefficient, it gives
+two primitive recursive Boolean tests. They decide whether all terms are nonnegative and
+whether all sufficiently late terms are nonnegative. Orders three through five remain open
+in this formalization.
+
+Write $x_{n+2}=a x_n+b x_{n+1}$ with $a\ne0$. At negative discriminant $b^2+4a<0$,
+only the zero solution qualifies. Otherwise a nonnegative tail would have to be strictly
+positive, since a zero preceded by a positive term forces a negative successor.
+The ratios $r_n=x_{n+1}/x_n$ would decrease by
+
+$$
+r_n-r_{n+1}=\frac{(r_n-b/2)^2-(b^2+4a)/4}{r_n}.
+$$
+
+The first ratio of the positive tail bounds all later denominators from above. This gives
+a fixed positive decrement, impossible for an infinite sequence of positive ratios.
+
+For real roots, test each parity $y_n=x_{2n+j}$ separately. Put $t=b^2+2a$,
+$D=t^2-4a^2$ and let $A\ge B>0$ be the two roots of $X^2-tX+a^2$.
+Writing $w=y_1-B y_0$, the normalized increments are
+
+$$
+\frac{y_{n+1}}{B^{n+1}}-\frac{y_n}{B^n}
+=\frac{w}{B}\left(\frac AB\right)^n.
+$$
+
+Thus global nonnegativity on this parity is equivalent to $y_0\ge0$ and $w\ge0$.
+Eventual nonnegativity holds exactly when this global test passes or $w>0$.
+This also covers $A=B$. The program determines the sign of
+$2w=2y_1-t y_0+y_0\sqrt D$ by comparing signs before squaring.
+It uses a fixed number of integer operations, with no search over indices.
+
+```lean
+-- Example.lean
+import ArithmeticJets.OrderTwoPositivity
+open ArithmeticJets.OrderTwo
+
+#eval algorithm false ([-1, 2], [-3, -2])  -- false, x n = n - 3
+#eval algorithm true  ([-1, 2], [-3, -2])  -- true
+```
+
+- **Lean 4 Kernel Declarations:** `roots_test`, `nonreal_test`, `parity_roots`, `surd_correct`, `algorithm_primrec`, `test_correct`, `positivityOrderTwo`
+- **Verification.** [The integer replay](../scripts/verify_order_two.py) checks 7,644 recurrences and four special cases, including sign changes after $10^{100}$ steps. The finite comparisons are regression tests. The infinite conclusions follow from the Lean proofs.
+
 
 ### Computing the multiplicity without finding roots
 
@@ -513,6 +606,47 @@ import ArithmeticJets.RankTwoTest
 
 
 ---
+
+## A square-root height bound for integral characteristic roots
+
+Suppose an integer recurrence of order $k$ satisfies the simple recurrence hypotheses in
+[the Skolem statement](../ArithmeticJets/SkolemProblem.lean). The initial values and
+coefficients have absolute value at most $H$, and the constant coefficient is nonzero.
+Assume its characteristic polynomial has $k$ distinct integer roots. Put $B=1+kH$ and
+
+$$
+M=\lfloor\sqrt H\rfloor\, k\bigl(1+18(1+\lfloor\log_2 B\rfloor)\bigr).
+$$
+
+From index $2M$ onwards the sign, including zero, depends only on parity. Consequently
+global nonnegativity and the existence of a zero are decided by the prefix through
+$2M+1$ inclusive. Ultimate nonnegativity needs only the two values at $2M$ and $2M+1$.
+For $k,H>0$ the two sign conclusions and the zero-periodicity conclusion hold at the
+exact larger cutoffs and period in the archived statement.
+
+Vandermonde inversion gives the exponential expansion. On each parity, collect equal
+squares and discard cancellations, including an entire vanishing parity. For $d$ active
+squares, applying the $d-1$ shifts $E-q$ for all competing squares $q$ projects onto
+one amplitude times a nonzero product of integer gaps. This integer projection and
+the first $d$ samples bound the ratio of any two active amplitudes by $B^{2k+4d}$.
+
+The key saving comes from factoring two distinct monic linear factors over the integers.
+For magnitudes $0<s<t$ their product divides the absolute constant coefficient, so
+$s^2\le st\le H$. Thus the squared bases have ratio at least
+$1+1/\lfloor\sqrt H\rfloor$. Every block of $\lfloor\sqrt H\rfloor$ parity steps
+at least doubles the relative contribution of the largest active base. The stated
+number of blocks beats even $kB^{18k}$, giving strict dominance. Zero height and
+order zero are handled separately.
+
+For general real expansions the [conditional theorem](../ArithmeticJets/RealSignCutoff.lean)
+uses at most $k$ terms on each parity, amplitude ratios to the leading term at most
+$B^{18k}$, and a positive leading base dominating the other absolute bases by a factor
+at least $1+B^{-2(k-1)}$. It also allows identically zero parities. Deriving these
+bounds for algebraic real roots is still a [written argument in #69](https://github.com/agalatan/arithmetic-jets/issues/69).
+The general nonreal case remains open.
+
+- **Lean 4 Kernel Declarations:** `integer_stable`, `finite_tests`, `integer_explicit`, `pair_root_bound`, `integer_projection`, `collect_separated`, `explicit_tests`
+- [Lean proof](../ArithmeticJets/IntegerRootCutoff.lean) and [exact CI replay](../scripts/verify_real_sign.py) on 264 recurrences of orders one through six and eight.
 
 ## Effective Skolem algorithms
 
