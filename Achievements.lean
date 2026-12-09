@@ -11,6 +11,7 @@ public import ArithmeticJets.FueterValues
 public import ArithmeticJets.FueterExponents
 public import ArithmeticJets.DedekindBoundary
 public import ArithmeticJets.CMConjugation
+public import ArithmeticJets.ZilberPinkReductions
 public import ArithmeticJets.MinkowskiTheta
 public import ArithmeticJets.OrderTwoPositivity
 public import ArithmeticJets.SkolemPositivity
