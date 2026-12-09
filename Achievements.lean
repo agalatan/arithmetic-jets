@@ -21,6 +21,7 @@ public import ArithmeticJets.DedekindBoundary
 public import ArithmeticJets.DedekindCompositum
 public import ArithmeticJets.DedekindOrders
 public import ArithmeticJets.FiniteRigidityBootstrap
+public import ArithmeticJets.SquareEndpoint
 public import ArithmeticJets.ThreeMarksAbcEquivalence
 public import ArithmeticJets.CMConjugation
 public import ArithmeticJets.IntegralConformalRadius
