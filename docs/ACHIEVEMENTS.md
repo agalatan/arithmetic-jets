@@ -793,6 +793,26 @@ The proof keeps the original unweighted mass predicates.
 
 ---
 
+## Testing the Sharp Mordell disc condition at finite places
+
+In the [disc condition](../ArithmeticJets/SharpMordell/Defs.lean), keep the embedding,
+scale, order and leading-coefficient identities fixed. At a nonarchimedean place
+[Lean proves](../ArithmeticJets/SharpMordell/FiniteDisc.lean) that it suffices to find
+monic poles with all coefficients of absolute value at most one for $2g\le k<4g$.
+For $g>0$ this is equivalent to having such poles for every $k\ge 2g$.
+In genus zero the original interval contains only zero, witnessed by one at every place.
+
+Products stay in the same scalar span. Pole orders add, and the ultrametric inequality
+bounds each finite coefficient sum by one. Subtracting $2g$ from any $k\ge 4g$
+reduces the order until it lies in the initial interval. Constructing the initial
+bounded witnesses remains open. The product argument fails for the ordinary absolute
+value since the coefficient of $X$ in $(1+X)^2$ is two.
+
+- **Lean 4 Kernel Declarations:** `disc_coeff_one`, `disc_coeff_mul`, `disc_span_mul`, `disc_window`, `disc_window_endpoint`, `bounded_disc_pole_zero`, `bounded_disc_pole_add`, `isDisc_zero_iff`, `isDisc_iff_short`, `isDisc_iff_all`, `finite_place_disc_iff`
+- The [exact rational checks](../scripts/verify_finite_disc.py) test 1,200 positive-genus Laurent witnesses at four primes, cancellation at negative exponents and the genus-zero witness.
+
+---
+
 ## Direct quadratic kernels for the weighted LCM
 
 For [issue #2](https://github.com/agalatan/arithmetic-jets/issues/2) put

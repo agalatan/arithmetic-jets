@@ -1533,6 +1533,17 @@ import Achievements
 #print axioms SharpMordellConjecture.disc_is_psi
 #print axioms SharpMordellConjecture.comparable_of_disc
 #print axioms SharpMordellConjecture.degree_of_height
+#print axioms SharpMordellConjecture.disc_coeff_one
+#print axioms SharpMordellConjecture.disc_coeff_mul
+#print axioms SharpMordellConjecture.disc_span_mul
+#print axioms SharpMordellConjecture.disc_window
+#print axioms SharpMordellConjecture.disc_window_endpoint
+#print axioms SharpMordellConjecture.bounded_disc_pole_zero
+#print axioms SharpMordellConjecture.bounded_disc_pole_add
+#print axioms SharpMordellConjecture.isDisc_zero_iff
+#print axioms SharpMordellConjecture.isDisc_iff_short
+#print axioms SharpMordellConjecture.isDisc_iff_all
+#print axioms SharpMordellConjecture.finite_place_disc_iff
 #print axioms SharpMordellConjecture.bounded_difference
 #print axioms SharpMordellConjecture.psi_exists
 #print axioms SharpMordellConjecture.psi_of_one
