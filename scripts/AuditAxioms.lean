@@ -166,3 +166,17 @@ import Achievements
 #print axioms ArithmeticJets.Achievements.three_fifths_lt_log_two
 #print axioms ArithmeticJets.Achievements.lcm_rh_cubic_cases_five_to_eight
 #print axioms ArithmeticJets.Achievements.lcm_rh_cubic_cases_one_to_eight
+
+-- Local flag costs and path inequalities
+#print axioms ArithmeticJets.Flags.weight_multiples
+#print axioms ArithmeticJets.Flags.weight_scaled
+#print axioms ArithmeticJets.Flags.path_step
+#print axioms ArithmeticJets.Flags.path_ordered
+#print axioms ArithmeticJets.Flags.path_B_start
+#print axioms ArithmeticJets.Flags.path_C_start
+#print axioms ArithmeticJets.Flags.path_end
+#print axioms ArithmeticJets.Flags.cubic_identity
+#print axioms ArithmeticJets.Flags.degree_seven_factor
+#print axioms ArithmeticJets.Flags.cubic_counts
+#print axioms ArithmeticJets.Flags.cubic_counts_three
+#print axioms ArithmeticJets.Flags.excess_zero_iff

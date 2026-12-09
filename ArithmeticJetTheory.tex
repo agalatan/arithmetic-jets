@@ -396,10 +396,46 @@ In \lean{BombieriLangHeights.lean}, logarithmic forms use \lean{Site.volume} $= 
 
 \begin{enumerate}
 \item \textbf{Unconditional $\Q$-Rational Points on the Plane Exceptional Cubic:}
-In $\PP^2 \setminus \{XYZ(X+Y+Z) = 0\}$, $\gamma_{3, N}(t) = [-t^{3N} : 3t^N(t^N - 1) : 1]$ traces $Z_{\mathrm{exc}} := \{Y^3 = 27 X Z(X + Y + Z)\} \subset \PP^2$ (\lean{Exceptional}~$7$), parameterized by $\sigma(T) = [-T^3 : 3T(T - 1) : 1]$. Specializing $T = a/c$ for any primitive $a + b = c$ in $\Z$ gives $P_{a,b,c} = [a^3 : 3abc : -c^3] \in (Z_{\mathrm{exc}} \setminus D)(\Q)$ with $X + Y + Z = -b^3$. Taking $a = 2^N, b = 3^M, c = 2^N + 3^M$ ($2^N < 3^M < 2^{N+1}$) gives an unconditional infinite $\Q$-rational family with $m_\infty(P, D) = O(1)$, $h_{K_{\PP^2}+D}(P) = 3\log c + O(1)$, level-$1$ \lean{count} $N^{(1)}(P, D) \le 2\log c + O(1)$, and Cartan level-$2$ $N^{(2)}(P, D) = 3\log\rad(c) + O(1)$.
+In $\PP^2 \setminus \{XYZ(X+Y+Z) = 0\}$, $\gamma_{3, N}(t) = [-t^{3N} : 3t^N(t^N - 1) : 1]$ traces $Z_{\mathrm{exc}} := \{Y^3 = 27 X Z(X + Y + Z)\} \subset \PP^2$ (\lean{Exceptional}~$7$), parameterized by $\sigma(T) = [-T^3 : 3T(T - 1) : 1]$. Specializing $T = a/c$ for any primitive $a + b = c$ in $\Z$ gives $P_{a,b,c} = [a^3 : 3abc : -c^3] \in (Z_{\mathrm{exc}} \setminus D)(\Q)$ with $X + Y + Z = -b^3$. Taking $a = 2^N, b = 3^M, c = 2^N + 3^M$ ($2^N < 3^M < 2^{N+1}$) gives an unconditional infinite $\Q$-rational family with $m_\infty(P, D) = O(1)$, $h_{K_{\PP^2}+D}(P) = 3\log c + O(1)$, level-$1$ \lean{count} $N^{(1)}(P, D) \le 2\log c + O(1)$, and flag count $N_{\mathrm{flag}}^{(2)}(P,D) = 3\log\rad(c) + O(1)$. The componentwise level-two count has an additional term, as computed below.
 \item \textbf{Smith-Form \& Flag-Truncated Hierarchy:}
 At $b \in B$, let $F_k = \{s \in \gamma^* H^0(\PP^n, \cO(1)) : \ord_b(s) \ge k\}$ have jumps $0 = a_0 < \dots < a_n$ and boundary subspaces $H'_k = \operatorname{span}\{L_j \in D : \ord_b(\gamma^* L_j) \ge k\} \subseteq F_k$. By \texttt{Jet-extensions.tex} Theorems~6.2--6.4, $J_b = (z^{-m_i}(z\partial_z)^j f_i)$ has Smith elementary divisors $z^{a - m}$ of multiplicity $\nu_{a,m} = d_{a,m} - d_{a+1,m} - d_{a,m+1} + d_{a+1,m+1}$ summing to $\delta_b \ge 0$, with $\cK(P) + \sum_{b \in B} \delta_b = C_n(2g_B - 2 + |S|)$ ($C_n = \binom{n+1}{2}$, sharp on extremal rational normal curves in every dimension $n \ge 1$). Sorting contact orders at $b \in S$ decreasingly as $e_{b,1} \ge \dots \ge e_{b, r_b} > 0$ and padded increasingly as $0 = m_{b,0} \le \dots \le m_{b,n}$ with $b_{b,0} = 0, b_{b,i} = \max(m_{b,i}, b_{b,i-1} + 1)$ yields:
 \end{enumerate}
+
+\begin{remark}[Arithmetic counts on the exceptional cubic]
+For primitive positive $a+b=c$ put $P=[a^3:3abc:-c^3]$. Write
+$R=\operatorname{rad}(abc)$ and $R_2=\prod_{p^2\mid abc}p$.
+Using the primitive forms $X,Y,Z,X+Y+Z$, one obtains
+\[
+ \begin{aligned}
+ N_{\rm flag}(P)&=3\log R+\mathbf1_{3\nmid abc}\log3,\\
+ N^{(2)}_{\rm comp}(P)&=3\log R+\log R_2+
+                                      \mathbf1_{9\nmid abc}\log3,\\
+ N^{(1)}_{\rm comp}(P)&=2\log R+\mathbf1_{3\nmid abc}\log3 .
+ \end{aligned}
+\]
+Indeed $X+Y+Z=-b^3$. For $p\mid abc$ the contacts are
+$3e,e+\mathbf1_{p=3}$ with $e=v_p(abc)$, and there is a lone
+contact of order one at $3$ if $3\nmid abc$.
+Truncating the whole divisor at one instead gives
+$\log R+\mathbf1_{3\nmid abc}\log3$.
+
+Even in the balanced family $a=2^N,b=3^M$ with $a<b<2a$, the extra
+term $\sum_{\ell^2\mid c}\log\ell$ in the componentwise level-two
+count, summed over primes, is unbounded. To see this, the odd numbers
+$2^s+3^s$ with $s=2^j$ are pairwise coprime. A common prime would
+give $2^s\equiv-3^s$ and hence equality of the higher even powers
+modulo that prime, an impossibility. Take arbitrarily large prime
+divisors $\ell$ and observe $\ell^2\mid2^{s\ell}+3^{s\ell}$
+by the binomial theorem. Impose $N\equiv M\equiv s\ell$ modulo
+$\ell(\ell-1)$ to preserve this divisibility. Since
+$\log3/\log2$ is irrational, varying $M$ in this progression
+makes $M\log3$ dense modulo $\ell(\ell-1)\log2$.
+Choose $N$ in its progression so $0<M\log3-N\log2<\log2$.
+This proves the assertion.
+The local truncations for a prime divisor of $abc$ are checked by
+\lean{cubic_counts} and \lean{cubic_counts_three}. The latter also
+gives the lone contribution at $3$ when $3\nmid abc$.
+\end{remark}
 
 \begin{theorem}[Smith-Form \& Flag-Truncated Cartan--Wronskian Hierarchy and Cauchy--Mirimanoff Attainment]\label{thm:flag}
 \textup{(Lean kernel: \lean{min_supermodular}, \lean{flag_truncated_rearrangement_le}, \lean{flag_truncated_le_cartan_untruncated}.)}

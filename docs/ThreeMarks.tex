@@ -1,0 +1,338 @@
+% docs/ThreeMarks.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[a4paper,margin=26mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{xcolor,fancyhdr}
+\definecolor{blue}{HTML}{145980}
+\definecolor{deep}{HTML}{142F44}
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue,pdftitle={Three marks and flag counts}]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\LARGE\sffamily\bfseries\color{deep}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\normalfont\large\sffamily\bfseries\color{blue}}{\thesubsection}{.6em}{}
+\newtheoremstyle{result}{9pt}{7pt}{\itshape}{}{\color{deep}\bfseries}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{blue} Three marks and flag counts}
+\fancyhead[R]{\small\sffamily\color{blue} Research note \quad / \quad December 2026}
+\fancyfoot[R]{\sffamily\small\color{deep}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{1.05em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1.7em}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\raggedbottom
+\widowpenalty=10000\clubpenalty=10000
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Int}{\operatorname{Int}}
+\setcounter{tocdepth}{1}
+\newcommand{\route}[2]{\par\medskip\noindent{\sffamily\bfseries\color{blue}#1}\quad #2\par}
+\begin{document}
+\noindent{\huge\sffamily\bfseries\color{deep} Three marks and flag counts\par}
+\medskip
+\noindent A supplement to Section~8 of \emph{Arithmetic Jet Theory}.
+The proofs below are on paper. The accompanying Lean module
+\texttt{ArithmeticJets/Flags.lean} checks the local path inequalities,
+flag weights and polynomial identities. The arithmetic height inequality
+in Theorem~\ref{abc} remains conjectural.
+
+\section{Three marked points in every odd dimension}\label{triangle}
+
+Let $n\ge3$ be odd, $n=2r+1$, and $C_n=n(n+1)/2$.
+Write $X,Y$ for two variables and $Z=X+Y$.
+Identify homogeneous binary forms of degree $n$ with hyperplane
+equations in the coordinates of the rational normal curve
+\[
+  \iota_n([X:Y])=[X^n:X^{n-1}Y:\cdots:Y^n].
+\]
+The three marks on the parameter line are $XYZ=0$.
+
+\begin{theorem}[Three marks]\label{tri}
+Take the three pure powers $X^n,Y^n,Z^n$. For every $j=1,\ldots,r$,
+independently choose one of the following two rows of three forms.
+\[
+ \begin{array}{lll}
+ X^{n-j}Y^j & Y^{n-j}Z^j & Z^{n-j}X^j\\
+ X^{n-j}Z^j & Z^{n-j}Y^j & Y^{n-j}X^j
+ \end{array}
+\]
+All $2^r$ choices give $q=3(n+1)/2$ hyperplanes in general position
+over $\mathbb Q$. At each mark the positive contact orders are
+exactly $1,\ldots,n$, and there are no other contacts.
+Conversely these are all arrangements with these contacts on this
+marked rational normal curve, up to scaling and ordering the forms.
+\end{theorem}
+
+For example, $n=3$ gives six forms $X^3,Y^3,Z^3,X^2Y,Y^2Z,Z^2X$.
+In dimension five the two rows can be chosen independently at $j=1,2$.
+The number $q$ is forced by $qn=3C_n$, which also rules out even
+$n$ for this precise three-mark condition on the rational normal curve.
+
+\subsection{An independence criterion for binary forms}
+
+Call a form an edge form if it is $X^iY^jZ^k$ with $i+j+k=n$
+and at least one exponent zero.
+\begin{lemma}\label{edge}
+A list of $n+1$ distinct edge forms is independent in characteristic
+zero if and only if, for each $L\in\{X,Y,Z\}$ and $1\le t\le n$,
+\[
+               \#\{F:L^t\mid F\}\le n+1-t .
+\]
+\end{lemma}
+\begin{proof}
+Necessity is the dimension of the space of multiples of $L^t$.
+For sufficiency set $Y=1$ and $X=x$. First remove the pure monomials
+$x^\ell$ by expanding along their columns in the coefficient matrix.
+Write $y_0<\cdots<y_{b+c-1}$ for the remaining row indices.
+The remaining columns, in the order used below, are
+\[
+  B_i=(1+x)^{s_i}\quad(0\le i<b),\qquad
+  C_j=x^{h_j}(1+x)^{n-h_j}\quad(0\le j<c),
+\]
+where $1\le s_0<\cdots<s_{b-1}\le n$ and
+$1\le h_0<\cdots<h_{c-1}<n$. The corner $(1+x)^n$ is assigned
+to the first group if present.
+
+Use integer paths with steps $(1,0)$ and $(1,1)$ starting at
+$(-s_i,0)$ or $(h_j-n,h_j)$, respectively, and ending at
+$(0,y_\ell)$. By binomial expansion the entries of the remaining
+matrix are the path counts. In its determinant all intersecting
+families cancel by switching the tails of the first intersecting
+pair, ordering intersections by time, height and source labels.
+A disjoint family must connect sources to sinks in the indicated
+order. For two $B$ sources the later start is lower, and for
+two $C$ sources the later start is higher, allowing equality only
+at an intersection. A $B$ path is below a $C$ path where both are
+defined, since at the later start it can be at most as high as
+the $C$ path. Thus each disjoint family has positive sign.
+
+Here is an explicit disjoint family. Write
+$A(u)=\#\{i:-s_i\le u\}$ for the number of active $B$ paths at
+integer time $u\le0$. Use the following heights, each from its
+own starting time through time zero.
+\[
+ \begin{aligned}
+ b_i(u)&=\max(0,\ i-b+A(u),\ u+y_i),\\
+ c_j(u)&=\max(h_j,\ j+A(u),\ u+y_{b+j}).
+ \end{aligned}
+\]
+All increments are zero or one since each new $B$ source appears
+at a distinct time. We check the endpoints using precisely the three
+dimension conditions.
+\begin{itemize}
+\item At a $B_i$ start, $A(-s_i)=b-i$ and $y_i\le s_i$.
+Indeed all $i+1$ columns $B_0,\ldots,B_i$ and all removed monomials
+of exponent $\le s_i$ have degree at most $s_i$ in $x$.
+There are at most $s_i+1$ such forms by the $Y$ condition
+(or by total count for $s_i=n$).
+\item At a $C_j$ start, $A(h_j-n)+j\le h_j$. The active $B$ forms
+and the first $j+1$ forms of type $C$ are all divisible by
+$Z^{n-h_j}$. The $Z$ condition proves the inequality.
+\item At time zero all heights equal the assigned rows.
+In addition to $y_\ell\ge\ell$ we need $y_{b+j}\ge h_j$.
+The $X$ condition bounds the number of removed monomials of
+exponent at least $h_j$ plus the $c-j$ columns from $C_j$ onward
+by $n+1-h_j$, leaving at least $c-j$ such rows.
+\end{itemize}
+On their common time interval the $B$ paths are strictly increasing
+in their labels, since $i-b+A(u)\ge0$ for an active $B_i$.
+The $C$ heights are likewise strictly increasing. The first active
+$C$ lies strictly above every active $B$, by comparison of the
+three arguments of the maxima. This gives a positive determinant
+after the monomial expansion, up to its overall sign.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{tri}]
+Each choice gives the contact multiset $1,\ldots,n$ at every mark
+by inspection. Thus every sublist of size $n+1$ satisfies the lemma.
+Conversely all forms must factor over the three marks by the support
+assumption. The contacts $n$ give the three pure powers.
+Proceed in increasing $j=1,\ldots,r$. A form with contact $n-j$
+has degree $j$ left over. It cannot split this degree between two
+other marks since all contacts strictly below $j$ are exhausted.
+Thus it pairs with a single contact $j$ at another mark.
+These choices give a fixed-point-free permutation on three letters,
+hence one of the two cycles displayed above. This exhausts every
+contact.
+\end{proof}
+
+\subsection{The exact arithmetic specialization}
+
+At a primitive integral point $P$ off the hyperplanes let
+$N_{\rm flag}(P)$ be the sum over primes of $\log p$ times
+$\sum_i\min((n+1-i)_+,e_{p,i})$, with the positive valuations
+of the primitive integral linear forms in decreasing order.
+All forms above are primitive in the specified coordinates.
+Use $h(P)=\log\max_i|P_i|$ in primitive integral coordinates.
+\begin{theorem}\label{abc}
+For every choice in Theorem~\ref{tri} and every primitive positive
+triple $a+b=c$, put $P=\iota_n([a:b])$. Then exactly
+\[
+    N_{\rm flag}(P)=C_n\log\operatorname{rad}(abc),
+    \qquad (q-n-1)h(P)= C_n\log\max(a,b).
+\]
+In particular for each fixed such arrangement the assertion for all
+$\epsilon>0$ and all these points
+\[
+          (q-n-1)h(P)\le(1+\epsilon)N_{\rm flag}(P)+O_\epsilon(1)
+\]
+is equivalent to the integer $abc$ conjecture.
+\end{theorem}
+\begin{proof}
+A prime dividing $abc$ divides just one of $a,b,c$. For its
+multiplicity $e$, the positive orders are $ne,(n-1)e,\ldots,e$.
+The local cost is $C_n$ independently of $e$. There are no other
+prime contributions. The extreme coordinates show primitivity and
+give $h(P)=n\log\max(a,b)$, while $(q-n-1)n=C_n$.
+Finally $\max(a,b)\le c\le2\max(a,b)$.
+\end{proof}
+
+The usual componentwise truncation at $n$ instead gives local cost
+$\sum_{j=1}^n\min(n,je)$. It is strictly larger for $e>1$ and
+reaches $n^2$ for $e\ge n$. Thus the flag removes exactly the
+dependence on repeated prime powers on these curves.
+
+\subsection{Covers and three branch values}
+
+For a smooth complex projective curve $B$ of genus $g$ and a
+nonconstant $\pi:B\to\mathbb P^1$ of degree $d$, put
+$\gamma=\iota_n\circ\pi$. Define $N_{\rm flag}(\gamma)$ by summing
+the same local costs over points with geometric contact orders,
+without logarithms. Write $e_b$ for the ramification index at $b$.
+For the three-mark arrangements we have the exact identity
+\[
+ N_{\rm flag}(\gamma)+C_n(2g-2)-(q-n-1)\deg\gamma^*\mathcal O(1)
+       =C_n\sum_{\pi(b)\notin\{0,-1,\infty\}}(e_b-1).
+\]
+Indeed each point over a mark contributes $C_n$. If $s$ is the
+number of distinct points over the three marks, their total
+ramification is $3d-s$. Substitute this into Riemann--Hurwitz,
+using $(q-n-1)\deg\gamma^*\mathcal O(1)=C_nd$.
+In particular equality holds exactly for covers branched only
+over these marks, including unramified points over any mark.
+After a change of coordinate these are precisely Belyi maps.
+
+\clearpage
+\section{Exact losses in the flag inequality}\label{floss}
+
+Let $\gamma:B\to\mathbb P^n$ be linearly nondegenerate over $\mathbb C$,
+with $B$ a smooth projective curve of genus $g$. Take $q\ge n+2$
+hyperplanes in general position and write $h=\deg\gamma^*\mathcal O(1)$.
+At each point pad the positive contacts by zeroes and put them in
+\emph{increasing} order $0=m_0\le\cdots\le m_n$. The local flag cost
+is $\sum_i\min(i,m_i)$. Put $C_n=\binom{n+1}{2}$.
+
+\subsection{The cost of repeated orders}
+
+Let $0=a_0<a_1<\cdots<a_n$ be the vanishing sequence of the span of
+the coordinate sections. Given only the contacts, define
+\[
+ b_0=0,\qquad b_i=\max(m_i,b_{i-1}+1),\qquad
+ L_b=C_n+\sum_i(m_i-b_i).
+\]
+Here the subscript $b$ on $L_b$ denotes the point of $B$.
+For every $i$ we have $a_i\ge m_i$, since the last $n+1-i$
+contact forms are independent when $m_i>0$ and all vanish to order
+at least $m_i$. Thus $a_i\ge b_i$. The order of the Wronskian is
+$\sum_i(a_i-i)$, by the nonzero Vandermonde determinant of the
+distinct leading exponents in an adapted basis. Its degree is
+$(n+1)h+C_n(2g-2)$ by the triangular chain rule for changes of
+coordinate and frame. Summing and using $\sum_b\sum_i m_i=qh$
+gives the exact identity
+\[
+ \sum_b L_b+C_n(2g-2)-(q-n-1)h
+                      =\sum_b\sum_i(a_i-b_i).
+\]
+The cost is nonnegative since $b_i\le m_i+i$. The flag cost exceeds
+$L_b$ by
+\[
+       \sum_i\big(b_i-\max(i,m_i)\big)\in[0,\tbinom n2].
+\]
+Indeed $b_i\ge\max(i,m_i)$ and $b_i\le m_i+i-1$ when $m_i>0$,
+while $b_i=i$ for $m_i=0$. Repetitions can have a large effect.
+
+\begin{theorem}[Unbounded gap with $n+2$ hyperplanes]\label{fixed}
+For each $n\ge2$ there is a fixed arrangement of $n+2$ hyperplanes
+and curves indexed by $N\ge1$ on which the $L_b$ inequality is an
+equality, while the flag inequality has excess exactly $N\binom n2$.
+\end{theorem}
+\begin{proof}
+Fix $d\ge n$ and first use the parameter $T$ on a projective line.
+Take the coordinates $1,T^d,T^d(1+T),\ldots,T^d(1+T)^{n-1}$.
+Use their zero hyperplanes and one extra hyperplane whose pullback is
+\[
+  1-(-1)^d T^d\sum_{j=0}^{n-1}\binom{d+j-1}{j}(1+T)^j .
+\]
+Every coefficient in this coordinate basis is nonzero, proving general
+position. The extra form has order exactly $n$ at $T=-1$ by the
+binomial expansion of $(1-u)^{-d}$ at $u=1+T$. It is a unit at
+zero and has full degree $d+n-1$.
+
+At zero the positive contacts are $n$ copies of $d$, whereas the
+positive vanishing sequence is $d,d+1,\ldots,d+n-1$, since the
+coordinate span is that of $1,T^d,\ldots,T^{d+n-1}$. This gives the
+maximum gap $\binom n2$ there. At $-1$ the contacts are $1,\ldots,n$,
+and at infinity they are $1,\ldots,n-1,d+n-1$. At these two points
+the contacts themselves give the positive vanishing sequence.
+Elsewhere the Wronskian is a unit by the monomial description, so
+$a_i=b_i=i$ and the two costs agree.
+
+Substitute $T=t^N-1$. Ramification occurs only over $-1,\infty$,
+where multiplication by the ramification index preserves the strict
+positive contact lists and their equality with the vanishing sequences.
+There are $N$ unramified points over zero. Now apply the identity
+above.
+\end{proof}
+
+\subsection{The odd-degree family on every covering curve}
+
+For odd $d\ge3$ consider
+\[
+ \sigma_d(T)=[-T^d:Y_d(T):1],\qquad
+ Y_d(T)=(1-T)^d+T^d-1,
+\]
+with boundary $XYZ(X+Y+Z)=0$. Let $\pi:B\to\mathbb P^1$ be any finite
+map of degree $N$ from a smooth complex projective curve.
+Write $e_b$ for its local degree and
+$r_b=\operatorname{ord}_{\pi(b)}Y_d$ away from $0,1,\infty$.
+Then for $\gamma=\sigma_d\circ\pi$,
+\begin{equation}\label{cm}
+ N_{\rm flag}(\gamma)+3(2g-2)-dN
+   =\sum_{\pi(b)\notin\{0,1,\infty\}}
+        \big(3(e_b-1)-(e_b r_b-2)_+\big).
+\end{equation}
+In particular equality holds if and only if $\pi$ is branched
+only over $0,1,\infty$.
+
+Indeed the span is that of $1,T^d,(1-T)^d$ and the Wronskian
+is a nonzero constant times $T^{d-2}(1-T)^{d-2}$ on the affine line.
+At each of the three marks the contacts are $1,d$, exactly the
+positive vanishing orders. Over such a point they become $e_b,de_b$
+and there is no defect. Elsewhere the vanishing orders become
+$0,e_b,2e_b$ and only $Y$ can vanish, giving \eqref{cm}.
+Any multiple root $\xi$ of $Y_d$ satisfies
+$\xi^{d-1}=(1-\xi)^{d-1}=1$ by using $Y_d=Y'_d=0$.
+This forces $\xi=e^{\pm i\pi/3}$ and $6\mid d-1$. At each such
+root $Y_d''(\xi)\ne0$, so $r_b\le2$. Thus each summand in
+\eqref{cm} is at least $e_b-1$ and vanishes exactly for $e_b=1$.
+
+For $\pi(t)=t^N$ the improvement of the flag cost over the coarser
+cost $2r-\binom r2$ at a point with $r$ incident lines, summed over
+the curve, is precisely
+\[
+                  N(d-3-4\mathbf1_{6\mid d-1}).
+\]
+Only the simple roots of $Y_d/(T(1-T))$ contribute. In particular
+there is no strict improvement at $d=7$, where
+$Y_7=-7T(1-T)(T^2-T+1)^2$. Equality in the flag theorem itself
+still holds there.
+
+\end{document}
