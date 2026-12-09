@@ -2662,6 +2662,9 @@ def main() -> int:
     verify_tame_inertia()
     verify_cubic_kummer()
     verify_lcm_crossings_cofinal_main()
+    from verify_integral_conformal_radius import main as verify_integral_conformal_radius_main
+    if verify_integral_conformal_radius_main() != 0:
+        raise SystemExit(1)
     verify_kummer_ratios()
     verify_two_group_count()
     verify_kummer_ramification()

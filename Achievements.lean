@@ -21,6 +21,7 @@ public import ArithmeticJets.DedekindCompositum
 public import ArithmeticJets.FiniteRigidityBootstrap
 public import ArithmeticJets.ThreeMarksAbcEquivalence
 public import ArithmeticJets.CMConjugation
+public import ArithmeticJets.IntegralConformalRadius
 public import ArithmeticJets.ZilberPinkReductions
 public import ArithmeticJets.RelativeAbcAndSubspaceBridges
 public import ArithmeticJets.MinkowskiTheta
