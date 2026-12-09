@@ -29,6 +29,15 @@ import Achievements
 #print axioms ArithmeticJets.interpolate_iff
 #print axioms ArithmeticJets.three_site_poly_interp_iff
 
+-- An explicit Hermite count in each degree
+#print axioms ClassGroupsAndFields.CountingFields.minkowski_le_degree_bound
+#print axioms ClassGroupsAndFields.CountingFields.exists_small_primitive
+#print axioms ClassGroupsAndFields.CountingFields.ncard_of_bounded_generators
+#print axioms ClassGroupsAndFields.CountingFields.bounded_generator_of_primitive
+#print axioms ClassGroupsAndFields.CountingFields.ncard_discr_le
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.hermite_cost
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.ncard_discr_le_tower
+
 -- Kummer radicals and class group fibers
 #print axioms ArithmeticJets.Kummer.descend_of_embeddings
 #print axioms ArithmeticJets.Kummer.card_le_of_radicals

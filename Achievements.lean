@@ -6,6 +6,7 @@ module
 
 public import ArithmeticJets.KummerFibers
 public import ArithmeticJets.FueterExponents
+public import ArithmeticJets.ExplicitHermite
 public import ArithmeticJets.CMConjugation
 public import ArithmeticJets
 public import ArithmeticJets.SkolemProblem
