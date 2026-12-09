@@ -2737,6 +2737,8 @@ def main() -> int:
     verify_field_count_reductions()
     from verify_continuous_frobenius_nogo import main as verify_continuous_frobenius_nogo_main
     verify_continuous_frobenius_nogo_main()
+    from verify_site_insertion_order import main as verify_site_insertion_order_main
+    verify_site_insertion_order_main()
     verify_mark_interpolation()
     verify_sharp_mordell()
     verify_rank_two()
