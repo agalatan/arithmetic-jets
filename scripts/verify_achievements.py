@@ -2712,6 +2712,11 @@ def main() -> int:
         raise SystemExit(1)
     verify_tame_inertia()
     verify_cubic_kummer()
+    from verify_pasten_sup_norm_separation import (
+        main as verify_pasten_sup_norm_separation_main,
+    )
+    if verify_pasten_sup_norm_separation_main() != 0:
+        raise SystemExit(1)
     verify_lcm_crossings_cofinal_main()
     from verify_integral_conformal_radius import main as verify_integral_conformal_radius_main
     if verify_integral_conformal_radius_main() != 0:
