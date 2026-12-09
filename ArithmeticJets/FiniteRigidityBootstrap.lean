@@ -21,7 +21,7 @@ pipeline atop `ArithmeticJets.HankelRigidity`:
    - `pigeonhole_int_recurrence`: finite box pigeonhole on `{0, ..., A}^(L + 1)` constructs a
      nonzero integer recurrence `Q ∈ ℤ[X]` with `Q.natDegree ≤ L` and
      `∑ j ∈ Q.support, |Q.coeff j| ≤ (L + 1) * A` annihilating `f` on `{0, ..., M - 1}` whenever
-     `(2 * (L + 1) * A * H + 1)^M < (A + 1)^(L + 1)`.
+     `∀ n ≤ M + L, |f n| ≤ (H : ℤ)` and `(2 * (L + 1) * A * H + 1)^M < (A + 1)^(L + 1)`.
    - `pigeonhole_mod_primorial_recurrence`: binary pigeonhole into
      `∏_{p ≤ P₀} (Fin (p^k) → ZMod p)` constructs a nonzero `Q ∈ ℤ[X]` of degree `≤ L` and `ℓ¹`
      norm `≤ L + 1` annihilating `f` modulo every prime `p ≤ P₀` across `{0, ..., p^k - 1}`

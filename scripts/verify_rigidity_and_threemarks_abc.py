@@ -6,6 +6,20 @@ from __future__ import annotations
 from fractions import Fraction
 import itertools
 import math
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPTS_DIR = ROOT / "scripts"
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+import check_axioms  # noqa: E402
+import check_forbidden  # noqa: E402
+
+BOOTSTRAP_LEAN = ROOT / "ArithmeticJets" / "FiniteRigidityBootstrap.lean"
+THREEMARKS_LEAN = ROOT / "ArithmeticJets" / "ThreeMarksAbcEquivalence.lean"
+AUDIT_LEAN = ROOT / "scripts" / "AuditAxioms.lean"
 
 
 def sieve_primes(limit: int) -> list[int]:
@@ -140,16 +154,26 @@ def verify_finite_rigidity_bootstrap() -> None:
     for x0 in range(15):
         assert hankel_det_fraction(f_quad, x0, r_poly + 1) == 0
 
-    # Negative check: g(n) = sum_{m=0}^n m! * C(n, m) has p | g(n + p^k) - g(n) for all primes p,
+    # Negative check 1: omitting `|f(n)| <= H` breaks pigeonhole_int_recurrence
+    # (L = 0, M = A = 1, H = 0, f === 1 satisfies (2*1*1*0 + 1)^1 = 1 < 2 = (1 + 1)^1,
+    # yet no nonzero constant Q = c0 != 0 has c0 * f(0) = c0 = 0).
+    assert (2 * (0 + 1) * 1 * 0 + 1) ** 1 < (1 + 1) ** (0 + 1)
+    assert all(c0 * 1 != 0 for c0 in (-1, 1))
+
+    # Negative check 2: g(n) = sum_{m=0}^n m! * C(n, m) has p | g(n + p^k) - g(n) for all primes p,
     # yet fails subexponential growth and has non-vanishing forward differences Delta^r g(0) = r!
     g_nonpoly = [
-        sum(math.factorial(m) * math.comb(n, m) for m in range(n + 1)) for n in range(25)
+        sum(math.factorial(m) * math.comb(n, m) for m in range(n + 1)) for n in range(100)
     ]
     for p in (2, 3, 5, 7):
         for k_exp in (1, 2):
             step = p**k_exp
+            assert step < len(g_nonpoly), f"step={step} must be < len(g_nonpoly)={len(g_nonpoly)}"
+            comparisons = 0
             for n in range(len(g_nonpoly) - step):
                 assert (g_nonpoly[n + step] - g_nonpoly[n]) % p == 0
+                comparisons += 1
+            assert comparisons >= 51
     for r_ord in range(1, 7):
         assert fwd_diff_iter(g_nonpoly, r_ord, 0) == math.factorial(r_ord) != 0
     print("  FiniteRigidityBootstrap (pigeonhole, Hasse bad-prime bound, primorial, & negative witness): OK")
@@ -260,13 +284,62 @@ def verify_three_marks_abc_equivalence() -> None:
                     abc_ok = max(a, b) <= k_try * (rad_abc ** (1.0 + eps)) + (1e-11 if expect else -1e-11)
                     assert flag_ok == expect and abc_ok == expect
     assert checked_configs == 1 + 2 + 4 + 8 + 16
+    # Verify non-existence of a dimension-independent additive constant C across r:
+    # at (a, b, c) = (1, 242, 243), rad(abc) = 2 * 3 * 11 = 66, eps = 0.1,
+    # log(242) - 1.1 * log(66) > 0 scales linearly in binom(2*r + 2, 2).
+    deficit_unit = math.log(242.0) - 1.1 * math.log(66.0)
+    assert deficit_unit > 0.87
+    c_mins = [math.comb(2 * r + 2, 2) * deficit_unit for r in range(5)]
+    assert all(c_mins[r] < c_mins[r + 1] for r in range(4))
     print(f"  ThreeMarksAbcEquivalence (all {checked_configs} arrangements across r=0..4, two-sided abc): OK")
+
+
+def verify_lean_sources() -> None:
+    assert BOOTSTRAP_LEAN.is_file(), f"Missing {BOOTSTRAP_LEAN}"
+    assert THREEMARKS_LEAN.is_file(), f"Missing {THREEMARKS_LEAN}"
+    assert AUDIT_LEAN.is_file(), f"Missing required {AUDIT_LEAN}"
+
+    for path in (BOOTSTRAP_LEAN, THREEMARKS_LEAN):
+        raw = path.read_text(encoding="utf-8")
+        for line_no, line in enumerate(raw.splitlines(), 1):
+            assert len(line) <= check_forbidden.MAX_LINE_LENGTH, (
+                f"{path.name}:{line_no} > {check_forbidden.MAX_LINE_LENGTH} chars"
+            )
+        clean = check_forbidden.strip_comments_and_strings(raw)
+        for line_no, code_line in enumerate(clean.splitlines(), 1):
+            for label, pattern in check_forbidden.FORBIDDEN_PATTERNS:
+                assert pattern.search(code_line) is None, (
+                    f"Forbidden token `{label}` in {path.name}:{line_no}"
+                )
+
+    props_b = check_axioms.discover_propositions([BOOTSTRAP_LEAN])
+    props_t = check_axioms.discover_propositions([THREEMARKS_LEAN])
+    assert len(props_b) == 25, f"Expected 25 propositions in {BOOTSTRAP_LEAN.name}, got {len(props_b)}"
+    assert len(props_t) == 22, f"Expected 22 propositions in {THREEMARKS_LEAN.name}, got {len(props_t)}"
+
+    clean_audit = check_axioms.strip_lean_comments(AUDIT_LEAN.read_text(encoding="utf-8"))
+    print_axioms_counts: dict[str, int] = {}
+    for raw_line in clean_audit.splitlines():
+        s = raw_line.strip()
+        if s.startswith("#print axioms "):
+            target = s[len("#print axioms ") :].strip()
+            print_axioms_counts[target] = print_axioms_counts.get(target, 0) + 1
+
+    expected_qnames = [qname for _, qname, _, _ in props_b + props_t]
+    assert len(set(expected_qnames)) == 47, "Expected 47 distinct proposition names"
+    for qname in expected_qnames:
+        cnt = print_axioms_counts.get(qname, 0)
+        assert cnt == 1, (
+            f"Expected exactly 1 `#print axioms {qname}` line in scripts/AuditAxioms.lean, got {cnt}"
+        )
+    print("  AuditAxioms exact 1-to-1 coverage (47/47 propositions): OK")
 
 
 def main() -> int:
     print("=== Track 12: FiniteRigidityBootstrap & ThreeMarksAbcEquivalence ===")
     verify_finite_rigidity_bootstrap()
     verify_three_marks_abc_equivalence()
+    verify_lean_sources()
     print("\nAll Track 12 checks passed.")
     return 0
 
