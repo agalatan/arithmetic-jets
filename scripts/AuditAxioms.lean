@@ -36,6 +36,18 @@ import Achievements
 #print axioms ClassGroupsAndFields.statement_iff
 #print axioms ClassGroupsAndFields.statement_iff_of_local_index
 
+-- Quadratic fields with prescribed ramification
+#print axioms ClassGroupsAndFields.CountingFields.exists_quadratic_generator
+#print axioms ClassGroupsAndFields.CountingFields.exists_signed_squarefree
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.one_le_five
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.small_support_le_five
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.quadratic_support_bound
+#print axioms ClassGroupsAndFields.CountingFields.adjoin_eq_of_square_factor
+#print axioms ClassGroupsAndFields.CountingFields.quadratic_count
+#print axioms ClassGroupsAndFields.CountingFields.low_degree_count
+#print axioms ClassGroupsAndFields.CountingFields.unramified_of_degree_le_two
+#print axioms ClassGroupsAndFields.unramified_iff_degree_ge_three
+
 -- Section 1: Abstract Arithmetic Jets, Product Laws, and Three-Site Interpolation
 #print axioms ArithmeticJets.IsJet.dvd_apply
 #print axioms ArithmeticJets.wronskian_dvd_branches
@@ -216,6 +228,33 @@ import Achievements
 #print axioms ArithmeticJets.dvd_X_sub_one_pow_of_dvd_mul_and_period
 #print axioms ArithmeticJets.int_poly_natDegree_eq_zero_of_mod_p_period
 
+-- Explicit parity cutoffs for integral characteristic roots (#69)
+#print axioms ArithmeticJets.RealSign.sign_tests
+#print axioms ArithmeticJets.RealSign.zero_test
+#print axioms ArithmeticJets.RealSign.block_growth
+#print axioms ArithmeticJets.RealSign.ratio_growth
+#print axioms ArithmeticJets.RealSign.sum_dominated
+#print axioms ArithmeticJets.RealSign.sum_sign
+#print axioms ArithmeticJets.RealSign.separated_sign
+#print axioms ArithmeticJets.RealSign.signs_bound
+#print axioms ArithmeticJets.RealSign.torsion_lower
+#print axioms ArithmeticJets.RealSign.period_two
+#print axioms ArithmeticJets.RealSign.zeros_bound
+#print axioms ArithmeticJets.RealSign.same_sign
+#print axioms ArithmeticJets.RealSign.stable_of_growth
+#print axioms ArithmeticJets.RealSign.explicit_tests
+#print axioms ArithmeticJets.RealSign.integer_projection
+#print axioms ArithmeticJets.RealSign.integer_separated
+#print axioms ArithmeticJets.RealSign.collect_separated
+#print axioms ArithmeticJets.RealSign.recurrence_height
+#print axioms ArithmeticJets.RealSign.integer_root_bound
+#print axioms ArithmeticJets.RealSign.pair_root_bound
+#print axioms ArithmeticJets.RealSign.integer_expansion
+#print axioms ArithmeticJets.RealSign.integer_parities
+#print axioms ArithmeticJets.RealSign.integer_stable
+#print axioms ArithmeticJets.RealSign.finite_tests
+#print axioms ArithmeticJets.RealSign.integer_explicit
+
 -- Explicit Skolem and Szpiro constants
 #print axioms ArithmeticJets.ExplicitBounds.primrec_pow
 #print axioms ArithmeticJets.ExplicitBounds.primrec_tower
@@ -383,6 +422,22 @@ import Achievements
 #print axioms ArithmeticJets.Flags.cubic_counts_three
 #print axioms ArithmeticJets.Flags.excess_zero_iff
 
+-- Center and height inequalities for proportional collisions
+#print axioms ArithmeticJets.FueterPolya.centeredGap_even
+#print axioms ArithmeticJets.FueterPolya.centeredGap_deriv
+#print axioms ArithmeticJets.FueterPolya.centeredGap_strict
+#print axioms ArithmeticJets.FueterPolya.even_strict_center
+#print axioms ArithmeticJets.FueterPolya.even_center_mono
+#print axioms ArithmeticJets.FueterPolya.center_average
+#print axioms ArithmeticJets.FueterPolya.proportional_centers
+#print axioms ArithmeticJets.FueterPolya.proportional_separation
+#print axioms ArithmeticJets.FueterPolya.oriented_power_sum
+#print axioms ArithmeticJets.FueterPolya.proportional_dominance
+#print axioms ArithmeticJets.FueterPolya.gap_log_three
+#print axioms ArithmeticJets.FueterPolya.proportional_height
+#print axioms ArithmeticJets.FueterPolya.prime_collision_height
+#print axioms ArithmeticJets.FueterPolya.consecutive_maxima
+
 -- Uniform complex conjugation for roots of unity and number subfields
 #print axioms ArithmeticJets.CMConjugation.isCM_of_isOfFinOrder
 #print axioms ArithmeticJets.CMConjugation.isCM_map
@@ -398,6 +453,26 @@ import Achievements
 #print axioms ArithmeticJets.LcmCrossings.interval_min
 #print axioms ArithmeticJets.LcmCrossings.failure_witness
 #print axioms ArithmeticJets.LcmCrossings.all_iff_crossings
+
+-- Integer tests for global and eventual nonnegativity
+#print axioms ArithmeticJets.OrderTwo.roots_test
+#print axioms ArithmeticJets.OrderTwo.nonreal_test
+#print axioms ArithmeticJets.OrderTwo.parity_all
+#print axioms ArithmeticJets.OrderTwo.parity_late
+#print axioms ArithmeticJets.OrderTwo.parity_roots
+#print axioms ArithmeticJets.OrderTwo.int_neg_primrec
+#print axioms ArithmeticJets.OrderTwo.int_sub_primrec
+#print axioms ArithmeticJets.OrderTwo.int_le_primrec
+#print axioms ArithmeticJets.OrderTwo.surd_primrec
+#print axioms ArithmeticJets.OrderTwo.lane_primrec
+#print axioms ArithmeticJets.OrderTwo.test_primrec
+#print axioms ArithmeticJets.OrderTwo.algorithm_primrec
+#print axioms ArithmeticJets.OrderTwo.surd_correct
+#print axioms ArithmeticJets.OrderTwo.lane_correct
+#print axioms ArithmeticJets.OrderTwo.positivityOrderTwo_of_test
+#print axioms ArithmeticJets.OrderTwo.lane_test
+#print axioms ArithmeticJets.OrderTwo.test_correct
+#print axioms ArithmeticJets.OrderTwo.positivityOrderTwo
 
 -- SkolemWave
 #print axioms ArithmeticJets.Skolem.wave_difference
@@ -601,6 +676,14 @@ import Achievements
 #print axioms ArithmeticJets.TraceRank.trace_rank_le
 #print axioms ArithmeticJets.TraceRank.trace_rank_le_mod_prime
 #print axioms ClassGroupsAndFields.CountingFields.exists_index_le_discr
+
+-- From fixed discriminants to prescribed ramification
+#print axioms ClassGroupsAndFields.CountingFields.exists_discriminant_patterns
+#print axioms ClassGroupsAndFields.CountingFields.prime_support_bound
+#print axioms ClassGroupsAndFields.CountingFields.discr_rpow_le
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.tower_square_step
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.transfer_cost
+#print axioms ClassGroupsAndFields.ExplicitBounds.CountingFieldsBounds.TowerConstants.unramified_of_multiplicity
 
 -- Discriminant upper bounds and finiteness with prescribed ramification
 #print axioms ClassGroupsAndFields.CountingFields.cancel_small_factor
